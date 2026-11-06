@@ -9,8 +9,10 @@ import { allCards } from "./cards";
  */
 export function voiceProblem(text: string, allowedIds: number[] = []): string | null {
   if (!text.trim()) return "trống";
-  // lộ vai: Nguyệt không bao giờ xưng "tôi"
-  if (/(?<![\p{L}])tôi(?![\p{L}])/iu.test(text)) return "xưng tôi";
+  // lộ vai: Nguyệt không bao giờ xưng "tôi". Không tính "cái tôi" (bản ngã, có trong nghĩa lá) và câu trong ngoặc kép
+  // (câu Nguyệt gợi ý khách nhắn cho người khác).
+  const own = text.replace(/[“"][^”"]*[”"]/gu, "").replace(/(?<!\p{L})cái tôi(?!\p{L})/giu, "");
+  if (/(?<![\p{L}])tôi(?![\p{L}])/iu.test(own)) return "xưng tôi";
   if (/\p{Extended_Pictographic}/u.test(text)) return "emoji";
   if (/^\s*[-•*]\s/mu.test(text)) return "gạch đầu dòng";
   if (/số cậu|vận hạn|cúng giải/iu.test(text)) return "giọng thầy bói";

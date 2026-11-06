@@ -217,3 +217,62 @@ Chi tiết ở `so-dem-4.md`. Có 19 phiên Haiku: 3 bàn của vòng 3, mỗi b
 - Thỉnh thoảng còn câu ẩn dụ không nói nghĩa ("Cửa sáng vẫn còn đó, chỉ cần một bước gõ thử"), nhưng ít hơn hẳn.
 - Lời gom vẫn hay kể "lá đầu…, lá sau…, lá cuối…". Kiểu kể này rõ nghĩa, nên không chặn nữa.
 - Đôi chỗ vẫn nhắc lại chiều lá ("lá này nằm ngược").
+
+## 7. Góp ý lần 3: chưa tự nhiên, và lời khuyên không thấy liên quan tới lá
+
+Chủ dự án chỉ ra hai loại lỗi.
+
+**Câu chưa tự nhiên** (chọn chữ lạ, câu lủng củng). Chủ dự án sửa:
+
+| Haiku viết | Chủ dự án sửa |
+| --- | --- |
+| "cậu không lạc hậu đâu, chỉ là đang đem nhịp của người khác đặt lên nhịp của mình thôi. Cậu muốn đi đâu trước tiên, hay chỉ muốn bớt cảm giác bị bỏ lại?" | "cậu vốn không phải là bị bỏ lại, mà cậu chỉ đang đem nhịp sống của người khác áp lên mình, do cậu sợ cảm giác bị bỏ lại, hay đã lâu cậu chưa thật sự hỏi mình muốn gì?" |
+| "không ai tự đi hết mọi thứ một mình. Cậu có người nào đã đi qua chuyện này mà cậu thấy đáng tin để hỏi không?" | "hiếm ai tự làm mọi thứ một mình. Có người nào mà cậu thấy đáng tin để hỏi ý kiến hay có thể đồng hành cùng không?" |
+| "nghe nặng lắm nhỉ", "ôm nhiều hướng", "chưa chạm xuống đất", "làm đều tay mỗi ngày" | "nghe hơi nặng nề nhỉ", "ôm nhiều việc", (chủ dự án hỏi: "chưa chạm xuống đất là sao?"), "từng bước một" |
+| "Ngược lại, cậu cứ để việc của mình trượt khỏi tay." | (chủ dự án hỏi: khuyên mặc kệ, hay nói người xem hay mặc kệ?) |
+
+**Lời khuyên không thấy liên quan tới lá.** Ví dụ, sau lá Người Treo Ngược, Haiku nói "Chờ mãi thì chờ để được gì…", còn sau lá Năm Tiền là "Cậu nhắn trước một câu ngắn thôi". Chủ dự án nhận xét: "như kiểu chưa đọc được gì mà chỉ nghe rồi đưa lời khuyên", "lá bài tại sao lại cho ra ý đó".
+
+### Nguyên nhân
+
+- Prompt chỉ bắt đi từ tranh, rồi tới chuyện của khách, rồi tới lời khuyên. Haiku bỏ qua bước nói lá này nghĩa là gì. Dữ liệu Người Treo Ngược khi ngược ghi rõ "Sự chờ đợi không còn sinh ra hiểu biết mà chỉ là trì hoãn", nhưng câu này không hề được nói ra.
+- Dòng "Lời khuyên" trong dữ liệu vốn viết bằng hình ảnh tranh, ví dụ "Đặt bớt một đồng tiền xuống trước khi cả hai cùng rơi", "Ngẩng đầu lên nhìn ô cửa sáng, và gõ cửa". Haiku chép nguyên vào lời, nên khách nghe ra một câu ẩn dụ không biết để làm gì.
+- Bộ kiểm chặn nhầm hai kiểu câu, làm cả lời đọc rơi về bản ghép câu:
+  - chữ "cái tôi" (có trong nghĩa lá Năm Gậy) bị coi là Nguyệt xưng "tôi";
+  - câu gợi ý khách nhắn trong ngoặc kép cũng bị coi như vậy.
+
+### Cách sửa
+
+1. **Mỗi lá đi đủ bốn bước:**
+   - chỉ vào tranh;
+   - nói lá nói về điều gì, lấy từ dòng "Nghĩa" theo đúng chiều ("Lá này nói về lúc…");
+   - áp vào chuyện của khách;
+   - kết bằng lời khuyên dịch ra việc thật, hoặc câu hỏi về nguyên nhân hay mong muốn thật của khách.
+
+   Ô `y_chinh` được tách thành `nghia` và `ap_vao`. Lá làm rõ cũng có ô `nghia`.
+2. **Nhãn dòng "Lời khuyên" trong dữ liệu đưa cho Haiku** ghi thẳng tại chỗ: "viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng".
+3. **Thêm mục "nói cho tự nhiên":**
+   - đọc thầm từng câu;
+   - chọn chữ quen thuộc (ôm nhiều việc, hỏi ý kiến, đồng hành, từng bước một);
+   - hai câu chủ dự án sửa được đưa vào làm ví dụ câu đúng.
+4. **Bộ kiểm** không còn tính "cái tôi" và câu trong ngoặc kép là xưng "tôi".
+
+### Hai hướng đã thử nhưng không dùng
+
+- **Thêm một lượt Haiku chỉ để biên tập câu cho tự nhiên** (`thu-luot-bien-tap.md`). Phần lớn câu được giữ nguyên, chỉ sửa được vài chỗ, và có lần còn thêm sai chi tiết tranh ("hai thiên thần" ở lá Tiết Chế, vốn chỉ có một). Khách phải chờ thêm khoảng 3 giây ở lời đọc, 2 giây ở lá làm rõ và 1,7 giây ở lời gom. Không đáng.
+- **Effort "medium" thay cho "low"** (`thu-effort-medium.md`). Lời gần như ngang nhau, mỗi phiên chậm hơn 10–30%. Không đáng.
+
+### Số đo lượt chạy cuối
+
+19 phiên (chi tiết ở `so-dem-4.md`):
+- 3 phiên có phần bị chặn phải viết lại;
+- 0 lần đọc thiếu lá;
+- tên lá trong lời gom 2/19;
+- lời mỗi lá dài hơn, trung bình khoảng 65 chữ (trước khoảng 50), vì có thêm câu nói nghĩa lá;
+- token ra mỗi phiên khoảng 1.800 (trước khoảng 1.450), chi phí vẫn dưới 100đ một phiên.
+
+### Còn sót
+
+- Thỉnh thoảng lời khuyên vẫn giữ hình ảnh của tranh ("buộc nốt sợi chỉ ấy", "ghìm lại một nhịp").
+- Đôi khi Nguyệt vẫn nói ra ranh giới ("Lá này không bảo cậu đừng tốt bụng").
+- Độ tự nhiên của câu chữ đã khá hơn nhưng chưa bằng bản Sonnet. Phần còn lại phần lớn là giới hạn của mẫu nhỏ.

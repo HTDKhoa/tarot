@@ -6,209 +6,227 @@ Không phải đọc mù. Ba câu đầu là ba câu của lần trước (để
 
 **Câu hỏi:** Mình 27 tuổi, bạn bè cưới gần hết, mình thấy bị bỏ lại phía sau. Mình nên làm gì?
 
-**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Cảm giác bị bỏ lại phía sau nặng lắm. Ta muốn xem điều gì đang kéo cậu."
+**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Cảm giác bị bỏ lại phía sau thì nặng lắm. Ta muốn xem điều gì đang kéo cậu lại."
 
-**Tình huống: Nhà Ảo Thuật (The Magician), lá ngược.**
+**Tình huống: Tám Gậy (Eight of Wands), lá ngược.**
 
-> Nhà Ảo Thuật đứng trước bàn bày đủ thứ, mà tay hắn chỉ xuống đất kìa.
-> Lá này nói cậu có nhiều thứ trong tay, nhưng đang rải ra khắp nơi, giống như chuyện cưới xin của bạn bè khiến cậu thấy việc nào cũng phải làm cho kịp.
-> Lá ngược nên chỗ vướng là cậu đang lo chạy theo người khác hơn là chạm vào việc của mình.
-> Còn ta thì thấy cậu không lạc hậu đâu, chỉ là đang đem nhịp của người khác đặt lên nhịp của mình thôi.
-> Cậu muốn đi đâu trước tiên, hay chỉ muốn bớt cảm giác bị bỏ lại?
+> Tám cây gậy bay chéo qua trời, nhưng không ai cầm.
+> Lá này nói về lúc đà tiến bị chững lại vì mình vội quá, chạy theo nhịp của người khác.
+> Với chuyện của cậu, cảm giác bị bỏ lại khiến cậu muốn đuổi kịp mọi thứ cùng một lúc.
+> Lá khuyên cậu chọn một việc cậu thật sự muốn, rồi buông những việc còn lại.
 
-**Trở ngại: Hiệp Sĩ Tiền (Knight of Pentacles).**
+**Trở ngại: Mười Tiền (Ten of Pentacles).**
 
-> Hiệp Sĩ Tiền ngồi yên trên lưng ngựa, mắt nhìn luống đất đã cày xong.
-> Các bạn cậu có người về đích trước, nhưng gã này chọn bước đều chứ không chạy.
-> Cậu đừng vội, mỗi ngày làm một việc nhỏ cho chắc, rồi thời gian sẽ tự đưa cậu tới chỗ mình muốn.
+> Dưới cổng vòm có đôi người đang trò chuyện, còn đứa nhỏ thì tò mò với con chó.
+> Lá này nói về cội rễ và những thứ đủ bền để để lại cho người sau.
+> Với cậu, có khi điều đang thiếu là một nền tảng chắc chắn hơn là một mốc thời gian.
+> Cậu nghĩ người cậu muốn có mặt cạnh mình trong những năm tới là ai?
 
-**Lời khuyên: Giáo Hoàng (The Hierophant).**
+**Lời khuyên: Bánh Xe Số Phận (Wheel of Fortune), lá ngược.**
 
-> Giáo Hoàng ngồi giữa hai cột đá, tay giơ dấu ban phước, có người đang quỳ lắng nghe.
-> Lá này nhắc cậu rằng không ai tự đi hết mọi thứ một mình.
-> Cậu có người nào đã đi qua chuyện này mà cậu thấy đáng tin để hỏi không?
+> Bánh xe vẫn quay trên trời, cậu đừng cố giữ nó lại. Lá này nhắc về những vòng lặp cũ mà mình chưa nhận ra.
+> Với chuyện của cậu, có lẽ mỗi lần bạn bè có thêm một tin vui là cậu lại rơi vào đúng vòng ấy.
+> Lá khuyên cậu buông việc so sánh, để bánh xe quay tiếp với nhịp của riêng mình.
+> Ta nghĩ cậu không thật sự bị bỏ lại đâu, chỉ là nhìn ai cũng cưới nên tự thấy mình chậm.
+> Cậu đã muốn cưới chưa, hay chỉ đang sợ cảm giác đứng ngoài?
 
 *Khách rút thêm một lá làm rõ.*
 
-**Lá làm rõ: Tám Cốc (Eight of Cups).**
+**Lá làm rõ: Hai Gậy (Two of Wands), lá ngược.**
 
-> Người chống gậy kia quay lưng với tám chiếc cốc, còn chỗ trống vẫn để đó. Lá này nói cậu không cần chờ ai đến rồi mới đi.
-> Cậu thấy thiếu điều gì trong việc cưới xin, hay thiếu thứ khác ở chính cuộc sống của mình?
+> Cậu nhìn xem, người này cầm cả thế giới trong tay mà chân vẫn đứng yên trên tường.
+> Lá này nói về lúc mình đã thấy hết các con đường, mà vẫn chưa dám đặt chân lên con nào.
+> Lá kia khuyên cậu xây những thứ đủ bền, còn lá này nhắc cậu rằng kế hoạch nằm trên giấy mãi thì chẳng đưa cậu tới đâu.
+> Với chuyện bạn bè cưới hết, cậu đang chờ đến lúc nào mới dám bước xuống thử một bước?
 
 *Nguyệt gom lại.*
-> Cậu thấy mình bị bỏ lại, nghe nặng lắm nhỉ. Lá ngược cho thấy cậu đang ôm nhiều hướng cùng lúc, còn chưa chạm xuống đất.
-> Lá giáo chủ nhắc cậu học từ người đi trước, không cần tự vạch lối một mình.
-> Đừng vội đuổi theo ai, trước hết hãy tìm một người đã đi qua chặng này để hỏi chuyện, rồi chọn một việc nhỏ cậu làm đều tay mỗi ngày.
+> Cậu thấy bạn bè cưới hết, còn mình đứng lại một chỗ, cảm giác đó nặng lắm, cậu ạ.
+> Cả bàn này cho thấy cậu đang đòi mình phải chạy nhanh bằng người ta, trong khi bánh xe của cậu vẫn quay theo nhịp riêng, còn cậu thì cứ đứng trên tường nhìn ra biển mà chưa dám bước xuống.
+> Tuổi 27 không phải là trễ đâu, chỉ là đường của cậu khác.
+> Hôm nay thử viết ra ba việc nhỏ cậu thật sự muốn làm trong năm nay, không cần lớn, chỉ cần của riêng cậu.
 > Đường về vẫn sáng. Ta để đèn chờ.
 
-Từ khóa ghi vào sổ: đáng tin cậy, chỉ dẫn, kiên nhẫn, rời đi
+Từ khóa ghi vào sổ: chậm trễ, kế hoạch lỏng lẻo, níu giữ
 
 ---
 
 **Câu hỏi:** Đồng nghiệp hay nhận công việc của mình là của họ trước mặt sếp. Mình nên xử lý sao?
 
-**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Bị người khác nhận việc mình làm, cậu đang kẹt giữa việc nói và việc im. Ta muốn xem cậu nên đứng ở đâu."
+**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Cậu đang phải chọn cách đối diện, ta muốn xem điều gì đang giữ chân cậu."
 
-**Tình huống: Hai Tiền (Two of Pentacles), lá ngược.**
+**Tình huống: Bảy Cốc (Seven of Cups).**
 
-> Hai đồng tiền trên tay chàng trai kia sắp rơi rồi, giống cậu đang ôm cả việc chung lẫn việc của người khác.
-> Lá này nhắc cậu rằng sức đã hụt, cần bớt bớt đi đâu đó. Ngược lại, cậu cứ để việc của mình trượt khỏi tay.
+> Bảy chiếc cốc trên mây, người kia đứng ngẩn ra như cậu bây giờ.
+> Lá này nói về lúc các khả năng hiện ra cùng lúc, cái nào cũng hấp dẫn.
+> Với chuyện của cậu, có lẽ cậu đang nghĩ đủ cách mà chưa chịu chọn một.
+> Lá khuyên cậu chọn chiếc cốc cậu nóng lòng khoe nhất, rồi nghi nó trước tiên.
 
-**Trở ngại: Chín Kiếm (Nine of Swords).**
+**Trở ngại: Tiểu Đồng Tiền (Page of Pentacles).**
 
-> Chín thanh kiếm kia chỉ treo trên tường, chưa chạm vào người ai. Lá này nói nỗi lo của cậu đang chạy nhanh hơn chuyện thật.
-> Cậu nghĩ điều cậu sợ nhất lúc đêm khuya là gì?
+> Đứa nhỏ này nhìn đồng tiền say mê như nhìn một vì sao.
+> Lá này nói về việc đứng vững bằng những bước đều đặn, không cần ồn ào.
+> Với cậu, điều cần là ghi lại việc mình làm, từng bước một. Lá khuyên cậu bắt đầu ghi chép ngay từ hôm nay.
 
-**Lời khuyên: Bốn Gậy (Four of Wands), lá ngược.**
+**Lời khuyên: Tám Kiếm (Eight of Swords).**
 
-> Vòng hoa đẹp, nhưng bốn cây gậy kia phải đứng vững trước đã.
-> Lá này muốn cậu lo cho chỗ đứng của mình trước khi chờ được ghi nhận.
-> Tuần này cậu thử nói rõ phần việc của mình với sếp, nhẹ nhàng thôi.
-> Ta nghĩ cậu đang bị lấy mất công sức, mà còn phải giữ im lặng nữa. Điều đó mệt thật.
-> Cậu đã thử nói chuyện riêng với đồng nghiệp ấy chưa?
+> Người này bị bịt mắt, nhưng nhìn kỹ thì dây đã lỏng và lối vẫn còn đó.
+> Lá này nói về cảm giác bế tắc, phần lớn đến từ niềm tin rằng mình không làm được gì.
+> Với chuyện của cậu, cậu đã thử nói chuyện thẳng với sếp chưa?
+> Ta nghĩ cậu không cần giữ im lặng mãi đâu. Thứ cậu cần lúc này là một việc nhỏ, rõ ràng, làm được ngay tuần này.
+> Cậu đang sợ điều gì nhất khi nói ra, là sợ bị ghét, hay sợ không ai tin mình?
 
 *Khách rút thêm một lá làm rõ.*
 
-**Lá làm rõ: Mười Kiếm (Ten of Swords), lá ngược.**
+**Lá làm rõ: Mặt Trời (The Sun).**
 
-> Mười thanh kiếm cắm dọc lưng người kia, nhưng nơi chân trời đã hửng vàng.
-> Lá này nghiêng bàn về phía cậu đang gượng dậy: chuyện đồng nghiệp nhận việc của mình là vết đau mới, nhưng cậu đừng cầm lại những thanh kiếm cũ mà chịu thêm.
-> Lá Tình huống trước đó cho thấy cậu đã ôm đồm quá nhiều, nên cái cậu cần làm lúc này là đứng dậy từ từ, nói rõ phần việc của mình với sếp bằng giấy trắng mực đen.
-> Cậu thấy điều đó làm được không?
+> Cậu nhìn cô bé trên lưng ngựa kia xem.
+> Lá này nói về lúc mọi thứ được nhìn rõ, và cậu có quyền tự tin với chính việc mình làm.
+> Cậu đang để người khác nhận công của mình, hay mình chưa dám đứng lên nói ra?
 
 *Nguyệt gom lại.*
-> Đồng nghiệp nhận việc của cậu trước mặt sếp, cậu thấy vừa tức vừa không biết mở miệng sao cho khỏi thành cãi nhau.
-> Cả bàn này nhìn ra một chuyện: cậu đang nhận quá nhiều, nên khi việc bị cướp thì cậu cũng không còn sức để giành lại.
-> Đừng cố nói chuyện này lúc đang nóng.
-> Hôm nay cậu chỉ cần ghi lại từng việc mình đã làm, có ngày giờ, có người xem, để khi nói với sếp có sẵn chứng cứ.
+> Cậu đang bực vì người ta cướp công của mình ngay trước mặt sếp.
+> Lá đầu cho thấy cậu đang đứng ngẩn trước nhiều hướng cùng lúc, mà chưa chắc cái nào thật.
+> Lá thứ hai nhắc cậu rằng việc cậu học và làm chắc là thứ bền nhất, nên đừng để chuyện này làm cậu lạc khỏi nó.
+> Lá thứ ba bảo cậu đừng tự nhốt mình trong cảm giác bị chặn, vì cửa vẫn còn hở.
+> Hôm nay cậu hãy ghi lại từng việc mình đã làm trong dự án đó, kèm ngày tháng, rồi gửi sếp một email ngắn nói rõ phần nào là của cậu.
 > Đường về vẫn sáng. Ta để đèn chờ.
 
-Từ khóa ghi vào sổ: quá tải, đánh rơi việc, rối nhịp
+Từ khóa ghi vào sổ: nhiều lựa chọn, cảm thấy mắc kẹt, kỹ năng mới, thành công
 
 ---
 
 **Câu hỏi:** Mình với bạn thân giận nhau ba tháng rồi, không ai nhắn trước. Có nên làm lành không?
 
-**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Giận nhau ba tháng rồi, vậy là đang kẹt giữa hai ngả. Ta muốn xem điều gì đang giữ cậu lại."
+**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Giận nhau ba tháng vẫn không ai chịu nhắn trước. Ta muốn biết điều gì đang giữ cậu lại."
 
-**Tình huống: Nữ Tư Tế (The High Priestess).**
+**Tình huống: Thế Giới (The World), lá ngược.**
 
-> Bà ngồi giữa hai cột đen trắng, tay ôm cuộn giấy khép hờ. Có những điều cậu chưa nói thành lời, nhưng cậu biết rõ trong lòng.
-> Còn ta thì thấy cậu nhớ bạn thật, nếu không đã chẳng hỏi.
-> Ba tháng dài lắm, cậu nhắn trước đi, dù có ai đó đúng sai, mối này đáng giữ hơn cái cảm giác thắng thua.
+> Cậu thấy người vũ công kia vẫn đang nhảy, chưa dừng lại đâu. Lá này nói về chuyện gần xong mà còn vài sợi chỉ chưa buộc.
+> Giận nhau ba tháng, hai đứa chưa nói rõ với nhau câu nào, nên mọi thứ cứ treo ở đó.
+> Lá khuyên cậu buộc nốt sợi chỉ ấy trước khi đi tiếp.
+> Còn ta thì thấy ba tháng im lặng không phải vì hai đứa hết quý nhau. Có khi cả hai đều đang chờ người kia mở lời.
+> Cậu thử nghĩ xem, nếu bạn ấy nhắn trước, cậu sẽ thấy nhẹ lòng hay vẫn còn trách?
 
-**Trở ngại: Người Treo Ngược (The Hanged Man), lá ngược.**
+**Trở ngại: Vua Kiếm (King of Swords).**
 
-> Lá thứ hai, Người Treo Ngược, và nó nằm ngược. Người ấy treo đó bình thản, nhưng cậu thì đã chờ ba tháng rồi.
-> Chờ mãi thì chờ để được gì, hay chỉ để khỏi phải là người đầu tiên mở lời?
+> Ông vua này nhìn thẳng về phía trước, không vội vàng. Lá này nói về lúc phải nhìn sự thật cho công tâm.
+> Cậu cần tách chuyện ai đúng ai sai khỏi nỗi nhớ bạn. Lá khuyên cậu ngồi xuống, nghĩ xem chuyện gì thật sự khiến cậu giận.
 
-**Lời khuyên: Năm Tiền (Five of Pentacles).**
+**Lời khuyên: Hiệp Sĩ Gậy (Knight of Wands).**
 
-> Hai người đi qua tuyết mà không ngẩng lên, trong khi ô cửa sáng ngay trên đầu.
-> Cậu nhắn trước một câu ngắn thôi, không cần giải thích gì nhiều cũng được.
+> Anh hiệp sĩ đang phi ngựa, sẵn sàng đi ngay. Lá này nói về sự quyết đoán và lòng nhiệt thành.
+> Với cậu, nó nói rằng muốn làm lành thì cứ nhắn đi, nhưng đừng nhắn trong cơn bốc đồng.
+> Cậu muốn bạn mình quay lại vì thương nhau, hay chỉ vì không chịu nổi im lặng?
 
 *Khách rút thêm một lá làm rõ.*
 
-**Lá làm rõ: Bánh Xe Số Phận (Wheel of Fortune), lá ngược.**
+**Lá làm rõ: Giáo Hoàng (The Hierophant), lá ngược.**
 
-> Bánh xe này đang quay ngược, cậu ạ. Lá Trở ngại đã nói cậu đang níu một chỗ cũ, giống người treo ngược kia cứ đứng yên chờ.
-> Ba tháng im lặng, nghe quen không? Cậu đang chờ người kia nhắn, hay đang chờ chính mình đủ can đảm?
+> Vị giáo chủ ngồi giữa hai cột đá kia nhìn rất nghiêm.
+> Lá này nói về lúc cái khuôn cũ bắt đầu chật, và cậu muốn tự hỏi xem mình thật sự nghĩ gì.
+> Lá này làm rõ cho cậu thấy: với chuyện giận nhau này, điều cậu đang chống lại có khi không phải người bạn kia, mà là cái thói quen chờ người khác nhắn trước, cứ im lặng cho đến khi có người làm trước.
+> Ta thấy cậu đang nghiêng về việc giữ cái khuôn đó lại, nên mới ba tháng không ai dám bước trước.
+> Cậu có thật sự muốn làm lành, hay chỉ sợ bước trước sẽ thành người thua?
 
 *Nguyệt gom lại.*
-> Ba tháng rồi mà không ai chịu nhắn trước, cậu đang giữ điều gì đó trong lòng.
-> Ba lá cho thấy cậu đang chờ một điều gì đó từ người ấy, còn người ngồi trong tranh thì vẫn lặng lẽ, chưa muốn nói ra.
-> Cửa sáng vẫn còn đó, chỉ cần một bước gõ thử.
-> Hôm nay cậu thử nhắn một câu thật ngắn, không cần xin lỗi cho đủ, chỉ hỏi người ấy dạo này ra sao.
-> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
+> Ba tháng im lặng, cả hai đều đợi người kia mở lời, cậu ạ.
+> Mấy lá này cho thấy vẫn còn vài sợi chỉ lỏng chưa buộc, nhưng cái giận ấy không phải không có lý do.
+> Người nhìn đủ chuyện, công bằng, rồi mới quyết định nên mở miệng trước hay để yên thêm chút nữa.
+> Hôm nay cậu thử nhắn một câu thật ngắn, không trách móc, chỉ nói là nhớ bạn ấy.
+> Đường về vẫn sáng. Ta để đèn chờ.
 
-Từ khóa ghi vào sổ: trực giác, tĩnh lặng, hy sinh vô ích, khó khăn, lo âu vật chất
+Từ khóa ghi vào sổ: dang dở, minh bạch, gò bó
 
 ---
 
 **Câu hỏi:** Mình mới chuyển lên thành phố đi làm được nửa năm, tối nào cũng thấy cô đơn. Mình nên làm gì?
 
-**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Cậu đang kẹt giữa phố xá lạ, ta muốn nhìn xem điều gì đang giữ cậu lại trong nỗi cô đơn ấy."
+**Cách trải:** Quá khứ – Hiện tại – Hướng đi. Nguyệt mời chọn lá: "Cô đơn sau nửa năm lên thành phố, ta muốn xem nó bắt đầu từ đâu và đang dẫn cậu đi về đâu."
 
-**Tình huống: Ẩn Sĩ (The Hermit).**
+**Quá khứ: Vua Cốc (King of Cups), lá ngược.**
 
-> Ông lão này đứng một mình trên đỉnh núi tuyết, giơ đèn lên cao.
-> Cậu đang ở một chỗ mới, xa người quen, nên tối nào cũng thấy trống. Lá này không bảo cậu trốn đi đâu cả.
-> Nó bảo cậu lui về một chút, thắp đèn của chính mình, rồi nhìn bước kế tiếp thôi.
-> Ta nghĩ cô đơn sau nửa năm lên thành phố là chuyện rất thường, không phải lỗi của cậu.
-> Điều ta để ý là cậu đang đợi người khác đến trước, trong khi cậu đã có đủ lửa để tự bước ra.
+> Ông vua ngồi giữa biển, mặt vẫn điềm nhiên, nhưng sóng dưới chân thì đang dâng.
+> Lá nói về lúc mình giữ mọi thứ trong lòng quá lâu, đến khi bùng ra thì bất ngờ chính mình.
+> Cậu cũng đang thế đấy, ban ngày đi làm vẫn tươi, tối về mới thấy cô đơn ập tới.
+> Lá nhắc cậu gọi tên con sóng ấy ra trước khi nó tự tìm đường trào ra, nhé.
 
-**Trở ngại: Hoàng Hậu Gậy (Queen of Wands), lá ngược.**
+**Hiện tại: Sáu Kiếm (Six of Swords).**
 
-> Bà ngồi đó bình thản, nhưng tay cầm gậy đã không còn đâm chồi nữa.
-> Lá này nói ngọn lửa bên trong cậu đang bị lu, vì mệt hoặc vì quên chăm sóc bản thân.
-> Cậu có để ý là dạo này mình hay nhắn tin cho người khác trước, còn bản thân thì chẳng ai hỏi han không?
+> Người kia chống sào đều đều, phía sau gợn sóng, phía trước thì phẳng.
+> Lá này nói về lúc mình đã rời bờ cũ và đang đi sang chỗ yên hơn, dù chậm.
+> Chuyển lên thành phố nửa năm rồi, cậu đã đi được nửa đường đấy. Lá khuyên cậu đừng ngoái lại mãi, cứ để bờ cũ lùi dần.
 
-**Lời khuyên: Át Gậy (Ace of Wands).**
+**Hướng đi: Bảy Gậy (Seven of Wands).**
 
-> Bàn tay trong mây nắm chặt cây gậy, lá non rơi xuống. Đó là tia lửa vừa bén, một việc mới hay một người mới đang gọi cậu.
-> Cậu đừng để nó nguội đi.
-> Tuần này, hãy đăng ký một lớp học, hoặc rủ một người đồng nghiệp đi uống cà phê, một việc nhỏ thôi cũng đủ.
+> Người này đứng trên mỏm cao, gậy nắm chặt, dưới chân có cả đống gậy chĩa lên.
+> Lá nói về lúc mình phải giữ vững chỗ đứng, không cần đánh trả từng thứ một.
+> Với cậu, đó có thể là giữ nhịp sống riêng giữa thành phố đông đúc, không để cô đơn kéo mình chạy theo người khác.
+> Cậu thường tránh điều gì nhất khi tối về, hay là chính sự yên lặng đó?
+> Ta thấy cậu không lạc lõng đâu, chỉ là đang tự gánh một mình quá lâu. Có ai ở chỗ làm mà cậu thấy dễ mở lòng không?
 
 *Khách rút thêm một lá làm rõ.*
 
-**Lá làm rõ: Năm Gậy (Five of Wands), lá ngược.**
+**Lá làm rõ: Vua Kiếm (King of Swords).**
 
-> Năm người vung gậy mỗi người một hướng, chưa ai trúng ai. Giống cậu, ồn ào thật đấy mà đã thực sự đánh trúng điều gì chưa?
-> Lá này kéo cậu về phía hòa giải, nhưng trước hết cậu phải chọn đúng trận đáng đánh.
-> Tối nay cậu nhắn cho ai một câu thật lòng, hay định ngồi yên thêm một mình nữa?
+> Ông vua này ngồi thẳng, mắt nhìn thẳng về phía trước.
+> Lá này nói về việc nhìn cho đủ sự thật rồi mới quyết, đừng để cảm giác cô đơn dẫn đường.
+> Nhớ lại lá Quá khứ, con sóng bên trong cậu vẫn đang dậy.
+> Lá này nghiêng bàn về phía bình tĩnh gọi tên nỗi cô đơn trước, để nó đừng tự trào ra.
+> Cậu thấy cô đơn nhất vào lúc nào trong ngày?
 
 *Nguyệt gom lại.*
-> Cậu ạ, nửa năm xa nhà mà tối nào cũng cô đơn là điều không nhỏ.
-> Lá đầu, một ông lão đứng trên núi tuyết giơ đèn lên cao, không phải để trốn mà để người khác tìm thấy.
-> Lá sau thì ngọn lửa trong người cậu đang lu lại, nên cảm giác thiếu hơi người càng rõ hơn.
-> Lá cuối là tia lửa mới chớm, như cơ hội muốn bắt đầu điều gì đó, chỉ là chưa nắm chặt.
-> Nên bắt đầu bằng việc nhỏ: tuần này, rủ một đồng nghiệp đi uống cà phê hoặc đăng ký một lớp ngoài giờ làm.
-> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
+> Cậu nói tối nào cũng cô đơn, dù đã nửa năm ở thành phố.
+> Lá ngược cho thấy cậu đang nén nỗi buồn lại, giữ cho mặt mình bình thản như ông vua giữa biển.
+> Lá xuôi đưa đứa trẻ sang sông, nghĩa là cậu đã bắt đầu đi, chỉ là đi chậm.
+> Lá kiếm bảo cậu đứng vững, đừng để sự cô đơn quyết định thay mình.
+> Vậy nên đừng đợi hết cô đơn mới làm gì, hãy tìm một việc nhỏ có người khác cùng làm.
+> Cuối tuần này, cậu đi một câu lạc bộ hay lớp học nào đó nhé.
+> Đường về vẫn sáng. Ta để đèn chờ.
 
-Từ khóa ghi vào sổ: tĩnh tại một mình, cạn lửa, cơ hội mới
+Từ khóa ghi vào sổ: cảm xúc bất ổn, chuyển tiếp, kiên định
 
 ---
 
 **Câu hỏi:** Mình có nên nói với bố mẹ là mình muốn nghỉ đại học để đi làm luôn không?
 
-**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Nghỉ học hay ở lại, ta muốn nhìn điều gì đang giữ cậu lại và điều gì đang kéo cậu đi."
+**Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Phải chọn giữa ở lại và rẽ đi, ta muốn biết điều gì đang níu cậu."
 
-**Tình huống: Vua Kiếm (King of Swords), lá ngược.**
+**Tình huống: Tám Cốc (Eight of Cups), lá ngược.**
 
-> Vị vua ngồi thẳng, thanh kiếm hơi nghiêng trong tay.
-> Lá này cho thấy cậu đã có lý lẽ rất rõ cho việc nghỉ học, và lý lẽ ấy có thể khiến bố mẹ thấy như bị phán xét.
-> Lá ngược nên chỗ vướng là lý lẽ đang đi trước cảm xúc.
-> Lần này cậu thử nói cho bố mẹ biết cậu đã nghĩ kỹ thế nào, đừng chỉ nói kết luận.
+> Người chống gậy trong tranh quay lưng với tám chiếc cốc, mắt hướng về dãy núi xa.
+> Lá này nói về lúc ta biết mình cần đi, nhưng vẫn cứ nán lại vì sợ.
+> Cậu cũng đang ở đúng chỗ ấy, nghĩ đến chuyện nghỉ học mà chưa dám nói với bố mẹ.
+> Lá khuyên cậu tự hỏi lòng mình, cậu ở lại vì thương bố mẹ, hay vì sợ bị phản ứng.
 
-**Trở ngại: Bảy Kiếm (Seven of Swords).**
+**Trở ngại: Ác Quỷ (The Devil), lá ngược.**
 
-> Người kia ôm vội năm thanh kiếm, vừa đi vừa ngoái lại cười ranh mãnh.
-> Lá này giống cậu đang muốn rút lui êm, có khi đã chuẩn bị xong đường đi trước khi nói với bố mẹ.
-> Khôn khéo thì được, nhưng đừng để bố mẹ biết sau cùng.
-> Trước khi nói, cậu hãy chắc mình không đang lách qua một cuộc nói chuyện thẳng thắn.
+> Hai người dưới bệ đá vẫn đeo xích, nhưng sợi xích đã lỏng.
+> Lá này nói về lúc ta bắt đầu thấy mình đang bị kìm giữ, và muốn tự tháo ra.
+> Chuyện của cậu có vẻ như vậy, cậu đang bị kỳ vọng của bố mẹ giữ lại, và cậu đã bắt đầu thấy rõ.
+> Cái xích đó là thật, hay chỉ là cảm giác áp lực mình tự đặt lên?
+> Còn ta thì thấy cậu không cần chờ mình chắc chắn hết mới nói.
+> Cậu đã đi tới đoạn muốn nói rồi, chỉ còn cách chọn lúc nào để bắt đầu. Cậu định mở lời bằng câu gì đầu tiên?
 
-**Lời khuyên: Chín Kiếm (Nine of Swords).**
+**Lời khuyên: Hoàng Hậu Cốc (Queen of Cups).**
 
-> Người này ngồi bật dậy giữa đêm, hai tay ôm mặt, giống cậu đang tự dựng sẵn cảnh bố mẹ gào lên.
-> Lá này nhắc cậu đem nỗi sợ ấy ra đối chiếu với điều có thể thật sự xảy ra.
-> Cậu đã thử hình dung bố mẹ nói gì sau khi nghe chưa?
-> Còn ta thì thấy cậu không cần bố mẹ đồng ý ngay, chỉ cần họ hiểu cậu nghĩ gì.
-> Cậu muốn nghỉ để đi làm, hay muốn thoát khỏi áp lực đang đè lên mình?
+> Nữ hoàng trong tranh nâng chiếc cốc có nắp, lặng lẽ như mặt biển.
+> Lá này nói về sự thấu hiểu và trực giác, khả năng nghe được điều người khác không nói ra.
+> Cậu cũng vậy, hiểu bố mẹ đến mức khó mở miệng.
+> Lá khuyên cậu tin vào trực giác của mình, và để lòng thương bố mẹ có chỗ đứng, nhưng đừng để nó giữ cậu lại.
 
 *Khách rút thêm một lá làm rõ.*
 
-**Lá làm rõ: Tiểu Đồng Gậy (Page of Wands).**
+**Lá làm rõ: Ba Tiền (Three of Pentacles), lá ngược.**
 
-> Người trẻ kia cầm cây gậy đâm chồi, nhìn nó đầy tò mò. Cậu cũng đang nhìn ý nghĩ nghỉ học như một điều mới lạ.
-> Nhưng lá Trở ngại đã cho thấy cậu hay đi đường vòng khi chưa dám nói thẳng.
-> Cậu đã thử nói với bố mẹ điều này chưa, hay mới chỉ nghĩ trong đầu?
+> Người thợ kia đứng trên băng ghế mà làm, còn người cầm bản vẽ với tu sĩ lại đang bàn chuyện khác.
+> Lá này nói về lúc cả nhóm chưa cùng nhìn một hướng, mỗi người kéo một ngả.
+> Cậu nói chuyện đi học hay đi làm với bố mẹ, có khi nào cậu đang tự gánh một mình, còn bố mẹ thì chưa biết cậu nghĩ gì không?
 
 *Nguyệt gom lại.*
-> Cậu muốn nghỉ học để đi làm, nghe lòng cậu đang gấp lắm.
-> Lá đầu cho thấy ông vua cầm lý lẽ mà quên người, nên nói với bố mẹ mà chỉ đưa lý do thì họ dễ thấy bị phán xét.
-> Lá sau nhắc cậu đừng nhón chân rời đi, có ý gì đó chưa được nói ra trong nhà.
-> Còn Tiểu Đồng là tò mò với việc mới, không phải quyết định đóng cửa trường.
-> Việc nhỏ cậu làm được hôm nay là ngồi xuống viết ra ba lý do, kèm kế hoạch đi làm cụ thể, rồi đọc lại xem bố mẹ sẽ nghe thấy gì.
-> Đường về vẫn sáng. Ta để đèn chờ.
+> Cậu đang mang nỗi băn khoăn muốn nghỉ học để đi làm, nhưng vẫn chưa dám nói với bố mẹ.
+> Bốn lá cùng chỉ về một điều: cậu đã biết mình cần đi, chỉ là còn sợ cảnh rời đi và phải giải thích.
+> Cái vòm chưa xong vì thiếu người cùng bàn bản vẽ, nên việc nói chuyện với bố mẹ là bước đầu tiên, chứ không phải quyết định một mình.
+> Hôm nay cậu thử viết ra ba lý do khiến cậu muốn đi làm, rồi đọc lại cho chính mình nghe trước khi nói với nhà.
+> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
 
-Từ khóa ghi vào sổ: lý trí lạnh lùng, chiến lược, háo hức
+Từ khóa ghi vào sổ: sợ rời đi, tỉnh thức, trực giác
