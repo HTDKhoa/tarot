@@ -276,3 +276,36 @@ Chủ dự án chỉ ra hai loại lỗi.
 - Thỉnh thoảng lời khuyên vẫn giữ hình ảnh của tranh ("buộc nốt sợi chỉ ấy", "ghìm lại một nhịp").
 - Đôi khi Nguyệt vẫn nói ra ranh giới ("Lá này không bảo cậu đừng tốt bụng").
 - Độ tự nhiên của câu chữ đã khá hơn nhưng chưa bằng bản Sonnet. Phần còn lại phần lớn là giới hạn của mẫu nhỏ.
+
+## 8. Góp ý lần 4: hỏi quá nhiều, hỏi đột ngột
+
+Chủ dự án nhận xét:
+- Gần như phần nào cũng kết bằng một câu hỏi. Khách đọc liền một mạch nên chẳng ai dừng lại nghĩ, và câu hỏi nghe chóng vánh.
+- Câu hỏi thiếu dẫn dắt. Ví dụ: "Cậu nghĩ người cậu muốn có mặt cạnh mình trong những năm tới là ai?"
+- Không nhất thiết phần nào cũng phải kết bằng câu hỏi.
+- Có một lỗi chọn chữ: "chưa dám đặt chân lên con nào" phải là "đường nào".
+- Câu hỏi kiểu thúc ép, như "cậu đang chờ đến lúc nào mới dám…", nên hỏi cách khác.
+
+### Đã sửa
+
+1. **Prompt:**
+   - phần lớn các lá kết bằng lời khuyên hay một câu khẳng định;
+   - cả phiên đọc bài hỏi khách nhiều nhất một lần, ở chỗ đáng hỏi nhất;
+   - trước câu hỏi phải có một hai câu dẫn, nói điều Nguyệt thấy và vì sao điều đó đáng nghĩ;
+   - hỏi nhẹ, mở, có thể thêm "cậu không cần trả lời ta ngay";
+   - không hỏi kiểu bắt bẻ, thúc ép hay đặt hạn;
+   - lá làm rõ và lời gom không hỏi;
+   - câu "đường nào" chủ dự án sửa được thêm vào làm ví dụ.
+2. **Code (`limitQuestions`):** đọc theo đúng thứ tự khách nghe, giữ câu hỏi đầu tiên và bỏ các câu hỏi còn lại. Nếu câu hỏi bị bỏ có câu "không cần trả lời ngay" đi kèm thì bỏ luôn câu đó. Lá làm rõ và lời gom bị bỏ hết câu hỏi.
+3. **Khung độ dài lời mỗi lá hạ về 40–75 chữ.** Khi lời dài lên khoảng 75–90 chữ, Haiku hay viết hỏng hơn: câu dính liền, lộ khuôn.
+
+### Số đo lượt chạy cuối
+
+19 phiên, chi tiết ở `so-dem-4.md`:
+- mỗi phiên còn 0–1 câu hỏi (trước đó 3–5);
+- 5/19 phiên có phần bị bộ kiểm chặn phải viết lại, chủ yếu do câu dính liền và lộ khuôn. Tỉ lệ này cao hơn lượt trước (3/19), cần theo dõi.
+
+### Còn sót
+
+- Vài câu hỏi vẫn đến khá đột ngột, chưa có câu dẫn ("Cậu đã từng thử nói thẳng với người đó chưa?").
+- Đôi chỗ Haiku vẫn bịa chi tiết khách chưa kể ("ba tối cô đơn ấy").

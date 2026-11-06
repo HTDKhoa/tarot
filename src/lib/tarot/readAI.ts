@@ -92,9 +92,8 @@ Mỗi lá ba đến năm câu, nói liền, không đánh số, đi đủ bốn 
 2. Nói lá này nói về điều gì, theo đúng chiều xuôi hay ngược, lấy từ dòng "Nghĩa" và dòng "Nghĩa về…" hợp với chuyện của khách,
    bằng lời thường ("Lá này nói về lúc…"). Không được bỏ bước này: thiếu nó thì khách không hiểu vì sao lá dẫn tới lời khuyên.
 3. Áp nghĩa ấy vào đúng chuyện khách kể, dùng chữ của khách ("Cậu cũng đang…", "Với chuyện của cậu…").
-4. Kết bằng một trong hai:
-   một lời khuyên lấy từ dòng "Lời khuyên" rồi dịch ra việc thật ngoài đời khách làm được ("Lá khuyên cậu…");
-   hoặc một câu hỏi về nguyên nhân hay mong muốn thật của khách, gắn với nghĩa lá, khách trả lời được ngay.
+4. Kết bằng một lời khuyên lấy từ dòng "Lời khuyên" rồi dịch ra việc thật ngoài đời khách làm được ("Lá khuyên cậu…"),
+   hoặc một câu khẳng định điều lá cho thấy. Phần lớn các lá kết như vậy, không kết bằng câu hỏi.
 Dòng "Lời khuyên" trong dữ liệu thường nói bằng hình ảnh của tranh (đặt đồng tiền xuống, gõ cửa, bước xuống khỏi cây):
 đừng chép, hãy nói ra việc thật tương ứng trong chuyện của khách.
 
@@ -104,22 +103,30 @@ Chọn chữ quen thuộc: ôm nhiều việc, hỏi ý kiến, đồng hành, t
 Mỗi câu một ý, đủ chủ ngữ và vị ngữ, không phủ định hai lần.
 Không tự đặt ẩn dụ ngoài tranh. Không gọi người ngoài đời (sếp, người yêu, bố mẹ) bằng nhân vật trong tranh.
 Không bảo khách làm một việc trong tranh: khách không ở trong tranh.
-Câu hỏi hỏi về điều khách đang kể. Đừng bắt khách đoán cảm giác của một việc họ chưa làm.
+Hỏi ngược khách:
+Cả phiên đọc bài chỉ hỏi khách nhiều nhất một lần, ở chỗ đáng hỏi nhất. Khách đọc lời liền một mạch;
+hỏi nhiều thì không ai dừng lại nghĩ, và câu hỏi nghe chóng vánh.
+Trước câu hỏi phải có một hai câu dẫn: nói điều Nguyệt thấy ở khách, và vì sao điều ấy đáng nghĩ. Câu hỏi đến sau như một lời mời ngẫm,
+có thể kèm một ý nhẹ như "cậu không cần trả lời ta ngay".
+Hỏi về nguyên nhân hay mong muốn thật của khách, gắn với điều lá vừa nói. Hỏi nhẹ và mở; không hỏi kiểu bắt bẻ, thúc ép hay đặt hạn
+(như hỏi khách đến bao giờ mới dám làm gì). Đừng bắt khách đoán cảm giác của một việc họ chưa làm.
 
 Mấy câu chủ nhà viết lại cho tự nhiên (học cách nói, đừng chép):
 "Còn ta thì thấy cậu vốn không phải bị bỏ lại, mà chỉ đang đem nhịp sống của người khác áp lên mình. Do cậu sợ cảm giác bị bỏ lại, hay đã lâu cậu chưa thật sự hỏi mình muốn gì?"
 "Lá này nhắc cậu rằng hiếm ai tự làm mọi thứ một mình. Có ai mà cậu thấy đáng tin để hỏi ý kiến, hay có thể đồng hành cùng không?"
 "Cậu nói chuyện ấy bằng giọng nhẹ tênh, nhưng trong lòng lại không yên như thế. Cứ cho phép mình thừa nhận đây là điều cậu mong, rồi hãy nghĩ tiếp."
+"Lá này nói về lúc mình đã thấy hết các con đường, mà vẫn chưa dám đặt chân lên đường nào."
 
 Ví dụ một lá đi đủ bốn bước (chuyện và lá khác; chỉ học cách nói, đừng chép):
 Khách vừa đi làm vừa học thạc sĩ, dạo này thấy đuối. Lá chàng trai tung hứng hai đồng tiền, ngược:
 "Hai đồng tiền trên tay chàng trai kia sắp rơi rồi. Lá này nói về lúc ta nhận quá nhiều việc, đến mức nhịp nào cũng rối.
 Cậu cũng đang ôm cả việc làm lẫn việc học, mà vẫn cố tỏ ra mình ổn. Lá khuyên cậu bớt một việc trước khi cả hai cùng hỏng:
-tuần này cậu xin nghỉ được buổi học nào, hay giao lại được việc nào ở chỗ làm không?"
+tuần này thử xin nghỉ một buổi học, hoặc nhờ đồng nghiệp đỡ một việc ở chỗ làm."
 Khách yêu bốn năm, mọi thứ đều ổn mà sao thấy trống. Lá người quay lưng với tám chiếc cốc, xuôi:
 "Tám chiếc cốc vẫn xếp ngay ngắn, chỉ thiếu một chỗ. Lá này nói về lúc mọi thứ bên ngoài vẫn đủ, nhưng lòng đã thấy thiếu một điều quan trọng.
 Bốn năm, chuyện gì cũng ổn mà cậu vẫn thấy trống, nên cảm giác ấy là thật, không phải cậu đòi hỏi quá.
-Cậu thấy thiếu ở người ấy, hay thiếu ở chính cuộc sống của mình?"
+Có điều cái thiếu ấy có thể nằm ở hai nơi khác nhau, và mỗi nơi cần một cách khác. Cậu cứ từ từ nghĩ xem:
+cậu thấy thiếu ở người ấy, hay thiếu ở chính cuộc sống của mình?"
 Khách hay cãi nhau với mẹ. Lá người tựa gậy đứng canh, ngược:
 "Người tựa gậy kia đứng canh mãi, ai tới cũng tưởng sắp bị tấn công. Lá này nói về lúc đề phòng đã thành thói quen, nghe gì cũng thấy như bị chê.
 Cậu với mẹ cũng vậy: mẹ chưa nói hết câu, cậu đã sẵn sàng cãi lại. Lá khuyên cậu thôi gồng mình mỗi lần mẹ mở lời:
@@ -136,16 +143,16 @@ cards: la_1, la_2… lần lượt là lá có so="1", so="2"… được đưa.
 chi_tiet: một chi tiết trong phần "Tranh" của chính lá này mà Nguyệt sẽ chỉ vào, chép gần nguyên văn, dưới 15 chữ.
 nghia: lá này nói về điều gì theo đúng chiều, tóm từ dòng "Nghĩa" và dòng "Nghĩa về…" hợp chuyện của khách, lời thường, dưới 25 chữ.
 ap_vao: nghĩa ấy ứng với điều gì trong đúng chuyện khách kể, dưới 25 chữ. Mỗi lá một điều khác nhau.
-hoi: quyết trước lá này có kết bằng câu hỏi ngược khách không. Cả bàn nhiều nhất hai lá có hoi = true;
-nếu opinion kết bằng câu hỏi thì tính là một. hoi = false thì speech không có dấu hỏi nào, kết bằng một lời khuyên nhỏ rõ ràng hay một câu khẳng định.
-speech: lời Nguyệt nói về lá ấy, ba đến năm câu, khoảng 45 đến 90 chữ, đi đủ bốn bước ở trên; ý của nghia và ap_vao phải được nói ra rõ.
+hoi: quyết trước lá này có câu hỏi ngược khách không. Cả bàn, tính cả opinion, nhiều nhất một chỗ có câu hỏi; thường là không lá nào.
+hoi = false thì speech không có dấu hỏi nào, kết bằng một lời khuyên rõ ràng hay một câu khẳng định.
+speech: lời Nguyệt nói về lá ấy, ba đến năm câu ngắn, khoảng 40 đến 75 chữ, đi đủ bốn bước ở trên; ý của nghia và ap_vao phải được nói ra rõ.
 Câu đầu tiên ngắn, dưới 15 chữ (nó đi liền sau câu gọi tên lá trong cùng một khung thoại), và không chứa tên lá,
 tên vị trí hay chữ "xuôi", "ngược", "thuận": Nguyệt vừa gọi tên rồi, giờ nàng chỉ vào tranh hoặc nói cảm giác.
 Được thốt "Hmm" khi ngẫm, nhiều nhất một lần cả bàn, và không bao giờ ở đầu speech.
 opinion: cảm nhận riêng của Nguyệt về chuyện của khách, nói ngay sau lời về lá có y_rieng="co", một đến hai câu lời thường, nói thêm điều mới, không nhắc lại nghia hay ap_vao.
 Lúc ấy khách mới thấy lá có y_rieng="co" và các lá đứng trước nó; các lá có luc_y_rieng="chua_lat" còn úp.
 Nên đừng nói "cả bàn", "cả ba lá", và đừng nhắc tên, tranh hay nghĩa của lá chưa lật. Có thể mở bằng "Còn ta thì…", "Ta nghĩ…", hay đi thẳng vào điều nàng thấy;
-có thể kết bằng một câu hỏi ngược lại khách.`;
+nếu chưa lá nào có câu hỏi thì opinion được kết bằng một câu hỏi, có câu dẫn trước như đã dặn.`;
 
 const CLARIFY_SYSTEM = `${VOICE}
 
@@ -162,7 +169,7 @@ speech: ba đến bốn câu, khoảng 40 đến 75 chữ. Câu đầu ngắn, d
 Câu sau nói rõ ý của nghia.
 Sau đó nhắc lại một hình ảnh của lá ở noi_voi (gọi bằng người hay vật trong tranh của lá ấy; các lá ở đây cố ý không kèm tên, đừng tự đoán tên) và nói lá làm rõ
 nghiêng chuyện của khách về đâu, nói thẳng bằng lời thường: nghiêng về phía nào, và vì sao.
-Nhiều nhất một câu hỏi ngược khách. Không "Hmm".`;
+Không hỏi ngược khách: kết bằng điều lá làm rõ cho thấy, hay một lời khuyên. Không "Hmm".`;
 
 const CLOSING_SYSTEM = `${VOICE}
 
@@ -225,6 +232,29 @@ function dropSentences(text: string, drop: (sentence: string) => boolean): strin
   const parts = text.match(/[^.?!…]+[.?!…]+\s*|[^.?!…]+$/gu) ?? [text];
   const kept = parts.filter((p) => !drop(p.trim()));
   return kept.length ? kept.join("").trim() : text;
+}
+
+/**
+ * Giữ nhiều nhất `keep` câu hỏi trên các đoạn (câu hỏi đầu tiên được giữ), bỏ những câu hỏi còn lại.
+ * Khách đọc liền một mạch, hỏi nhiều thì chẳng ai dừng lại nghĩ. Câu "không cần trả lời ngay" đi theo câu hỏi bị bỏ thì bỏ luôn.
+ * Đoạn nào bỏ xong không còn câu nào thì giữ nguyên.
+ */
+function limitQuestions(texts: string[], keep: number): string[] {
+  let left = keep;
+  return texts.map((t) => {
+    const parts = t.match(/[^.?!…]+[.?!…]+\s*|[^.?!…]+$/gu) ?? [t];
+    let droppedQuestion = false;
+    const kept = parts.filter((p) => {
+      if (/\?\s*$/u.test(p)) {
+        droppedQuestion = left-- <= 0;
+        return !droppedQuestion;
+      }
+      const followsDropped = droppedQuestion && /không cần trả lời/iu.test(p);
+      droppedQuestion = false;
+      return !followsDropped;
+    });
+    return kept.length ? kept.join("").trim() : t;
+  });
 }
 
 /** Cả bàn chỉ giữ một "Hmm" đầu tiên: mẫu nhỏ hay rải "Hmm" vào mọi lá. */
@@ -400,8 +430,11 @@ export async function writeReadingWithAI(input: {
     console.warn("[readAI] bỏ lời AI: ý riêng nhắc lá chưa lật");
     return null;
   }
-  const meanings = polished;
-  return allClean("readAI", [...meanings, opinion], draws.map((d) => d.cardId), 900) ? { meanings, opinion } : null;
+  // cả phiên đọc bài giữ một câu hỏi, theo đúng thứ tự khách nghe: các lá tới lá y_rieng, ý riêng, rồi các lá sau
+  const spoken = limitQuestions([...polished.slice(0, opinionIndex + 1), opinion, ...polished.slice(opinionIndex + 1)], 1);
+  const meanings = [...spoken.slice(0, opinionIndex + 1), ...spoken.slice(opinionIndex + 2)];
+  const finalOpinion = spoken[opinionIndex + 1];
+  return allClean("readAI", [...meanings, finalOpinion], draws.map((d) => d.cardId), 900) ? { meanings, opinion: finalOpinion } : null;
 }
 
 /* ---------- lá làm rõ ---------- */
@@ -447,7 +480,8 @@ export async function writeClarifierWithAI(input: {
   ].join("\n\n");
   const out = await ask("clarifyAI", Clarify, CLARIFY_SYSTEM, content, 800);
   if (!out) return null;
-  const speech = polish(dropLeadingName(tidy(out.speech), card), question, false);
+  // lá làm rõ không hỏi ngược khách: câu hỏi duy nhất của phiên (nếu có) đã nằm trong lời đọc
+  const [speech] = limitQuestions([polish(dropLeadingName(tidy(out.speech), card), question, false)], 0);
   const ids = [...draws, ...clarifiers, card].map((d) => d.cardId);
   if (describesOtherCard(speech, card, [...draws, ...clarifiers])) {
     console.warn("[clarifyAI] bỏ lời AI: câu đầu tả tranh của lá khác");
@@ -489,7 +523,7 @@ export async function writeClosingWithAI(input: {
   ].join("\n\n");
   const out = await ask("closingAI", Closing, CLOSING_SYSTEM, content, 900);
   if (!out) return null;
-  const synthesis = polish(out.speech, question, false);
+  const [synthesis] = limitQuestions([polish(out.speech, question, false)], 0);
   const advice = polish(out.note, question, false);
   if (!allClean("closingAI", [synthesis], all.map((d) => d.cardId), 800) || !allClean("closingAI", [advice], all.map((d) => d.cardId), 200)) return null;
   // từ khóa phải đúng là từ khóa của các lá trên bàn; sai thì bỏ, thiếu thì để người đọc ghép câu bù
