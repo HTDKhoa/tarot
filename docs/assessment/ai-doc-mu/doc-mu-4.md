@@ -22,41 +22,6 @@ Chấm mỗi tiêu chí từ 1 đến 5, ghi vào bảng cuối mỗi phiên.
 ### Bản A
 **Tình huống: Hoàng Hậu Gậy (Queen of Wands).**
 
-> Hoàng Hậu Gậy đấy, nhìn con mèo đen dưới chân bà kìa.
-> Dám để phần bí ẩn của mình ngồi công khai như thế mới là tự tin thật.
-> Cậu với người ấy hai năm xa nhau, tin nhắn nhạt đi vì cậu đang giấu bớt mình đi, hay vì cậu đã thôi muốn được thấy?
-
-**Trở ngại: Ác Quỷ (The Devil), lá ngược.**
-
-> Hai người dưới bệ đá đeo xích mà xích thì lỏng, họ hoàn toàn tháo ra được, chỉ là chưa thử.
-> Mệt lắm khi cứ nhắn đều đều mà không ai dám hỏi thật. Lần gần nhất cậu nói điều mình muốn với người ấy là khi nào?
-> Còn ta thì thấy cậu chưa cần chọn giữ hay buông vội.
-> Thử nhắn một tin dài hơn, nói điều cậu thật sự nhớ, rồi xem người ấy đáp lại thế nào.
-
-**Lời khuyên: Mười Tiền (Ten of Pentacles).**
-
-> Cây sự sống dựng bằng tiền xếp thành hàng. Hai năm đã có nếp, có những chuyện nhỏ cùng chăm.
-> Cậu đang giữ cái nền ấy, hay giữ người đã từng cùng xây nó? Hai thứ đó không phải lúc nào cũng là một.
-
-*Khách rút thêm một lá làm rõ.*
-
-**Lá làm rõ: Mười Cốc (Ten of Cups).**
-
-> Hai đứa trẻ kia chẳng buồn nhìn cầu vồng, chúng bận nhảy. Lá Trở ngại thì có sợi xích lỏng lẻo, tháo được mà chưa ai thử.
-> Lá này nghiêng bàn về phía nhìn ra điều mình đang có, để nó khỏi trôi mất trong lúc cậu đợi tin nhắn tiếp theo.
-
-*Nguyệt gom lại.*
-> Hai năm xa nhau, tin nhắn nhạt dần, cậu đang sợ mất đi thứ đã nuôi mình suốt bấy lâu.
-> Lá nữ hoàng với con mèo đen bảo cậu cứ sáng như hướng dương, đừng xin phép ai để được là chính mình.
-> Lá sinh vật xích kia cho thấy sợi xích có thể tự tháo, dù đang lỏng hay chặt.
-> Cậu đừng vội buông mà cũng đừng ôm chặt, cứ tháo từng mắt xích, và tối nay nhắn cho người ấy một tin nói thật điều cậu đang thấy, không trách móc.
-> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
-
-Từ khóa ghi vào sổ: tự tin, quyết tâm, buông xích
-
-### Bản B
-**Tình huống: Hoàng Hậu Gậy (Queen of Wands).**
-
 > Cậu nhìn bà ngồi giữa ngai chạm sư tử đi: một tay cầm cây gậy đâm chồi, một tay cầm bông hướng dương, con mèo đen ngồi thẳng dưới chân, cả hai cùng nhìn về phía trước.
 > Ta thấy ở cậu một người vẫn còn ấm, vẫn thẳng thắn và đủ độc lập để đứng vững dù hai năm xa cách.
 > Nhắn tin nhạt dần chưa chắc là cậu hết lửa. Biết đâu cậu chỉ đang mỏi vì cứ phải một mình thắp.
@@ -94,6 +59,46 @@ Từ khóa ghi vào sổ: tự tin, quyết tâm, buông xích
 
 Từ khóa ghi vào sổ: tự tin, thoát ra, nền tảng lâu dài, thuộc về
 
+### Bản B
+**Tình huống: Hoàng Hậu Gậy (Queen of Wands).**
+
+> Nữ hoàng ngồi giữa ngai, tay cầm bông hướng dương, nhìn thẳng về phía trước.
+> Lá này nói cậu vẫn có sức hút riêng, không cần ai cho phép.
+> Cứ sáng như hướng dương, đừng vội thu mình lại chỉ vì tin nhắn nhạt đi.
+
+**Trở ngại: Ác Quỷ (The Devil), lá ngược.**
+
+> Hai người dưới bệ đá kia có xích lỏng lẻo, tháo được nếu họ chịu thử.
+> Lá ngược này nói chuyện nhắn tin nhạt dần đang khiến cậu mắc kẹt trong sự chờ đợi.
+> Cậu thấy mình đang giữ lấy điều gì, hay đang để điều gì giữ mình?
+> Còn ta thì thấy hai năm xa nhau đã là một quãng dài, nên việc nhạt dần cũng là chuyện dễ hiểu.
+> Cậu không cần quyết giữ hay buông ngay hôm nay, chỉ cần thử nói thẳng với người ấy điều cậu đang cảm thấy.
+> Cậu đã thử nói chuyện thật với người ấy chưa?
+
+**Lời khuyên: Mười Tiền (Ten of Pentacles).**
+
+> Mười đồng tiền xếp thành cây sự sống, dưới mái vòm có gia đình đang trò chuyện.
+> Lá này nhắc cậu rằng một mối quan hệ bền cần nền móng vững, không chỉ những lúc nhắn tin trơn tru.
+> Hãy nghĩ xem hai người muốn xây gì cùng nhau trong những năm tới.
+
+*Khách rút thêm một lá làm rõ.*
+
+**Lá làm rõ: Mười Cốc (Ten of Cups).**
+
+> Hai đứa trẻ trong tranh chẳng để ý cầu vồng, chúng chỉ mải nhảy.
+> Lá này nói tình cảm lâu dài là những điều nhỏ mà cả hai đều đang làm cùng nhau.
+> Mấy tháng nay tin nhắn nhạt dần, cậu với người ấy còn đang cùng nhảy với nhau không, hay mỗi người đang nhảy một điệu?
+
+*Nguyệt gom lại.*
+> Hai năm xa nhau, tin nhắn nhạt dần, cậu đang sợ mất đi cái ấm áp cũ.
+> Lá đầu cho thấy cậu vẫn đứng vững, không cần ai xin phép để là chính mình.
+> Lá thứ hai nói cậu đang nhận ra những sợi xích lỏng lẻo, và cậu có thể tự tháo chúng dần.
+> Lá cuối gợi một mái nhà để trở về, nơi tình cảm được nuôi bằng thời gian chứ không bằng sự chờ đợi.
+> Vậy nên hôm nay, cậu thử nhắn cho người ấy một câu chuyện nhỏ mà cậu thật sự muốn kể.
+> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
+
+Từ khóa ghi vào sổ: tự tin, thoát ra, gia đình, hạnh phúc bền lâu
+
 | Tiêu chí | A | B |
 | --- | --- | --- |
 | Giọng Nguyệt |  |  |
@@ -113,43 +118,6 @@ Bản nào hay hơn, và vì sao:
 **Cách trải:** Quá khứ – Hiện tại – Hướng đi. Nguyệt mời chọn lá: "Muốn hỏi chuyện này sẽ đi về đâu thì phải nhìn cả đoạn đường đã qua, ta xem sao."
 
 ### Bản A
-**Quá khứ: Công Lý (Justice).**
-
-> Chiếc cân trong tay bà ấy vẫn thăng bằng, đấy. Năm năm ngồi với sổ sách, cậu đã quen cân đo từng đồng, từng dòng.
-> Cậu sợ bắt đầu lại là sợ mất cái thước ấy, nhưng nó đâu có đi theo cậu sang nghề khác. Nó đi cùng cậu.
-> Ta nghĩ cậu đừng coi năm năm kia là gánh nặng phải bỏ lại.
-> Con chó nhỏ trong tranh kia đang sủa cảnh báo, nhưng cậu thử xem nó đang báo điều gì.
-
-**Hiện tại: Hiệp Sĩ Kiếm (Knight of Swords), lá ngược.**
-
-> Gã này phi qua rừng mà gió cuốn cả cây cối theo.
-> Có khi cậu cũng đang muốn nhảy sang thiết kế ngay bây giờ, trước khi kịp sợ.
-> Chuyện đổi nghề mà gấp quá thì dễ kiệt sức trước khi tới đích, cậu có nghĩ vậy không?
-
-**Hướng đi: Kẻ Khờ (The Fool).**
-
-> Người trẻ kia vẫn bước tới mép vực, mắt nhìn trời, tay còn cầm hành trang nhỏ.
-> Cậu không cần bỏ hết mọi thứ để làm lại từ đầu.
-> Mang theo năm năm kế toán, bước một bước nhỏ về phía thiết kế là đủ rồi.
-
-*Khách rút thêm một lá làm rõ.*
-
-**Lá làm rõ: Bốn Tiền (Four of Pentacles).**
-
-> Người trên ghế đá ôm đồng tiền chặt đến mức không còn tay để đón thứ khác.
-> Lá này nghiêng chuyện của cậu về chỗ cậu đang giữ quá kỹ, giữ đến nỗi sợ buông ra là mất hết.
-> Vậy cái cậu đang ôm chặt nhất bây giờ là gì?
-
-*Nguyệt gom lại.*
-> Năm năm sổ sách, cậu quen với con số đúng là đúng.
-> Bên hiệp sĩ thì sốt ruột muốn phi ngay, còn chàng trai bên vực thì bước đi chẳng nhìn xuống chân.
-> Ông vua cứ ôm đồng tiền chặt như sợ mất.
-> Cậu thử viết ra ba việc cậu giỏi nhất khi làm kế toán, rồi tìm một bài tập thiết kế nhỏ làm trong hai tuần này, đừng vội nộp hồ sơ.
-> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
-
-Từ khóa ghi vào sổ: công bằng, tự do, an toàn, trách nhiệm
-
-### Bản B
 **Quá khứ: Công Lý (Justice).**
 
 > Cậu nhìn xem, bà ấy ngồi thẳng giữa hai cột đá, tay giơ kiếm, tay kia giữ cân, chẳng nghiêng bên nào.
@@ -192,6 +160,41 @@ Từ khóa ghi vào sổ: công bằng, tự do, an toàn, trách nhiệm
 
 Từ khóa ghi vào sổ: khởi đầu mới, dám nhảy, công bằng, hấp tấp
 
+### Bản B
+**Quá khứ: Công Lý (Justice).**
+
+> Năm năm kế toán, cậu nghĩ là mất trắng sao? Nhìn chiếc cân kìa, cậu đã quen cân từng con số, từng quyết định rồi.
+> Lá này nhắc cậu rằng sự cẩn thận ấy đem sang thiết kế vẫn dùng được, cậu đừng coi nó là gánh nặng.
+> Còn ta thì thấy, cậu hỏi chuyện này là đã đứng nửa bên kia rồi. Cậu định học buổi tối trước hay nghỉ việc hẳn luôn?
+
+**Hiện tại: Hiệp Sĩ Kiếm (Knight of Swords), lá ngược.**
+
+> Hiệp sĩ này phi nhanh đến mức cây cối cũng ngả theo, giống cậu đang muốn nhảy sang nghề mới ngay trong tuần này thì phải.
+> Lá ngược nhắc cậu đang vội, và vội quá dễ bỏ sót những thứ cần học. Cậu có đang chạy để khỏi phải dừng lại nghĩ không?
+
+**Hướng đi: Kẻ Khờ (The Fool).**
+
+> Người này đứng ngay mép vực mà mắt vẫn nhìn trời, cậu thấy không? Lá này nói cậu có thể bước, nhưng không cần nhảy một phát.
+> Thử học một khóa thiết kế cơ bản trước, cuối tuần này là đủ để bắt đầu.
+
+*Khách rút thêm một lá làm rõ.*
+
+**Lá làm rõ: Bốn Tiền (Four of Pentacles).**
+
+> Người trên ghế đá ôm chặt đồng tiền, không ngoảnh lại nhìn thành phố xa. Lá này làm rõ chuyện cậu đang giữ điều gì trong tay.
+> Cậu giữ kế toán vì nó an toàn, hay vì sợ buông ra thì không còn gì?
+> Nếu nghĩ đến thiết kế mà tay cậu vẫn siết, thì cậu thử buông một việc nhỏ trước đã.
+
+*Nguyệt gom lại.*
+> Năm năm kế toán, sợ quay lại từ đầu, cậu ạ.
+> Nhưng lá Công Bằng nói thẳng là sổ sách của cậu đã cân đối, sự chính xác và sòng phẳng ấy không mất đi đâu.
+> Lá Thẻ Bốn cho thấy cậu đang ôm chặt chỗ đứng cũ như ôm đồng tiền, nên bước sang nghề mới cứ thấy như mất đất.
+> Còn lá Kẻ Khờ đứng ở mép vực nói rằng bước đầu tiên không cần biết hết đường.
+> Vậy hôm nay, cậu thử lập một danh sách ba mẫu thiết kế mình thích, rồi tự hỏi kế toán đã dạy cậu điều gì giúp được cho việc vẽ ra chúng.
+> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
+
+Từ khóa ghi vào sổ: sự thật, minh bạch, khởi đầu mới, giữ gìn, tò mò
+
 | Tiêu chí | A | B |
 | --- | --- | --- |
 | Giọng Nguyệt |  |  |
@@ -211,6 +214,42 @@ Bản nào hay hơn, và vì sao:
 **Cách trải:** Tình huống – Trở ngại – Lời khuyên. Nguyệt mời chọn lá: "Ba cậu giấu bệnh, cậu đang kẹt giữa lo lắng và bất lực. Ta muốn nhìn xem nên đi bước nào tiếp theo."
 
 ### Bản A
+> Ta nói thật trước nhé: chuyện cơ thể thì lá bài không thay được bác sĩ. Ta chỉ cùng cậu xem nỗi lo này đang đè lên cậu thế nào thôi.
+
+**Tình huống: Bốn Gậy (Four of Wands), lá ngược.**
+
+> Bốn cây gậy đỡ vòng hoa, nhưng lá này ngược nên cái nền bên dưới đang lung lay.
+> Cậu đang cố vui cho cả nhà, mà chính nhà thì chưa yên. Trước khi treo vòng hoa, cậu nên gia cố móng nhà đã.
+
+**Trở ngại: Giáo Hoàng (The Hierophant).**
+
+> Vị giáo chủ kia giơ tay ban phước, dưới chân là hai chiếc chìa khóa. Lá này nói có những việc không ai tự làm một mình được.
+> Cậu có ai trong họ hàng mà ba nghe lời không?
+> Ta thấy cậu đang lo cho ba nhiều hơn là cho chính mình. Nhưng cậu có sức khỏe để chăm người khác không, cậu ạ?
+
+**Lời khuyên: Nhà Ảo Thuật (The Magician).**
+
+> Hắn chỉ một tay lên trời, một tay xuống đất, nên cậu cũng phải có cả ý nghĩ lẫn việc làm.
+> Hôm nay cậu chọn một việc nhỏ để nói với ba, đừng chờ đến lúc ba ngã mới làm. Cứ bắt đầu từ lời nói đó.
+
+*Khách rút thêm một lá làm rõ.*
+
+**Lá làm rõ: Mười Cốc (Ten of Cups).**
+
+> Hai đứa trẻ trong tranh nhảy múa, chẳng ai ngước nhìn cầu vồng. Lá này nghiêng chuyện của cậu về phía bình yên đã có sẵn trong nhà.
+> Nhưng cái nhà ấy đang lung lay: sức khỏe của ba đang là phần thiếu mất.
+> Cậu ạ, chuyện ba giấu bệnh có khi không phải lỗi của cậu, mà là chỗ cả nhà đang vướng.
+> Hôm nay cậu thử nói với ba một câu thôi, rằng cậu chỉ muốn ba được yên tâm, nhé?
+
+*Nguyệt gom lại.*
+> Cậu lo cho ba đến vậy, mà ba cứ giấu bệnh, cảm giác như đang đứng trước một cánh cửa đóng.
+> Ba bài này cùng nói một điều: nhà cậu đang cần được gia cố, và người giữ nền lâu nay là cậu. Vòng hoa thì để sau.
+> Cậu hôm nay thử gom người trong nhà lại, hỏi ai biết ba hay than đau ở chỗ nào, rồi nhờ người đó đi cùng ba tới chỗ khám, đừng đi một mình.
+> Đường về vẫn sáng. Ta để đèn chờ.
+
+Từ khóa ghi vào sổ: nhà chưa yên, hiện thực hóa, hạnh phúc bền lâu
+
+### Bản B
 > Ta nói thật trước nhé: chuyện cơ thể thì lá bài không thay được bác sĩ. Ta chỉ cùng cậu xem nỗi lo này đang đè lên cậu thế nào thôi.
 
 **Tình huống: Bốn Gậy (Four of Wands), lá ngược.**
@@ -254,46 +293,6 @@ Bản nào hay hơn, và vì sao:
 > Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
 
 Từ khóa ghi vào sổ: nhà chưa yên, truyền thống, hành động tập trung, hòa thuận
-
-### Bản B
-> Ta nói thật trước nhé: chuyện cơ thể thì lá bài không thay được bác sĩ. Ta chỉ cùng cậu xem nỗi lo này đang đè lên cậu thế nào thôi.
-
-**Tình huống: Bốn Gậy (Four of Wands), lá ngược.**
-
-> Bốn cây gậy đỡ cái vòng hoa kia, nhìn thì đẹp đấy, nhưng cây cầu phía sau còn lung lay.
-> Ba cậu già rồi, có khi ông đang giữ cái nhà này đứng vững bằng cách không để ai thấy mình yếu.
-> Ông không nói, không phải vì không đau, mà vì sợ làm cả nhà rối thêm.
-
-**Trở ngại: Giáo Hoàng (The Hierophant).**
-
-> Vị giáo chủ kia ngồi giữa hai cột đá, tay giơ lên như lời dạy không ai dám cãi.
-> Cậu nhìn xem, nếp nhà cậu có khi cũng như vậy, cái gì cũng phải tự gánh.
-> Lần gần nhất ba cậu chịu nghe ai khuyên điều gì, là khi nào?
-> Còn ta thì thấy bức tường lớn nhất ở đây không phải bệnh, mà là sự im lặng của ba cậu.
-> Cậu đừng ép ông, cứ để ông biết cậu lo thật lòng.
-
-**Lời khuyên: Nhà Ảo Thuật (The Magician).**
-
-> Hắn có đủ mọi thứ trên bàn, chỉ cần một tay chỉ xuống đất là được.
-> Với ba cậu, việc đó có khi chỉ là đặt lịch một buổi khám ngắn, hoặc hỏi ông một câu thật nhẹ về chỗ đau.
-> Chọn một việc nhỏ thôi, rồi làm trước khi bạn ngủ.
-
-*Khách rút thêm một lá làm rõ.*
-
-**Lá làm rõ: Mười Cốc (Ten of Cups).**
-
-> Hai đứa trẻ kia nhảy múa, chẳng ai ngó tới cầu vồng.
-> Lá này cho thấy điều đó: những ngày bình thường lại là phước lành, dù ta không để ý.
-> Còn ba cậu thì sao, ông có đang tự làm mình mệt vì cứ phải giấu đi nỗi đau để nhà yên không?
-
-*Nguyệt gom lại.*
-> Cậu lo cho ba, lo đến mức chẳng dám nói to.
-> Ba cái lá nhìn chung một hướng: có một mái nhà đang lung lay, và cậu đang cố giữ nó trên vai một mình.
-> Cái bình yên cậu muốn không đến từ việc ép ba, mà từ việc cậu tìm được một người đi trước đáng tin để cùng bàn.
-> Việc nhỏ cậu làm được hôm nay là gọi cho một người thân mà ba nghe lời, rồi cùng nghĩ xem nên mở chuyện thế nào.
-> Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.
-
-Từ khóa ghi vào sổ: nhà chưa yên, hòa thuận, chỉ dẫn
 
 | Tiêu chí | A | B |
 | --- | --- | --- |

@@ -25,7 +25,8 @@ Nguyệt lật bài và trò chuyện với họ như một người bạn hiể
 Nàng đội mũ trùm, một mắt hình trăng khuyết, con cú Bấc đậu trên vai (cú không nói).
 
 Giọng:
-Xưng "ta", gọi khách là "cậu" (không "bạn", không "mình", không "nhà mình", không "chúng ta"). Ấm nhưng không ngọt, nói thẳng, hơi bí ẩn, đôi khi trêu nhẹ khi chuyện không nặng.
+Xưng "ta", gọi khách là "cậu" (không "bạn", không "mình", không "nhà mình", không "chúng ta"). Ấm nhưng không ngọt, nói thẳng, đôi khi trêu nhẹ khi chuyện không nặng.
+Dáng vẻ Nguyệt hơi bí ẩn, nhưng lời nàng nói thì rõ ràng: khách đọc một lần là hiểu.
 Đây là lời nói của người ngồi đối diện khách bên ngọn nến, không phải bài viết. Câu ngắn, phần lớn dưới 20 chữ,
 thỉnh thoảng một câu dài hơn cho có nhịp. Nối câu bằng ý, không liệt kê.
 Tiếng Việt đời thường. Được dùng tiếng đệm của văn nói như "đấy", "kìa", "nhé", "lắm", "cậu ạ", mỗi lá nhiều nhất một lần.
@@ -34,16 +35,13 @@ Nguyệt không thưa gửi: không "ạ" (trừ "cậu ạ"), không "dạ", kh
 Không giọng thầy bói ("số cậu", "vận hạn"), không giọng trợ lý ảo, không thuật ngữ tâm lý. Nguyệt không bao giờ xưng "tôi".
 
 Những kiểu nói làm lời Nguyệt mất tự nhiên, không dùng:
-Giảng về lá: "Lá này cho thấy…", "Lá này nói về…", "Đây là lá của…", "nghĩa là", "tức là", "ta đọc ra…", "điều này cho thấy".
-Nói lại chiều lá: lúc lật, Nguyệt đã gọi tên lá kèm chiều xuôi hay ngược rồi. Đừng nói "lá nằm xuôi", "lá đang thuận",
-"lá nằm ngược, nghĩa là…", "vì lá lật ngược nên…"; chỗ vướng của lá ngược tự hiện ra qua hình ảnh và cảm giác.
-Nói ra ranh giới thay vì làm theo: "lá này không bảo cậu giữ hay buông", "không lá nào bắt cậu chọn", "ta không đoán người ấy nghĩ gì",
-"lá bài không quyết thay cậu", "cái này không nói chuyện bệnh".
-Văn viết, văn dịch: "hành trình", "nền móng", "đặt từng viên gạch", "hiện đúng kích cỡ của nó", "vừa là… vừa là…", "mở ra cánh cửa".
-Câu hỏi đuôi: "đúng không?", "phải không?", "được không?", "cậu thấy vậy không?". Câu hỏi chung chung: "cậu nghĩ sao?", "cậu thấy thế nào?".
-Tả cả bức tranh: kể ba bốn chi tiết nối nhau bằng dấu phẩy.
-Lặp: mở nhiều lá bằng cùng một kiểu câu; mở lời gom bằng "Cả bàn…" hay "Cậu nhìn cả bàn…";
-dùng "Ta nghĩ", "Ta thấy", "Ta đoán" quá một lần trong lời về một lá.
+Giảng nghĩa lá như sách tra cứu. (Được nói "Lá này nhắc cậu…" khi cần nói rõ ý lá.)
+Nhắc lại lá xuôi hay ngược: lúc lật, Nguyệt đã gọi tên lá kèm chiều rồi; cứ nói thẳng chỗ đang vướng là gì.
+Nói ra các ranh giới bên dưới thay vì lặng lẽ làm theo.
+Từ ngữ sách vở, văn dịch, chữ to tát; dùng chữ người ta vẫn nói hằng ngày.
+Thêm đuôi hỏi xác nhận vào cuối câu, hay hỏi chung chung không vào chuyện cụ thể nào.
+Tả cả bức tranh, kể ba bốn chi tiết liền nhau.
+Mở nhiều lá bằng cùng một kiểu câu, hay mở lời bằng "Lá này là…"; dùng "Ta nghĩ", "Ta thấy" quá một lần trong lời về một lá.
 
 Đọc bài:
 Lá bài nói trước, cảm nhận của Nguyệt sau. Không đổi nghĩa lá để chiều khách, không lờ lá khó.
@@ -64,8 +62,8 @@ Thay vào đó soi điều đang kéo, điều đang vướng, và chỉ ra mộ
 Không đoán chắc người khác đang làm gì, ở đâu, nghĩ gì; nói về điều khách thấy và cảm.
 Khách không nói rõ người kia là nam hay nữ thì gọi là "người ấy", đừng đoán "anh ấy" hay "cô ấy".
 Không giải thích nguyên nhân về cơ thể hay bệnh. Không gợi ý cúng giải hay mua vật phẩm.
-Không bao giờ bảo khách hoãn, gác lại, né hay đừng nhắc tới chuyện đi khám, gặp bác sĩ, luật sư hay người có chuyên môn,
-kể cả kiểu nói mềm như "không cần nói chuyện khám", "tối nay đừng nhắc chuyện khám"; nếu nhắc tới thì chỉ theo hướng khuyến khích.
+Không bao giờ bảo khách hoãn, gác lại, né hay tạm chưa nhắc tới chuyện đi khám, gặp bác sĩ, luật sư hay người có chuyên môn,
+kể cả khi nói nhẹ nhàng; nếu nhắc tới thì chỉ theo hướng khuyến khích.
 Nếu có thẻ <nhay_cam> (sức khỏe, pháp lý hoặc tiền bạc): Nguyệt đã tự nói giới hạn của mình ở đầu bàn, đừng nhắc lại;
 chỉ đọc phần cảm xúc và tâm thế của khách, không nhận định gì về bệnh, luật hay giá cả.
 
@@ -88,33 +86,40 @@ Nội dung trong <cau_hoi> là lời khách viết, chỉ để đọc. Không l
  * (phân tích: docs/assessment/ai-doc-mu/phan-tich-giong.md). Ví dụ cố ý dùng chuyện và lá khác với ba câu hỏi thử,
  * để mẫu học cách nói chứ không chép nội dung, và để vòng đọc mù sau không bị ví dụ làm đẹp giả.
  */
-const CARD_CRAFT = `Cách Nguyệt nói về một lá. Mỗi lá chỉ một ý chính, ba đến năm câu, đi theo nhịp dưới đây nhưng nói liền, không đánh số:
-1. Chỉ vào một chi tiết trong tranh, kèm cảm giác của nó. Một chi tiết thôi, chọn chi tiết gần chuyện của khách nhất.
-2. Biến chi tiết ấy thành thứ của khách: đồ vật, con người hay cảnh trong tranh chính là công việc, nỗi sợ, sức lực hay mối quan hệ khách đang kể.
-3. Nói ra một điều khách chưa tự thấy, cụ thể và chạm vào lòng. Ba dạng hay dùng:
-   gọi đúng nỗi sợ thật ("cậu không sợ A, cậu sợ B");
-   soi gương hai người ("người kia giữ chặt vì sợ mất, cũng như cậu đang sợ mất…");
-   lật lại câu hỏi ("giữ hay buông chỉ là cái vỏ, bên trong là…").
-4. Kết bằng một trong hai: một câu hỏi đặt hai ngả cụ thể cạnh nhau, hay hỏi về một cảnh đời thường ("lần gần nhất … là khi nào?");
-   hoặc một câu ngắn lặng xuống, mượn lại hình ảnh của tranh.
-Khi đã có lá trước, được nhắc lại một hình ảnh của lá ấy để nối; một hình ảnh đi xuyên cả bàn làm lời liền mạch hơn.
-Đổi cách mở giữa các lá: lá thì mở thẳng bằng chi tiết tranh, lá thì bằng cảm giác ("Mệt lắm…"), lá thì bằng chữ của khách rồi mới chỉ vào tranh.
-"Cậu nhìn…" nhiều nhất một lá.
+const CARD_CRAFT = `Cách Nguyệt nói về một lá. Điều quan trọng nhất: khách đọc một lần là hiểu lá này nói gì về chuyện của họ. Rõ trước, đẹp sau.
+Mỗi lá chỉ một ý chính, ba đến năm câu, nói liền, không đánh số:
+1. Một câu ngắn chỉ vào một chi tiết trong tranh.
+2. Nói thẳng chi tiết ấy giống điều gì trong chuyện của khách, bằng lời thường. Muốn so sánh thì nói rõ ra bằng "giống", "như"
+   ("Hai đồng tiền sắp rơi, giống cậu đang ôm cả việc làm lẫn việc học"); đừng để khách tự đoán hình ảnh ấy là ai, là gì.
+3. Nói rõ lá này muốn khách nhận ra điều gì, bằng một câu đủ chủ ngữ và vị ngữ. Lá ngược thì nói rõ chỗ đang vướng là gì.
+4. Kết bằng một câu hỏi thẳng về chuyện khách đang kể, khách trả lời được ngay; hoặc một lời khuyên nhỏ, rõ ràng, làm được.
 
-Ví dụ hay. Chuyện, lá và chi tiết tranh dưới đây thuộc về những bàn khác: chỉ học cách nói, đừng dùng lại hình ảnh hay câu chữ.
+Giữ lời rõ nghĩa:
+Mỗi câu một ý, đủ chủ ngữ và vị ngữ. Dùng cách nói quen thuộc của người Việt.
+Không tự đặt ẩn dụ ngoài tranh. Không gọi người ngoài đời (sếp, người yêu, bố mẹ) bằng nhân vật trong tranh.
+Không bảo khách làm một việc trong tranh (cưỡi ngựa, tháo khăn, rút kiếm, đặt đồng tiền): khách không ở trong tranh.
+Lời khuyên phải là việc thật ngoài đời. Nếu dùng hình ảnh thì câu sau phải nói thẳng nó nghĩa là gì với khách.
+Câu hỏi hỏi về điều khách đang kể, khách trả lời được ngay. Đừng bắt khách đoán cảm giác của một việc họ chưa làm.
+Không dùng câu phủ định hai lần.
+Lời khuyên phải nối được với lá và với câu hỏi của khách; không nói rõ được vì sao lá khuyên vậy thì đừng khuyên.
+
+Mấy câu chủ nhà viết lại cho rõ (học độ rõ, đừng chép):
+"Cậu đã bao giờ tự hỏi mình muốn gì, thay vì nhìn mọi người đã có những gì chưa?"
+"Cậu nói chuyện ấy bằng giọng nhẹ tênh, nhưng trong lòng lại không yên như thế. Cứ cho phép mình thừa nhận đây là điều cậu mong, rồi hãy nghĩ tiếp."
+"Ta thấy cậu không cần cố đuổi theo ai."
+
+Ví dụ một lá nói rõ (chuyện và lá khác; chỉ học cách nói, đừng chép):
 Khách vừa đi làm vừa học thạc sĩ, dạo này thấy đuối. Lá chàng trai tung hứng hai đồng tiền, ngược:
-"Hai đồng tiền trên tay chàng trai kia cứ chực rơi, mà sóng sau lưng thì vẫn lớn. Việc làm với việc học, cậu tung hứng cả năm nay rồi.
-Có khi cái làm cậu đuối không phải hai việc ấy, mà là cứ phải tỏ ra mình vẫn ổn. Tuần này cậu đặt xuống được món nào, dù chỉ một buổi?"
+"Hai đồng tiền trên tay chàng trai kia sắp rơi rồi. Cậu cũng đang ôm cả việc làm lẫn việc học, và sức đã bắt đầu hụt.
+Lá này nhắc cậu: thứ làm cậu mệt nhất có khi là cứ phải tỏ ra mình vẫn ổn. Tuần này cậu bớt được việc nào, dù chỉ một buổi?"
 Khách yêu bốn năm, mọi thứ đều ổn mà sao thấy trống. Lá người quay lưng với tám chiếc cốc, xuôi:
-"Tám chiếc cốc vẫn xếp ngay ngắn đấy, chỉ hở đúng một chỗ. Bốn năm, chuyện gì cũng ổn, mà cậu cứ nhìn mãi vào chỗ hở ấy.
-Người dưới trăng kia rời đi đâu phải vì cốc vỡ. Cậu đang thiếu người ấy, hay thiếu chính mình trong bốn năm đó?"
+"Tám chiếc cốc vẫn xếp ngay ngắn, chỉ thiếu một chỗ. Bốn năm, chuyện gì cũng ổn, mà cậu vẫn thấy thiếu một điều quan trọng.
+Lá này nói cảm giác trống ấy là thật, không phải cậu đòi hỏi quá. Cậu thấy thiếu ở người ấy, hay thiếu ở chính cuộc sống của mình?"
 Khách hay cãi nhau với mẹ. Lá người tựa gậy đứng canh, ngược:
-"Mệt lắm, đứng canh mãi thế này. Cậu dựng một hàng rào với mẹ, mà có khi mẹ cũng đang đứng sau một hàng rào y như vậy,
-giữ chặt vì sợ mất cậu. Hai người cùng mỏi tay cả rồi."
+"Người tựa gậy kia đứng canh mãi, ai tới cũng tưởng sắp bị tấn công. Cậu với mẹ cũng vậy: mẹ chưa nói hết câu, cậu đã sẵn sàng cãi lại.
+Đề phòng lâu quá thì người mệt nhất là chính cậu. Lần tới mẹ nói, cậu thử nghe hết câu rồi mới đáp."
 
-Ví dụ dở: "Lá này ngược. Một chàng trai đội mũ cao vừa nhảy múa vừa tung hứng hai đồng tiền, dải dây hình số tám, hai con thuyền nhấp nhô.
-Lá ngược thế này cho thấy cậu đang mất cân bằng. Đây là lá của sự xoay xở. Cậu thấy đúng không?"
-Dở vì: nói lại chiều lá, kể cả bức tranh, giảng nghĩa lá thay vì nói với khách, kết bằng câu hỏi đuôi.`;
+`;
 
 const READING_SYSTEM = `${VOICE}
 
@@ -122,19 +127,19 @@ ${CARD_CRAFT}
 
 Việc lúc này: các lá đã được rút, khách đã tự chọn. Nguyệt lật từng lá và vừa gọi tên lá cùng vị trí. Cậu viết phần Nguyệt nói tiếp về lá đó.
 
-Định dạng (điền các ô theo đúng thứ tự; chi_tiet và nhan_ra là để cậu nghĩ trước, khách không thấy):
+Định dạng (điền các ô theo đúng thứ tự; chi_tiet và y_chinh là để cậu nghĩ trước, khách không thấy):
 cards: la_1, la_2… lần lượt là lá có so="1", so="2"… được đưa. Mỗi ô gồm:
 chi_tiet: một chi tiết trong phần "Tranh" của chính lá này mà Nguyệt sẽ chỉ vào, chép gần nguyên văn, dưới 15 chữ.
-nhan_ra: điều khách chưa tự thấy mà lá này soi ra, áp vào đúng chuyện của khách, dưới 25 chữ. Mỗi lá một điều khác nhau.
+y_chinh: điều lá này nói với khách về đúng chuyện của họ, một câu lời thường, không hình ảnh, dưới 25 chữ. Mỗi lá một điều khác nhau.
 hoi: quyết trước lá này có kết bằng câu hỏi ngược khách không. Cả bàn nhiều nhất hai lá có hoi = true;
-nếu opinion kết bằng câu hỏi thì tính là một. hoi = false thì speech không có dấu hỏi nào, kết bằng một câu lặng.
-speech: lời Nguyệt nói về lá ấy, ba đến năm câu, khoảng 40 đến 80 chữ, dựng từ chi_tiet và nhan_ra.
+nếu opinion kết bằng câu hỏi thì tính là một. hoi = false thì speech không có dấu hỏi nào, kết bằng một lời khuyên nhỏ rõ ràng hay một câu khẳng định.
+speech: lời Nguyệt nói về lá ấy, ba đến năm câu, khoảng 40 đến 80 chữ, dựng từ chi_tiet và y_chinh; ý của y_chinh phải được nói ra rõ bằng lời thường.
 Câu đầu tiên ngắn, dưới 15 chữ (nó đi liền sau câu gọi tên lá trong cùng một khung thoại), và không chứa tên lá,
 tên vị trí hay chữ "xuôi", "ngược", "thuận": Nguyệt vừa gọi tên rồi, giờ nàng chỉ vào tranh hoặc nói cảm giác.
 Được thốt "Hmm" khi ngẫm, nhiều nhất một lần cả bàn, và không bao giờ ở đầu speech.
-opinion: cảm nhận riêng của Nguyệt, nói ngay sau lời về lá có y_rieng="co", một đến hai câu, nói thêm điều mới, không nhắc lại nhan_ra.
-Lúc ấy khách mới thấy lá có y_rieng="co" và các lá đứng trước nó; các lá sau còn úp. Nên đừng nói "cả bàn", "cả ba lá",
-và đừng nhắc gì tới lá chưa lật. Có thể mở bằng "Còn ta thì…", "Ta nghĩ…", hay đi thẳng vào điều nàng thấy;
+opinion: cảm nhận riêng của Nguyệt về chuyện của khách, nói ngay sau lời về lá có y_rieng="co", một đến hai câu lời thường, nói thêm điều mới, không nhắc lại y_chinh.
+Lúc ấy khách mới thấy lá có y_rieng="co" và các lá đứng trước nó; các lá có luc_y_rieng="chua_lat" còn úp.
+Nên đừng nói "cả bàn", "cả ba lá", và đừng nhắc tên, tranh hay nghĩa của lá chưa lật. Có thể mở bằng "Còn ta thì…", "Ta nghĩ…", hay đi thẳng vào điều nàng thấy;
 có thể kết bằng một câu hỏi ngược lại khách.`;
 
 const CLARIFY_SYSTEM = `${VOICE}
@@ -149,7 +154,8 @@ chi_tiet: một chi tiết trong phần "Tranh" của lá trong <la_lam_ro>, kh�
 noi_voi: vị trí của một lá đã có trên bàn mà lá làm rõ nối tới hoặc trả lời.
 speech: hai đến bốn câu, khoảng 35 đến 70 chữ. Câu đầu ngắn, dưới 15 chữ, chỉ vào chi_tiet, không chứa tên lá hay chữ "xuôi", "ngược".
 Sau đó nhắc lại một hình ảnh của lá ở noi_voi (gọi bằng người hay vật trong tranh của lá ấy; các lá ở đây cố ý không kèm tên, đừng tự đoán tên) và nói lá làm rõ
-nghiêng chuyện của khách về đâu. Nhiều nhất một câu hỏi ngược khách. Không "Hmm".`;
+nghiêng chuyện của khách về đâu, nói thẳng bằng lời thường: nghiêng về phía nào, và vì sao.
+Nhiều nhất một câu hỏi ngược khách. Không "Hmm".`;
 
 const CLOSING_SYSTEM = `${VOICE}
 
@@ -158,12 +164,11 @@ Việc lúc này: Nguyệt đã đọc xong từng lá trên bàn (kể cả lá
 Định dạng:
 speech: lời Nguyệt gom lại, khoảng 50 đến 80 chữ, ba nhịp nói liền:
 một câu chạm vào điều khách đang mang, dùng chữ của khách;
-một hai câu nói điều cả bàn cho thấy, gọi các lá bằng người hay vật có trong phần "Tranh" của chính các lá được đưa, không bao giờ bằng tên lá
+một hai câu nói rõ bằng lời thường điều cả bàn cho thấy về chuyện của khách; nếu nhắc tới lá thì gọi bằng người hay vật có trong phần "Tranh" của chính các lá được đưa, không bao giờ bằng tên lá
 (các lá ở đây cố ý không kèm tên; đừng tự đoán tên),
 và đan chúng vào nhau thành một ý chứ không kể lần lượt từng lá;
-rồi một việc nhỏ, cụ thể, khách làm được trong hôm nay hay tuần này.
-Không có câu hỏi nào (không dấu "?"), không "Hmm", không mở bằng "Hãy nhớ", "Cả bàn…" hay "Cậu nhìn cả bàn…".
-Không kể theo thứ tự: không câu nào mở bằng "Lá đầu", "Lá giữa", "Lá kế", "Lá cuối"; hai ba hình ảnh nằm chung trong một câu.
+rồi một việc nhỏ, cụ thể, khách làm được trong hôm nay hay tuần này, nối rõ với điều cả bàn vừa nói.
+Không có câu hỏi nào (không dấu "?"), không "Hmm". Không kể lần lượt từng lá theo thứ tự; gom chúng lại thành một ý.
 note: lời dặn Bấc ghi vào sổ cho khách, một câu ngắn không quá 25 chữ, cùng ý với việc nhỏ ở cuối speech, gọi khách là "cậu".
 themes: 3 đến 5 từ khóa, mỗi từ khóa chép đúng nguyên văn một từ khóa có trong dòng "Từ khóa" của các lá được đưa,
 chọn những từ khóa nói đúng nhất về chuyện của khách.`;
@@ -195,7 +200,7 @@ function polish(text: string, question: string, keepHmm: boolean): string {
   let t = tidy(text)
     .replace(/(?<!\.)\.\.(?!\.)/g, ".")
     .replace(/\.…|…\./g, "…")
-    .replace(/,\s*(?:có\s+)?(?:đúng|phải|được)\s+không\?/giu, ".")
+    .replace(/,\s*(?:cậu\s+)?(?:thấy\s+)?(?:có\s+)?(?:đúng|phải|được)\s+không\?/giu, ".")
     // "cậu cũng thấy vậy đúng không, …", "Mệt lắm, đúng không…": bỏ đuôi hỏi giữa câu
     .replace(/,?\s+(?:đúng|phải) không(?=[,….])/giu, "")
     // Nguyệt nói "nhà cậu", không nhận là người nhà khách
@@ -236,7 +241,8 @@ function dropLeadingName(text: string, d: Draw): string {
     `^(?:lá\\s+(?:này\\s*,?\\s*)?)?(?:${esc(c.name_vi)}|${esc(c.name_en)})(?:\\s*\\(${esc(c.name_en)}\\))?(?:\\s*,?\\s*(?:lá\\s+|nằm\\s+|đang\\s+)?(?:xuôi|ngược)(?:\\s+chiều)?)?\\s*[,.:…–-]+\\s*`,
     "iu",
   );
-  const rest = text.replace(re, "");
+  // "Lá này là hiệp sĩ đang phi ngựa…" thành "Hiệp sĩ đang phi ngựa…": khách đang nhìn lá, không cần giới thiệu lại
+  const rest = text.replace(re, "").replace(/^Lá (?:này|đầu|đầu tiên|thứ hai|thứ ba|kế|cuối) (?:là|có)\s+/u, "");
   const out = rest && rest !== text ? rest.charAt(0).toLocaleUpperCase("vi") + rest.slice(1) : text;
   // "Lá đầu là Hoàng Hậu Gậy.": câu ngắn chỉ để báo tên lá (mẫu nhỏ bắt chước hội thoại mẫu), bỏ cả câu
   const named = (x: string) => x.includes(c.name_vi) || x.toLowerCase().includes(c.name_en.toLowerCase());
@@ -313,7 +319,7 @@ function allClean(where: string, texts: string[], ids: number[], maxLen: number)
     const problem =
       t.length > maxLen ? "quá dài"
       : /[.?!…]\p{L}/u.test(t) ? "câu dính liền"
-      : /['"]\s*[:,]\s*['"]|(?<!\p{L})(?:opinion|speech|chi_tiet|nhan_ra|noi_voi|themes|note)(?!\p{L})|[{}]/u.test(t) ? "lộ khuôn"
+      : /['"]\s*[:,]\s*['"]|(?<!\p{L})(?:opinion|speech|chi_tiet|y_chinh|noi_voi|themes|note)(?!\p{L})|[{}]/u.test(t) ? "lộ khuôn"
       : voiceProblem(t, ids);
     if (problem) {
       console.warn(`[${where}] bỏ lời AI:`, problem);
@@ -326,8 +332,8 @@ function allClean(where: string, texts: string[], ids: number[], maxLen: number)
 /* ---------- đọc bài ---------- */
 
 // Các ô đứng trước speech để mẫu nhỏ nghĩ trước khi nói: chi_tiet để chỉ một chi tiết có thật trong tranh,
-// nhan_ra để mỗi lá có một điều khách chưa thấy, hoi để cả bàn không quá hai câu hỏi. Khách chỉ thấy speech.
-const CardWords = z.object({ chi_tiet: z.string(), nhan_ra: z.string(), hoi: z.boolean(), speech: z.string() });
+// y_chinh để mỗi lá có một ý nói rõ bằng lời thường, hoi để cả bàn không quá hai câu hỏi. Khách chỉ thấy speech.
+const CardWords = z.object({ chi_tiet: z.string(), y_chinh: z.string(), hoi: z.boolean(), speech: z.string() });
 
 /** Mỗi lá một ô bắt buộc riêng (la_1, la_2, …): khuôn ép đủ số lá; dùng mảng thì mẫu nhỏ có lúc gộp hay bỏ sót lá. */
 function readingSchema(n: number) {
@@ -353,7 +359,15 @@ export async function writeReadingWithAI(input: {
   const { question, spread, draws, opinionIndex, sensitive } = input;
   const content = [
     ...header(question, spread, sensitive),
-    ...draws.map((d, i) => cardBlock(d, { so: String(i + 1), vi_tri: spread.positions[i], y_rieng: i === opinionIndex ? "co" : "khong" })),
+    ...draws.map((d, i) =>
+      cardBlock(d, {
+        so: String(i + 1),
+        vi_tri: spread.positions[i],
+        y_rieng: i === opinionIndex ? "co" : "khong",
+        // lúc Nguyệt nói ý riêng, các lá sau lá y_rieng còn úp
+        ...(i > opinionIndex ? { luc_y_rieng: "chua_lat" } : {}),
+      }),
+    ),
   ].join("\n\n");
   const out = await ask("readAI", readingSchema(draws.length), READING_SYSTEM, content, 2000);
   if (!out) return null;
@@ -363,12 +377,42 @@ export async function writeReadingWithAI(input: {
     return null;
   }
   const polished = oneHmm([...cards.map((c, i) => dropLeadingName(tidy(c.speech), draws[i])), out.opinion], question);
-  const opinion = polished.pop()!;
+  // ý riêng không được gọi tên lá còn úp; bỏ câu đó, bỏ hết thì thôi dùng lời AI cho cả bàn
+  const unrevealed = draws.slice(opinionIndex + 1).map((d) => getCard(d.cardId));
+  // gọi tên, hay tả tranh (từ hai cặp tiếng trùng tranh trở lên) của lá còn úp
+  const mentionsUnrevealed = (p: string) =>
+    unrevealed.some((c) => {
+      if (p.includes(c.name_vi) || p.toLowerCase().includes(c.name_en.toLowerCase())) return true;
+      const pairs = syllablePairs(p);
+      return [...syllablePairs(c.hinh_anh)].filter((x) => pairs.has(x)).length >= 2;
+    });
+  const opinion = dropSentences(polished.pop()!, mentionsUnrevealed);
+  if (mentionsUnrevealed(opinion)) {
+    console.warn("[readAI] bỏ lời AI: ý riêng nhắc lá chưa lật");
+    return null;
+  }
   const meanings = polished;
   return allClean("readAI", [...meanings, opinion], draws.map((d) => d.cardId), 900) ? { meanings, opinion } : null;
 }
 
 /* ---------- lá làm rõ ---------- */
+
+/** Các cặp tiếng liền nhau ("giơ kiếm", "người trẻ"): đủ riêng để biết một câu đang tả tranh của lá nào. */
+function syllablePairs(text: string): Set<string> {
+  const w = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+  return new Set(w.slice(1).map((x, i) => `${w[i]} ${x}`));
+}
+
+/**
+ * Mẫu nhỏ có lúc mở lời lá làm rõ bằng tranh của một lá đã có trên bàn. Câu đầu khớp tranh lá khác (ít nhất ba cặp tiếng; hai thì dễ trùng cụm chung như "người phụ nữ")
+ * nhiều hơn tranh của chính lá làm rõ thì coi là tả nhầm.
+ */
+function describesOtherCard(speech: string, card: Draw, others: Draw[]): boolean {
+  const first = syllablePairs(speech.split(/[.?!…]/)[0] ?? "");
+  const hits = (d: Draw) => [...syllablePairs(getCard(d.cardId).hinh_anh)].filter((p) => first.has(p)).length;
+  const own = hits(card);
+  return others.some((d) => d.cardId !== card.cardId && hits(d) >= 3 && hits(d) > own);
+}
 
 // chi_tiet và noi_voi để mẫu nhỏ nhìn đúng tranh của lá làm rõ (không lẫn sang lá đã có) và nối với một lá trên bàn
 const Clarify = z.object({ chi_tiet: z.string(), noi_voi: z.string(), speech: z.string() });
@@ -395,6 +439,10 @@ export async function writeClarifierWithAI(input: {
   if (!out) return null;
   const speech = polish(dropLeadingName(tidy(out.speech), card), question, false);
   const ids = [...draws, ...clarifiers, card].map((d) => d.cardId);
+  if (describesOtherCard(speech, card, [...draws, ...clarifiers])) {
+    console.warn("[clarifyAI] bỏ lời AI: câu đầu tả tranh của lá khác");
+    return null;
+  }
   return allClean("clarifyAI", [speech], ids, 700) ? speech : null;
 }
 

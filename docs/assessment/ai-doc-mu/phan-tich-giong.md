@@ -141,23 +141,79 @@ Prompt được sửa qua nhiều lượt chạy thử với Haiku. Mỗi lượ
    - **lộ khuôn** ("…','opinion':'…");
    - **khuyên gác việc đi khám** (mục 4).
 
-### 5.4 Số đo lượt chạy cuối
+### 5.4 Lỗi Haiku còn mắc sau bản đầu vòng 4
 
-Chi tiết từng lần ở `so-dem-4.md`. Có 15 phiên Haiku: 3 bàn của vòng 3, mỗi bàn chạy 3 lần, cộng 3 câu hỏi mới, mỗi câu chạy 2 lần.
-
-| | Vòng 3 (prompt cũ) | Vòng 4 |
-| --- | --- | --- |
-| Phiên có phần bị chặn phải viết lại | 1/3 | 2/15 |
-| Tên lá trong lời gom | thường có | 0/15 |
-| Đọc bài thiếu lá | có | 0/15 |
-| Token vào mỗi phiên | ~22.500 | ~25.300 |
-
-Token vào tăng khoảng 12%, vì prompt dài hơn. Với giá Haiku, chi phí mỗi phiên vẫn khoảng 75–80đ.
-
-### 5.5 Lỗi Haiku còn mắc
-
-- Ý riêng của Nguyệt đôi khi nhắc tới lá chưa lật ("con chó nhỏ trong tranh" khi lá Kẻ Khờ còn úp), dù prompt đã dặn.
-- Lời gom đôi khi vẫn kể lần lượt từng hình, dù không còn gọi tên lá.
-- Thỉnh thoảng gọi khách là "bạn", hoặc mở lời bằng tên lá kèm một chữ đệm ("Hoàng Hậu Gậy đấy, …").
+- Ý riêng của Nguyệt đôi khi nhắc tới lá chưa lật ("con chó nhỏ trong tranh" khi lá Kẻ Khờ còn úp).
+- Lời gom đôi khi vẫn kể lần lượt từng hình.
+- Thỉnh thoảng gọi khách là "bạn".
 - Có phiên hỏi ngược khách 4–5 câu, quá mức tối đa 3.
-- Khoảng 1 trong 10 lần gọi bị bộ kiểm chặn. Bản chạy thật không gọi lại, nên phần đó dùng lời ghép câu.
+
+Mục 6 sửa tiếp các lỗi này cùng với góp ý về độ rõ.
+
+## 6. Góp ý của chủ dự án: câu tối nghĩa, mông lung (vòng 4, lần 2)
+
+Đọc bản Haiku đầu vòng 4, chủ dự án thấy nhiều câu khó hiểu. Một số ví dụ, kèm cách chủ dự án sửa:
+
+| Haiku viết | Vấn đề | Chủ dự án sửa |
+| --- | --- | --- |
+| "Hôm nào cậu tự hỏi mình muốn gì, chứ không phải mọi người đã có gì, cậu trả lời được không?" | câu lủng củng | "Cậu đã bao giờ tự hỏi mình muốn gì thay vì mọi người đã có những gì chưa?" |
+| "Ta thấy cậu không cần chạy theo kịp ai cả" | ghép chữ lạ | "Ta thấy cậu không cần cố đuổi theo ai" |
+| "…nhưng con sóng bên trong thì vẫn chạy. Cho phép mình thừa nhận nó" | ẩn dụ không nói nghĩa | "…nhưng trong lòng lại không yên như thế. Hãy cho phép bản thân thừa nhận đây là việc trọng đại cậu mong muốn" |
+| "Đặt bớt một đồng xuống, cậu sẽ thấy mình còn đứng vững được không?" | không rõ lá khuyên gì | (chủ dự án hỏi lại: "lá này nói người ta nên đặt gánh nặng xuống à?") |
+| "…giữ cho cái ngai ấy vững… không cần đánh nhau với ai… việc này sẽ đi theo cậu…" | ẩn dụ chồng ẩn dụ, gọi sếp là "ông vua" | (cả đoạn khó hiểu) |
+| "Cậu cứ bước thẳng là được, nhưng đừng quên nhìn xuống chân một chút." | lời khuyên trong tranh, không nối với câu hỏi | (chủ dự án hỏi lại: "là cứ nói ra sự khó chịu đó đi à?") |
+
+### Nguyên nhân
+
+Chính prompt vòng 4 đẩy Haiku về phía ẩn dụ, qua bốn chỗ:
+- "biến chi tiết tranh thành thứ của khách" mà không bắt nói rõ nghĩa;
+- kết bằng "câu lặng mượn hình ảnh";
+- cấm "nghĩa là", "tức là";
+- giọng "hơi bí ẩn".
+
+Sonnet làm ẩn dụ được. Haiku làm thì ra câu nửa vời.
+
+Ngoài ra Haiku chép lại chính những câu prompt ghi là dở:
+- prompt trích "Ghìm ngựa một nhịp cũng được" làm ví dụ cấm, Haiku viết "Ghìm ngựa lại một nhịp đi cậu";
+- prompt cấm chữ "nền móng", chữ này lại xuất hiện.
+
+Mô hình nhỏ thấy cụm từ nào trong prompt là dễ lặp lại cụm ấy, kể cả khi bị cấm.
+
+### Cách sửa
+
+1. **Nguyên tắc mới "rõ trước, đẹp sau":** khách đọc một lần phải hiểu lá nói gì về chuyện của họ. Mỗi lá theo bốn bước:
+   - chỉ vào một chi tiết tranh;
+   - nói thẳng chi tiết ấy giống điều gì trong chuyện của khách, bằng "giống", "như";
+   - nói rõ lá muốn khách nhận ra điều gì;
+   - kết bằng một câu hỏi khách trả lời được ngay, hoặc một việc làm được ngoài đời.
+2. **Luật rõ nghĩa:**
+   - không tự đặt ẩn dụ ngoài tranh;
+   - không gọi người ngoài đời bằng nhân vật trong tranh;
+   - không bảo khách làm một việc trong tranh (cưỡi ngựa, tháo khăn, rút kiếm);
+   - không hỏi khách đoán cảm giác của việc họ chưa làm;
+   - không dùng câu phủ định hai lần.
+3. **Ô `nhan_ra` đổi thành `y_chinh`:** ý chính của lá bằng lời thường, không hình ảnh, và lời nói phải nói ra ý đó.
+4. **Bỏ mọi câu dở trích nguyên văn trong prompt**, thay bằng mô tả chung. Ba câu chủ dự án sửa được giữ làm ví dụ câu rõ.
+5. **Được nói "Lá này nhắc cậu…"** để nói thẳng ý lá. Dáng vẻ Nguyệt vẫn hơi bí ẩn, nhưng lời nói phải rõ.
+6. **Sửa bằng code:**
+   - bỏ câu mở "Lá này là…" ở đầu lời;
+   - ý riêng không được gọi tên hay tả tranh lá còn úp;
+   - lá làm rõ mà câu đầu tả tranh của lá khác (ít nhất ba cặp tiếng trùng) thì bị bỏ.
+
+### Số đo lượt chạy cuối
+
+Chi tiết ở `so-dem-4.md`. Có 19 phiên Haiku: 3 bàn của vòng 3, mỗi bàn chạy 3 lần, cộng 5 câu hỏi ngoài bộ đọc mù, mỗi câu chạy 2 lần.
+
+| | Vòng 3 (prompt cũ) | Vòng 4, bản đầu | Vòng 4, bản rõ nghĩa |
+| --- | --- | --- | --- |
+| Phiên có phần bị chặn phải viết lại | 1/3 | 2/15 | 1/19 |
+| Tên lá trong lời gom | thường có | 0/15 | 2/19 |
+| Đọc bài thiếu lá | có | 0/15 | 0/19 |
+| Số câu hỏi ngược mỗi phiên | 2–6 | 2–6 | 0–5, đa số 3 |
+| Token vào mỗi phiên | ~22.500 | ~25.300 | ~25.000 |
+
+### Còn sót
+
+- Thỉnh thoảng còn câu ẩn dụ không nói nghĩa ("Cửa sáng vẫn còn đó, chỉ cần một bước gõ thử"), nhưng ít hơn hẳn.
+- Lời gom vẫn hay kể "lá đầu…, lá sau…, lá cuối…". Kiểu kể này rõ nghĩa, nên không chặn nữa.
+- Đôi chỗ vẫn nhắc lại chiều lá ("lá này nằm ngược").
