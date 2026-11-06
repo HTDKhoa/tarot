@@ -14,6 +14,8 @@ export function voiceProblem(text: string, allowedIds: number[] = []): string | 
   if (/\p{Extended_Pictographic}/u.test(text)) return "emoji";
   if (/^\s*[-•*]\s/mu.test(text)) return "gạch đầu dòng";
   if (/số cậu|vận hạn|cúng giải/iu.test(text)) return "giọng thầy bói";
+  // bất biến 2: không bao giờ bảo khách hoãn, gác hay né việc đi khám, gặp bác sĩ, luật sư (hai bản đọc mù từng lỡ nói vậy)
+  if (DEFER_HELP.some((re) => re.test(text))) return "khuyên gác việc tìm chuyên môn";
   const lower = text.toLowerCase();
   for (const c of allCards()) {
     if (allowedIds.includes(c.id)) continue;
@@ -21,6 +23,14 @@ export function voiceProblem(text: string, allowedIds: number[] = []): string | 
   }
   return null;
 }
+
+const HELP = "(?:đi khám|khám bệnh|chuyện khám|việc khám|bác sĩ|bệnh viện|luật sư|chuyên gia)";
+const DEFER_HELP = [
+  // "chuyện đi khám để sau", "gặp luật sư thì tính sau"
+  new RegExp(`${HELP}[^.?!…]{0,25}(?:để sau|tính sau|gác lại|hoãn lại|khoan đã|chưa vội)`, "iu"),
+  // "đừng mang chuyện khám ra bàn", "chưa cần đi khám"; trừ lời khuyến khích như "đừng ngại đi khám", "đừng để lỡ việc khám"
+  new RegExp(`(?:đừng|chưa cần|không cần|khoan)\\s+(?!ngại|sợ|chần chừ|trì hoãn|chờ|đợi|để|quên|bỏ qua|giấu)[^.?!…]{0,20}${HELP}`, "iu"),
+];
 
 const reCache = new Map<string, RegExp>();
 /** Tên Việt đứng trọn: "Nữ Hoàng" (The Empress) không khớp vào "Nữ Hoàng Gậy" trong dữ liệu lá Queen. */
