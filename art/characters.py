@@ -23,6 +23,7 @@ PENDANT = {  # pixel: colour
     (79, 114): 't0', (80, 114): 't1', (81, 114): 't0',
     (80, 115): 't0',
 }
+HAND_X0 = 45               # bàn tay trái (góc trên trái hộp 22x12); tay phải đối xứng qua KW
 SHOULDER = (36, 108)       # where the owl's feet rest (frame 0)
 OWL_FEET = (20, 43)        # bottom-centre of the owl's talons inside owl sprite
 
@@ -105,30 +106,41 @@ def keeper_lower():
     for y in range(120, 172, 5):
         put(L, 80, y, 'au0')
         put(L, 80, y + 1, 'au1')
-    # sleeves
-    larm = [(14, 142), (24, 124), (40, 122), (52, 136), (66, 158), (66, 166), (30, 166), (18, 156)]
-    rarm = [(KW - x, y) for x, y in larm]
-    fill_poly_shaded(L, larm, 'n2', dark='n1', light='n3',
-                     dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 5) <= 5 and x < 34,
-                     light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 2) <= 2 and y < 158)
-    fill_poly_shaded(L, rarm, 'n2', dark='n1', light='n3',
-                     dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 2) <= 2 and y < 158,
+    # Hai tay ngồi tựa bàn, cùng một tư thế: vai khuất dưới áo choàng vai, cánh tay trên buông dọc thân tới khuỷu
+    # (mép ngoài, y ~150), cẳng tay chạy chéo vào trong xuống cổ tay ở mép bàn. Ống tay áo rộng đi theo đúng chiều
+    # cánh tay rồi loe rủ xuống mặt bàn; miệng tay áo chéo vuông góc với cẳng tay, bàn tay chui ra từ lòng tay áo.
+    # Bàn tay vẽ trước để ống tay phủ lên cổ tay. Tay phải là ảnh gương qua KW - x.
+    sleeve = [
+        (16, 131), (43, 131),             # dưới áo choàng vai
+        (42, 138), (46, 146),             # mép trong cánh tay trên, nếp khuỷu
+        (50, 153), (54, 157),             # mép trên cẳng tay, tới đỉnh miệng tay áo
+        (51, 163), (48, 169),             # miệng tay áo
+        (45, 173), (40, 175),             # mép miệng bo tròn xuống mặt bàn
+        (30, 175), (21, 172), (16, 166),  # vạt dưới ống tay rủ trên mặt bàn
+        (13, 157), (13, 145), (14, 137),  # mép ngoài, khuỷu nhô ra
+    ]
+    inner = [(43, 131), (42, 138), (46, 146), (50, 153), (54, 157)]   # đường ngăn ống tay và thân áo
+    cuff = [(54, 157), (51, 163), (48, 169), (45, 173)]               # mép miệng tay áo
+    folds = [((24, 134), (21, 148)), ((19, 156), (35, 168)), ((29, 150), (43, 161))]
+    mir = lambda pts: [(KW - x, y) for x, y in pts]
+    hand(L, HAND_X0, 164, False, 2)
+    hand(L, KW - HAND_X0 - 22, 164, True, 2)
+    fill_poly_shaded(L, sleeve, 'n2', dark='n1', light='n3',
+                     dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 5) <= 5 and x < 30,
+                     light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 2) <= 2 and y < 160)
+    fill_poly_shaded(L, mir(sleeve), 'n2', dark='n1', light='n3',
+                     dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 2) <= 2 and y < 160,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 4) <= 4)
-    # fold lines
-    d.line([(30, 132), (40, 160)], fill=c('n1'))
-    d.line([(44, 134), (54, 156)], fill=c('n1'))
-    d.line([(130, 132), (120, 160)], fill=c('n1'))
-    d.line([(116, 134), (108, 152)], fill=c('n1'))
-    # separation line between sleeve and robe
-    d.line([(52, 136), (66, 158)], fill=c('out'))
-    d.line([(108, 136), (94, 158)], fill=c('out'))
-    # cuffs: dark opening + gold trim
-    for x0, x1 in ((30, 66), (94, 130)):
-        d.rectangle([x0 + 2, 164, x1 - 2, 166], fill=c('n0'))
-        d.line([(x0, 163), (x1, 163)], fill=c('au1'))
-        d.line([(x0 + 1, 162), (x1 - 1, 162)], fill=c('au0'))
-    hand(L, 37, 164, False, 2)
-    hand(L, 101, 164, True, 2)
+    for f0, f1 in folds:
+        d.line([f0, f1], fill=c('n1'))
+        d.line([(KW - f0[0], f0[1]), (KW - f1[0], f1[1])], fill=c('n1'))
+    d.line(inner, fill=c('out'))
+    d.line(mir(inner), fill=c('out'))
+    # miệng tay áo: viền vàng chạy chéo theo miệng, lòng tay áo tối ngay sau viền che cổ tay
+    for side, out in ((cuff, 1), (mir(cuff), -1)):
+        d.line([(x + out * 2, y) for x, y in side], fill=c('n0'))
+        d.line([(x + out, y) for x, y in side], fill=c('au0'))
+        d.line(side, fill=c('au1'))
     return L
 
 
