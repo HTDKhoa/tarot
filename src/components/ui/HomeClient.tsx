@@ -32,6 +32,21 @@ interface Ctx {
   clarifiersLeft: number;
 }
 
+/**
+ * Khách lạ dừng trước cửa: người trong nhà chưa biết khách là ai nên hỏi tên trước (ghi tên bằng Google).
+ * "retry": vừa đi ghi tên mà sổ chưa ghi được (Google hay Supabase trả lỗi về /?loi=dang-nhap).
+ */
+type Gate = "stranger" | "retry";
+const GATE_LINES: Record<Gate, ReaderLine[]> = {
+  stranger: [
+    { tag: "surprise", text: "Ai đứng ngoài cửa đấy? Giọng lạ quá, ta chưa gặp cậu bao giờ." },
+    { tag: "warm", text: "Cửa nhà này không khóa với ai. Có điều người mới tới thì ghi tên vào sổ khách trước đã, để lần sau Bấc còn nhận ra cậu." },
+  ],
+  retry: [
+    { tag: "concern", text: "Sổ chưa ghi được tên cậu. Lỗi ở phía ta, không phải ở cậu." },
+    { tag: "warm", text: "Cậu thử ghi tên lại nhé. Đèn trong nhà vẫn sáng." },
+  ],
+};
 
 /** Các bước diễn ra trên mặt bàn: máy tự hạ xuống bàn khi bắt đầu, khách đổi góc được bất cứ lúc nào. */
 const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "deciding", "closing", "summary", "daily"];
@@ -163,6 +178,8 @@ export default function HomeClient() {
   // Máy chủ thiếu cấu hình (production): đóng cửa, không cho vào nhà.
   const [closed, setClosed] = useState(false);
   const [crisisLocked, setCrisisLocked] = useState(false);
+  const [gate, setGate] = useState<Gate | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
   const [stayIndex, setStayIndex] = useState(0);
 
   const loadMe = useCallback(async () => {
@@ -190,6 +207,11 @@ export default function HomeClient() {
     if (params.get("vao") === "1") {
       sceneStore.set({ stage: "inside" });
       history.replaceState(null, "", "/");
+    } else if (params.get("loi") === "dang-nhap") {
+      // ghi tên không thành: đưa khách về lại trước cửa, người trong nhà nói rõ chuyện và mời thử lại
+      setGate("retry");
+      sceneStore.set({ stage: "gate" });
+      history.replaceState(null, "", "/");
     }
   }, [loadMe]);
 
@@ -197,7 +219,15 @@ export default function HomeClient() {
   const greetingNow = stage === "inside" && phase === "menu" && script.lines.length === 0 && me ? me.greeting : null;
   const lines = greetingNow ?? script.lines;
 
-  const enterHouse = (skip = false) => {
+  const enterHouse = async (skip = false) => {
+    // Sổ khách đã mở mà khách chưa ghi tên: đi tới trước thềm rồi dừng, người trong nhà hỏi tên.
+    // Đã ghi tên (phiên còn lưu) thì vào thẳng như cũ. Chưa biết trạng thái thì hỏi máy chủ trước.
+    const who = me ?? (await loadMe());
+    if (who?.configured && !who.user) {
+      setGate("stranger");
+      sceneStore.set({ stage: "gate" });
+      return;
+    }
     storageSet("nguyet_visited", "1");
     // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
     if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -248,10 +278,22 @@ export default function HomeClient() {
   const login = async () => {
     const supabase = createClient();
     if (!supabase) return;
-    await supabase.auth.signInWithOAuth({
+    setSigningIn(true);
+    const { error } = await supabase.auth.signInWithOAuth({
       provider: "google",
       options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
     });
+    // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại trước cửa và mời thử lại
+    if (error) {
+      setSigningIn(false);
+      setGate("retry");
+      sceneStore.set({ stage: "gate" });
+    }
+  };
+
+  const backToForest = () => {
+    setGate(null);
+    sceneStore.set({ stage: "forest" });
   };
 
   const startReading = () => {
@@ -545,7 +587,7 @@ export default function HomeClient() {
         <SceneStage />
       </div>
       <div className="stage-fade" style={{ opacity: fade }} />
-      <TopBar me={me} onLogin={login} />
+      <TopBar me={me} />
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại
           (cánh tay Nguyệt vươn từ mép xa của bàn đi qua đúng chỗ giữa đỉnh) */}
       {canToggle && !onTable && (
@@ -554,9 +596,9 @@ export default function HomeClient() {
         </button>
       )}
 
-      {/* lúc máy đi tới cửa, khối chữ mờ dần đi chứ không biến mất ngay; inert để không bấm lại được */}
-      {(stage === "forest" || stage === "door") && (
-        <section className={`forest-hero ${stage === "door" ? "is-leaving" : ""}`} inert={stage === "door"}>
+      {/* lúc máy đi tới cửa hay dừng trước thềm, khối chữ mờ dần đi chứ không biến mất ngay; inert để không bấm lại được */}
+      {(stage === "forest" || stage === "gate" || stage === "door") && (
+        <section className={`forest-hero ${stage !== "forest" ? "is-leaving" : ""}`} inert={stage !== "forest"}>
           <h1 className="title-pixel">Ngôi Nhà Trong Rừng</h1>
           <p className="hero-sub">Có một ngọn đèn không bao giờ tắt ở cuối lối mòn. Người giữ đèn đọc bài tarot cho những ai mang theo một câu hỏi.</p>
           {closed ? (
@@ -573,6 +615,26 @@ export default function HomeClient() {
             Dành cho giải trí và tự chiêm nghiệm, không thay thế lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai">Bộ bài</Link> · <Link href="/dieu-khoan">Điều khoản</Link> · <Link href="/rieng-tu">Quyền riêng tư</Link>
           </p>
         </section>
+      )}
+
+      {/* trước thềm: người trong nhà nói qua cánh cửa, khách chưa thấy mặt nên thẻ tên chưa có tên */}
+      {/* tiêu đề nằm ngoài vùng chơi, như trong nhà: phần tử đầu của vùng chơi là thứ được dồn xuống đáy */}
+      {stage === "gate" && gate && <h1 className="sr-only">Trước cửa ngôi nhà trong rừng</h1>}
+      {stage === "gate" && gate && (
+        <div className="play-zone gate-zone">
+          <div className="dialogue-zone">
+            <Dialogue key={gate} speaker="Giọng sau cửa" lines={GATE_LINES[gate]}>
+              <button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>
+                {signingIn ? "Đang mở Google…" : "Ghi tên bằng Google"}
+              </button>
+              <button className="btn-pixel btn-ghost" onClick={backToForest}>
+                Quay ra bìa rừng
+              </button>
+              {/* VT323 chỉ cho một dòng (Luật Hai Giọng): giữ câu đủ ngắn để không xuống dòng trên điện thoại */}
+              <span className="hint">Sổ chỉ ghi tên và email Google.</span>
+            </Dialogue>
+          </div>
+        </div>
       )}
 
       {(stage === "inside" || onTable) && (

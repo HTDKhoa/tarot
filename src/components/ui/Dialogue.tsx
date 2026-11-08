@@ -16,6 +16,8 @@ interface Props {
   busy?: boolean;
   /** ô chân dung người nói, gài ở góc trên phải khung (dùng khi không thấy mặt Nguyệt trong cảnh) */
   portrait?: React.ReactNode;
+  /** tên trên thẻ tên; khách lạ đứng ngoài cửa chưa biết người trong nhà tên gì */
+  speaker?: string;
 }
 
 const SPEED_MS = 22;
@@ -30,7 +32,7 @@ const SPEED_MS = 22;
  * Bộ câu lật nhiều lá (mỗi câu có `revealPosition` mở một lá) thì hiện "Lá 2/3" và lối tắt "Sang lá kế":
  * các câu bị bỏ qua vẫn đi qua `onShown` nên vẫn được ghi vào sổ, không mất chữ nào.
  */
-export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait }: Props) {
+export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt" }: Props) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
@@ -138,7 +140,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   return (
     <div ref={rootRef} className={`dialogue pixel-frame ${portrait ? "has-portrait" : ""}`}>
       <div className="dialogue-name" aria-hidden>
-        Nguyệt
+        {speaker}
       </div>
       {portrait}
       {/* chữ chạy chỉ để nhìn; chạm vào đâu trong khung cũng là "tiếp" */}
@@ -148,7 +150,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       </div>
       {/* trình đọc màn hình nghe trọn câu một lần, kèm tên người nói */}
       <p className="sr-only" aria-live="polite" aria-atomic>
-        {busy && !line ? "Nguyệt đang xào bài." : line ? `Nguyệt: ${full}` : ""}
+        {busy && !line ? "Nguyệt đang xào bài." : line ? `${speaker}: ${full}` : ""}
       </p>
       {starts.length > 1 && chapter > 0 && !finished && (
         <div className="dialogue-steps">

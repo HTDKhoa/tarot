@@ -55,7 +55,7 @@ Phần này cần tài khoản của anh, tôi không làm thay được. Nếu 
 ## Giai đoạn 1: đăng nhập chạy trọn vẹn
 
 1. **Giữ câu hỏi qua lúc đăng nhập.** Trước khi chuyển sang Google, lưu câu hỏi đang viết vào `sessionStorage` (qua `sessionSet`). Khi quay về thì tự điền lại vào ô hỏi, và Nguyệt nói một câu đón khách đã ghi tên.
-2. **Báo lỗi đăng nhập.** Thấy `?loi=dang-nhap` thì Nguyệt nói bằng giọng của mình rằng sổ chưa ghi được tên, kèm nút thử lại; sau đó xóa tham số khỏi địa chỉ.
+2. **Báo lỗi đăng nhập.** Đã làm (2026-11-08): thấy `?loi=dang-nhap` thì khách được đưa về trước thềm nhà, người trong nhà nói lỗi ở phía mình và mời ghi tên lại. Cùng lúc, nút "Đăng nhập" trên thanh trên cùng được bỏ: khách lạ ghi tên ngay trước cửa khi đi theo lối mòn (DESIGN.md, mục Trước thềm).
 3. **Thử đủ luồng:**
    - chưa ghi tên thì bị mời ghi tên;
    - ghi tên xong thì trải bài được;

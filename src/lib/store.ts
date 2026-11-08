@@ -2,8 +2,11 @@
 import { useSyncExternalStore } from "react";
 import type { EmotionTag } from "./tarot/types";
 
-/** "inside": góc máy nhìn mặt Nguyệt; "table": máy hạ xuống mặt bàn khi trải bài. */
-export type Stage = "forest" | "door" | "inside" | "table";
+/**
+ * "gate": khách lạ dừng trước cửa, chờ người trong nhà hỏi tên; "door": đang bước vào cửa;
+ * "inside": góc máy nhìn mặt Nguyệt; "table": máy hạ xuống mặt bàn khi trải bài.
+ */
+export type Stage = "forest" | "gate" | "door" | "inside" | "table";
 export type Quality = "high" | "low";
 
 export interface SceneState {

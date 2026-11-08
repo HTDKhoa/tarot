@@ -66,7 +66,7 @@ const TABLE_VIEW_TOP = -1.16;
 function World({ stage }: { stage: Stage }) {
   const { size } = useThree();
   const portrait = size.width / size.height < 0.8;
-  if (stage === "forest" || stage === "door") {
+  if (stage === "forest" || stage === "gate" || stage === "door") {
     return (
       <>
         <ForestScene />

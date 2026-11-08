@@ -33,6 +33,8 @@ function project(cam: THREE.Camera, u: number, v: number, w: number, h: number) 
 
 /** Thời gian máy đi tới cửa (giây), khớp với lịch mờ đen trong HomeClient.enterHouse. */
 const DOOR_WALK = 2.4;
+/** khách lạ đi chừng nửa lối mòn rồi dừng trước thềm, chờ người trong nhà lên tiếng (1.2 là sát cửa) */
+const GATE_DOLLY = 0.6;
 /** Độ gần lúc mở cảnh trong nhà (cùng thang với dolly ra cửa: 1 = 4.6 đơn vị). */
 const ARRIVE_FROM = 0.14;
 export function CameraRig({
@@ -85,6 +87,9 @@ export function CameraRig({
       // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc bóng tối phủ (khoảng 1.4–1.9 giây) vẫn đang đi
       doorT.current = Math.min(DOOR_WALK, doorT.current + dt);
       dolly.current = (1.2 * (1 - Math.cos((Math.PI * doorT.current) / DOOR_WALK))) / 2;
+    } else if (stage === "gate") {
+      doorT.current = 0;
+      dolly.current = reduce.current ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
     } else {
       doorT.current = 0;
       dolly.current = THREE.MathUtils.damp(dolly.current, 0, 2, dt);
@@ -99,7 +104,7 @@ export function CameraRig({
     const offset = shift ? sceneStore.get().shiftX * visH * aspect : 0;
     const tx = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
     const cy = top !== undefined ? top - visH / 2 : focus[1];
-    const ty = cy + pointer.y * 0.05 * still - (stage === "door" ? d * 0.75 : 0); // tiến về phía cửa nhà
+    const ty = cy + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0); // tiến về phía cửa nhà
     cam.position.x = snap ? tx : THREE.MathUtils.damp(cam.position.x, tx, 4, dt);
     cam.position.y = snap ? ty : THREE.MathUtils.damp(cam.position.y, ty, 3.2, dt);
     cam.position.z = CAM_D - d * 4.6;

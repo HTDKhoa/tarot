@@ -47,8 +47,9 @@ function DoorLight() {
   const y = y0 * OVERSCAN;
   useFrame(({ clock }) => {
     if (!ref.current) return;
-    const door = sceneStore.get().stage === "door";
-    const target = door ? 6 : 1.2 + Math.sin(clock.elapsedTime * 3) * 0.08;
+    const stage = sceneStore.get().stage;
+    // trước cửa: người trong nhà thắp đèn lên khi nghe có khách; bước vào cửa: đèn bừng hẳn
+    const target = stage === "door" ? 6 : stage === "gate" ? 2.6 + Math.sin(clock.elapsedTime * 3) * 0.12 : 1.2 + Math.sin(clock.elapsedTime * 3) * 0.08;
     ref.current.intensity = THREE.MathUtils.lerp(ref.current.intensity, target, 0.05);
   });
   return <pointLight ref={ref} position={[x, y, -1.0]} color="#ffb85c" intensity={1.2} distance={3.5} decay={1.4} />;
@@ -65,8 +66,9 @@ function WarmSpill({ py, z, w, h, alpha }: { py: number; z: number; w: number; h
   useFrame(({ clock }) => {
     const m = ref.current?.material as THREE.MeshBasicMaterial | undefined;
     if (!m) return;
-    const door = sceneStore.get().stage === "door";
-    const target = door ? alpha * 1.6 : alpha + Math.sin(clock.elapsedTime * 3) * alpha * 0.06;
+    const stage = sceneStore.get().stage;
+    const target =
+      stage === "door" ? alpha * 1.6 : (stage === "gate" ? alpha * 1.25 : alpha) + Math.sin(clock.elapsedTime * 3) * alpha * 0.06;
     m.opacity = THREE.MathUtils.lerp(m.opacity, target, 0.05);
   });
   return (

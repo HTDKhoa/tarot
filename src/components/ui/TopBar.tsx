@@ -20,7 +20,7 @@ export interface Me {
  * Cả hai dạng cùng có trong HTML và CSS chọn dạng nào hiện (điểm ngắt 640 px), để máy chủ dựng đúng ngay từ đầu:
  * trước đây JS mới quyết định sau khi tải, nên trên điện thoại thanh dựng dạng rộng (2 hàng) rồi co lại.
  */
-export function TopBar({ me, onLogin }: { me: Me | null; onLogin: () => void }) {
+export function TopBar({ me }: { me: Me | null }) {
   const quality = useScene((s) => s.quality);
   // đang ở bàn trải bài thì không mời sang trang tra cứu: khách cần tập trung vào buổi đọc
   const reading = useScene((s) => s.stage === "table");
@@ -67,16 +67,14 @@ export function TopBar({ me, onLogin }: { me: Me | null; onLogin: () => void }) 
           {quality === "high" ? "Đồ họa: cao" : "Đồ họa: nhẹ"}
         </button>
       )}
-      {me?.configured &&
-        (me.user ? (
-          <form action="/auth/signout" method="post">
-            <button type="submit" title={me.user.email}>
-              {me.user.name ?? "Tài khoản"} · Thoát
-            </button>
-          </form>
-        ) : (
-          <button type="button" onClick={onLogin}>Đăng nhập</button>
-        ))}
+      {/* ghi tên diễn ra trước cửa nhà (khi đi theo lối mòn), không phải một nút trên thanh; ở đây chỉ còn lối thoát */}
+      {me?.user && (
+        <form action="/auth/signout" method="post">
+          <button type="submit" title={me.user.email}>
+            {me.user.name ?? "Tài khoản"} · Thoát
+          </button>
+        </form>
+      )}
     </>
   );
   return (

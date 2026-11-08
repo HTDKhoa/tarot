@@ -28,7 +28,7 @@ export function SceneFallback() {
       ? ["/assets/table/tabletop_doc.png", "/assets/table/tabletop.png"]
       : (["doc", "ngang"] as const).map((o) => `/assets/fallback/${stage === "inside" ? "trong-nha" : "rung"}-${o}.png`);
   return (
-    <picture className={`scene-fallback ${stage === "door" ? "is-door" : ""}`}>
+    <picture className={`scene-fallback ${stage === "door" || stage === "gate" ? "is-door" : ""}`}>
       <source media="(orientation: portrait)" srcSet={assetUrl(doc)} />
       <img src={assetUrl(ngang)} alt="" />
     </picture>
