@@ -25,11 +25,16 @@ import { ARM_LEN, ARM_SPRITES } from "@/lib/armSprites";
  * một chút rồi lùi về; đứng yên thì nhấp nhô 0–2 px. Cửa sổ đổi cỡ thì tay theo lá ngay. Giảm chuyển động: đặt thẳng.
  */
 
-/** Bàn tay trong ảnh rộng 15 px, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
-const HAND_SPRITE = 15 / 20;
-/** Bàn tay: từ đầu ngón lên tới cổ tay (pixel sprite), nửa bề ngang. */
-const HAND_LEN = 26;
-const HAND_HALF = 7.5;
+/** Bàn tay trong ảnh rộng 20 px, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt: một pixel sprite là một pixel khung. */
+const HAND_SPRITE = 20 / 20;
+/** Bàn tay (pixel sprite, gốc ở đầu ngón): từ đầu ngón lên tới cổ tay áo trong; ngón trỏ ở mép trái nắm tay. */
+const HAND_LEN = 28;
+const HAND_L = -6.5;
+const HAND_R = 13.5;
+/** Trục ống tay lệch phải trục ngón trỏ (ống tay ôm giữa nắm tay); cổ tay áo trong và vành ống tay ngoài. */
+const SLEEVE_DX = 4;
+const CUFF_TOP = 33;
+const RIM_V = 37;
 /** Khe giữa đầu ngón (kể cả viền) và lá hay chú thích của lá, tính bằng pixel sprite: dẫn mắt tới lá, không chọc vào. */
 const TIP_GAP = 3;
 /** Góc nghiêng quanh hướng đi vào, theo thứ tự ưu tiên. */
@@ -43,8 +48,11 @@ const OVERSHOOT = 2;
 /** Bóng tay trên khăn: lệch xuống dưới (và nhích sang trái, xa nến) chừng này pixel sprite. */
 const SHADOW = { x: -1, y: 4 };
 
-/** Nửa bề ngang ống tay ở khoảng cách u phía trên cổ tay (khớp `hw` của art/arm.py, cộng viền 1 px). */
-const sleeveHalf = (u: number) => 11.5 + 9 * (1 - Math.exp(-Math.max(u, 0) / 60));
+/** Nửa bề ngang ống tay ngoài ở khoảng cách u phía trên vành (khớp `hw` của art/arm.py, cộng viền 1 px). */
+const sleeveHalf = (u: number) => {
+  const k = Math.max(u, 0);
+  return 17.5 + 5.5 * Math.exp(-(((k - 7) / 11) ** 2)) + 4 * (1 - Math.exp(-k / 220));
+};
 
 interface Pose {
   /** đầu ngón trỏ (mép dưới của viền ngón), toạ độ màn */
@@ -89,8 +97,9 @@ function onArm(pose: Pose, x: number, y: number, s: number) {
   const lx = (dx * Math.cos(a) + dy * Math.sin(a)) / s;
   const v = -(-dx * Math.sin(a) + dy * Math.cos(a)) / s;
   if (v < 0 || v > ARM_LEN) return false;
-  if (v <= HAND_LEN && Math.abs(lx) <= HAND_HALF) return true;
-  return v >= HAND_LEN - 2 && Math.abs(lx) <= sleeveHalf(v - HAND_LEN);
+  if (v <= HAND_LEN) return lx >= HAND_L && lx <= HAND_R;
+  // cổ tay áo trong (hẹp) rồi ống tay ngoài loe chuông
+  return Math.abs(lx - SLEEVE_DX) <= (v < CUFF_TOP ? 10.5 : sleeveHalf(v - RIM_V));
 }
 
 /** Phần tay đè lên một hình chữ nhật trên màn (0..1), đo bằng lưới điểm mẫu. */
@@ -116,7 +125,7 @@ function handHidden(pose: Pose, occ: Box[], s: number, w: number, h: number) {
   for (let i = 0; i < 4; i++) {
     for (let j = 0; j < 5; j++) {
       // điểm trên bàn tay: lx ngang trục, ly âm về phía vai
-      const lx = (((i + 0.5) / 4) * 2 - 1) * HAND_HALF * s;
+      const lx = (HAND_L + ((i + 0.5) / 4) * (HAND_R - HAND_L)) * s;
       const ly = -((j + 0.5) / 5) * HAND_LEN * s;
       const x = pose.x + lx * cos - ly * sin;
       const y = pose.y + lx * sin + ly * cos;

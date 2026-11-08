@@ -1,7 +1,6 @@
 """Cảnh mặt bàn (góc máy hạ xuống bàn khi trải bài).
 
-Mặt bàn nhìn từ trên xuống (bản ngang 640x360 và bản dọc 360x640), bàn tay chỉ của Nguyệt
-(cánh tay ghép ở arm.py), cuốn sổ của Bấc, khung trang giấy (9-slice cho border-image)
+Mặt bàn nhìn từ trên xuống (bản ngang 640x360 và bản dọc 360x640), cuốn sổ của Bấc, khung trang giấy (9-slice cho border-image)
 và ô chân dung cắt từ chính sprite của Nguyệt để dùng trong hộp thoại.
 """
 import math
@@ -103,40 +102,6 @@ def tabletop(W, H, near_y, ring, seed):
             if (x - mx) ** 2 + (y - my) ** 2 <= 7 ** 2 and (x - mx + 3) ** 2 + (y - my + 2) ** 2 > 6 ** 2:
                 put(img, x, y, 'au1')
     return img
-
-
-# Bàn tay chỉ, theo ảnh mẫu chủ dự án duyệt 2026-11-08 (art/arm.py ghép với ống tay cho từng góc). Bàn tay thanh mảnh
-# (rộng ~13 px): cổ tay nghiêng nhẹ, ngón trỏ rộng 3 px cong nhẹ ở hai khớp và thon về đầu ngón, ba ngón kia co thả lỏng
-# so le (ngón út cao nhất), ngón cái khép hờ bên trái, nhẫn vàng ở ngón áp út. Đầu ngón ở cột 11–12, hàng 54.
-# Mỗi phần tử: (y, x đầu, chuỗi) với x da sáng k2, k da vừa k1, c nếp / bóng k0, g/G nhẫn vàng au1/au2.
-POINT_HAND = [
-    (30, 7, "ccccccccccc"),                      # cổ tay khuất trong bóng miệng tay áo
-    (31, 7, "kxxxxxxxxxk"),
-    (32, 6, "kxxxxxxxxxxk"),
-    (33, 6, "kxxxxxxxxxxxk"),                    # mu bàn tay, cổ tay nghiêng nhẹ
-    (34, 6, "kxxxxxxxxxxxk"),
-    (35, 6, "kxxxxxxxxxxxk"),
-    (36, 5, "kxxxxxxxxxxxxk"),
-    (37, 5, "kxxxxxxxxxxxxk"),
-    (38, 5, "kx" + "xxxx" + "xxx" + "xxx" + "xk"),           # hàng khớp ngón
-    (39, 5, "kx" + "xxxx" + "cxx" + "cxx" + "ck"),           # ngón út co cao nhất
-    (40, 5, "kc" + "xxxx" + "cxx" + "cgG" + "c"),            # ngón cái khép hờ; nhẫn ở ngón áp út
-    (41, 5, "kc" + "xxxx" + "cxx" + "cxk"),
-    (42, 5, "kk" + "kxxx" + "cxx" + "ck"),                   # đầu ngón cái tì cạnh ngón trỏ
-    (43, 6, "c" + "kxxx" + "cxk" + "c"),                     # ngón giữa co thấp nhất, mềm
-    (44, 7, "kxxx" + "ckc"),
-    (45, 8, "kxx" + "c"),                                    # ngón trỏ thon còn 3 px; bóng ngón co đổ lên gốc
-    (46, 8, "kxx"),
-    (47, 8, "kxx"),
-    (48, 9, "kxx"),                                          # khớp giữa: chếch nhẹ một pixel
-    (49, 9, "cxx"),
-    (50, 9, "kxx"),
-    (51, 10, "cxx"),                                         # khớp đầu: chếch thêm một pixel
-    (52, 10, "kxk"),                                         # móng tay
-    (53, 11, "kx"),
-    (54, 11, "kk"),                                          # đầu ngón
-]
-INK = {'x': 'k2', 'k': 'k1', 'c': 'k0', 'g': 'au1', 'G': 'au2'}
 
 
 def cloth_tile():
