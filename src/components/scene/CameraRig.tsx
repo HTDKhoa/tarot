@@ -20,7 +20,7 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.
 /**
  * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z 0.5, overscan 1.08): ngay sau hai bàn tay
  * đang đặt trên bàn ở góc mặt Nguyệt (keeper hands x ~296 và ~344, y 251), lùi vào phía người nàng.
- * Bàn tay trong sprite ở `HAND_X0` của art/characters.py; dời bàn tay thì dời gốc này theo.
+ * Bàn tay trong sprite ở `HAND_LEFT_X0` / `HAND_RIGHT_X0` của art/characters.py; dời bàn tay thì dời gốc này theo.
  */
 const ELBOWS = { left: [290, 236], right: [349, 236] } as const;
 const TABLE_Z = 0.5;

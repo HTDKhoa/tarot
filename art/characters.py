@@ -23,7 +23,7 @@ PENDANT = {  # pixel: colour
     (79, 114): 't0', (80, 114): 't1', (81, 114): 't0',
     (80, 115): 't0',
 }
-HAND_X0 = 50               # cột đầu bản đồ bàn tay trái (HAND_LEFT); tay phải đối xứng qua KW
+HAND_LEFT_X0, HAND_RIGHT_X0 = 46, 94   # cột đầu bản đồ bàn tay trái / phải (HAND_LEFT, HAND_RIGHT)
 # Áo choàng vai bên trái (bên phải là ảnh gương qua KW - x).
 UPPER_STARS = [  # sao thêu trên mũ và áo choàng vai, ghim cố định
     ((62, 21), 'au1'), ((88, 21), 'star'), ((70, 29), 'star'), ((85, 30), 'au1'), ((72, 31), 'moon'), ((64, 37), 'au1'),
@@ -42,8 +42,8 @@ LOWER_STARS = [  # sao thêu trên thân áo và ống tay, ghim cố định
     ((40, 136), 'star'), ((137, 136), 'moon'), ((22, 139), 'moon'), ((134, 139), 'moon'), ((131, 142), 'moon'), ((41, 145), 'moon'),
     ((124, 146), 'star'), ((106, 147), 'star'), ((125, 147), 'star'), ((102, 148), 'moon'), ((113, 148), 'star'), ((57, 149), 'star'),
     ((40, 150), 'au1'), ((18, 152), 'star'), ((42, 152), 'au1'), ((138, 153), 'au1'), ((143, 153), 'star'), ((34, 154), 'moon'),
-    ((136, 154), 'star'), ((31, 155), 'moon'), ((143, 157), 'au1'), ((19, 158), 'star'), ((32, 158), 'au1'), ((50, 158), 'au1'),
-    ((57, 159), 'star'), ((127, 159), 'star'), ((60, 160), 'moon'), ((136, 160), 'moon'),
+    ((136, 154), 'star'), ((31, 155), 'moon'), ((143, 157), 'au1'), ((19, 158), 'star'), ((32, 158), 'au1'),
+    ((127, 159), 'star'), ((136, 160), 'moon'),
 ]
 MANTLE_FRONT = [(70, 92), (73, 104), (72, 134)]                  # mép trước, hai bên cổ áo hình V
 MANTLE_HEM = [(72, 134), (61, 136), (50, 139), (41, 143), (33, 146), (26, 146), (20, 142), (17, 135)]  # mép dưới rủ theo vai
@@ -79,59 +79,47 @@ def edge_dist(mask, x, y, dx, n):
     return n + 1
 
 
-# Bàn tay đặt trên mép bàn, phần lớn giấu trong ống tay áo: chỉ một cụm nhỏ ló ra khỏi miệng tay áo, không tách từng ngón.
-# Bản đồ pixel: x là da, c là nếp (k0), r/R là nhẫn vàng.
-# Cột đầu của mỗi chuỗi ứng với x = HAND_X0 (tay trái) hay KW - HAND_X0 - rộng + 1 (tay phải); dòng đầu ứng với y = 164.
-# Bàn tay vẽ trước, ống tay phủ lên, nên phần nằm sau miệng tay áo tự khuất: cổ tay giấu hẳn trong ống tay dài,
-# chỉ mu bàn tay và cụm ngón cong ló ra; ngón cái là chỗ phồng nhẹ phía trong, hai pixel nếp gợi ngón cong; đầu ngón tì mép bàn.
+# Bàn tay úp trên mép bàn, chui ra từ lòng ống tay loe. Mu bàn tay rộng, bốn ngón khép, chĩa xuống chéo vào giữa,
+# đầu ngón tì mép bàn (hàng 173: mặt bàn phía trước che hai hàng cuối của khung); ngón cái khuất dưới lòng bàn tay.
+# Phía ngón út nằm trong bóng miệng tay áo. Bản đồ pixel, dòng đầu ứng với y = 164: x da sáng (k2), k da vừa (k1), c nếp / bóng (k0), o kẽ giữa đầu ngón (out).
 HAND_LEFT = [
-    "                 ",   # 164
-    "                 ",   # 165
-    "         xx      ",   # 166 mu bàn tay vừa ló khỏi miệng tay áo
-    "        xxxx     ",   # 167
-    "        xxxxx    ",   # 168
-    "       xxxxxx    ",   # 169
-    "       xxxxxxx   ",   # 170 ngón cái chỉ là chỗ phồng nhẹ phía trong
-    "      xxxxxxcx   ",   # 171
-    "      xxxxxxxx   ",   # 172
-    "      xcxxcxx    ",   # 173 hai pixel nếp gợi các ngón cong, không tách ngón
-    "       xxxxx     ",   # 174
-    "        xxx      ",   # 175 đầu ngón tì lên mép bàn
+    "       ckkkc         ",   # 164 mu bàn tay ló khỏi lòng tay áo
+    "     ckxxxxxkc       ",   # 167
+    "    ckxxxxxxxkc      ",   # 168
+    "   ckxxxxxxxxxxkc    ",   # 169
+    "  ckxxxxxxxxxxkxkk   ",   # 170 khớp ngón
+    " ckkxxxxxxkkxxkkkxk  ",   # 171 các ngón bắt đầu tách
+    "ckkxxxxkkxxkckxkckxk ",   # 172
+    "cccckxxcckxxcckxkckk ",   # 173
+    "   cckxxcokxxccxxckkc",   # 174
+    "     ccxkockkcockkccc",   # 173 đầu ngón tì mép bàn
 ]
-# Tay phải (đã lật gương) lệch nhẹ: cụm ngón thấp hơn một chút, ngón cái gần cổ tay hơn.
+# Tay phải không phải ảnh gương: nến bên phải nên mu bàn tay sáng hơn, các ngón so le khác tay trái.
 HAND_RIGHT = [
-    "                 ",
-    "                 ",
-    "      xx         ",
-    "     xxxx        ",
-    "    xxxxx        ",
-    "   xcxxxxx       ",
-    "   xxxxxxx       ",
-    "   xxxxxxxx      ",
-    "    xxxxxxxx     ",
-    "    xxcxxcx      ",
-    "     xxxxxx      ",
-    "      xxxx       ",
+    "          ckkkc      ",   # 164
+    "        ckxxxxxkc    ",   # 167
+    "      ckxxxxxxxxkc   ",   # 168
+    "     kxxxxxxxxxxxxc  ",   # 169
+    "   ckxkkxxxxxxxxxxkc ",   # 170
+    "  ckxkcxxkkxxxxxxxxk ",   # 171
+    " cxkccxxkkxxxkxxxxkkc",   # 172
+    "ckxccxxkcxxkckxxkkcc ",   # 173
+    "ckxokxkckxkccxxccc   ",   # 174
+    "cccckkccxkcokkc      ",   # 173
 ]
+HAND_INK = {'x': 'k2', 'k': 'k1', 'c': 'k0', 'o': 'out'}
+# Miệng tay áo trái: viền vàng chạy ngang trên mu bàn tay rồi uốn vòng cung xuống mặt bàn ở phía ngoài.
+# Mỗi phần tử là (y, x đầu, x cuối) của dải vàng au1 trên hàng đó.
+CUFF_LEFT = [(160, 51, 56), (161, 50, 50), (162, 49, 49), (163, 48, 48), (164, 47, 47), (165, 46, 46), (166, 45, 45),
+             (167, 43, 44), (168, 42, 42), (169, 41, 41), (170, 41, 41), (171, 40, 40), (172, 39, 39), (173, 37, 38)]
+CUFF_TURN = [(57, 160), (58, 161), (59, 162), (59, 163)]   # mép miệng tay áo quặt vào sau bàn tay
 
 
 def paint_hand(img, rows, x0, y0=164):
-    """Tô bàn tay theo bản đồ: cạnh trái (xa nến) và mặt dưới chỗ ngón chạm bàn là k1, còn lại k2, nếp gấp k0."""
-    skin = {(x0 + i, y0 + j) for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != ' '}
     for j, row in enumerate(rows):
         for i, ch in enumerate(row):
-            if ch == ' ':
-                continue
-            x, y = x0 + i, y0 + j
-            if ch == 'c':
-                col = 'k0'
-            elif ch in 'rR':
-                col = 'au1' if ch == 'r' else 'au2'
-            elif (x - 1, y) not in skin or ((x, y + 1) not in skin and y >= 172):
-                col = 'k1'
-            else:
-                col = 'k2'
-            put(img, x, y, col)
+            if ch != ' ':
+                put(img, x0 + i, y0 + j, HAND_INK[ch])
 
 
 # ------------------------------------------------------------------ keeper
@@ -149,24 +137,20 @@ def keeper_lower():
         put(L, 80, y, 'au0')
         put(L, 80, y + 1, 'au1')
     # Hai tay ngồi tựa bàn, cùng một tư thế: vai khuất dưới áo choàng vai, cánh tay trên buông dọc thân tới khuỷu
-    # (mép ngoài, y ~150), cẳng tay chạy chéo vào trong xuống cổ tay ở mép bàn. Ống tay áo rộng đi theo đúng chiều
-    # cánh tay rồi loe rủ xuống mặt bàn; miệng tay áo chéo vuông góc với cẳng tay, bàn tay chui ra từ lòng tay áo.
-    # Bàn tay vẽ trước để ống tay phủ lên cổ tay. Tay phải là ảnh gương qua KW - x.
+    # (mép ngoài, y ~150), cẳng tay chạy chéo vào trong xuống mép bàn. Ống tay loe rộng rủ xuống mặt bàn; miệng tay áo
+    # là một vòng cung viền vàng mở về phía giữa, lòng tay áo tối, bàn tay úp trên mép bàn chui ra từ trong đó.
+    # Tay phải là ảnh gương qua KW - x (trừ bàn tay, vẽ riêng).
     sleeve = [
         (19, 126), (45, 126),             # đầu vai, khuất dưới áo choàng vai
         (46, 140), (48, 146),             # mép trong lộ ra dưới mép áo choàng, ôm sát thân
-        (51, 152), (55, 157), (58, 160),  # mép trên cẳng tay, ống tay dài thêm che gần hết cổ tay
-        (56, 165), (53, 170),             # miệng tay áo, chéo vuông góc với cẳng tay
-        (50, 174), (46, 175),             # mép miệng bo tròn xuống mặt bàn
+        (51, 152), (55, 157), (58, 160),  # mép trên cẳng tay
+        (60, 163), (56, 175),             # lòng tay áo phía sau bàn tay
         (31, 175), (23, 172), (18, 166),  # vạt dưới ống tay rủ trên mặt bàn
         (15, 158), (14, 149), (16, 140),  # mép ngoài: khuỷu, nối liền mép ngoài áo choàng vai
     ]
     inner = [(46, 138), (48, 146), (51, 152), (55, 157), (58, 160)]   # đường ngăn ống tay và thân áo
-    cuff = [(58, 160), (56, 165), (53, 170), (50, 174)]               # mép miệng tay áo
-    folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về cổ tay
+    folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về miệng tay
     mir = lambda pts: [(KW - x, y) for x, y in pts]
-    paint_hand(L, HAND_LEFT, HAND_X0)
-    paint_hand(L, HAND_RIGHT, KW - HAND_X0 - len(HAND_RIGHT[0]) + 1)
     fill_poly_shaded(L, sleeve, 'n2', dark='n1', light='n3',
                      dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 5) <= 5 and x < 30,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 2) <= 2 and y < 160)
@@ -178,11 +162,27 @@ def keeper_lower():
         d.line([(KW - f0[0], f0[1]), (KW - f1[0], f1[1])], fill=c('n1'))
     d.line(inner, fill=c('out'))
     d.line(mir(inner), fill=c('out'))
-    # miệng tay áo: viền vàng chạy chéo theo miệng, lòng tay áo tối ngay sau viền che cổ tay
-    for side, out in ((cuff, 1), (mir(cuff), -1)):
-        d.line([(x + out * 2, y) for x, y in side], fill=c('n0'))
-        d.line([(x + out, y) for x, y in side], fill=c('au0'))
-        d.line(side, fill=c('au1'))
+    # lòng tay áo: mọi pixel ống tay nằm trong vòng cung miệng tay áo thành n0, sát viền và sát mặt bàn thì tối hẳn
+    lp = L.load()
+    for sx in (1, -1):
+        X = (lambda x: x) if sx == 1 else (lambda x: KW - x)
+        for y, xa, xb in CUFF_LEFT + [(174, 35, 35), (175, 34, 34)]:   # hai hàng dưới mép bàn: bóng tối hẳn
+            for x in range(xb + 1, 58 if y < 163 else 61) if y > 160 else ():
+                if lp[X(x), y][3] and lp[X(x), y][:3] in (PAL['n1'], PAL['n2'], PAL['n3']):
+                    put(L, X(x), y, 'out' if x == xb + 1 or y >= 171 else 'n0')
+    paint_hand(L, HAND_LEFT, HAND_LEFT_X0)
+    paint_hand(L, HAND_RIGHT, HAND_RIGHT_X0)
+    # viền miệng tay áo: au1 trên vòng cung, một pixel bóng ra phía ngoài (nâu w2 bên trên đoạn ngang, au0 bên ngoài đoạn cung)
+    for sx in (1, -1):
+        X = (lambda x: x) if sx == 1 else (lambda x: KW - x)
+        for y, xa, xb in CUFF_LEFT:
+            for x in range(xa, xb + 1):
+                put(L, X(x), y, 'au1')
+                put(L, X(x), y - 1, 'w2') if y == 160 else None
+            if y > 160:
+                put(L, X(xa - 1), y, 'au0')
+        for x, y in CUFF_TURN:
+            put(L, X(x), y, 'au0')
     return L
 
 
