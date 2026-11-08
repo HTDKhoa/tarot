@@ -35,6 +35,16 @@ UPPER_STARS = [  # sao thêu trên mũ và áo choàng vai, ghim cố định
     ((55, 113), 'star'), ((105, 113), 'star'), ((64, 115), 'star'), ((69, 116), 'star'), ((107, 117), 'au1'), ((46, 119), 'au1'),
     ((31, 121), 'star'), ((116, 121), 'star'), ((51, 131), 'au1'), ((61, 131), 'au1'),
 ]
+LOWER_STARS = [  # sao thêu trên thân áo và ống tay, ghim cố định
+    ((98, 118), 'moon'), ((119, 121), 'star'), ((40, 122), 'moon'), ((100, 122), 'star'), ((111, 122), 'au1'), ((35, 123), 'au1'),
+    ((106, 123), 'au1'), ((32, 124), 'moon'), ((40, 124), 'moon'), ((20, 127), 'moon'), ((32, 127), 'moon'), ((50, 128), 'star'),
+    ((118, 130), 'star'), ((132, 132), 'star'), ((102, 134), 'au1'), ((134, 134), 'moon'), ((31, 135), 'star'), ((59, 135), 'au1'),
+    ((40, 136), 'star'), ((137, 136), 'moon'), ((22, 139), 'moon'), ((134, 139), 'moon'), ((131, 142), 'moon'), ((41, 145), 'moon'),
+    ((124, 146), 'star'), ((106, 147), 'star'), ((125, 147), 'star'), ((102, 148), 'moon'), ((113, 148), 'star'), ((57, 149), 'star'),
+    ((40, 150), 'au1'), ((18, 152), 'star'), ((42, 152), 'au1'), ((138, 153), 'au1'), ((143, 153), 'star'), ((34, 154), 'moon'),
+    ((136, 154), 'star'), ((31, 155), 'moon'), ((143, 157), 'au1'), ((19, 158), 'star'), ((32, 158), 'au1'), ((50, 158), 'au1'),
+    ((57, 159), 'star'), ((127, 159), 'star'), ((60, 160), 'moon'), ((136, 160), 'moon'),
+]
 MANTLE_FRONT = [(70, 92), (73, 104), (72, 134)]                  # mép trước, hai bên cổ áo hình V
 MANTLE_HEM = [(72, 134), (61, 136), (50, 139), (41, 143), (33, 146), (26, 146), (20, 142), (17, 135)]  # mép dưới rủ theo vai
 MANTLE_TOP = [(18, 125), (24, 114), (38, 105), (54, 97)]         # vai, từ mép ngoài lên cổ
@@ -69,39 +79,39 @@ def edge_dist(mask, x, y, dx, n):
     return n + 1
 
 
-# Bàn tay đặt trên mép bàn, vẽ bằng bản đồ pixel: x là da, c là nếp gấp / kẽ ngón (k0), r/R là nhẫn vàng.
+# Bàn tay đặt trên mép bàn, phần lớn giấu trong ống tay áo: chỉ một cụm nhỏ ló ra khỏi miệng tay áo, không tách từng ngón.
+# Bản đồ pixel: x là da, c là nếp (k0), r/R là nhẫn vàng.
 # Cột đầu của mỗi chuỗi ứng với x = HAND_X0 (tay trái) hay KW - HAND_X0 - rộng + 1 (tay phải); dòng đầu ứng với y = 164.
-# Tay trái: cổ tay ra khỏi lòng tay áo, mu bàn tay hẹp xoay vào trong (cạnh ngón út thấp ở ngoài), ngón cái liền mu bàn tay
-# qua phần màng rồi tách ra ở phía trong; bốn ngón chụm thành hai cặp, cong dần vào trong, dài ngắn khác nhau,
-# đầu ngón giữa chạm mép bàn.
+# Bàn tay vẽ trước, ống tay phủ lên, nên phần nằm sau miệng tay áo tự khuất: cổ tay giấu hẳn trong ống tay dài,
+# chỉ mu bàn tay và cụm ngón cong ló ra; ngón cái là chỗ phồng nhẹ phía trong, hai pixel nếp gợi ngón cong; đầu ngón tì mép bàn.
 HAND_LEFT = [
-    "   xxxxx         ",   # 164 cổ tay ra khỏi lòng tay áo
-    "   xxxxxx        ",   # 165
-    "  xxxxxxxx       ",   # 166
-    "  xxxxxxxxxxx    ",   # 167 gốc ngón cái liền mu bàn tay
-    " xxxxxxxxxxxxx   ",   # 168
-    " xxxxxxxxxx  xxx ",   # 169
-    " xxxxxcxxxxx xxx ",   # 170 khớp ngón: kẽ giữa hai cặp ngón
-    " xxxxxcxxcxx  xx ",   # 171 ngón cái nằm dọc theo ngón trỏ
-    "  xrRrcxxxcxx    ",   # 172 nhẫn trên ngón áp út
-    "  cxxx  xxxcx    ",   # 173 ngón út hết
-    "   xxc  xxx x    ",   # 174
-    "         xx      ",   # 175 đầu ngón giữa chạm bàn
+    "                 ",   # 164
+    "                 ",   # 165
+    "         xx      ",   # 166 mu bàn tay vừa ló khỏi miệng tay áo
+    "        xxxx     ",   # 167
+    "        xxxxx    ",   # 168
+    "       xxxxxx    ",   # 169
+    "       xxxxxxx   ",   # 170 ngón cái chỉ là chỗ phồng nhẹ phía trong
+    "      xxxxxxcx   ",   # 171
+    "      xxxxxxxx   ",   # 172
+    "      xcxxcxx    ",   # 173 hai pixel nếp gợi các ngón cong, không tách ngón
+    "       xxxxx     ",   # 174
+    "        xxx      ",   # 175 đầu ngón tì lên mép bàn
 ]
-# Tay phải (đã lật gương) lệch nhẹ cho tự nhiên: ngón cái hạ thấp hơn, ngón giữa co lên, ngón út dài hơn.
+# Tay phải (đã lật gương) lệch nhẹ: cụm ngón thấp hơn một chút, ngón cái gần cổ tay hơn.
 HAND_RIGHT = [
-    "         xxxxx   ",
-    "        xxxxxx   ",
-    "       xxxxxxxx  ",
-    "      xxxxxxxxx  ",
-    "    xxxxxxxxxxxx ",
-    "   xxx xxxxxxxxx ",
-    "   xxx xxxxxcxxx ",
-    "   xx  xxcxxcxxx ",
-    "    xxcxxxcrRrx  ",
-    "     xcxxx  xxxc ",
-    "      x xxx xxx  ",
-    "        xx   xx  ",
+    "                 ",
+    "                 ",
+    "      xx         ",
+    "     xxxx        ",
+    "    xxxxx        ",
+    "   xcxxxxx       ",
+    "   xxxxxxx       ",
+    "   xxxxxxxx      ",
+    "    xxxxxxxx     ",
+    "    xxcxxcx      ",
+    "     xxxxxx      ",
+    "      xxxx       ",
 ]
 
 
@@ -145,14 +155,14 @@ def keeper_lower():
     sleeve = [
         (19, 126), (45, 126),             # đầu vai, khuất dưới áo choàng vai
         (46, 140), (48, 146),             # mép trong lộ ra dưới mép áo choàng, ôm sát thân
-        (51, 152), (54, 157),             # mép trên cẳng tay, tới đỉnh miệng tay áo
-        (51, 163), (48, 169),             # miệng tay áo
-        (45, 173), (40, 175),             # mép miệng bo tròn xuống mặt bàn
+        (51, 152), (55, 157), (58, 160),  # mép trên cẳng tay, ống tay dài thêm che gần hết cổ tay
+        (56, 165), (53, 170),             # miệng tay áo, chéo vuông góc với cẳng tay
+        (50, 174), (46, 175),             # mép miệng bo tròn xuống mặt bàn
         (31, 175), (23, 172), (18, 166),  # vạt dưới ống tay rủ trên mặt bàn
         (15, 158), (14, 149), (16, 140),  # mép ngoài: khuỷu, nối liền mép ngoài áo choàng vai
     ]
-    inner = [(46, 138), (48, 146), (51, 152), (54, 157)]              # đường ngăn ống tay và thân áo
-    cuff = [(54, 157), (51, 163), (48, 169), (45, 173)]               # mép miệng tay áo
+    inner = [(46, 138), (48, 146), (51, 152), (55, 157), (58, 160)]   # đường ngăn ống tay và thân áo
+    cuff = [(58, 160), (56, 165), (53, 170), (50, 174)]               # mép miệng tay áo
     folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về cổ tay
     mir = lambda pts: [(KW - x, y) for x, y in pts]
     paint_hand(L, HAND_LEFT, HAND_X0)
@@ -378,7 +388,12 @@ def stars_on(img, seed, ymin=20, count=46):
 def keeper(dy=0, sway=0, mouth='closed', eye='open'):
     L = keeper_lower()
     U = keeper_upper(mouth, eye, sway)
-    stars_on(L, 9)
+    # sao lớp dưới ghim đúng chỗ (rải ngẫu nhiên thì sửa hình ống tay làm sao trên áo xê dịch)
+    cloak = {PAL['n1'], PAL['n2'], PAL['n3']}
+    lp = L.load()
+    for (x, y), col in LOWER_STARS:
+        if lp[x, y][3] and lp[x, y][:3] in cloak:
+            put(L, x, y, col)
     img = L.copy()
     if dy:
         U = U.crop((0, -dy, KW, KH - dy))
