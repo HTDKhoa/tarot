@@ -23,7 +23,7 @@ PENDANT = {  # pixel: colour
     (79, 114): 't0', (80, 114): 't1', (81, 114): 't0',
     (80, 115): 't0',
 }
-HAND_X0 = 45               # bàn tay trái (góc trên trái hộp 22x12); tay phải đối xứng qua KW
+HAND_X0 = 50               # cột đầu bản đồ bàn tay trái (HAND_LEFT); tay phải đối xứng qua KW
 # Áo choàng vai bên trái (bên phải là ảnh gương qua KW - x).
 UPPER_STARS = [  # sao thêu trên mũ và áo choàng vai, ghim cố định
     ((62, 21), 'au1'), ((88, 21), 'star'), ((70, 29), 'star'), ((85, 30), 'au1'), ((72, 31), 'moon'), ((64, 37), 'au1'),
@@ -69,42 +69,59 @@ def edge_dist(mask, x, y, dx, n):
     return n + 1
 
 
-def hand(img, x0, y0, mirror, ring_finger):
-    """A resting hand, palm down, fingers toward the viewer. 22x12 box at (x0,y0)."""
-    m = new(22, 12)
-    d = draw(m)
-    d.rectangle([2, 0, 17, 5], fill=(255, 0, 0, 255))      # back of hand
-    d.rectangle([1, 1, 18, 5], fill=(255, 0, 0, 255))
-    lens = [5, 6, 6, 5]
-    fxs = [1, 5, 9, 13]
-    for i, fx in enumerate(fxs):
-        d.rectangle([fx, 5, fx + 3, 5 + lens[i]], fill=(255, 0, 0, 255))
-        put(m, fx, 5 + lens[i], (0, 0, 0, 0))
-        put(m, fx + 3, 5 + lens[i], (0, 0, 0, 0))
-    d.polygon([(17, 2), (20, 3), (21, 7), (19, 8), (17, 6)], fill=(255, 0, 0, 255))   # thumb (toward body centre)
-    if mirror:
-        m = m.transpose(Image.FLIP_LEFT_RIGHT)
-    mp = m.load()
-    for y in range(12):
-        for x in range(22):
-            if not mp[x, y][3]:
+# Bàn tay đặt trên mép bàn, vẽ bằng bản đồ pixel: x là da, c là nếp gấp / kẽ ngón (k0), r/R là nhẫn vàng.
+# Cột đầu của mỗi chuỗi ứng với x = HAND_X0 (tay trái) hay KW - HAND_X0 - rộng + 1 (tay phải); dòng đầu ứng với y = 164.
+# Tay trái: cổ tay ra khỏi lòng tay áo, mu bàn tay hẹp xoay vào trong (cạnh ngón út thấp ở ngoài), ngón cái liền mu bàn tay
+# qua phần màng rồi tách ra ở phía trong; bốn ngón chụm thành hai cặp, cong dần vào trong, dài ngắn khác nhau,
+# đầu ngón giữa chạm mép bàn.
+HAND_LEFT = [
+    "   xxxxx         ",   # 164 cổ tay ra khỏi lòng tay áo
+    "   xxxxxx        ",   # 165
+    "  xxxxxxxx       ",   # 166
+    "  xxxxxxxxxxx    ",   # 167 gốc ngón cái liền mu bàn tay
+    " xxxxxxxxxxxxx   ",   # 168
+    " xxxxxxxxxx  xxx ",   # 169
+    " xxxxxcxxxxx xxx ",   # 170 khớp ngón: kẽ giữa hai cặp ngón
+    " xxxxxcxxcxx  xx ",   # 171 ngón cái nằm dọc theo ngón trỏ
+    "  xrRrcxxxcxx    ",   # 172 nhẫn trên ngón áp út
+    "  cxxx  xxxcx    ",   # 173 ngón út hết
+    "   xxc  xxx x    ",   # 174
+    "         xx      ",   # 175 đầu ngón giữa chạm bàn
+]
+# Tay phải (đã lật gương) lệch nhẹ cho tự nhiên: ngón cái hạ thấp hơn, ngón giữa co lên, ngón út dài hơn.
+HAND_RIGHT = [
+    "         xxxxx   ",
+    "        xxxxxx   ",
+    "       xxxxxxxx  ",
+    "      xxxxxxxxx  ",
+    "    xxxxxxxxxxxx ",
+    "   xxx xxxxxxxxx ",
+    "   xxx xxxxxcxxx ",
+    "   xx  xxcxxcxxx ",
+    "    xxcxxxcrRrx  ",
+    "     xcxxx  xxxc ",
+    "      x xxx xxx  ",
+    "        xx   xx  ",
+]
+
+
+def paint_hand(img, rows, x0, y0=164):
+    """Tô bàn tay theo bản đồ: cạnh trái (xa nến) và mặt dưới chỗ ngón chạm bàn là k1, còn lại k2, nếp gấp k0."""
+    skin = {(x0 + i, y0 + j) for j, row in enumerate(rows) for i, ch in enumerate(row) if ch != ' '}
+    for j, row in enumerate(rows):
+        for i, ch in enumerate(row):
+            if ch == ' ':
                 continue
-            left_empty = x == 0 or not mp[x - 1, y][3]
-            right_empty = x == 21 or not mp[x + 1, y][3]
-            below_empty = y == 11 or not mp[x, y + 1][3]
-            col = 'k2'
-            if left_empty or (below_empty and y > 6):
+            x, y = x0 + i, y0 + j
+            if ch == 'c':
+                col = 'k0'
+            elif ch in 'rR':
+                col = 'au1' if ch == 'r' else 'au2'
+            elif (x - 1, y) not in skin or ((x, y + 1) not in skin and y >= 172):
                 col = 'k1'
-            put(img, x0 + x, y0 + y, col)
-    for gx, ln in ((5, 5), (9, 6), (13, 5)):
-        xx = (21 - gx) if mirror else gx
-        for y in range(6, 6 + ln):
-            put(img, x0 + xx, y0 + y, 'k0')
-    fx = fxs[ring_finger]
-    for k in range(4):
-        xx = fx + k
-        xx = (21 - xx) if mirror else xx
-        put(img, x0 + xx, y0 + 7, 'au2' if k == 2 else 'au1')
+            else:
+                col = 'k2'
+            put(img, x, y, col)
 
 
 # ------------------------------------------------------------------ keeper
@@ -138,8 +155,8 @@ def keeper_lower():
     cuff = [(54, 157), (51, 163), (48, 169), (45, 173)]               # mép miệng tay áo
     folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về cổ tay
     mir = lambda pts: [(KW - x, y) for x, y in pts]
-    hand(L, HAND_X0, 164, False, 2)
-    hand(L, KW - HAND_X0 - 22, 164, True, 2)
+    paint_hand(L, HAND_LEFT, HAND_X0)
+    paint_hand(L, HAND_RIGHT, KW - HAND_X0 - len(HAND_RIGHT[0]) + 1)
     fill_poly_shaded(L, sleeve, 'n2', dark='n1', light='n3',
                      dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 5) <= 5 and x < 30,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 2) <= 2 and y < 160)
