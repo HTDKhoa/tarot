@@ -57,7 +57,12 @@ function Arm({ hand, side, armRef }: { hand: "point" | "rest"; side: "left" | "r
 /** Hàng sprite tay (hand_*.png 34×66): bàn tay rộng 15 px ảnh, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
 const HAND_SPRITE = 15 / 20;
 /** Hàng dưới cùng của đầu ngón trỏ (tay chỉ) và của lòng bàn tay (tay úp) trong ảnh cao 66. */
-const TIP_ROW = { point: 54, rest: 43 };
+const TIP_ROW = { point: 56, rest: 43 };
+/** Tay chỉ dừng lơ lửng trên lá: khe giữa viền đầu ngón và mép trên lá, tính bằng pixel sprite tay. */
+const TIP_GAP = 3;
+/** Tâm đầu ngón trỏ theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py): bàn tay ló ra ở nửa trái
+ *  miệng tay áo, nên trục cánh tay phải lệch sang phải chừng ấy để đầu ngón rơi đúng giữa lá. */
+const TIP_X = 12;
 
 /**
  * Hai cánh tay Nguyệt, vẽ một lớp trên cả bàn: mỗi tay vươn từ khuỷu tay thật của nàng (CameraRig chiếu từ cảnh 3D
@@ -93,8 +98,8 @@ function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
           const r = card.getBoundingClientRect();
           const mid = (armRig.left.x + armRig.right.x) / 2;
           const side = r.left + r.width / 2 < mid - r.width * 0.25 ? "left" : "right";
-          // đầu ngón trỏ dừng ngay trên mép trên của lá
-          want[side] = { x: r.left + r.width / 2, y: r.top - 2 + (66 - TIP_ROW.point) * s };
+          // đầu ngón trỏ (kể cả viền 1 px) dừng cách mép trên của lá TIP_GAP pixel: dẫn mắt tới lá, không chọc vào viền
+          want[side] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + (66 - TIP_ROW.point - 2 - TIP_GAP) * s };
         }
       }
       (["left", "right"] as const).forEach((side) => {

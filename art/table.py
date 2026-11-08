@@ -105,6 +105,84 @@ def tabletop(W, H, near_y, ring, seed):
     return img
 
 
+# Tay chỉ, theo ảnh mẫu chủ dự án duyệt 2026-11-08. Miệng tay áo loe rộng hơn thân ống tay (1..32 so với 3..30), viền vàng
+# chạy gần ngang bên trái rồi rủ thấp dần sang phải thành vạt áo (`POINT_CUFF`). Bàn tay thanh mảnh (rộng ~13 px, chừng 0,4
+# miệng tay áo) ló ra ở nửa trái miệng tay: cổ tay nghiêng nhẹ, ngón trỏ rộng 3 px cong nhẹ ở hai khớp và thon về đầu ngón,
+# ba ngón kia co thả lỏng so le (ngón út cao nhất), ngón cái khép hờ bên trái, nhẫn vàng ở ngón áp út.
+# Đầu ngón ở cột 11–12 (`POINT_TIP_X` = 12, tâm theo pixel); TableView bù độ lệch này khi nhắm vào giữa lá.
+# Mỗi phần tử: (y, x đầu, chuỗi) với x da sáng k2, k da vừa k1, c nếp / bóng k0, g/G nhẫn vàng au1/au2.
+POINT_TIP_X = 12
+POINT_CUFF = [(1, 26), (5, 28), (10, 29), (15, 30), (19, 31), (23, 33), (27, 35), (30, 37), (32, 38)]
+POINT_HAND = [
+    (30, 7, "ccccccccccc"),                      # cổ tay khuất trong bóng miệng tay áo
+    (31, 7, "kxxxxxxxxxk"),
+    (32, 6, "kxxxxxxxxxxk"),
+    (33, 6, "kxxxxxxxxxxxk"),                    # mu bàn tay, cổ tay nghiêng nhẹ
+    (34, 6, "kxxxxxxxxxxxk"),
+    (35, 6, "kxxxxxxxxxxxk"),
+    (36, 5, "kxxxxxxxxxxxxk"),
+    (37, 5, "kxxxxxxxxxxxxk"),
+    (38, 5, "kx" + "xxxx" + "xxx" + "xxx" + "xk"),           # hàng khớp ngón
+    (39, 5, "kx" + "xxxx" + "cxx" + "cxx" + "ck"),           # ngón út co cao nhất
+    (40, 5, "kc" + "xxxx" + "cxx" + "cgG" + "c"),            # ngón cái khép hờ; nhẫn ở ngón áp út
+    (41, 5, "kc" + "xxxx" + "cxx" + "cxk"),
+    (42, 5, "kk" + "kxxx" + "cxx" + "ck"),                   # đầu ngón cái tì cạnh ngón trỏ
+    (43, 6, "c" + "kxxx" + "cxk" + "c"),                     # ngón giữa co thấp nhất, mềm
+    (44, 7, "kxxx" + "ckc"),
+    (45, 8, "kxx" + "c"),                                    # ngón trỏ thon còn 3 px; bóng ngón co đổ lên gốc
+    (46, 8, "kxx"),
+    (47, 8, "kxx"),
+    (48, 9, "kxx"),                                          # khớp giữa: chếch nhẹ một pixel
+    (49, 9, "cxx"),
+    (50, 9, "kxx"),
+    (51, 9, "kxx"),
+    (52, 10, "kxx"),                                         # khớp đầu: chếch thêm một pixel
+    (53, 10, "cxx"),
+    (54, 10, "kxk"),                                         # móng tay
+    (55, 11, "kx"),
+    (56, 11, "kk"),                                          # đầu ngón
+]
+INK = {'x': 'k2', 'k': 'k1', 'c': 'k0', 'g': 'au1', 'G': 'au2'}
+
+
+def paint_map(img, rows):
+    for y, x0, row in rows:
+        for i, ch in enumerate(row):
+            put(img, x0 + i, y, INK[ch])
+
+
+def point_sleeve_and_hand():
+    """Ống tay chỉ: hàng 0..9 giống hệt ống tay cũ để nối liền sleeve_tile, rồi loe ra thành miệng tay áo rộng,
+    viền vàng rủ thấp bên phải; bàn tay vẽ trước để viền tay áo phủ lên cổ tay."""
+    W, H = 34, 66
+    img = new(W, H)
+    d = draw(img)
+    paint_map(img, POINT_HAND)
+    sleeve = [(3, 0), (30, 0), (30, 9), (32, 22)] + POINT_CUFF[::-1] + [(1, 20), (3, 9)]
+    d.polygon(sleeve, fill=c('n2'))
+    d.line([(4, 0), (4, 9), (2, 21), (2, 25)], fill=c('n3'))       # mép trái bắt sáng
+    d.line([(29, 0), (29, 9), (31, 22), (31, 36)], fill=c('n1'))   # mép phải trong bóng
+    for p in [(10, 6), (19, 12), (14, 21), (24, 4), (22, 24), (27, 29)]:
+        put(img, *p, 'cr')
+    # viền vàng hai hàng theo mép miệng tay áo, hàng dưới sẫm (au0) cho dày; chấm au2 cách 3 px
+    lay = new(W, H)
+    draw(lay).line(POINT_CUFF, fill=c('au1'))
+    lp = lay.load()
+    pts = sorted({(x, y) for y in range(H) for x in range(W) if lp[x, y][3]})
+    for x, y in pts:
+        put(img, x, y - 1, 'au1')
+        put(img, x, y, 'au1')
+    for x, y in pts:
+        if (x, y + 1) not in pts:
+            put(img, x, y + 1, 'au0')          # mép dưới viền sẫm, liền một nét chứ không thành bậc
+        if x % 3 == 1:
+            put(img, x, y - 1, 'au2')
+    # nếp vạt áo bên phải rủ xuống theo viền
+    d.line([(21, 16), (24, 25), (26, 32)], fill=c('n1'))
+    d.line([(26, 12), (29, 24), (30, 33)], fill=c('n1'))
+    return outline(img)
+
+
 def sleeve_and_hand(point=True):
     """Ống tay áo xanh đêm viền vàng chạy từ mép trên xuống, bàn tay úp, ngón trỏ duỗi khi chỉ."""
     W, H = 34, 66
@@ -132,20 +210,11 @@ def sleeve_and_hand(point=True):
         d.line([(gx, 38), (gx, 43)], fill=c('k1'))
     # ngón cái
     d.polygon([(24, 34), (28, 37), (27, 41), (24, 40)], fill=c('k2'))
-    if point:
-        # ngón trỏ duỗi thẳng xuống, dài hơn ngón đặt phẳng một chút (10 px so với 8): ngón người thật ngắn hơn
-        # lòng bàn tay, bản cũ 20 px trông như que chỉ; các ngón khác co lại
-        d.rectangle([13, 43, 16, 52], fill=c('k2'))
-        d.line([(13, 44), (13, 52)], fill=c('k1'))
-        d.line([(13, 53), (16, 53)], fill=c('k1'))
-        d.rectangle([17, 43, 24, 46], fill=c('k1'))
-        d.rectangle([9, 43, 12, 46], fill=c('k1'))
-    else:
-        # bốn ngón đặt phẳng
-        for i, fx in enumerate((9, 13, 17, 21)):
-            ln = (6, 8, 8, 6)[i]
-            d.rectangle([fx, 43, fx + 3, 43 + ln], fill=c('k2'))
-            d.line([(fx, 44), (fx, 43 + ln)], fill=c('k1'))
+    # bốn ngón đặt phẳng
+    for i, fx in enumerate((9, 13, 17, 21)):
+        ln = (6, 8, 8, 6)[i]
+        d.rectangle([fx, 43, fx + 3, 43 + ln], fill=c('k2'))
+        d.line([(fx, 44), (fx, 43 + ln)], fill=c('k1'))
     # nhẫn vàng ở ngón áp út (như sprite chính)
     d.line([(17, 44), (20, 44)], fill=c('au1'))
     put(img, 19, 44, 'au2')
@@ -296,7 +365,7 @@ def build():
     # mép gần và vòng đọc bài khớp chỗ máy lia tới ở góc mặt bàn (HomeClient/CameraRig): màn ngang và điện thoại
     save(tabletop(800, 420, 245, (400, 156, 150, 78), 7), 'table/tabletop.png', opaque=True)
     save(tabletop(800, 480, 341, (400, 210, 104, 84), 11), 'table/tabletop_doc.png', opaque=True)
-    save(sleeve_and_hand(point=True), 'table/hand_point.png')
+    save(point_sleeve_and_hand(), 'table/hand_point.png')
     save(sleeve_and_hand(point=False), 'table/hand_rest.png')
     save(book(), 'table/book.png')
     save(book_frame(), 'table/book_frame.png', opaque=True)
