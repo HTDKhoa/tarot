@@ -76,9 +76,10 @@ export function chooseTopic(question: string): Topic {
 export function chooseSpread(question: string): SpreadId {
   const q = question.normalize("NFC").toLowerCase();
   if (ONE_CARD.test(q) || wordCount(q) <= 4) return "yes_no";
+  // chuyện hai người (kể cả "có nên quay lại không"): nhìn cả cậu, người ấy và điều giữa hai người
+  if (chooseTopic(q) === "tinh_cam") return "love_three";
   if (DECISION.test(q)) return "situation_obstacle_advice";
   if (CLOSED.test(q)) return "yes_no";
-  if (chooseTopic(q) === "tinh_cam") return "love_three";
   // còn lại (chuyện sẽ ra sao, vì sao…): nhìn theo dòng thời gian
   return "past_present_path";
 }

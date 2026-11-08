@@ -40,9 +40,9 @@ type Phase =
   | "login";
 
 const countWords = (n: number) => (n === 1 ? "một lá" : `${n} lá`);
-/** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi, có thể không có) rồi tên cách trải và số lá. */
+/** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi; không có thì câu viết sẵn của cách ấy) rồi tên và số lá. */
 const proposalText = (id: SpreadId, reason: string | null) =>
-  `${reason ? `${reason} ` : ""}Ta muốn trải theo cách “${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}.`;
+  `${reason ?? SPREADS[id].reason} Ta muốn trải theo cách “${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}.`;
 const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cách nào ta cũng đọc kỹ.";
 interface Draw { cardId: number; reversed: boolean }
 interface Ctx {
@@ -149,7 +149,7 @@ function ndjsonReader(body: ReadableStream<Uint8Array>) {
 const CRISIS_KEY = "nguyet_crisis";
 const CRISIS_RETURN: ReaderLine[] = [{ tag: "gentle", text: "Đèn vẫn sáng. Hôm nay ta cất bài rồi. Ta chỉ muốn biết cậu đang an toàn." }];
 /** Lời mời viết câu hỏi: Nguyệt nói câu này ngay trên ô nhập, form không thay giọng của nàng bằng tiêu đề. */
-const FORM_INVITE = "Kể ta nghe điều cậu đang băn khoăn. Viết thật lòng, càng cụ thể ta càng đọc rõ. Trải mấy lá, để ta lo.";
+const FORM_INVITE = "Kể ta nghe điều cậu đang băn khoăn. Viết thật lòng, càng cụ thể ta càng đọc rõ. Cách trải, ta sẽ gợi ý.";
 /** Lời báo lỗi: nói cái gì chưa xong, lỗi ở phía ai, và bước tiếp theo. Không hứa điều máy không biết chắc. */
 const FAIL = {
   askNetwork: "Ta chưa xào được bài. Đường tới đây vừa chập chờn. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
@@ -766,7 +766,7 @@ export default function HomeClient() {
 
           <div className="dialogue-zone">
             {phase === "form" ? (
-              <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} />
+              <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
             ) : (
               <Dialogue
                 key={greetingNow ? "greet" : script.id}
@@ -967,6 +967,7 @@ function QuestionForm({
   busy,
   quotaText,
   initial,
+  saved,
 }: {
   onSubmit: (q: string) => void;
   onCancel: () => void;
@@ -974,13 +975,15 @@ function QuestionForm({
   quotaText: string | null;
   /** "Hỏi lại" sau lỗi: điền sẵn câu hỏi vừa gửi để khách không phải gõ lại */
   initial: string | null;
+  /** khách đã ghi tên: câu hỏi được lưu vào nhật ký (khách xóa được); chưa thì không lưu gì */
+  saved: boolean;
 }) {
   const [q, setQ] = useState(initial ?? "");
   const formRef = useRef<HTMLFormElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const tooShort = q.trim().length < 3;
 
-  // Chuột/bàn phím: vào thẳng ô nhập. Cảm ứng: không bật bàn phím ảo (nó che nút "Xào bài"),
+  // Chuột/bàn phím: vào thẳng ô nhập. Cảm ứng: không bật bàn phím ảo (nó che nút "Gửi Nguyệt"),
   // focus vào khung form để trình đọc màn hình vẫn đọc lời mời.
   useEffect(() => {
     if (window.matchMedia("(pointer: fine)").matches) areaRef.current?.focus();
@@ -1012,10 +1015,16 @@ function QuestionForm({
         maxLength={500}
         rows={3}
         placeholder="Ví dụ: Mình có nên nhận lời chuyển sang công việc mới không?"
+        aria-describedby="form-rieng-tu"
       />
+      {/* câu hỏi tarot thường riêng tư: nói rõ ngay tại chỗ viết là nó được giữ ở đâu (PRODUCT.md, nguyên tắc 5) */}
+      <p id="form-rieng-tu" className="form-privacy">
+        {saved ? "Ta ghi câu hỏi vào nhật ký của cậu, cậu xóa được bất cứ lúc nào. " : "Cậu chưa ghi tên nên ta không lưu câu hỏi này. "}
+        <Link href="/rieng-tu">Ta giữ những gì</Link>
+      </p>
       <div className="dialogue-actions">
         <button className="btn-pixel btn-gold" type="submit" disabled={busy || tooShort} aria-describedby="form-goi-y">
-          {busy ? "Đang xào bài…" : "Xào bài"}
+          {busy ? "Đang gửi…" : "Gửi Nguyệt"}
         </button>
         <button className="btn-pixel btn-ghost" type="button" onClick={onCancel}>
           Thôi

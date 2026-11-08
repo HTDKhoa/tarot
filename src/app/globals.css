@@ -836,6 +836,21 @@ img {
   outline: none;
   border-color: var(--gold);
 }
+/* chỗ viết câu hỏi nói luôn câu hỏi được giữ ở đâu: chữ nhỏ khói sương, liên kết sang trang Riêng tư */
+.form-privacy {
+  margin: 0.4rem 0 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+.form-privacy a {
+  color: var(--cream);
+  text-underline-offset: 3px;
+}
+.form-privacy a:focus-visible {
+  outline: 2px dashed var(--gold-hi);
+  outline-offset: 2px;
+}
 /* form câu hỏi: lời mời của Nguyệt làm nhãn ô nhập, cùng cỡ chữ với lời thoại */
 .question-form:focus {
   outline: none;
