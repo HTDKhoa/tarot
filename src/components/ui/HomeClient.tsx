@@ -207,7 +207,8 @@ export default function HomeClient() {
   const [signingIn, setSigningIn] = useState(false);
   const [stayIndex, setStayIndex] = useState(0);
   // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng gói của khách (để khoá Thập tự Celtic khi chưa có gói năm)
-  const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string } | null>(null);
+  // text: lời gợi ý Nguyệt đã nói, để "Quay lại" từ danh sách cách trải nói lại đúng câu ấy mà không hỏi máy chủ lần nữa
+  const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string; text: string } | null>(null);
   const [celticAsked, setCelticAsked] = useState(false);
 
   const loadMe = useCallback(async () => {
@@ -384,8 +385,9 @@ export default function HomeClient() {
       if (!r.ok || !SPREADS[j.spread as SpreadId]) {
         return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
       }
-      setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free" });
-      say([{ tag: "shuffle", text: proposalText(j.spread, typeof j.reason === "string" ? j.reason : null) }], "proposing");
+      const text = proposalText(j.spread, typeof j.reason === "string" ? j.reason : null);
+      setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free", text });
+      say([{ tag: "shuffle", text }], "proposing");
     } catch {
       say([{ tag: "concern", text: FAIL.askNetwork }], "message");
     } finally {
@@ -450,14 +452,6 @@ export default function HomeClient() {
     if (picked.includes(i) || picked.length >= cards.length) return;
     const next = [...picked, i];
     setPicked(next);
-    // lá vừa chọn bị khoá nên mất focus: đưa focus sang lá chưa chọn kế bên, không để rơi về <body>
-    if (next.length < cards.length) {
-      requestAnimationFrame(() => {
-        const free = [...document.querySelectorAll<HTMLButtonElement>(".fan-card .tarot-card:not(:disabled)")];
-        const target = free.find((_, k) => k >= i - next.filter((p) => p < i).length) ?? free.at(-1);
-        target?.focus({ preventScroll: true });
-      });
-    }
     if (next.length === cards.length) setTimeout(() => showReading(next), 500);
   };
 
@@ -587,6 +581,30 @@ export default function HomeClient() {
       setBusy(false);
     }
   };
+
+  // Lùi một bước trước khi rút lá: từ lời gợi ý về ô câu hỏi (điền sẵn câu cũ), từ danh sách cách trải về lời gợi ý.
+  // Chưa rút lá nên không mất lượt; lời gợi ý nói lại đúng câu cũ, không hỏi máy chủ lần nữa.
+  const editQuestion = () => {
+    if (!proposal) return;
+    setPrefill(proposal.question);
+    say([{ tag: "think", text: FORM_INVITE }], "form");
+  };
+  const backToProposal = () => {
+    if (!proposal) return;
+    setCelticAsked(false);
+    say([{ tag: "shuffle", text: proposal.text }], "proposing");
+  };
+  useEffect(() => {
+    if (phase !== "proposing" && phase !== "choosing") return;
+    const onKey = (e: KeyboardEvent) => {
+      // Esc trong menu trên cùng là để đóng menu, không lùi bước
+      if (e.key !== "Escape" || (e.target instanceof Element && e.target.closest(".topbar"))) return;
+      if (phase === "proposing") editQuestion();
+      else backToProposal();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
 
   const backToMenu = () => {
     resetTable();
@@ -778,6 +796,9 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-ghost" onClick={() => say([{ tag: "shuffle", text: CHOOSE_INVITE }], "choosing")}>
                       Chọn cách khác
                     </button>
+                    <button className="btn-pixel btn-ghost" onClick={editQuestion} aria-keyshortcuts="Escape">
+                      Sửa câu hỏi
+                    </button>
                   </>
                 )}
                 {phase === "choosing" && proposal && (
@@ -807,6 +828,9 @@ export default function HomeClient() {
                         Xem gói năm
                       </Link>
                     )}
+                    <button className="btn-pixel btn-ghost" onClick={backToProposal} aria-keyshortcuts="Escape">
+                      Quay lại
+                    </button>
                   </>
                 )}
                 {phase === "login" && (

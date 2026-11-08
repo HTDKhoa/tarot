@@ -49,6 +49,38 @@ interface Props {
  */
 function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: number) => void; veiled: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
+  // Bàn phím: cả dải là một điểm Tab, đi giữa các lá bằng ←/→ (Home/End tới hai đầu). Mở ra ở lá giữa, đúng chỗ
+  // dải cuộn tới, để focus không nằm ở một lá ngoài khung nhìn.
+  const [cur, setCur] = useState(Math.floor(FAN_SIZE / 2));
+  const focusCard = (i: number, preventScroll = false) =>
+    zone.current?.querySelector<HTMLButtonElement>(`.fan-card[data-i="${i}"] .tarot-card`)?.focus({ preventScroll });
+  /** lá chưa chọn gần nhất theo hướng dir, không tính các lá trong `taken` */
+  const nearest = (from: number, dir: 1 | -1, taken: number[]) => {
+    for (let i = from + dir; i >= 0 && i < FAN_SIZE; i += dir) if (!taken.includes(i)) return i;
+    return null;
+  };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const to =
+      e.key === "ArrowRight" ? nearest(cur, 1, picked)
+      : e.key === "ArrowLeft" ? nearest(cur, -1, picked)
+      : e.key === "Home" ? nearest(-1, 1, picked)
+      : e.key === "End" ? nearest(FAN_SIZE, -1, picked)
+      : undefined;
+    if (to === undefined) return;
+    e.preventDefault();
+    if (to === null) return;
+    setCur(to);
+    focusCard(to);
+  };
+  // lá vừa chọn bị khoá nên mất focus: chuyển sang lá chưa chọn kế bên, không để rơi về <body>
+  const pick = (i: number) => {
+    onPick(i);
+    const taken = [...picked, i];
+    const to = nearest(i, 1, taken) ?? nearest(i, -1, taken);
+    if (to === null) return;
+    setCur(to);
+    requestAnimationFrame(() => focusCard(to, true));
+  };
   const shown = useRef(false);
   // vừa hết ẩn: các lá hiện dần trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới hoà tan)
   useLayoutEffect(() => {
@@ -118,7 +150,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
       data-focus-next
       data-scrollable
     >
-      <div className="fan-ribbon">
+      <div className="fan-ribbon" onKeyDown={onKeyDown}>
         {Array.from({ length: FAN_SIZE }, (_, i) => {
           const order = picked.indexOf(i);
           const vars = {
@@ -127,11 +159,12 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
             "--tilt": `${(Math.sin(i * 1.7) * 2.2).toFixed(1)}deg`,
           } as React.CSSProperties;
           return (
-            <div key={i} className={`fan-card ${order >= 0 ? "is-picked" : ""}`} style={vars}>
+            <div key={i} className={`fan-card ${order >= 0 ? "is-picked" : ""}`} style={vars} data-i={i}>
               <TarotCard
                 revealed={false}
                 size="sm"
-                onClick={order >= 0 ? undefined : () => onPick(i)}
+                tabIndex={i === cur ? 0 : -1}
+                onClick={order >= 0 ? undefined : () => pick(i)}
                 selected={order >= 0}
                 name={`Lá thứ ${i + 1} trên ${FAN_SIZE}`}
                 pressed={order >= 0}

@@ -94,6 +94,8 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
     // nói xong mà không có nút (lúc chọn lá): sang chỗ cảnh đánh dấu data-focus-next, ví dụ dải bài
     const target = finished
       ? (root.querySelector<HTMLElement>(".dialogue-actions button, .dialogue-actions a") ??
+        // dải bài: lá đang giữ chỗ Tab (lá giữa, trong khung nhìn) trước, rồi mới tới nút đầu tiên
+        document.querySelector<HTMLElement>('[data-focus-next] [tabindex="0"]:not([disabled])') ??
         document.querySelector<HTMLElement>("[data-focus-next] button:not([disabled])"))
       : root.querySelector<HTMLElement>(".dialogue-next");
     target?.focus({ preventScroll: true });
