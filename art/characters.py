@@ -24,6 +24,21 @@ PENDANT = {  # pixel: colour
     (80, 115): 't0',
 }
 HAND_X0 = 45               # bàn tay trái (góc trên trái hộp 22x12); tay phải đối xứng qua KW
+# Áo choàng vai bên trái (bên phải là ảnh gương qua KW - x).
+UPPER_STARS = [  # sao thêu trên mũ và áo choàng vai, ghim cố định
+    ((62, 21), 'au1'), ((88, 21), 'star'), ((70, 29), 'star'), ((85, 30), 'au1'), ((72, 31), 'moon'), ((64, 37), 'au1'),
+    ((96, 38), 'moon'), ((54, 41), 'star'), ((104, 41), 'au1'), ((101, 42), 'au1'), ((62, 46), 'moon'), ((47, 49), 'au1'),
+    ((59, 49), 'moon'), ((108, 57), 'moon'), ((103, 58), 'au1'), ((109, 62), 'star'), ((56, 63), 'au1'), ((54, 64), 'star'),
+    ((102, 72), 'moon'), ((57, 77), 'star'), ((49, 83), 'star'), ((99, 86), 'moon'), ((64, 90), 'star'), ((50, 94), 'star'),
+    ((108, 96), 'star'), ((70, 97), 'au1'), ((46, 98), 'moon'), ((107, 101), 'star'), ((110, 101), 'au1'), ((114, 104), 'moon'),
+    ((119, 106), 'star'), ((42, 107), 'au1'), ((44, 107), 'moon'), ((114, 108), 'star'), ((103, 109), 'moon'), ((40, 113), 'moon'),
+    ((55, 113), 'star'), ((105, 113), 'star'), ((64, 115), 'star'), ((69, 116), 'star'), ((107, 117), 'au1'), ((46, 119), 'au1'),
+    ((31, 121), 'star'), ((116, 121), 'star'), ((51, 131), 'au1'), ((61, 131), 'au1'),
+]
+MANTLE_FRONT = [(70, 92), (73, 104), (72, 134)]                  # mép trước, hai bên cổ áo hình V
+MANTLE_HEM = [(72, 134), (61, 136), (50, 139), (41, 143), (33, 146), (26, 146), (20, 142), (17, 135)]  # mép dưới rủ theo vai
+MANTLE_TOP = [(18, 125), (24, 114), (38, 105), (54, 97)]         # vai, từ mép ngoài lên cổ
+MANTLE_FOLDS = [((33, 111), (28, 141)), ((45, 104), (40, 137))]
 SHOULDER = (36, 108)       # where the owl's feet rest (frame 0)
 OWL_FEET = (20, 43)        # bottom-centre of the owl's talons inside owl sprite
 
@@ -111,17 +126,17 @@ def keeper_lower():
     # cánh tay rồi loe rủ xuống mặt bàn; miệng tay áo chéo vuông góc với cẳng tay, bàn tay chui ra từ lòng tay áo.
     # Bàn tay vẽ trước để ống tay phủ lên cổ tay. Tay phải là ảnh gương qua KW - x.
     sleeve = [
-        (16, 131), (43, 131),             # dưới áo choàng vai
-        (42, 138), (46, 146),             # mép trong cánh tay trên, nếp khuỷu
-        (50, 153), (54, 157),             # mép trên cẳng tay, tới đỉnh miệng tay áo
+        (19, 126), (45, 126),             # đầu vai, khuất dưới áo choàng vai
+        (46, 140), (48, 146),             # mép trong lộ ra dưới mép áo choàng, ôm sát thân
+        (51, 152), (54, 157),             # mép trên cẳng tay, tới đỉnh miệng tay áo
         (51, 163), (48, 169),             # miệng tay áo
         (45, 173), (40, 175),             # mép miệng bo tròn xuống mặt bàn
-        (30, 175), (21, 172), (16, 166),  # vạt dưới ống tay rủ trên mặt bàn
-        (13, 157), (13, 145), (14, 137),  # mép ngoài, khuỷu nhô ra
+        (31, 175), (23, 172), (18, 166),  # vạt dưới ống tay rủ trên mặt bàn
+        (15, 158), (14, 149), (16, 140),  # mép ngoài: khuỷu, nối liền mép ngoài áo choàng vai
     ]
-    inner = [(43, 131), (42, 138), (46, 146), (50, 153), (54, 157)]   # đường ngăn ống tay và thân áo
+    inner = [(46, 138), (48, 146), (51, 152), (54, 157)]              # đường ngăn ống tay và thân áo
     cuff = [(54, 157), (51, 163), (48, 169), (45, 173)]               # mép miệng tay áo
-    folds = [((24, 134), (21, 148)), ((19, 156), (35, 168)), ((29, 150), (43, 161))]
+    folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về cổ tay
     mir = lambda pts: [(KW - x, y) for x, y in pts]
     hand(L, HAND_X0, 164, False, 2)
     hand(L, KW - HAND_X0 - 22, 164, True, 2)
@@ -147,23 +162,27 @@ def keeper_lower():
 def keeper_upper(mouth='closed', eye='open', sway=0):
     U = new(KW, KH)
     d = draw(U)
-    # ---- mantle (capelet) with a V opening
-    lm = [(22, 130), (26, 116), (38, 105), (54, 97), (70, 92), (73, 104), (72, 134), (54, 134), (36, 133)]
+    # ---- mantle (capelet) with a V opening.
+    # Mép dưới không cắt ngang: rủ cong theo vai, thấp nhất ngay trên khuỷu, mép ngoài loe ra nối liền với ống tay
+    # bên dưới, để áo choàng vai và ống tay đọc thành một tấm áo phủ lên cùng một đôi vai.
+    lm = MANTLE_FRONT + MANTLE_HEM[1:] + MANTLE_TOP
     rm = [(KW - x, y) for x, y in lm]
-    fill_poly_shaded(U, lm, 'n2', dark='n1', dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 6) <= 6 or y > 129)
+    above_hem = lambda m, x, y, n: any(y + k >= KH or m.getpixel((x, y + k))[3] == 0 for k in range(1, n + 1))
+    fill_poly_shaded(U, lm, 'n2', dark='n1',
+                     dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 6) <= 6 or above_hem(m, x, y, 4))
     fill_poly_shaded(U, rm, 'n2', dark='n1', light='n3',
-                     dark_fn=lambda x, y, m: y > 129 and x < 120,
+                     dark_fn=lambda x, y, m: above_hem(m, x, y, 4) and x < 124,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 5) <= 5 or (y < 108 and x > 100))
+    # nếp áo từ đầu vai rủ xuống theo cánh tay trên
+    for f0, f1 in MANTLE_FOLDS:
+        d.line([f0, f1], fill=c('n1'))
+        d.line([(KW - f0[0], f0[1]), (KW - f1[0], f1[1])], fill=c('n1'))
     # gold hem + front edges
-    for pts in (lm, rm):
-        d.line([pts[-3], pts[-2], pts[-1], pts[0]], fill=c('au1'))
-        d.line([pts[4], pts[5], pts[6]], fill=c('au1'))
-    d.line([(54, 135), (72, 135)], fill=c('out'))
-    d.line([(36, 134), (54, 135)], fill=c('out'))
-    d.line([(22, 131), (36, 134)], fill=c('out'))
-    d.line([(KW - 54, 135), (KW - 72, 135)], fill=c('out'))
-    d.line([(KW - 36, 134), (KW - 54, 135)], fill=c('out'))
-    d.line([(KW - 22, 131), (KW - 36, 134)], fill=c('out'))
+    for sx in (1, -1):
+        mx = (lambda pts: pts) if sx == 1 else (lambda pts: [(KW - x, y) for x, y in pts])
+        d.line(mx(MANTLE_HEM), fill=c('au1'))
+        d.line(mx(MANTLE_FRONT), fill=c('au1'))
+        d.line(mx([(x, y + 1) for x, y in MANTLE_HEM[:-1]]), fill=c('out'))
     # ---- hood
     hood = new(KW, KH)
     hd = draw(hood)
@@ -255,7 +274,14 @@ def keeper_upper(mouth='closed', eye='open', sway=0):
         put(U, 82, my, 'lip')
         for x in range(79, 82):
             put(U, x, my + 1, 'lip')
-    stars_on(U, 7)                     # before hair so stars never move between frames
+    # Sao thêu: ghim đúng chỗ cũ (trước đây rải ngẫu nhiên theo hình áo, đổi hình áo choàng vai thì sao trên mũ
+    # cũng xê dịch). Vài ngôi rải thêm trên phần áo choàng vai rủ xuống (y >= 132). Đặt trước tóc để sao không nhảy giữa các khung.
+    cloak = {PAL['n1'], PAL['n2'], PAL['n3']}
+    up = U.load()
+    for (x, y), col in UPPER_STARS:
+        if up[x, y][3] and up[x, y][:3] in cloak:
+            put(U, x, y, col)
+    stars_on(U, 7, ymin=132, count=8)
     # ---- silver hair locks spilling out of the hood
     for (x0, y0, y1, side, phase, wmax) in [(67, 52, 114, -1, 0.0, 3), (70, 62, 110, -1, 1.7, 2), (65, 70, 118, -1, 3.1, 2),
                                              (92, 52, 114, 1, 0.6, 3), (89, 62, 108, 1, 2.2, 2), (95, 70, 117, 1, 3.6, 2)]:
@@ -318,13 +344,13 @@ def keeper_upper(mouth='closed', eye='open', sway=0):
     return U
 
 
-def stars_on(img, seed):
+def stars_on(img, seed, ymin=20, count=46):
     r = rng(seed)
     p = img.load()
     cloak = {PAL['n1'], PAL['n2'], PAL['n3']}
     n = 0
-    while n < 46:
-        x, y = r.randint(16, 144), r.randint(20, 160)
+    while n < count:
+        x, y = r.randint(16, 144), r.randint(ymin, 160)
         if p[x, y][3] and p[x, y][:3] in cloak:
             ok = all(p[x + dx, y + dy][3] and p[x + dx, y + dy][:3] in cloak for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)])
             if ok:
