@@ -803,22 +803,29 @@ export default function HomeClient() {
                 )}
                 {phase === "choosing" && proposal && (
                   <>
-                    {/* mọi cách trải khách chọn được; cách Nguyệt gợi ý tô vàng; Thập tự Celtic khoá khi chưa có gói năm */}
+                    {/* mọi cách trải khách chọn được, mỗi cách một dòng mô tả; cách Nguyệt gợi ý đứng đầu và tô vàng;
+                        Thập tự Celtic khi chưa có gói năm thì màu khói sương. Danh sách viết sẵn, không hỏi AI thêm lần nào. */}
                     <div className="spread-choices" role="group" aria-label="Các cách trải">
-                      {SELECTABLE_SPREADS.map((id) => {
+                      {[proposal.spread, ...SELECTABLE_SPREADS.filter((id) => id !== proposal.spread)].map((id) => {
                         const locked = !spreadAllowed(id, proposal.plan);
+                        const suggested = id === proposal.spread;
                         return (
                           <button
                             key={id}
-                            className={`btn-pixel spread-choice ${id === proposal.spread ? "btn-gold" : ""} ${locked ? "is-locked" : ""}`}
+                            className={`btn-pixel spread-choice ${suggested ? "btn-gold" : ""} ${locked ? "is-locked" : ""}`}
                             onClick={() => {
                               if (!locked) return drawReading(proposal.question, id);
                               setCelticAsked(true);
                               say([{ tag: "tease", text: CELTIC_LOCKED }], "choosing");
                             }}
                           >
-                            <span className="spread-choice-name">{SPREADS[id].name}</span>
-                            <span className="spread-choice-count">{locked ? "Gói năm" : `${SPREADS[id].positions.length} lá`}</span>
+                            <span className="spread-choice-head">
+                              <span className="spread-choice-name">{SPREADS[id].name}</span>
+                              <span className="spread-choice-count">{locked ? "Gói năm" : `${SPREADS[id].positions.length} lá`}</span>
+                            </span>
+                            {/* mô tả viết vừa một dòng trên điện thoại (spreads.ts), để cả danh sách không che mặt Nguyệt */}
+                            <span className="spread-choice-desc">{SPREADS[id].description}</span>
+                            {suggested && <span className="sr-only">Nguyệt gợi ý cách này.</span>}
                           </button>
                         );
                       })}

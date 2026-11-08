@@ -744,29 +744,54 @@ img {
     grid-template-columns: 1fr 1fr;
   }
 }
+/* mỗi cách trải: tên (VT323) và số lá trên một hàng, dưới là một câu mô tả (Be Vietnam Pro, khói sương) */
 .spread-choice {
-  justify-content: space-between;
-  gap: 0.8rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.2rem;
   min-height: 44px;
-  padding: 0.4rem 0.75rem 0.35rem;
+  padding: 0.45rem 0.75rem 0.5rem;
   font-size: 1.2rem;
   line-height: 1.1;
   text-align: left;
   white-space: normal;
 }
+/* điện thoại: danh sách một cột, nén đệm để sáu cách trải không che quá nửa mặt Nguyệt */
+@media (max-width: 600px) {
+  .spread-choices {
+    gap: 0.35rem;
+  }
+  .spread-choice {
+    gap: 0.1rem;
+    padding-block: 0.35rem 0.4rem;
+  }
+}
+.spread-choice-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.8rem;
+}
 .spread-choice-count {
   flex: none;
   color: var(--muted);
 }
-.spread-choice.btn-gold .spread-choice-count {
+.spread-choice-desc {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  color: var(--muted);
+}
+.spread-choice.btn-gold .spread-choice-count,
+.spread-choice.btn-gold .spread-choice-desc {
   color: var(--candle-cream);
 }
-/* Thập tự Celtic khi chưa có gói năm: vẫn bấm được (Nguyệt nói rõ vì sao), viền nét đứt, nhãn "Gói năm" vàng */
+/* Thập tự Celtic khi chưa có gói năm: vẫn bấm được (Nguyệt nói rõ vì sao), nhưng lùi lại bằng màu khói sương;
+   vàng chỉ dành cho cách Nguyệt gợi ý và nút chính (Luật Một Ngọn Nến), nét đứt chỉ dành cho focus */
 .spread-choice.is-locked {
-  border-style: dashed;
+  border-color: rgba(185, 176, 201, 0.4);
 }
-.spread-choice.is-locked .spread-choice-count {
-  color: var(--gold-hi);
+.spread-choice.is-locked .spread-choice-name {
+  color: var(--muted);
 }
 /* góc mặt Nguyệt: lời đã nói xong thì ô chữ ôm sát chữ, nút đứng ngay dưới lời chứ không cách một khoảng chết.
    (góc mặt bàn giữ ô chữ cao cố định để bàn không nhảy) */

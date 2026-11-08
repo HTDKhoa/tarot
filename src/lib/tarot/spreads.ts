@@ -26,7 +26,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
   yes_no: {
     id: "yes_no",
     name: "Có hay không",
-    description: "Một việc cụ thể, một lá cho biết đang nghiêng về phía nào.",
+    description: "Một lá: việc này đang nghiêng về phía nào.",
     positions: ["Câu trả lời"],
     selectable: true,
     clarifiers: true,
@@ -50,7 +50,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
   love_three: {
     id: "love_three",
     name: "Tình yêu, ba lá",
-    description: "Cậu, người ấy, và điều đang có giữa hai người.",
+    description: "Cậu, người ấy, và điều giữa hai người.",
     positions: ["Cậu", "Người ấy", "Mối quan hệ"],
     selectable: true,
     clarifiers: true,
@@ -58,7 +58,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
   love_five: {
     id: "love_five",
     name: "Tình yêu, năm lá",
-    description: "Nhìn kỹ hơn: điều nối hai người, điều cản trở, và đường đi tới.",
+    description: "Kỹ hơn: thêm điều cản trở và hướng đi.",
     positions: ["Cậu", "Người ấy", "Điều nối hai người", "Điều cản trở", "Hướng đi"],
     selectable: true,
     clarifiers: true,
