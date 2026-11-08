@@ -490,18 +490,26 @@ img {
 /* ---------- hộp thoại ---------- */
 /* Góc mặt bàn: hộp thoại giữ một chiều cao (4 dòng, câu dài hơn thì cuộn trong khung) để bàn phía trên không
    nhảy lên xuống theo từng câu, lá không trôi khỏi vòng chấm vẽ trên khăn */
+/* Khách phóng chữ (200%): ô chữ không cao quá 18% màn, câu dài cuộn trong khung, để hàng "Lá n/N" và ▼ vẫn
+   nằm trong màn (WCAG 1.4.4); cỡ chữ thường thì giới hạn này không chạm tới. */
 .play-zone.is-table .dialogue-text {
-  min-height: 6.4em;
-  max-height: 6.4em;
+  min-height: min(6.4em, 18dvh);
+  max-height: min(6.4em, 18dvh);
   overflow-y: auto;
   scrollbar-width: none;
 }
 /* màn rộng: câu Nguyệt ít khi quá ba dòng, nên giữ ba dòng cho khỏi một khoảng trống lớn trong khung */
 @media (min-width: 900px) {
   .play-zone.is-table .dialogue-text {
-    min-height: 4.8em;
-    max-height: 4.8em;
+    min-height: min(4.8em, 18dvh);
+    max-height: min(4.8em, 18dvh);
   }
+}
+/* bàn cộng hộp thoại cao hơn màn (chữ phóng to, màn thấp): hộp thoại bám đáy vùng chơi, bàn cuộn phía sau nó,
+   nên nút của hộp thoại luôn bấm được; không tràn thì quy tắc này không có tác dụng */
+.play-zone.is-table > .dialogue-zone {
+  position: sticky;
+  bottom: 0;
 }
 /* câu dài đã cuộn: dòng trên cùng mờ dần lên mép khung, nên phần dòng nằm dưới ô chân dung tan đi chứ không bị cắt ngang */
 .play-zone.is-table .dialogue-text.is-scrolled {

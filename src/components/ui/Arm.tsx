@@ -217,6 +217,20 @@ export function Arms() {
     let pending: Plan | null = null;
     let anim: { kind: "out" | "in"; t0: number; from: Pose } | null = null;
     let veiled: HTMLElement[] = [];
+    // Chỗ đặt tay (planFor đo mọi lá, chấm điểm từng góc) chỉ tính lại khi bàn có thể vừa đổi: đổi lá, đổi cỡ
+    // màn hay cỡ tay, khách vừa thao tác (mở sổ, cuộn, bấm). Sau mỗi lần như vậy tính lại mỗi khung trong một lúc
+    // (`fresh`) để theo kịp lá đang bay về chỗ và máy đang lia; còn lại dùng kết quả cũ, mỗi khung chỉ tính nhấp nhô.
+    let plan: Plan | null = null;
+    let fresh = 0;
+    let seen: { key: string | null; s: number; w: number; h: number } | null = null;
+    const stir = (ms = 1500) => {
+      fresh = Math.max(fresh, performance.now() + ms);
+    };
+    const onStir = () => stir();
+    const stirEvents = ["resize", "pointerup", "keyup", "wheel"] as const;
+    stirEvents.forEach((ev) => window.addEventListener(ev, onStir, { passive: true }));
+    const watch = new ResizeObserver(onStir);
+    if (layer.current?.parentElement) watch.observe(layer.current.parentElement);
 
     const setVeil = (els: HTMLElement[]) => {
       veiled.filter((e) => !els.includes(e)).forEach((e) => e.classList.remove("is-arm-veiled"));
@@ -231,11 +245,15 @@ export function Arms() {
       // đầu ngón trong ảnh vẽ sẵn là gốc xoay; CSS chỉ xoay thêm khi tay vào ngang
       const ox = sp.ax * s;
       const oy = sp.ay * s;
-      el.style.width = `${sp.w * s}px`;
-      el.style.height = `${sp.h * s}px`;
-      el.style.transformOrigin = `${ox}px ${oy}px`;
-      el.style.transform = `translate(${Math.round(p.x - ox + dx)}px, ${Math.round(p.y - oy + dy)}px) rotate(${p.rot}deg)`;
-      el.style.visibility = "visible";
+      // chỉ ghi khi đổi: phần lớn khung tay đứng yên, nhấp nhô theo bậc nguyên nên ít khi đổi
+      const set = (k: "width" | "height" | "transformOrigin" | "transform" | "visibility", v: string) => {
+        if (el.style[k] !== v) el.style[k] = v;
+      };
+      set("width", `${sp.w * s}px`);
+      set("height", `${sp.h * s}px`);
+      set("transformOrigin", `${ox}px ${oy}px`);
+      set("transform", `translate(${Math.round(p.x - ox + dx)}px, ${Math.round(p.y - oy + dy)}px) rotate(${p.rot}deg)`);
+      set("visibility", "visible");
     };
     const hide = () => {
       [armRef.current, shadowRef.current].forEach((el) => el && (el.style.visibility = "hidden"));
@@ -254,7 +272,14 @@ export function Arms() {
       const s = armRig.px / HAND_SPRITE; // px CSS cho một pixel sprite tay
       const w = window.innerWidth;
       const h = window.innerHeight;
-      const plan = planFor(root, s, w, h);
+      // lá đang được nói: đọc thuộc tính, không đo bố cục, nên rẻ để hỏi mỗi khung
+      const activeKey = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active")?.dataset.pos ?? null;
+      // cỡ tay lấy từ máy quay đang tiến dần về đích (damp) nên lệch li ti mỗi khung: chỉ tính là đổi khi quá 0.5%
+      if (!seen || seen.key !== activeKey || Math.abs(seen.s - s) > s * 0.005 || seen.w !== w || seen.h !== h) {
+        seen = { key: activeKey, s, w, h };
+        stir(2500);
+      }
+      if (now < fresh) plan = planFor(root, s, w, h);
 
       // đổi lá (hay hết lá để chỉ): rút tay ra trước, rồi mới đưa vào lá mới
       if ((plan?.key ?? null) !== key) {
@@ -320,6 +345,8 @@ export function Arms() {
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
+      stirEvents.forEach((ev) => window.removeEventListener(ev, onStir));
+      watch.disconnect();
       setVeil([]);
     };
   }, []);

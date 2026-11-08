@@ -202,21 +202,35 @@ function Slot({ c, i, revealed, active, onZoom }: { c: DrawnCard; i: number; rev
  * hay Esc thì đặt lại; focus về đúng lá vừa nhấc.
  */
 function CardZoom({ c, onClose }: { c: DrawnCard; onClose: () => void }) {
+  const rootRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     const back = document.activeElement as HTMLElement | null;
     closeRef.current?.focus({ preventScroll: true });
+    // Bắt phím ở pha capture của window, trước mọi trình nghe khác: lớp phủ đang mở thì phím không tới hộp thoại,
+    // máy quay (↑/↓) hay dải bài phía sau. Tab chỉ quay vòng trong lớp phủ (WCAG 2.4.3). Hành động mặc định của nút
+    // (Enter/Space bấm "Đặt lá xuống") vẫn chạy vì chỉ chặn lan truyền, không chặn mặc định.
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      e.stopPropagation();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+      } else if (e.key === "Tab") {
+        const items = [...(rootRef.current?.querySelectorAll<HTMLElement>("button, a[href]") ?? [])];
+        if (!items.length) return;
+        const at = items.indexOf(document.activeElement as HTMLElement);
+        e.preventDefault();
+        items[(at + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
+      }
     };
-    window.addEventListener("keydown", onKey);
+    window.addEventListener("keydown", onKey, true);
     return () => {
-      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keydown", onKey, true);
       back?.focus({ preventScroll: true });
     };
   }, [onClose]);
   return createPortal(
-    <div className="card-zoom" role="dialog" aria-modal="true" aria-label={`${c.positionLabel}: ${c.card.name_en}`} onClick={onClose}>
+    <div ref={rootRef} className="card-zoom" role="dialog" aria-modal="true" aria-label={`${c.positionLabel}: ${c.card.name_en}`} onClick={onClose}>
       <div className="card-zoom-body" onClick={(e) => e.stopPropagation()}>
         <CardFace card={c.card} size="xl" reversed={c.reversed} />
         <div className="card-zoom-caption">
