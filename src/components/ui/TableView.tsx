@@ -106,8 +106,15 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
       if (e.pointerType !== "mouse" || e.button !== 0) return;
       drag = { x: e.clientX, left: el.scrollLeft, moved: false };
     };
+    // kéo bị ngắt (thả chuột ngoài cửa sổ, chuyển cửa sổ, trình duyệt hủy cử chỉ): bỏ kéo, không nuốt cú nhấp nào
+    const cancel = () => {
+      drag = null;
+      el.classList.remove("is-dragging");
+    };
     const onMove = (e: PointerEvent) => {
       if (!drag) return;
+      // nút chuột đã nhả mà không có pointerup (thả ngoài cửa sổ): dừng kéo, không trượt dải theo con trỏ
+      if (e.pointerType === "mouse" && e.buttons === 0) return cancel();
       const dx = e.clientX - drag.x;
       if (!drag.moved && Math.abs(dx) > 5) {
         drag.moved = true;
@@ -131,11 +138,15 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     el.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", cancel);
+    window.addEventListener("blur", cancel);
     return () => {
       el.removeEventListener("wheel", onWheel);
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", cancel);
+      window.removeEventListener("blur", cancel);
     };
   }, []);
   return (

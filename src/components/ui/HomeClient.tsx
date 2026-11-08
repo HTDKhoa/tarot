@@ -113,7 +113,7 @@ interface PendingLines {
 /** Theo dõi lời đọc đang tới: biết ngay đã có chưa, và chờ được khi cần. */
 function pendingFrom(part: Promise<{ lines?: ReaderLine[] }>): PendingLines {
   const p: PendingLines = { lines: null, failed: false, wait: Promise.resolve() };
-  p.wait = part.then(
+  p.wait = timeout(part, WAIT.lines).then(
     (x) => {
       if (Array.isArray(x.lines)) p.lines = x.lines;
       else p.failed = true;
@@ -157,7 +157,15 @@ const FAIL = {
   daily: "Ta chưa lấy được lá của hôm nay, đường tới đây vừa chập chờn. Cậu thử lại nhé.",
   clarify: "Lá làm rõ chưa rút được, đường tới đây vừa chập chờn. Cậu rút lại, hoặc để ta gom lại cũng được.",
   finish: "Ta chưa gom lại được, đường tới đây vừa chập chờn. Bài vẫn nằm nguyên trên bàn, cậu bấm lại nhé.",
+  /** lá đã rút (đã tính lượt) mà lời đọc không tới: khách có sổ thì mở nhật ký, không bắt hỏi lại cho mất thêm lượt */
+  linesSaved: "Lá cậu chọn đã nằm trong nhật ký, nhưng lời ta chưa tới được đây, đường vừa chập chờn. Cậu mở nhật ký xem lại sau một lúc nhé. Lượt này không cần hỏi lại.",
+  linesLost: "Lá đã rút nhưng lời ta chưa tới được đây, đường vừa chập chờn. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
 };
+/** Chờ máy chủ lâu hơn chừng này thì coi như đường đã đứt, Nguyệt báo và cho hỏi lại (không để sương trôi mãi). */
+const WAIT = { suggest: 25000, draw: 30000, lines: 90000 };
+/** Hết giờ thì từ chối, để chỗ gọi rơi vào nhánh lỗi mạng sẵn có. */
+const timeout = <T,>(p: Promise<T>, ms: number) =>
+  Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("hết giờ")), ms))]);
 /** "Ngồi thêm một lúc": Nguyệt ở lại bầu bạn, không bài, không khuyên; lần lượt từng câu. */
 const CRISIS_STAY: ReaderLine[] = [
   { tag: "gentle", text: "Ừ, ngồi đi. Ta không cất đèn đâu." },
@@ -196,7 +204,9 @@ export default function HomeClient() {
   // chỉ điền sẵn form khi "Hỏi lại" sau lỗi; "Trải bài", "Hỏi điều khác" luôn mở form trống
   const [prefill, setPrefill] = useState<string | null>(null);
   // lỗi vừa rồi đến từ đâu, để nút "thử lại" làm đúng việc đó
-  const [retry, setRetry] = useState<"ask" | "daily" | null>(null);
+  // "diary": lá đã rút và đã lưu, chỉ lời đọc chưa tới: mời mở phiên trong nhật ký thay vì hỏi lại
+  const [retry, setRetry] = useState<"ask" | "daily" | "diary" | null>(null);
+  const drawing = useRef(false);
   // Desktop: sổ nằm mở sẵn bên phải khăn.
   const docked = useMedia("(min-width: 1024px) and (min-aspect-ratio: 4/3)");
 
@@ -372,7 +382,12 @@ export default function HomeClient() {
     setCelticAsked(false);
     say([], "suggesting");
     try {
-      const r = await fetch("/api/reading/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
+      const r = await fetch("/api/reading/suggest", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ question }),
+        signal: AbortSignal.timeout(WAIT.suggest),
+      });
       const j = await r.json().catch(() => ({}));
       if (j.crisis) {
         sessionSet(CRISIS_KEY, "1");
@@ -397,7 +412,11 @@ export default function HomeClient() {
 
   // Rút lá theo cách trải khách đã đồng ý hay tự chọn: máy hạ xuống bàn, sương trôi trong lúc máy chủ rút.
   const drawReading = async (question: string, spread: SpreadId) => {
+    // bấm hai lần liền (hay chạm đúp) không được rút hai lần: mỗi lần rút là một lượt. Dùng ref vì hai cú bấm
+    // trong cùng một nhịp đều còn thấy `busy` cũ.
+    if (drawing.current) return;
     if (isCrisis(question)) return enterCrisis(question);
+    drawing.current = true;
     setBusy(true);
     setLines([]);
     // Bấm "Xào bài" thì máy hạ xuống bàn ngay; trong lúc chờ máy chủ rút lá, sương trôi trên khăn (không còn hai tay xào).
@@ -409,10 +428,14 @@ export default function HomeClient() {
     setPhase("shuffling");
     const startedAt = performance.now();
     try {
-      const r = await fetch("/api/reading", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, spread }) });
+      // đợt lá có giới hạn thời gian; đợt lời đọc (AI viết lâu hơn) chờ riêng trong pendingFrom
+      const r = await timeout(
+        fetch("/api/reading", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, spread }) }),
+        WAIT.draw,
+      );
       // Máy chủ trả hai đợt (NDJSON): lá bài trước, lời đọc sau. Lỗi, khủng hoảng và bản demo một file vẫn trả JSON một lần.
       const nextPart = r.ok && r.body && r.headers.get("content-type")?.includes("ndjson") ? ndjsonReader(r.body) : null;
-      const j = nextPart ? await nextPart() : await r.json().catch(() => ({}));
+      const j = nextPart ? await timeout(nextPart(), WAIT.draw) : await r.json().catch(() => ({}));
       if (j.crisis) {
         // Khủng hoảng luôn ở góc mặt đối mặt.
         toFace();
@@ -445,6 +468,7 @@ export default function HomeClient() {
       say([{ tag: "concern", text: FAIL.askNetwork }], "message");
     } finally {
       setBusy(false);
+      drawing.current = false;
     }
   };
 
@@ -471,7 +495,11 @@ export default function HomeClient() {
       return say(pending.lines, "reading");
     }
     toFace();
-    say([{ tag: "concern", text: FAIL.askNetwork }], "message");
+    if (ctx?.readingId) {
+      setRetry("diary");
+      return say([{ tag: "concern", text: FAIL.linesSaved }], "message");
+    }
+    say([{ tag: "concern", text: FAIL.linesLost }], "message");
   };
 
   const onLine = (line: ReaderLine) => {
@@ -924,6 +952,11 @@ export default function HomeClient() {
                       <button className="btn-pixel btn-gold" onClick={daily}>
                         Thử lại
                       </button>
+                    )}
+                    {retry === "diary" && ctx?.readingId && (
+                      <Link className="btn-pixel btn-gold" href={`/nhat-ky/${ctx.readingId}`}>
+                        Mở nhật ký
+                      </Link>
                     )}
                     <button className={`btn-pixel ${retry ? "btn-ghost" : "btn-gold"}`} onClick={backToMenu}>
                       Quay lại
