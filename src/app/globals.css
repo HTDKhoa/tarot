@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 :root {
+  /* bề rộng hộp thoại (và thẻ hỗ trợ đứng ngay trên nó): chữ thoại ~75 ký tự một dòng trên màn rộng */
+  --dialogue-w: min(94vw, 680px);
+  /* chiều cao chung của thẻ tên và thẻ "▲ Nhìn Nguyệt" ngồi trên mép khung */
+  --tag-h: 2.25rem;
   --night: #08060d;
   --navy: #141a33;
   --navy-2: #1d2547;
@@ -503,7 +507,7 @@ img {
 /* desktop có sổ ghim: hộp thoại đứng giữa cột bàn (cùng trục với hình trải và vòng chấm), không giữa màn */
 .play-zone.is-table:has(.notebook.is-docked) > .dialogue-zone {
   --col: calc(min(30vw, 360px) + 24px);
-  --dw: min(calc(96vw - var(--col) - 2rem), 780px);
+  --dw: min(calc(96vw - var(--col) - 2rem), 680px);
   align-self: flex-start;
   width: var(--dw);
   margin-left: calc(2vw + (96vw - var(--col) - var(--dw)) / 2);
@@ -512,7 +516,7 @@ img {
   position: relative;
   z-index: 1;
   flex: none;
-  width: min(94vw, 780px);
+  width: var(--dialogue-w);
   /* chừa chỗ cho thẻ tên nhô lên trên mép hộp thoại */
   margin-top: 1rem;
 }
@@ -520,13 +524,19 @@ img {
   position: relative;
   padding: 1.4rem 1.2rem 1rem;
 }
+/* thẻ tên và thẻ "▲ Nhìn Nguyệt" cùng cao, cùng tâm nằm trên nét viền khung: hai nhãn đọc thành một hàng */
 .dialogue-name {
   position: absolute;
-  top: -0.95rem;
+  top: calc(var(--tag-h) / -2 + 1.5px);
   left: 1rem;
+  box-sizing: border-box;
+  height: var(--tag-h);
+  display: flex;
+  align-items: center;
   font-family: var(--font-pixel);
   font-size: 1.35rem;
-  padding: 0.05rem 0.6rem;
+  line-height: 1;
+  padding: 0 0.6rem;
   background: var(--plum);
   border: 2px solid var(--gold);
   color: var(--gold-hi);
@@ -578,12 +588,16 @@ img {
   right: auto;
 }
 .portrait-tag {
-  margin-top: calc(var(--pw) * 0.45 - 0.95rem);
+  margin-top: calc(var(--pw) * 0.45 - var(--tag-h) / 2 + 1.5px);
   margin-right: -3px;
-  padding: 0.05rem 0.6rem;
+  box-sizing: border-box;
+  height: var(--tag-h);
+  display: flex;
+  align-items: center;
+  padding: 0 0.6rem;
   font-family: var(--font-pixel);
   font-size: 1.2rem;
-  line-height: 1.35;
+  line-height: 1;
   white-space: nowrap;
   color: var(--cream);
   background: var(--navy);
@@ -615,9 +629,10 @@ img {
     --pw: 96px;
   }
 }
-/* chừa lề phải cho nút ▼ ở góc dưới, để chữ dòng cuối không chạy xuống dưới nút */
-.dialogue:has(> .dialogue-next) .dialogue-text {
-  padding-right: 2.2rem;
+/* nút ▼ chỉ nằm cạnh dòng cuối: chừa chỗ cho nó bằng một khoảng trống nối sau chữ, không bớt lề phải của mọi dòng */
+.next-room {
+  display: inline-block;
+  width: 2.6rem;
 }
 .dialogue-text {
   display: block;
@@ -690,7 +705,27 @@ img {
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
-  margin-top: 0.8rem;
+  margin-top: 1rem;
+}
+/* góc mặt Nguyệt: lời đã nói xong thì ô chữ ôm sát chữ, nút đứng ngay dưới lời chứ không cách một khoảng chết.
+   (góc mặt bàn giữ ô chữ cao cố định để bàn không nhảy) */
+.play-zone:not(.is-table) .dialogue:has(> .dialogue-actions) .dialogue-text {
+  min-height: 0;
+}
+/* điện thoại: mỗi hàng nút phủ kín bề ngang khung, mép trái phải thẳng với chữ; số nút lẻ thì nút chính đứng
+   riêng hàng đầu, các nút còn lại chia đôi hàng dưới. Gợi ý và thẻ lượt luôn xuống một hàng riêng. */
+@media (max-width: 600px) {
+  .dialogue-actions > .btn-pixel {
+    flex: 1 1 auto;
+    justify-content: center;
+    white-space: nowrap;
+  }
+  .dialogue-actions > .btn-pixel:first-child:nth-last-child(odd of .btn-pixel) {
+    flex-basis: 100%;
+  }
+  .dialogue-actions > .hint {
+    flex-basis: 100%;
+  }
 }
 .quota-chip,
 .hint {
@@ -746,7 +781,7 @@ img {
   border-color: var(--rose-ash);
   background: linear-gradient(180deg, rgba(70, 24, 28, 0.95), rgba(40, 14, 20, 0.96));
   padding: 1rem 1.2rem;
-  width: min(94vw, 780px);
+  width: var(--dialogue-w);
   flex: none;
 }
 .support-card a {

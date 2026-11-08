@@ -147,6 +147,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       <div ref={textRef} className="dialogue-text" onClick={advance} onScroll={(e) => markScrolled(e.currentTarget)} aria-hidden>
         {portrait && <span className="portrait-spacer" />}
         {busy && !line ? <span className="dialogue-wait">Nguyệt đang xào bài…</span> : visible}
+        {!finished && line && <span className="next-room" />}
       </div>
       {/* trình đọc màn hình nghe trọn câu một lần, kèm tên người nói */}
       <p className="sr-only" aria-live="polite" aria-atomic>
