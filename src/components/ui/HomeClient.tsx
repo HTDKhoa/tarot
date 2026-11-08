@@ -862,9 +862,16 @@ export default function HomeClient() {
                 {phase === "summary" && (
                   <button
                     className="btn-pixel btn-gold"
-                    onClick={() => {
-                      // đọc xong trang tổng kết thì máy ngẩng lên, Nguyệt chào mặt đối mặt
+                    disabled={busy}
+                    onClick={async () => {
+                      // đọc xong trang tổng kết: gập sổ, nhìn các lá nằm dưới ánh nến thêm một nhịp, rồi máy mới
+                      // ngẩng lên cho Nguyệt chào mặt đối mặt (giảm chuyển động thì ngẩng lên ngay)
                       setNotebookOpen(false);
+                      if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+                        setBusy(true);
+                        await new Promise((r) => setTimeout(r, 1400));
+                        setBusy(false);
+                      }
                       toFace();
                       say([farewell ?? { tag: "farewell", text: "Đường về vẫn sáng. Ta để đèn chờ." }], "done");
                     }}

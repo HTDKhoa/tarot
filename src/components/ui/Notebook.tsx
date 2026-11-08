@@ -47,6 +47,16 @@ function MiniCard({ c }: { c: DrawnCard }) {
   );
 }
 
+/** Tranh thật của lá, thu nhỏ, cho hình trải vẽ lại ở trang tổng kết; lá ngược thì lộn ngược. */
+function Thumb({ c }: { c: DrawnCard }) {
+  const art = assetUrl(`/assets/cards/art/${String(c.card.id).padStart(2, "0")}.png`);
+  return (
+    <span className={`nb-thumb ${c.reversed ? "is-reversed" : ""}`} aria-hidden>
+      <img src={art} alt="" />
+    </span>
+  );
+}
+
 /** Đầu mục của một lá: lá vẽ nhỏ, vị trí, tên, dấu "ngược". */
 function CardHead({ c }: { c: DrawnCard }) {
   return (
@@ -217,13 +227,13 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                     <p>{recap.advice}</p>
                   </div>
                 )}
-                {/* hình trải vẽ lại bằng lá nhỏ, đúng hình trên bàn; lá làm rõ thành một hàng nhỏ phía dưới */}
+                {/* hình trải vẽ lại bằng tranh thật thu nhỏ, đúng hình trên bàn; lá làm rõ thành một hàng nhỏ phía dưới */}
                 <div className={`nb-spread ${spread === "situation_obstacle_advice" ? "is-triangle" : ""}`} aria-hidden>
                   {cards
                     .filter((c) => !c.clarifier)
                     .map((c, i) => (
                       <span key={`${c.card.id}-${i}`} className="nb-spread-slot">
-                        <MiniCard c={c} />
+                        <Thumb c={c} />
                         <span className="nb-pos">{c.positionLabel}</span>
                       </span>
                     ))}
@@ -234,7 +244,7 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                       .filter((c) => c.clarifier)
                       .map((c, i) => (
                         <span key={`${c.card.id}-${i}`} className="nb-spread-slot">
-                          <MiniCard c={c} />
+                          <Thumb c={c} />
                         </span>
                       ))}
                   </div>

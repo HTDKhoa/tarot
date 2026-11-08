@@ -1456,6 +1456,22 @@ img {
   background: rgba(8, 6, 13, 0.66);
   padding: 0.05rem 0.35rem;
 }
+/* tên lá và chữ "ngược" chỉ hiện khi lá đã lật quá nửa (lật 0.5s, đổi mặt ở giữa): không lộ tên dưới mặt sau lá */
+.table-slot .tarot-name,
+.table-slot .tarot-rev {
+  animation: caption-in 0.2s 0.28s both;
+}
+@keyframes caption-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .table-slot .tarot-name,
+  .table-slot .tarot-rev {
+    animation: none;
+  }
+}
 .table-slot .tarot-pos {
   white-space: nowrap;
 }
@@ -1928,9 +1944,29 @@ img {
   align-items: center;
   gap: 0.2rem;
 }
-.nb-spread .nb-card {
-  width: 36px;
-  height: 60px;
+/* trang tổng kết: tranh thật của lá, thu nhỏ mượt từ ảnh phóng sẵn ×4 (như lá trên bàn), viền mực như khung lá */
+.nb-thumb {
+  flex: none;
+  display: block;
+  width: 40px;
+  height: 70px;
+  border: 2px solid var(--ink);
+  background: var(--card-face);
+  box-shadow: -1px 1px 0 rgba(58, 36, 16, 0.45);
+  overflow: hidden;
+}
+.nb-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.nb-thumb.is-reversed img {
+  transform: rotate(180deg);
+}
+.nb-spread.is-clarifiers .nb-thumb {
+  width: 28px;
+  height: 49px;
 }
 .nb-spread .nb-pos {
   flex-basis: auto;
@@ -1943,10 +1979,6 @@ img {
 .nb-spread.is-clarifiers {
   gap: 0.6rem;
   margin: 0.3rem 0 0.8rem;
-}
-.nb-spread.is-clarifiers .nb-card {
-  width: 24px;
-  height: 40px;
 }
 /* các lá nói về: từng chữ là một dấu đóng mực, nghiêng lệch nhau một chút */
 .nb-themes b {

@@ -233,7 +233,9 @@ export function composeClosing(input: {
 }): { lines: ReaderLine[]; summary: string; advice: string; themes: string[] } {
   const all = [...input.draws, ...input.clarifiers];
   const words = all.map((d) => getCard(d.cardId).tu_khoa[orient(d)][0]);
-  const last = input.clarifiers.at(-1) ?? input.draws.at(-1)!;
+  // lời dặn lấy từ lá cuối của hình trải chính (Hướng đi, Lời khuyên, Kết cục…): lá làm rõ chỉ bổ sung,
+  // đã có mặt trong câu gom từ khóa ngay trước, không thay chỗ lời dặn của cả bàn
+  const last = input.draws.at(-1)!;
   const lastCard = getCard(last.cardId);
   const ai = input.ai;
   const advice = ai ? ai.advice : speak(lastCard.loi_khuyen[orient(last)]);
