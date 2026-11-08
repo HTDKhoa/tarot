@@ -57,11 +57,11 @@ function Arm({ hand, side, armRef }: { hand: "point" | "rest"; side: "left" | "r
 /** Hàng sprite tay (hand_*.png 34×66): bàn tay rộng 15 px ảnh, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
 const HAND_SPRITE = 15 / 20;
 /** Hàng dưới cùng của đầu ngón trỏ (tay chỉ) và của lòng bàn tay (tay úp) trong ảnh cao 66. */
-const TIP_ROW = { point: 56, rest: 43 };
+const TIP_ROW = { point: 54, rest: 42 };
 /** Tay chỉ dừng lơ lửng trên lá: khe giữa viền đầu ngón và mép trên lá, tính bằng pixel sprite tay. */
 const TIP_GAP = 3;
-/** Tâm đầu ngón trỏ theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py): bàn tay ló ra ở nửa trái
- *  miệng tay áo, nên trục cánh tay phải lệch sang phải chừng ấy để đầu ngón rơi đúng giữa lá. */
+/** Tâm bàn tay theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py), chung cho đầu ngón trỏ và tay úp:
+ *  bàn tay ló ra ở nửa trái miệng tay áo, nên trục cánh tay lệch sang phải chừng ấy để tay rơi đúng giữa lá / nửa bộ bài. */
 const TIP_X = 12;
 
 /**
@@ -90,7 +90,7 @@ function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
         const decks = [...root.querySelectorAll<HTMLElement>(".shuffle-deck")].map((e) => e.getBoundingClientRect());
         decks.forEach((r, i) => {
           // lòng bàn tay úp lên phần trên của nửa bộ bài
-          want[i === 0 ? "left" : "right"] = { x: r.left + r.width / 2, y: r.top + r.height * 0.32 + (66 - TIP_ROW.rest) * s };
+          want[i === 0 ? "left" : "right"] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + r.height * 0.32 + (66 - TIP_ROW.rest) * s };
         });
       } else if (armRig.ready && mode === "point") {
         const card = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active .tarot-card");

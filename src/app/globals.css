@@ -592,12 +592,12 @@ img {
   margin-right: -3px;
   box-sizing: border-box;
   height: var(--tag-h);
-  display: flex;
-  align-items: center;
+  /* block + line-height (không flex): chữ "Nguyệt" nằm trong span riêng, flex sẽ nuốt dấu cách trước nó */
+  display: block;
   padding: 0 0.6rem;
   font-family: var(--font-pixel);
   font-size: 1.2rem;
-  line-height: 1;
+  line-height: calc(var(--tag-h) - 4px);
   white-space: nowrap;
   color: var(--cream);
   background: var(--navy);
