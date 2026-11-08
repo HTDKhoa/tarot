@@ -9,7 +9,7 @@ export function BuyButton({ plan, loggedIn }: { plan: "month" | "year"; loggedIn
     setErr(null);
     if (!loggedIn) {
       const supabase = createClient();
-      if (!supabase) return setErr("Bản demo chưa bật đăng nhập nên chưa mua được gói.");
+      if (!supabase) return setErr("Ngôi nhà chưa nhận ghi tên lúc này nên chưa mua được gói. Cậu quay lại sau nhé.");
       await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
       return;
     }

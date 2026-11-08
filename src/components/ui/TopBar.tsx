@@ -79,8 +79,6 @@ export function TopBar({ me, onLogin }: { me: Me | null; onLogin: () => void }) 
         ))}
     </>
   );
-  const demo = me && !me.configured && <span className="demo-badge">Demo</span>;
-
   return (
     <header className="topbar">
       <Link href="/" className="brand">
@@ -88,10 +86,8 @@ export function TopBar({ me, onLogin }: { me: Me | null; onLogin: () => void }) 
       </Link>
       <nav className="topnav topnav-wide">
         {items(false)}
-        {demo}
       </nav>
       <div className="topnav topnav-compact">
-        {demo}
         <button ref={buttonRef} type="button" className="menu-button" aria-expanded={open} aria-controls="menu-chinh" onClick={() => setOpen((o) => !o)}>
           Menu
         </button>

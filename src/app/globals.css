@@ -373,11 +373,6 @@ img {
 .topmenu form {
   display: contents;
 }
-.demo-badge {
-  border: 1px solid var(--gold);
-  color: var(--gold-hi);
-  padding: 0 0.4rem;
-}
 
 /* ---------- bìa rừng ---------- */
 .forest-hero {

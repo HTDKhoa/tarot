@@ -12,7 +12,7 @@ export default async function JournalPage() {
   const { supabase, user } = await getUser();
   if (!supabase) {
     return (
-      <PageShell title="Nhật ký" lead="Web đang chạy chế độ demo nên chưa lưu nhật ký. Hãy cấu hình Supabase để bật đăng nhập.">
+      <PageShell title="Nhật ký" lead="Sổ của Bấc chưa mở lúc này, nên những lần cậu ghé chưa được ghi lại.">
         <Link className="btn-pixel btn-gold" href="/?vao=1">Vào nhà</Link>
       </PageShell>
     );

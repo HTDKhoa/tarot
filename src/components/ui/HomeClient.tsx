@@ -629,7 +629,7 @@ export default function HomeClient() {
                 )}
                 {phase === "login" && (
                   <>
-                    {me?.configured ? <button className="btn-pixel btn-gold" onClick={login}>Ghi tên bằng Google</button> : <span className="hint">Chưa cấu hình đăng nhập (chế độ demo).</span>}
+                    {me?.configured ? <button className="btn-pixel btn-gold" onClick={login}>Ghi tên bằng Google</button> : <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>}
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Để sau</button>
                   </>
                 )}

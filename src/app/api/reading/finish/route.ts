@@ -51,7 +51,7 @@ export async function POST(req: Request) {
     draws = rc.filter((c) => !c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
     clarifiers = rc.filter((c) => c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
   } else {
-    if (!parsed.data.demo) return NextResponse.json({ error: "Thiếu dữ liệu demo" }, { status: 400 });
+    if (!parsed.data.demo) return NextResponse.json({ error: "Thiếu dữ liệu của phiên đọc." }, { status: 400 });
     ({ topic, draws, clarifiers } = parsed.data.demo);
     question = parsed.data.demo.question ?? "";
     spreadId = parsed.data.demo.spread;
