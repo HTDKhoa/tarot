@@ -33,7 +33,8 @@ interface Ctx {
 }
 
 /**
- * Khách lạ dừng trước cửa: người trong nhà chưa biết khách là ai nên hỏi tên trước (ghi tên bằng Google).
+ * Khách lạ dừng trước cửa: người trong nhà chưa biết khách là ai nên hỏi tên trước.
+ * Nút chỉ ghi "Ghi tên", không gắn tên nhà cung cấp: hiện chỉ có Google, sau này thêm cách khác.
  * "retry": vừa đi ghi tên mà sổ chưa ghi được (Google hay Supabase trả lỗi về /?loi=dang-nhap).
  */
 type Gate = "stranger" | "retry";
@@ -625,13 +626,13 @@ export default function HomeClient() {
           <div className="dialogue-zone">
             <Dialogue key={gate} speaker="Giọng sau cửa" lines={GATE_LINES[gate]}>
               <button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>
-                {signingIn ? "Đang mở Google…" : "Ghi tên bằng Google"}
+                {signingIn ? "Đang mở trang ghi tên…" : "Ghi tên"}
               </button>
               <button className="btn-pixel btn-ghost" onClick={backToForest}>
                 Quay ra bìa rừng
               </button>
               {/* VT323 chỉ cho một dòng (Luật Hai Giọng): giữ câu đủ ngắn để không xuống dòng trên điện thoại */}
-              <span className="hint">Sổ chỉ ghi tên và email Google.</span>
+              <span className="hint">Sổ chỉ ghi tên và email của cậu.</span>
             </Dialogue>
           </div>
         </div>
@@ -691,7 +692,7 @@ export default function HomeClient() {
                 )}
                 {phase === "login" && (
                   <>
-                    {me?.configured ? <button className="btn-pixel btn-gold" onClick={login}>Ghi tên bằng Google</button> : <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>}
+                    {me?.configured ? <button className="btn-pixel btn-gold" onClick={login}>Ghi tên</button> : <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>}
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Để sau</button>
                   </>
                 )}

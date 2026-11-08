@@ -12,7 +12,7 @@ Phần lớn nền móng đã có, chỉ chưa bật vì chưa có dự án Supa
 
 - **Đăng nhập Google:** đã có
   - nút "Đăng nhập" trên thanh trên cùng;
-  - lời mời "Ghi tên bằng Google" khi khách muốn trải bài;
+  - lời mời "Ghi tên" khi khách muốn trải bài (nút không gắn tên nhà cung cấp, để sau thêm cách ghi tên khác);
   - đường quay về `/auth/callback`, rồi `/?vao=1`;
   - đăng xuất;
   - Nguyệt chào bằng tên khi khách quay lại.
