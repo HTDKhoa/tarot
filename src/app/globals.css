@@ -1624,6 +1624,19 @@ img {
   .table-field:has(> .notebook-peek) .table-slot {
     --w: clamp(56px, min(21.5vw, 9.5vh), 136px);
   }
+  /* Thập tự Celtic đo lá bằng --cw (ô và lá cùng cỡ): quy tắc trên không được ghi đè cỡ lá của nó */
+  .table-field:has(> .notebook-peek) .table-spread.spread-celtic .table-slot {
+    --w: var(--cw);
+  }
+  /* bốn hàng Celtic phải nằm trên mép sổ: cỡ lá theo chiều cao (≈37px ở 375×667) */
+  .table-field:has(> .notebook-peek) > .table-spread.spread-celtic {
+    --cw: clamp(32px, min(12vw, 5.6vh), 84px);
+  }
+  /* hàng dưới của Celtic chạm đáy bàn: mép sổ chỉ còn bìa ở góc trái, dải giấy ghi câu hỏi sẽ đè lá 3 và lá 7
+     (câu hỏi vẫn ở đầu sổ và trong hộp thoại) */
+  .table-field:has(> .spread-celtic) > .notebook-peek .notebook-edge {
+    display: none;
+  }
   .table-field.has-extra:has(> .notebook-peek) > .table-spread:not(.spread-clarifiers) .table-slot {
     --w: clamp(52px, min(21.5vw, 9vh), 136px);
   }
@@ -2561,4 +2574,61 @@ img {
   font-weight: 400;
   color: var(--gold-hi);
   letter-spacing: 0.04em;
+}
+
+/* ---------- điện thoại xoay ngang: bàn bên trái, hộp thoại bên phải ----------
+   Màn thấp (≤500px) mà nằm ngang thì xếp chồng bàn trên hộp thoại không còn chỗ: hộp thoại che chú thích, mép sổ
+   đè lên lá. Ở góc mặt bàn, bàn chiếm phần còn lại bên trái, hộp thoại đứng cột phải bám đáy; mép sổ lên góc trên
+   trái của bàn. (Không áp cho màn ≥1024px: ở đó sổ ghim bên phải.) */
+@media (orientation: landscape) and (max-height: 500px) and (max-width: 1023px) {
+  .play-zone.is-table {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: clamp(0.75rem, 2vw, 1.5rem);
+    padding-inline: max(0.75rem, env(safe-area-inset-left)) max(0.75rem, env(safe-area-inset-right));
+  }
+  .play-zone.is-table > .table-field {
+    width: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    align-self: stretch;
+  }
+  .play-zone.is-table > .dialogue-zone {
+    width: min(46vw, 25rem);
+  }
+  /* mép sổ chỉ còn bìa ở góc dưới trái (câu hỏi đã nằm trong sổ và trong hộp thoại): trang giấy thò ra sẽ đè
+     lên chú thích của hàng lá */
+  .play-zone.is-table .notebook-edge {
+    display: none;
+  }
+  /* Thập tự Celtic bốn hàng phải vừa chiều cao màn: cỡ lá theo chiều cao (≈37px ở 390px); bộ chọn dài hơn
+     quy tắc màn thấp ở trên để thắng nó (ở đây bàn có cả chiều cao màn, không phải chừa chỗ cho hộp thoại) */
+  .play-zone.is-table .table-field .table-spread.spread-celtic {
+    --cw: clamp(32px, 9.5vh, 84px);
+  }
+}
+
+/* ---------- màn lớn (≥1800×1000): chữ, lá và hộp thoại lớn theo màn ----------
+   Ở 2560×1440 mọi thứ theo px của laptop trông lọt thỏm giữa khăn. Cỡ chữ gốc tăng dần tới 20px (mọi thứ đo bằng
+   rem lớn theo), hộp thoại tính bằng rem để vẫn khoảng 75 ký tự một dòng, và trần cỡ lá nâng lên khoảng 1.3 lần. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  html {
+    font-size: clamp(16px, calc(8px + 0.5vw), 20px);
+  }
+  :root {
+    --dialogue-w: min(94vw, 42.5rem);
+  }
+  .table-slot {
+    --w: clamp(72px, min(21.5vw, 15vh), 176px);
+  }
+  .spread-one .table-slot {
+    --w: clamp(96px, min(34vw, 22vh), 228px);
+  }
+  /* Thập tự Celtic giữ cỡ theo --cw (quy tắc dưới); quy tắc này nằm cuối tệp nên phải loại nó ra */
+  .table-field.has-notebook > .table-spread:not(.spread-clarifiers):not(.spread-celtic) .table-slot {
+    --w: clamp(96px, min(13vw, 18.5vh), 228px);
+  }
+  .table-spread.spread-celtic {
+    --cw: clamp(40px, min(12vw, 8vh), 110px);
+  }
 }
