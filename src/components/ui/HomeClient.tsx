@@ -486,7 +486,14 @@ export default function HomeClient() {
   // "Lá 1/10 · Hiện tại · The Emperor ngược": câu dài cuộn đi (hay bàn đông lá không có chú thích) vẫn biết đang ở lá nào
   const cardStepLabel = (revealPosition: number) => {
     const c = cards[revealPosition === -1 ? cards.length - 1 : revealPosition];
-    return c && `${c.positionLabel} · ${c.card.name_en}${c.reversed ? " ngược" : ""}`;
+    return (
+      c && (
+        <>
+          {c.positionLabel} · <span lang="en">{c.card.name_en}</span>
+          {c.reversed ? " ngược" : ""}
+        </>
+      )
+    );
   };
 
   // Ghi vào sổ mọi câu của phiên trải bài (không ghi lá của ngày), trừ câu thủ tục lúc xào/trải ("Ta xào xong rồi…").

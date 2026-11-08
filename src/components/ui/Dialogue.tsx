@@ -21,7 +21,7 @@ interface Props {
   /** chữ nghiêng hiện trong khung lúc chờ máy chủ (busy, chưa có câu) */
   waitText?: string;
   /** tên lá đang được nói, ghi cạnh "Lá n/N" (vị trí, tên, chiều), để câu dài cuộn đi vẫn biết đang ở lá nào */
-  stepLabel?: (revealPosition: number) => string | undefined;
+  stepLabel?: (revealPosition: number) => React.ReactNode;
 }
 
 const SPEED_MS = 22;

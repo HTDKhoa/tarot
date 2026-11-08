@@ -34,7 +34,7 @@ export function CardFace({ card, size = "md", reversed = false }: { card: DrawnC
           <span className="tarot-art">
             <img src={art} alt="" />
           </span>
-          <span className="tarot-band">{card.arcana === "major" ? card.name_en.replace(/^The /, "") : SUIT[card.suit ?? ""]}</span>
+          <span className="tarot-band" lang="en">{card.arcana === "major" ? card.name_en.replace(/^The /, "") : SUIT[card.suit ?? ""]}</span>
         </span>
       </span>
     </span>
@@ -62,7 +62,7 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
           {c && (
             <>
               <span className="tarot-art">{art && <img src={art} alt="" />}</span>
-              <span className="tarot-band">{c.arcana === "major" ? c.name_en.replace(/^The /, "") : SUIT[c.suit ?? ""]}</span>
+              <span className="tarot-band" lang="en">{c.arcana === "major" ? c.name_en.replace(/^The /, "") : SUIT[c.suit ?? ""]}</span>
             </>
           )}
         </span>
@@ -81,7 +81,11 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
               )}
             </div>
           )}
-          {revealed && c && <div className="tarot-name">{c.name_en}</div>}
+          {revealed && c && (
+            <div className="tarot-name" lang="en">
+              {c.name_en}
+            </div>
+          )}
         </div>
       ) : (
         (label || (revealed && c)) && (
@@ -89,7 +93,7 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
             {label && <div className="tarot-pos">{label}</div>}
             {revealed && c && (
               <div className="tarot-name">
-                {c.name_en}
+                <span lang="en">{c.name_en}</span>
                 {drawn?.reversed && <span className="tarot-rev"> · ngược</span>}
               </div>
             )}

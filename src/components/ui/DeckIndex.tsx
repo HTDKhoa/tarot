@@ -63,7 +63,9 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
                   <Link href={`/la-bai/${c.slug}`} className="deck-item">
                     <CardFace card={c} size="md" />
                     <span className="deck-name">{c.name_vi}</span>
-                    <span className="deck-name-en">{c.name_en}</span>
+                    <span className="deck-name-en" lang="en">
+                      {c.name_en}
+                    </span>
                   </Link>
                 </li>
               ))}

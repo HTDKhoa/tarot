@@ -44,7 +44,13 @@ export default async function JournalPage() {
                 </div>
                 <div style={{ fontWeight: 600, margin: "0.3rem 0" }}>{r.question}</div>
                 <div style={{ fontFamily: "var(--font-pixel)", fontSize: "1.2rem", color: "var(--gold-hi)" }}>
-                  {cards.map((c) => `${getCard(c.card_id).name_en}${c.reversed ? " (ngược)" : ""}`).join(" · ")}
+                  {cards.map((c, i) => (
+                    <span key={i}>
+                      {i > 0 && " · "}
+                      <span lang="en">{getCard(c.card_id).name_en}</span>
+                      {c.reversed ? " (ngược)" : ""}
+                    </span>
+                  ))}
                 </div>
                 {r.summary && <p style={{ color: "var(--muted)", marginTop: "0.3rem", fontSize: "0.86rem" }}>{r.summary}</p>}
               </Link>

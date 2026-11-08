@@ -242,6 +242,22 @@ img {
   text-decoration: none;
   white-space: nowrap;
 }
+/* vùng bấm cao 44px ở mọi loại con trỏ, nới bằng phần tử giả nên thanh trên cùng không cao thêm
+   (màn cảm ứng còn có min-height 44px ở khối pointer: coarse) */
+.brand,
+.dialogue-skip {
+  position: relative;
+}
+.brand::after,
+.dialogue-skip::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 44px;
+  transform: translateY(-50%);
+}
 .brand:focus-visible {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
@@ -785,7 +801,7 @@ img {
 }
 .spread-choice-desc {
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   line-height: 1.35;
   color: var(--muted);
 }
@@ -844,11 +860,17 @@ img {
   outline: none;
   border-color: var(--gold);
 }
+/* bàn phím: cùng nét đứt vàng với nút và lá, không chỉ đổi màu viền (khó thấy trên nền tối) */
+.question-form textarea:focus-visible,
+.deck-search input:focus-visible {
+  outline: 2px dashed var(--gold-hi);
+  outline-offset: 3px;
+}
 /* chỗ viết câu hỏi nói luôn câu hỏi được giữ ở đâu: chữ nhỏ khói sương, liên kết sang trang Riêng tư */
 .form-privacy {
   margin: 0.4rem 0 0;
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.86rem;
+  line-height: 1.35;
   color: var(--muted);
 }
 .form-privacy a {
@@ -973,10 +995,10 @@ img {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(215deg, rgba(255, 196, 120, 0.1), rgba(8, 6, 13, 0) 45%, rgba(8, 6, 13, 0.34));
+  background: linear-gradient(215deg, rgba(255, 190, 110, 0.1), rgba(8, 6, 13, 0) 45%, rgba(8, 6, 13, 0.34));
 }
 .table-slot .tarot-card.is-highlight::after {
-  background: linear-gradient(215deg, rgba(255, 196, 120, 0.16), rgba(8, 6, 13, 0) 55%, rgba(8, 6, 13, 0.16));
+  background: linear-gradient(215deg, rgba(255, 190, 110, 0.16), rgba(8, 6, 13, 0) 55%, rgba(8, 6, 13, 0.16));
 }
 .table-slot .tarot-card.is-highlight .tarot-face {
   box-shadow: 0 0 12px rgba(243, 214, 139, 0.55), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
@@ -985,7 +1007,7 @@ img {
    Màu là ánh sáng của bàn, không là mảng sơn: quầng trên khăn quanh lá đang được nói, quầng viền lá, và một lớp phủ cảnh.
    Trăng dùng đúng Xanh Trăng của chữ "ngược"; ấm là vàng nến cháy đậm hơn. */
 .table-slot {
-  --pool: rgba(255, 196, 120, 0.16);
+  --pool: rgba(255, 190, 110, 0.16);
 }
 .table-slot.mood-warm {
   --pool: rgba(255, 168, 78, 0.26);
@@ -1017,7 +1039,7 @@ img {
   background: linear-gradient(215deg, rgba(158, 195, 255, 0.16), rgba(8, 6, 13, 0) 55%, rgba(8, 6, 13, 0.22));
 }
 .table-slot.mood-warm .tarot-card.is-highlight .tarot-face {
-  box-shadow: 0 0 16px rgba(255, 190, 100, 0.75), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
+  box-shadow: 0 0 16px rgba(255, 190, 110, 0.75), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
 }
 .table-slot.mood-warm .tarot-card.is-highlight::after {
   background: linear-gradient(215deg, rgba(255, 190, 110, 0.24), rgba(8, 6, 13, 0) 60%, rgba(8, 6, 13, 0.12));
@@ -1159,7 +1181,7 @@ img {
 }
 .card-zoom-name {
   color: var(--gold-hi);
-  font-size: 1.6rem;
+  font-size: 1.7rem;
   line-height: 1.1;
 }
 @keyframes zoom-in {
@@ -2039,7 +2061,7 @@ img {
 .page-wrap {
   min-height: 100%;
   background:
-    radial-gradient(ellipse at 50% -10%, rgba(255, 180, 90, 0.12), transparent 60%),
+    radial-gradient(ellipse at 50% -10%, rgba(255, 172, 88, 0.12), transparent 60%),
     linear-gradient(180deg, #0d0b1a 0%, var(--night) 100%);
 }
 .page-inner {

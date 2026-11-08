@@ -29,8 +29,6 @@ interface Props {
 /** cuộn mượt, trừ khi người dùng chọn giảm chuyển động */
 const smooth = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-const cardTitle = (c: DrawnCard) => `${c.positionLabel} · ${c.card.name_en}${c.reversed ? " (ngược)" : ""}`;
-
 /** Câu lật lá mở đầu bằng "Vị trí: Tên lá." đã có ở đề mục ngay trên, nên bỏ phần đó cho khỏi lặp. */
 const withoutTitle = (text: string) => text.replace(/^[^:.]+: [^.]+\.\s*/, "");
 
@@ -64,7 +62,9 @@ function CardHead({ c }: { c: DrawnCard }) {
       <MiniCard c={c} />
       <h4>
         <span className="nb-pos">{c.positionLabel}</span>
-        <span className="nb-name">{c.card.name_en}</span>
+        <span className="nb-name" lang="en">
+          {c.card.name_en}
+        </span>
         {c.reversed && <span className="nb-rev">ngược</span>}
       </h4>
     </div>
@@ -252,7 +252,10 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                 <ul>
                   {cards.map((c, i) => (
                     <li key={`${c.card.id}-${i}`}>
-                      <b>{cardTitle(c)}</b>
+                      <b>
+                        {c.positionLabel} · <span lang="en">{c.card.name_en}</span>
+                        {c.reversed ? " (ngược)" : ""}
+                      </b>
                       {firstSentence(byCard(i)) && <span> {firstSentence(byCard(i))}</span>}
                     </li>
                   ))}

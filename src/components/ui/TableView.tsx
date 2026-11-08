@@ -230,15 +230,19 @@ function CardZoom({ c, onClose }: { c: DrawnCard; onClose: () => void }) {
     };
   }, [onClose]);
   return createPortal(
-    <div ref={rootRef} className="card-zoom" role="dialog" aria-modal="true" aria-label={`${c.positionLabel}: ${c.card.name_en}`} onClick={onClose}>
+    // tên lớp phủ lấy từ chú thích bên dưới (aria-labelledby), để tên lá tiếng Anh mang lang="en"
+    <div ref={rootRef} className="card-zoom" role="dialog" aria-modal="true" aria-labelledby="card-zoom-title" onClick={onClose}>
       <div className="card-zoom-body" onClick={(e) => e.stopPropagation()}>
         <CardFace card={c.card} size="xl" reversed={c.reversed} />
-        <div className="card-zoom-caption">
+        <div className="card-zoom-caption" id="card-zoom-title">
           <span className="tarot-pos">
             {c.positionLabel}
             {c.reversed && <span className="tarot-rev"> · ngược</span>}
           </span>
-          <span className="card-zoom-name">{c.card.name_en}</span>
+          {/* khoảng trắng để tên đọc của lớp phủ không dính chữ ("ngượcThe Moon"); cột flex bỏ qua nó khi vẽ */}{" "}
+          <span className="card-zoom-name" lang="en">
+            {c.card.name_en}
+          </span>
         </div>
         <button ref={closeRef} type="button" className="btn-pixel btn-ghost" onClick={onClose}>
           Đặt lá xuống

@@ -27,6 +27,17 @@ colors:
   ink: "#3a2410"
   ink-soft: "#74501d"
   leather: "#5a3c2e"
+  hood-navy-deep: "#141026"
+  candle-glow: "#ffbe6e"
+  candle-ember: "#ffac58"
+  firefly: "#ffe08a"
+  moon-wash: "#283e80"
+  moon-shade: "#06091a"
+  mist-bright: "#ebe5f2"
+  crisis-wine: "#46181c"
+  crisis-wine-deep: "#280e14"
+  page-dusk: "#0d0b1a"
+  fade-black: "#000000"
 typography:
   display:
     fontFamily: "VT323, ui-monospace, monospace"
@@ -261,6 +272,18 @@ Bộ màu riêng của cuốn sổ, một vật bằng giấy và da nằm dư�
 - **Mực Nâu** (ink): chữ trên trang sổ, tiêu đề "Sổ của Bấc", tên lá trong sổ, chữ nút "Gập sổ", và tên in trên dải kem của mặt lá. Viền mép trang và vạch kẻ dùng chính màu này ở độ mờ 35–45%.
 - **Mực Nhạt** (ink-soft): tiêu đề mục trong sổ ("Bàn hôm nay"). Cùng giá trị với Than Hồng (hover) nhưng khác vai: mực trên giấy, không phải nền nút.
 - **Da Bìa** (leather): viền nút trong sổ, vạch đôi 4 px mở đầu trang tổng kết, thanh cuộn; nền mờ 10–12% cho ô "Lời dặn" và hover nút.
+
+### Ánh sáng
+Không phải màu sơn: đây là ánh sáng phủ lên cảnh, luôn dùng ở độ mờ thấp (trừ đom đóm) và theo Luật Ánh Sáng Theo Lá.
+- **Ánh Nến** (candle-glow): vệt nến trên khăn ở trang Bộ bài và trang một lá (0.16–0.22), lớp ánh nến phủ lá trên bàn (0.1; 0.16 khi lá được nói; 0.24 khi lá ấm), quầng lá ấm đang được nói (0.75).
+- **Than Nến** (candle-ember): ánh ấm phủ bàn khi lá sáng được nói (0.12), vệt nến đầu trang phụ (0.12).
+- **Đom Đóm** (firefly): đom đóm trong cảnh rừng 3D.
+- **Trăng Phủ** (moon-wash) và **Bóng Trăng** (moon-shade): lớp lạnh phủ bàn khi lá ngược hay lá nặng được nói (0.12 ở giữa, 0.46 ở rìa).
+- **Xanh Mũ Trùm Sẫm** (hood-navy-deep): đáy dải chuyển của mặt khung pixel (0.96).
+- **Khói Sương Sáng** (mist-bright): chữ nhỏ trên sương ở bìa rừng, nơi Khói Sương thường không đủ tương phản.
+- **Rượu Vang** (crisis-wine, crisis-wine-deep): mặt thẻ hỗ trợ khi khủng hoảng (0.95–0.96).
+- **Đêm Trang Phụ** (page-dusk): đỉnh dải nền của trang phụ, tan xuống Đêm Rừng Sâu.
+- **Đen Chuyển Cảnh** (fade-black): lớp đen khi chuyển cảnh; trong `mask-image` màu đen chỉ là độ phủ của mặt nạ, không phải màu hiện ra.
 
 Sprite trong `public/assets` dùng chung một bảng khoảng 43 màu (`art/common.py`), viền mực #160c1c, đổ bóng bằng dithering Bayer 4×4. Màu CSS ở trên lấy từ cùng họ đó.
 
