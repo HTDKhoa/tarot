@@ -1,10 +1,11 @@
 "use client";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { cardFlight } from "@/lib/cardFlight";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
-import { TarotCard } from "./TarotCard";
+import { CardFace, TarotCard } from "./TarotCard";
 import { Mist, revealRibbon } from "./Mist";
 import { Arms } from "./Arm";
 
@@ -143,14 +144,61 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
   );
 }
 
-function Slot({ c, i, revealed, active }: { c: DrawnCard; i: number; revealed: boolean; active: boolean }) {
+function Slot({ c, i, revealed, active, onZoom }: { c: DrawnCard; i: number; revealed: boolean; active: boolean; onZoom: (i: number) => void }) {
   // quầng sáng trên khăn và quầng viền lá đổi theo tâm trạng của lá khi Nguyệt đang nói tới nó
   const mood = revealed ? cardMood(c.card.slug, c.reversed) : "candle";
   return (
     // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích
     <div className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
-      <TarotCard drawn={c} revealed={revealed} label={c.positionLabel} highlight={active} size="table" />
+      <TarotCard
+        drawn={c}
+        revealed={revealed}
+        label={c.positionLabel}
+        highlight={active}
+        size="table"
+        // lá đã lật: chạm để nhấc lên xem to (bàn đông lá thì lá trên khăn nhỏ, tranh khó nhìn)
+        onClick={revealed ? () => onZoom(i) : undefined}
+        name={revealed ? `Xem to: ${c.positionLabel}, ${c.card.name_en}${c.reversed ? " ngược" : ""}` : undefined}
+      />
     </div>
+  );
+}
+
+/**
+ * Lá nhấc lên xem to: tranh cỡ lớn giữa màn trên nền tối, kèm vị trí và tên lá. Chạm ra ngoài, nút "Đặt lá xuống"
+ * hay Esc thì đặt lại; focus về đúng lá vừa nhấc.
+ */
+function CardZoom({ c, onClose }: { c: DrawnCard; onClose: () => void }) {
+  const closeRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    closeRef.current?.focus({ preventScroll: true });
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      back?.focus({ preventScroll: true });
+    };
+  }, [onClose]);
+  return createPortal(
+    <div className="card-zoom" role="dialog" aria-modal="true" aria-label={`${c.positionLabel}: ${c.card.name_en}`} onClick={onClose}>
+      <div className="card-zoom-body" onClick={(e) => e.stopPropagation()}>
+        <CardFace card={c.card} size="xl" reversed={c.reversed} />
+        <div className="card-zoom-caption">
+          <span className="tarot-pos">
+            {c.positionLabel}
+            {c.reversed && <span className="tarot-rev"> · ngược</span>}
+          </span>
+          <span className="card-zoom-name">{c.card.name_en}</span>
+        </div>
+        <button ref={closeRef} type="button" className="btn-pixel btn-ghost" onClick={onClose}>
+          Đặt lá xuống
+        </button>
+      </div>
+    </div>,
+    document.body,
   );
 }
 
@@ -184,6 +232,8 @@ function flyCardsIn() {
 
 export function TableView({ spread, cards, revealed, active, shuffling, picking, picked, onPick, docked, children }: Props) {
   const field = (extra = "") => `table-field ${docked ? "has-notebook" : ""} ${extra}`;
+  const [zoom, setZoom] = useState<number | null>(null);
+  const closeZoom = useCallback(() => setZoom(null), []);
   // hình trải vừa thay chỗ dải bài: cho lá bay về (chạy trước khi trình duyệt vẽ, để lá không chớp ở ô đích)
   const settled = !shuffling && !picking;
   useLayoutEffect(() => {
@@ -223,17 +273,18 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
       <Arms />
       <div className={`table-spread ${SHAPE[spread]}`}>
         {main.map(({ c, i }) => (
-          <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} />
+          <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} onZoom={setZoom} />
         ))}
       </div>
       {extra.length > 0 && (
         <div className="table-spread spread-clarifiers" role="group" aria-label="Lá làm rõ">
           {extra.map(({ c, i }) => (
             // hàng làm rõ nằm sát dưới chú thích hàng trên: tay đưa vào sẽ che chữ, nên chỉ thắp lá bằng ánh nến
-            <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} />
+            <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} onZoom={setZoom} />
           ))}
         </div>
       )}
+      {zoom !== null && cards[zoom] && <CardZoom c={cards[zoom]} onClose={closeZoom} />}
       {children}
     </div>
   );

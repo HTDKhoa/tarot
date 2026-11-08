@@ -677,7 +677,27 @@ img {
   font-size: 1.15rem;
   color: var(--muted);
 }
+/* vị trí và tên lá đang được nói ("Hiện tại · The Emperor ngược") ở đầu hàng bước, bên trái; "Lá 1/10" và
+   "Sang lá kế" bên phải. Màn hẹp không đủ một hàng: tên lá đứng riêng một dòng phía trên, không bị cắt. */
+.dialogue-steps {
+  flex-wrap: wrap;
+  row-gap: 0;
+}
+.dialogue-step-card {
+  margin-right: auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--cream);
+}
+@media (max-width: 600px) {
+  .dialogue-step-card {
+    flex-basis: 100%;
+  }
+}
 .dialogue-skip {
+  flex: none;
   min-height: 36px;
   padding: 0 0.3rem;
   font: inherit;
@@ -1056,6 +1076,52 @@ img {
   color: var(--moonlit-blue);
 }
 
+/* Lá nhấc lên xem to (TableView CardZoom): nền đêm phủ cả màn, lá cỡ lớn ở giữa, vị trí và tên bên dưới.
+   Lá vừa với chiều cao màn (chừa chỗ cho chú thích và nút), không quá 300px bề ngang. */
+.card-zoom {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  /* đủ đậm để chữ hộp thoại phía sau không lẫn vào chú thích lá */
+  background: rgba(8, 6, 13, 0.94);
+  animation: zoom-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.card-zoom-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+  font-family: var(--font-pixel);
+  text-align: center;
+}
+.card-zoom .tarot-xl {
+  --w: min(300px, 70vw, calc((100dvh - 12rem) * 97 / 181));
+}
+.card-zoom-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+.card-zoom-name {
+  color: var(--gold-hi);
+  font-size: 1.6rem;
+  line-height: 1.1;
+}
+@keyframes zoom-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .card-zoom {
+    animation: none;
+  }
+}
+
 /* Dải bài để khách tự chọn: cả bộ 78 lá chồng thành một dải dài, cuộn ngang. Mỗi lá lộ ra --step (đủ cho ngón tay
    trên cảm ứng, hẹp hơn với chuột vì có rê để nhấc lá); lá sau đè lá trước. Hai đầu dải mờ dần cho biết còn bài. */
 .fan-zone {
@@ -1236,8 +1302,8 @@ img {
 }
 /* Thập tự Celtic: chữ thập sáu lá bên trái, cột bốn lá bên phải (lá 7 dưới cùng, lá 10 trên cùng).
    Lá Thử thách nằm ngang đè lên lá Hiện tại. Mười lá không đủ chỗ cho chú thích dưới mỗi lá: mỗi lá chỉ hiện số thứ tự;
-   tên vị trí và tên lá nằm ở đầu câu Nguyệt nói và trong sổ. Tay Nguyệt không vươn vào bàn này (TableView): với tới
-   hàng dưới thì ống tay phải đè lên chữ thập; lá đang được nói chỉ được thắp bằng ánh nến. */
+   tên vị trí và tên lá nằm ở hàng "Lá n/10" của hộp thoại, ở đầu câu Nguyệt nói và trong sổ; chạm lá đã lật để xem to.
+   Tay Nguyệt vẫn chỉ vào từng lá (Arm.tsx); lá bị ống tay đè thì mờ đi tạm thời. */
 .table-spread.spread-celtic {
   /* cỡ lá đặt ở khung để khoảng cách cột tính được theo lá: lá Thử thách nằm ngang dài hơn ô một khúc,
      nên hai cột hai bên cách ra nửa bề ngang lá để nó không đè lên Quá khứ gần và Tương lai gần */
@@ -1261,6 +1327,10 @@ img {
 }
 .spread-celtic .table-slot:nth-child(2) {
   z-index: 1;
+}
+/* lúc Nguyệt đang nói về lá Hiện tại, nó nằm lên trên lá Thử thách cho thấy trọn tranh; hai đầu lá Thử thách vẫn ló ra */
+.spread-celtic .table-slot:nth-child(1).is-active {
+  z-index: 2;
 }
 /* `rotate` riêng (không dùng transform) để cộng dồn với hiệu ứng lật và nhấc lá, không bị chúng ghi đè */
 .spread-celtic .table-slot:nth-child(2) .tarot-card {

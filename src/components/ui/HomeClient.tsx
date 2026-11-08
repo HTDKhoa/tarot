@@ -489,6 +489,12 @@ export default function HomeClient() {
     }
   };
 
+  // "Lá 1/10 · Hiện tại · The Emperor ngược": câu dài cuộn đi (hay bàn đông lá không có chú thích) vẫn biết đang ở lá nào
+  const cardStepLabel = (revealPosition: number) => {
+    const c = cards[revealPosition === -1 ? cards.length - 1 : revealPosition];
+    return c && `${c.positionLabel} · ${c.card.name_en}${c.reversed ? " ngược" : ""}`;
+  };
+
   // Ghi vào sổ mọi câu của phiên trải bài (không ghi lá của ngày), trừ câu thủ tục lúc xào/trải ("Ta xào xong rồi…").
   // Ghi khi câu đã hiện trọn, để sổ ghim trên desktop không in sẵn câu Nguyệt còn đang nói dở.
   const onShown = (line: ReaderLine, index: number) => {
@@ -752,6 +758,7 @@ export default function HomeClient() {
                 onDone={onDone}
                 busy={busy}
                 waitText={phase === "suggesting" ? "Nguyệt đang đọc câu hỏi của cậu…" : undefined}
+                stepLabel={onTable ? cardStepLabel : undefined}
                 portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
               >
                 {phase === "menu" && (

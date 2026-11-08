@@ -20,6 +20,8 @@ interface Props {
   speaker?: string;
   /** chữ nghiêng hiện trong khung lúc chờ máy chủ (busy, chưa có câu) */
   waitText?: string;
+  /** tên lá đang được nói, ghi cạnh "Lá n/N" (vị trí, tên, chiều), để câu dài cuộn đi vẫn biết đang ở lá nào */
+  stepLabel?: (revealPosition: number) => string | undefined;
 }
 
 const SPEED_MS = 22;
@@ -34,7 +36,7 @@ const SPEED_MS = 22;
  * Bộ câu lật nhiều lá (mỗi câu có `revealPosition` mở một lá) thì hiện "Lá 2/3" và lối tắt "Sang lá kế":
  * các câu bị bỏ qua vẫn đi qua `onShown` nên vẫn được ghi vào sổ, không mất chữ nào.
  */
-export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt", waitText = "Nguyệt đang xào bài…" }: Props) {
+export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt", waitText = "Nguyệt đang xào bài…", stepLabel }: Props) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
@@ -48,6 +50,8 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   const starts = lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : []));
   const chapter = starts.filter((s) => s <= idx).length;
   const nextStart = starts.find((s) => s > idx);
+  const chapterPos = chapter > 0 ? lines[starts[chapter - 1]].revealPosition : undefined;
+  const chapterLabel = chapterPos !== undefined ? stepLabel?.(chapterPos) : undefined;
 
   useEffect(() => {
     if (!line) return;
@@ -157,6 +161,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       </p>
       {starts.length > 1 && chapter > 0 && !finished && (
         <div className="dialogue-steps">
+          {chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
           <span className="dialogue-step">
             Lá {chapter}/{starts.length}
           </span>

@@ -13,7 +13,7 @@ interface Props {
   label?: string;
   size?: "sm" | "md" | "lg" | "table";
   highlight?: boolean;
-  /** tên đọc cho lá úp (mặc định "Lá bài úp"), ví dụ vị trí trong dải bài */
+  /** tên đọc thay cho mặc định ("Lá bài úp", hay tên lá khi đã lật), ví dụ vị trí trong dải bài */
   name?: string;
   /** lá trong dải bài đã được chọn */
   pressed?: boolean;
@@ -50,7 +50,7 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
         type="button"
         onClick={onClick}
         disabled={!onClick}
-        aria-label={revealed && c ? `${c.name_en}${drawn?.reversed ? " ngược" : ""}` : (name ?? "Lá bài úp")}
+        aria-label={name ?? (revealed && c ? `${c.name_en}${drawn?.reversed ? " ngược" : ""}` : "Lá bài úp")}
         aria-pressed={pressed}
         className={`tarot-card ${revealed ? "is-revealed" : ""} ${selected ? "is-selected" : ""} ${highlight ? "is-highlight" : ""}`}
       >
