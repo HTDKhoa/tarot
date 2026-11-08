@@ -6,6 +6,7 @@ she breathes in.
 """
 import json
 import math
+import os
 from PIL import Image
 from common import *
 
@@ -47,8 +48,15 @@ LOWER_STARS = [  # sao thêu trên thân áo và ống tay, ghim cố định
 ]
 MANTLE_FRONT = [(70, 92), (73, 104), (72, 134)]                  # mép trước, hai bên cổ áo hình V
 MANTLE_HEM = [(72, 134), (61, 136), (50, 139), (41, 143), (33, 146), (26, 146), (20, 142), (17, 135)]  # mép dưới rủ theo vai
-MANTLE_TOP = [(18, 125), (24, 114), (38, 105), (54, 97)]         # vai, từ mép ngoài lên cổ
-MANTLE_FOLDS = [((33, 111), (28, 141)), ((45, 104), (40, 137))]
+# vai: đỉnh vai hơi phẳng đủ cho hai chân cú đậu (x 29–43), rồi đổ xuống theo đường chéo thon, không phồng tròn,
+# tới mép ngoài thì gần như thẳng đứng
+MANTLE_TOP = [(18, 130), (20, 125), (24, 118), (28, 112), (31, 109), (38, 106), (54, 97)]
+# Khối nếp áo (áo choàng vai, ống tay, thân áo dưới mũ) chép từng pixel từ ảnh mẫu chủ dự án duyệt 2026-11-08:
+# mỗi pixel có màu trong keeper_folds.png là sắc vải đêm (n0–n4) đặt đè lên pixel vải cùng chỗ. Nếp là dải đậm nhạt
+# có khối (gờ sáng, rãnh tối), không phải vạch kẻ. Sửa nếp thì sửa ảnh này, không thêm đường gạch vào code.
+FOLDS_PNG = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'keeper_folds.png')
+HEM_STARS = [((117, 133), 'au1'), ((124, 133), 'au1'), ((28, 134), 'au1'), ((123, 134), 'star'),
+             ((34, 135), 'moon'), ((123, 136), 'moon'), ((130, 141), 'moon'), ((132, 143), 'star')]  # sao sát mép viền, ghim cố định
 SHOULDER = (36, 108)       # where the owl's feet rest (frame 0)
 OWL_FEET = (20, 43)        # bottom-centre of the owl's talons inside owl sprite
 
@@ -122,6 +130,17 @@ def paint_hand(img, rows, x0, y0=164):
                 put(img, x0 + i, y0 + j, HAND_INK[ch])
 
 
+def apply_cloak_folds(img):
+    if not os.path.exists(FOLDS_PNG):
+        return
+    fp, ip = Image.open(FOLDS_PNG).convert('RGBA').load(), img.load()
+    cloak = {PAL[k] for k in ('n0', 'n1', 'n2', 'n3', 'n4')}
+    for y in range(KH):
+        for x in range(KW):
+            if fp[x, y][3] and ip[x, y][3] and ip[x, y][:3] in cloak:
+                ip[x, y] = fp[x, y]
+
+
 # ------------------------------------------------------------------ keeper
 def keeper_lower():
     L = new(KW, KH)
@@ -145,11 +164,10 @@ def keeper_lower():
         (46, 140), (48, 146),             # mép trong lộ ra dưới mép áo choàng, ôm sát thân
         (51, 152), (55, 157), (58, 160),  # mép trên cẳng tay
         (60, 163), (56, 175),             # lòng tay áo phía sau bàn tay
-        (31, 175), (23, 172), (18, 166),  # vạt dưới ống tay rủ trên mặt bàn
-        (15, 158), (14, 149), (16, 140),  # mép ngoài: khuỷu, nối liền mép ngoài áo choàng vai
+        (12, 175), (12, 168),             # vạt dưới ống tay trải trên mặt bàn
+        (13, 160), (14, 150), (16, 140),  # mép ngoài: từ khuỷu loe dần ra như chuông, không thu lại ở đáy
     ]
     inner = [(46, 138), (48, 146), (51, 152), (55, 157), (58, 160)]   # đường ngăn ống tay và thân áo
-    folds = [((20, 152), (33, 167)), ((28, 149), (42, 161)), ((17, 160), (24, 170))]   # từ khuỷu chéo về miệng tay
     mir = lambda pts: [(KW - x, y) for x, y in pts]
     fill_poly_shaded(L, sleeve, 'n2', dark='n1', light='n3',
                      dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 5) <= 5 and x < 30,
@@ -157,11 +175,19 @@ def keeper_lower():
     fill_poly_shaded(L, mir(sleeve), 'n2', dark='n1', light='n3',
                      dark_fn=lambda x, y, m: edge_dist(m, x, y, -1, 2) <= 2 and y < 160,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 4) <= 4)
-    for f0, f1 in folds:
-        d.line([f0, f1], fill=c('n1'))
-        d.line([(KW - f0[0], f0[1]), (KW - f1[0], f1[1])], fill=c('n1'))
+    sleeve_px = {PAL['n1'], PAL['n2'], PAL['n3']}
+    apply_cloak_folds(L)
     d.line(inner, fill=c('out'))
     d.line(mir(inner), fill=c('out'))
+    # mép trong ống tay (mặt trên cẳng tay) bắt sáng: một viền n3 ngay phía ống tay của đường ngăn
+    for pts, dx in ((inner, -1), (mir(inner), 1)):
+        line = new(KW, KH)
+        draw(line).line(pts, fill=c('out'))
+        lnp, lp = line.load(), L.load()
+        for y in range(140, KH):
+            for x in range(KW):
+                if lnp[x, y][3] and lp[x + dx, y][:3] in sleeve_px:
+                    put(L, x + dx, y, 'n3')
     # lòng tay áo: mọi pixel ống tay nằm trong vòng cung miệng tay áo thành n0, sát viền và sát mặt bàn thì tối hẳn
     lp = L.load()
     for sx in (1, -1):
@@ -200,10 +226,7 @@ def keeper_upper(mouth='closed', eye='open', sway=0):
     fill_poly_shaded(U, rm, 'n2', dark='n1', light='n3',
                      dark_fn=lambda x, y, m: above_hem(m, x, y, 4) and x < 124,
                      light_fn=lambda x, y, m: edge_dist(m, x, y, 1, 5) <= 5 or (y < 108 and x > 100))
-    # nếp áo từ đầu vai rủ xuống theo cánh tay trên
-    for f0, f1 in MANTLE_FOLDS:
-        d.line([f0, f1], fill=c('n1'))
-        d.line([(KW - f0[0], f0[1]), (KW - f1[0], f1[1])], fill=c('n1'))
+    apply_cloak_folds(U)
     # gold hem + front edges
     for sx in (1, -1):
         mx = (lambda pts: pts) if sx == 1 else (lambda pts: [(KW - x, y) for x, y in pts])
@@ -308,7 +331,9 @@ def keeper_upper(mouth='closed', eye='open', sway=0):
     for (x, y), col in UPPER_STARS:
         if up[x, y][3] and up[x, y][:3] in cloak:
             put(U, x, y, col)
-    stars_on(U, 7, ymin=132, count=8)
+    for (x, y), col in HEM_STARS:
+        if up[x, y][3] and up[x, y][:3] in cloak:
+            put(U, x, y, col)
     # ---- silver hair locks spilling out of the hood
     for (x0, y0, y1, side, phase, wmax) in [(67, 52, 114, -1, 0.0, 3), (70, 62, 110, -1, 1.7, 2), (65, 70, 118, -1, 3.1, 2),
                                              (92, 52, 114, 1, 0.6, 3), (89, 62, 108, 1, 2.2, 2), (95, 70, 117, 1, 3.6, 2)]:
