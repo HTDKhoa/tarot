@@ -7,6 +7,7 @@ import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
 import { TarotCard } from "./TarotCard";
+import { Mist, revealRibbon } from "./Mist";
 
 /** Cả bộ 78 lá úp trải thành một dải dài để khách tự chọn. Chọn ô nào cũng không đổi lá: lá đã rút ở máy chủ. */
 const FAN_SIZE = 78;
@@ -25,7 +26,7 @@ interface Props {
   revealed: Set<number>;
   /** lá đang được Nguyệt nói tới: tay chỉ vào, ánh nến thắp */
   active: number | null;
-  /** đang chờ máy chủ rút lá: Nguyệt xào bài */
+  /** đang chờ máy chủ rút lá: sương trôi trên khăn, dải bài nằm sẵn nhưng còn ẩn */
   shuffling: boolean;
   picking: boolean;
   picked: number[];
@@ -36,10 +37,10 @@ interface Props {
   children?: React.ReactNode;
 }
 
-/** Ống tay áo lặp dọc rồi bàn tay ở cuối; bóng tiếp xúc là chính hình ấy tô đen, lệch theo hướng nến. */
-function Arm({ hand, side, armRef }: { hand: "point" | "rest"; side: "left" | "right"; armRef: (el: HTMLSpanElement | null) => void }) {
+/** Ống tay áo lặp dọc rồi bàn tay chỉ ở cuối; bóng tiếp xúc là chính hình ấy tô đen, lệch theo hướng nến. */
+function Arm({ side, armRef }: { side: "left" | "right"; armRef: (el: HTMLSpanElement | null) => void }) {
   const sleeve = { backgroundImage: `url("${assetUrl("/assets/table/sleeve_tile.png")}")` };
-  const src = assetUrl(`/assets/table/hand_${hand}.png`);
+  const src = assetUrl("/assets/table/hand_point.png");
   const limb = (
     <>
       <span className="arm-sleeve" style={sleeve} />
@@ -54,14 +55,14 @@ function Arm({ hand, side, armRef }: { hand: "point" | "rest"; side: "left" | "r
   );
 }
 
-/** Hàng sprite tay (hand_*.png 34×66): bàn tay rộng 15 px ảnh, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
+/** Hàng sprite tay (hand_point.png 34×66): bàn tay rộng 15 px ảnh, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
 const HAND_SPRITE = 15 / 20;
-/** Hàng dưới cùng của đầu ngón trỏ (tay chỉ) và của lòng bàn tay (tay úp) trong ảnh cao 66. */
-const TIP_ROW = { point: 54, rest: 42 };
+/** Hàng dưới cùng của đầu ngón trỏ trong ảnh cao 66. */
+const TIP_ROW = 54;
 /** Tay chỉ dừng lơ lửng trên lá: khe giữa viền đầu ngón và mép trên lá, tính bằng pixel sprite tay. */
 const TIP_GAP = 3;
-/** Tâm bàn tay theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py), chung cho đầu ngón trỏ và tay úp:
- *  bàn tay ló ra ở nửa trái miệng tay áo, nên trục cánh tay lệch sang phải chừng ấy để tay rơi đúng giữa lá / nửa bộ bài. */
+/** Tâm đầu ngón trỏ theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py): bàn tay ló ra ở nửa trái
+ *  miệng tay áo, nên trục cánh tay lệch sang phải chừng ấy để đầu ngón rơi đúng giữa lá. */
 const TIP_X = 12;
 
 /**
@@ -69,7 +70,7 @@ const TIP_X = 12;
  * vào armRig) tới chỗ cần chạm, cùng thang với cơ thể nàng. Lá bên trái dùng tay trái, còn lại tay phải; tay không
  * dùng thì thu về phía người nàng (ra ngoài khung). Đổi lá thì tay lướt sang, không bật nhảy.
  */
-function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
+function Arms() {
   const layer = useRef<HTMLDivElement>(null);
   const refs = useRef<Record<"left" | "right", HTMLSpanElement | null>>({ left: null, right: null });
   useEffect(() => {
@@ -86,20 +87,14 @@ function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
       const s = armRig.px / HAND_SPRITE; // px CSS cho một pixel của sprite tay
       const aw = 34 * s;
       const want: Record<"left" | "right", { x: number; y: number } | null> = { left: null, right: null };
-      if (armRig.ready && mode === "shuffle") {
-        const decks = [...root.querySelectorAll<HTMLElement>(".shuffle-deck")].map((e) => e.getBoundingClientRect());
-        decks.forEach((r, i) => {
-          // lòng bàn tay úp lên phần trên của nửa bộ bài
-          want[i === 0 ? "left" : "right"] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + r.height * 0.32 + (66 - TIP_ROW.rest) * s };
-        });
-      } else if (armRig.ready && mode === "point") {
+      if (armRig.ready) {
         const card = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active .tarot-card");
         if (card) {
           const r = card.getBoundingClientRect();
           const mid = (armRig.left.x + armRig.right.x) / 2;
           const side = r.left + r.width / 2 < mid - r.width * 0.25 ? "left" : "right";
           // đầu ngón trỏ (kể cả viền 1 px) dừng cách mép trên của lá TIP_GAP pixel: dẫn mắt tới lá, không chọc vào viền
-          want[side] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + (66 - TIP_ROW.point - 2 - TIP_GAP) * s };
+          want[side] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + (66 - TIP_ROW - 2 - TIP_GAP) * s };
         }
       }
       (["left", "right"] as const).forEach((side) => {
@@ -125,12 +120,11 @@ function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [mode]);
-  const hand = mode === "shuffle" ? "rest" : "point";
+  }, []);
   return (
     <div ref={layer} className="arm-layer" aria-hidden>
-      <Arm hand={hand} side="left" armRef={(el) => void (refs.current.left = el)} />
-      <Arm hand={hand} side="right" armRef={(el) => void (refs.current.right = el)} />
+      <Arm side="left" armRef={(el) => void (refs.current.left = el)} />
+      <Arm side="right" armRef={(el) => void (refs.current.right = el)} />
     </div>
   );
 }
@@ -139,9 +133,17 @@ function Arms({ mode }: { mode: "point" | "shuffle" | null }) {
  * Dải bài: 78 lá úp chồng nhau thành một dải dài trên khăn, như người đọc bài trải cả bộ ra bàn. Dải dài hơn
  * màn nên cuộn ngang (vuốt, kéo thanh cuộn, hoặc lăn chuột dọc cũng đi ngang); mở ra ở giữa bộ bài. Mỗi lá lộ ra
  * một khe đủ rộng để chạm trúng; lá hơi gợn lên xuống và nghiêng nhẹ cho khỏi thành một hàng thẳng đơ.
+ * Lúc chờ máy chủ rút lá (`veiled`) dải đã nằm đúng chỗ nhưng ẩn, để sương biết chỗ mà tụ; có lá thì từng lá hiện dần.
  */
-function Ribbon({ picked, onPick }: { picked: number[]; onPick: (i: number) => void }) {
+function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: number) => void; veiled: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
+  const shown = useRef(false);
+  // vừa hết ẩn: các lá hiện dần trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới hoà tan)
+  useLayoutEffect(() => {
+    if (veiled || shown.current || !zone.current) return;
+    shown.current = true;
+    revealRibbon(zone.current);
+  }, [veiled]);
   useEffect(() => {
     const el = zone.current;
     if (!el) return;
@@ -195,7 +197,15 @@ function Ribbon({ picked, onPick }: { picked: number[]; onPick: (i: number) => v
   return (
     // data-focus-next: hộp thoại nói xong mà không có nút thì focus về lá đầu tiên của dải, không rơi về body
     // data-scrollable: vuốt / lăn trong dải không tính là đổi góc máy
-    <div ref={zone} className="fan-zone" role="group" aria-label="Dải bài úp, 78 lá" data-focus-next data-scrollable>
+    <div
+      ref={zone}
+      className={`fan-zone ${veiled ? "is-veiled" : ""}`}
+      role="group"
+      aria-label="Dải bài úp, 78 lá"
+      aria-hidden={veiled || undefined}
+      data-focus-next
+      data-scrollable
+    >
       <div className="fan-ribbon">
         {Array.from({ length: FAN_SIZE }, (_, i) => {
           const order = picked.indexOf(i);
@@ -270,35 +280,21 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   const main = cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier);
   const extra = cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier);
 
-  if (shuffling) {
-    return (
-      <div className={field()} role="img" aria-label="Nguyệt đang xào bài">
-        <Arms mode="shuffle" />
-        {/* hai nửa bộ bài, mỗi nửa dưới một bàn tay, tách ra rồi gập vào nhau */}
-        <div className="table-shuffle" aria-hidden>
-          {["half-a", "half-b"].map((h) => (
-            <div key={h} className={`shuffle-half ${h}`}>
-              <span className="shuffle-deck" style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_back.png")}")` }} />
-            </div>
-          ))}
-        </div>
-        {/* sổ không bao giờ ẩn hẳn, kể cả lúc đang xào bài */}
-        {children}
-      </div>
-    );
-  }
-
-  if (picking) {
+  if (shuffling || picking) {
+    // Không còn đoạn xào bài: lúc chờ, sương trôi xoáy trên khăn ngay chỗ dải bài sẽ nằm; máy chủ rút xong thì sương
+    // tụ về từng lá và lá hiện dần. Hai bước chung một cây để sương và dải bài không bị dựng lại giữa chừng.
     return (
       <div className={field()}>
-        {/* bộ đếm và lời nhắc chung một tấm mực, ngay trên dải bài */}
-        <div className="table-count">
+        {/* bộ đếm và lời nhắc chung một tấm mực, ngay trên dải bài; lúc chờ vẫn giữ chỗ (ẩn) để dải không xê dịch */}
+        <div className={`table-count ${shuffling ? "is-veiled" : ""}`} aria-hidden={shuffling || undefined}>
           <span aria-live="polite">
             Đã chọn {picked.length}/{cards.length}
           </span>
           <span className="fan-hint">Cả bộ 78 lá · kéo ngang để xem hết</span>
         </div>
-        <Ribbon picked={picked} onPick={onPick} />
+        <Mist gather={picking} />
+        <Ribbon picked={picked} onPick={onPick} veiled={shuffling} />
+        {/* sổ không bao giờ ẩn hẳn, kể cả lúc đang chờ lá */}
         {children}
       </div>
     );
@@ -312,7 +308,7 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
       {/* hai lớp ánh sáng phủ cảnh (dưới lá, chú thích và hộp thoại), mờ vào mờ ra khi đổi lá */}
       <div className="table-mood is-moon" data-on={mood === "moon"} aria-hidden />
       <div className="table-mood is-warm" data-on={mood === "warm"} aria-hidden />
-      <Arms mode="point" />
+      <Arms />
       <div className={`table-spread ${SHAPE[spread]}`}>
         {main.map(({ c, i }) => (
           <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} />

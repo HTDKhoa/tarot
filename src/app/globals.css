@@ -1272,57 +1272,33 @@ img {
   padding: 0.2rem 0.8rem 0.25rem;
 }
 /* Nguyệt xào bài: hai nửa bộ bài dưới hai bàn tay tách ra rồi gập vào */
-.table-shuffle {
-  /* cùng cỡ lá trên bàn, để hai bàn tay Nguyệt (cỡ theo người nàng) úp lên bộ bài cân đối */
-  --w: clamp(84px, min(21.5vw, 15vh), 136px);
-  display: flex;
-  align-items: flex-end;
-  /* Nguyệt xào bài ngay trước mặt mình, sát mép xa của bàn: chỉ thấy bàn tay, cổ tay và một đoạn cẳng tay ngắn
-     (bàn tay cao ~1.4 lá, phủ 0.7 lá trên của bộ bài), thay vì ống tay kéo dài nửa màn tới giữa bàn */
-  margin-top: calc(var(--w) * 0.7);
+/* sương tụ thành lá (thay cho đoạn xào bài): canvas mỗi điểm ảnh bằng 3 px CSS, phóng pixelated cho nét sắc */
+.mist-veil {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 2;
+  pointer-events: none;
+  image-rendering: pixelated;
 }
-/* thắng cả đệm chừa mép sổ trên điện thoại và kiểu dồn đáy của bàn desktop */
-.play-zone .table-field:has(> .table-shuffle) {
-  justify-content: flex-start;
-  padding-top: 0;
+/* lúc chờ máy chủ rút lá: dải bài và bộ đếm đã nằm đúng chỗ (để sương biết chỗ tụ, dải không xê dịch) nhưng ẩn */
+.fan-zone.is-veiled .fan-card,
+.table-count.is-veiled {
+  visibility: hidden;
 }
-.shuffle-half {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* thanh cuộn vàng của dải cũng ẩn, không thì một vệt vàng nằm trơ dưới sương */
+.fan-zone.is-veiled {
+  scrollbar-width: none;
 }
-.shuffle-deck {
-  width: var(--w);
-  height: calc(var(--w) * 181 / 97);
-  background-size: 100% 100%;
-  image-rendering: auto; /* mặt sau ×4, xem .tarot-face */
-  box-shadow: -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28), 0 -3px 0 var(--ink-dark) inset;
+.fan-zone.is-veiled::-webkit-scrollbar {
+  display: none;
 }
-.half-b {
-  margin-left: calc(var(--w) * -0.55);
-}
-.half-a {
-  animation: riffle-a 1s steps(3) infinite;
-}
-.half-b {
-  animation: riffle-b 1s steps(3) infinite;
-}
-@keyframes riffle-a {
-  50% {
-    transform: translateX(-38%) rotate(-4deg);
-  }
-}
-@keyframes riffle-b {
-  50% {
-    transform: translateX(38%) rotate(4deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .half-a,
-  .half-b {
-    animation: none;
-  }
+/* lá hiện dần theo bậc chấm Bayer: mặt nạ ô 3 px lặp lại, ảnh mặt nạ đổi từng bậc trong Mist.tsx */
+.is-dithering {
+  mask-size: 12px 12px;
+  -webkit-mask-size: 12px 12px;
+  mask-repeat: repeat;
+  -webkit-mask-repeat: repeat;
 }
 
 /* ---------- cuốn sổ của Bấc ---------- */

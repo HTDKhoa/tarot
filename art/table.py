@@ -140,20 +140,6 @@ POINT_HAND = [
     (53, 11, "kx"),
     (54, 11, "kk"),                                          # đầu ngón
 ]
-# Tay úp lúc xào bài: cùng cổ tay và mu bàn tay với tay chỉ, bốn ngón thả lỏng đặt phẳng lên nửa bộ bài, dài ngắn
-# khác nhau (ngón giữa dài nhất, ngón út ngắn nhất), kẽ ngón là nếp k0, ngón cái khép hờ bên trái, nhẫn ở ngón áp út.
-REST_HAND = POINT_HAND[:8] + [
-    (38, 5, "kx" + "x" * 11 + "k"),                                      # hàng khớp ngón
-    (39, 5, "kx" + "xxx" + "c" + "xx" + "c" + "xx" + "c" + "xk"),
-    (40, 5, "kc" + "xxx" + "c" + "xx" + "c" + "gG" + "c" + "xk"),        # nhẫn ở ngón áp út
-    (41, 5, "kc" + "xxx" + "c" + "xx" + "c" + "xx" + "c" + "xk"),
-    (42, 5, "kk" + "xxx" + "c" + "xx" + "c" + "xx" + "c" + "kk"),        # đầu ngón cái; lòng bàn tay úp tới đây
-    (43, 7, "kxx" + "c" + "xx" + "c" + "xx" + "c" + "k"),                # ngón út hết
-    (44, 7, "kxx" + "c" + "xx" + "c" + "xk"),
-    (45, 7, "kxx" + "c" + "xx" + "c" + "kk"),                            # đầu ngón áp út
-    (46, 8, "kk" + "c" + "xx"),                                          # đầu ngón trỏ
-    (47, 11, "kk"),                                                      # đầu ngón giữa
-]
 INK = {'x': 'k2', 'k': 'k1', 'c': 'k0', 'g': 'au1', 'G': 'au2'}
 
 
@@ -164,7 +150,7 @@ def paint_map(img, rows):
 
 
 def sleeve_with_hand(hand_rows):
-    """Ống tay (chỉ và úp dùng chung): hàng 0..9 giống hệt ống tay cũ để nối liền sleeve_tile, rồi loe ra thành miệng
+    """Ống tay chỉ: hàng 0..9 giống hệt ống tay cũ để nối liền sleeve_tile, rồi loe ra thành miệng
     tay áo rộng, viền vàng rủ thấp bên phải; bàn tay vẽ trước để viền tay áo phủ lên cổ tay."""
     W, H = 34, 66
     img = new(W, H)
@@ -340,7 +326,6 @@ def build():
     save(tabletop(800, 420, 245, (400, 156, 150, 78), 7), 'table/tabletop.png', opaque=True)
     save(tabletop(800, 480, 341, (400, 210, 104, 84), 11), 'table/tabletop_doc.png', opaque=True)
     save(sleeve_with_hand(POINT_HAND), 'table/hand_point.png')
-    save(sleeve_with_hand(REST_HAND), 'table/hand_rest.png')
     save(book(), 'table/book.png')
     save(book_frame(), 'table/book_frame.png', opaque=True)
     save(sleeve_tile(), 'table/sleeve_tile.png')

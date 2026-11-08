@@ -67,7 +67,7 @@ function verticalStep(dir: "up" | "down", o: { notebookOpen: boolean; docked: bo
   } else if (!onTable) toTable();
   else if (o.hasNotebook && !o.docked) o.setNotebookOpen(true);
 }
-/** Cảnh xào bài kéo dài tối thiểu chừng này (bỏ qua khi người dùng chọn giảm chuyển động). */
+/** Sương trôi trên khăn tối thiểu chừng này trước khi tụ thành lá (bỏ qua khi người dùng chọn giảm chuyển động). */
 const SHUFFLE_MS = 1600;
 const shuffleTime = (since: number) => {
   if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return Promise.resolve();
@@ -339,9 +339,9 @@ export default function HomeClient() {
     if (isCrisis(question)) return enterCrisis(question);
     setBusy(true);
     setLines([]);
-    // Bấm "Xào bài" thì máy hạ xuống bàn ngay, Nguyệt xào bài trong lúc chờ máy chủ rút lá.
+    // Bấm "Xào bài" thì máy hạ xuống bàn ngay; trong lúc chờ máy chủ rút lá, sương trôi trên khăn (không còn hai tay xào).
     toTable();
-    // form gập lại, hộp thoại báo Nguyệt đang xào bài trong lúc hai tay xào trên bàn
+    // form gập lại, hộp thoại báo Nguyệt đang xào bài trong lúc sương trôi chỗ dải bài sắp hiện
     setAskedQuestion(question);
     setLastAsk(question);
     setRetry("ask");
@@ -361,7 +361,7 @@ export default function HomeClient() {
         return say(j.lines, "crisis");
       }
       if (!r.ok) toFace();
-      // nghi thức: Nguyệt xào bài ít nhất một lúc rồi mới trải dải bài, kể cả khi máy chủ trả rất nhanh
+      // nghi thức: sương trôi ít nhất một lúc rồi mới tụ thành dải bài, kể cả khi máy chủ trả rất nhanh
       if (r.ok) await shuffleTime(startedAt);
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
