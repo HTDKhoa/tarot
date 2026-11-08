@@ -1,7 +1,7 @@
 """Cảnh mặt bàn (góc máy hạ xuống bàn khi trải bài).
 
-Mặt bàn nhìn từ trên xuống (bản ngang 640x360 và bản dọc 360x640), tay Nguyệt đưa
-từ phía bên kia bàn, cuốn sổ của Bấc, khung trang giấy (9-slice cho border-image)
+Mặt bàn nhìn từ trên xuống (bản ngang 640x360 và bản dọc 360x640), bàn tay chỉ của Nguyệt
+(cánh tay ghép ở arm.py), cuốn sổ của Bấc, khung trang giấy (9-slice cho border-image)
 và ô chân dung cắt từ chính sprite của Nguyệt để dùng trong hộp thoại.
 """
 import math
@@ -105,14 +105,10 @@ def tabletop(W, H, near_y, ring, seed):
     return img
 
 
-# Tay chỉ, theo ảnh mẫu chủ dự án duyệt 2026-11-08. Miệng tay áo loe rộng hơn thân ống tay (1..32 so với 3..30), viền vàng
-# chạy gần ngang bên trái rồi rủ thấp dần sang phải thành vạt áo (`POINT_CUFF`). Bàn tay thanh mảnh (rộng ~13 px, chừng 0,4
-# miệng tay áo) ló ra ở nửa trái miệng tay: cổ tay nghiêng nhẹ, ngón trỏ rộng 3 px cong nhẹ ở hai khớp và thon về đầu ngón,
-# ba ngón kia co thả lỏng so le (ngón út cao nhất), ngón cái khép hờ bên trái, nhẫn vàng ở ngón áp út.
-# Đầu ngón ở cột 11–12 (`POINT_TIP_X` = 12, tâm theo pixel); TableView bù độ lệch này khi nhắm vào giữa lá.
+# Bàn tay chỉ, theo ảnh mẫu chủ dự án duyệt 2026-11-08 (art/arm.py ghép với ống tay cho từng góc). Bàn tay thanh mảnh
+# (rộng ~13 px): cổ tay nghiêng nhẹ, ngón trỏ rộng 3 px cong nhẹ ở hai khớp và thon về đầu ngón, ba ngón kia co thả lỏng
+# so le (ngón út cao nhất), ngón cái khép hờ bên trái, nhẫn vàng ở ngón áp út. Đầu ngón ở cột 11–12, hàng 54.
 # Mỗi phần tử: (y, x đầu, chuỗi) với x da sáng k2, k da vừa k1, c nếp / bóng k0, g/G nhẫn vàng au1/au2.
-POINT_TIP_X = 12
-POINT_CUFF = [(1, 26), (5, 28), (10, 29), (15, 30), (19, 31), (23, 33), (27, 35), (30, 37), (32, 38)]
 POINT_HAND = [
     (30, 7, "ccccccccccc"),                      # cổ tay khuất trong bóng miệng tay áo
     (31, 7, "kxxxxxxxxxk"),
@@ -143,44 +139,6 @@ POINT_HAND = [
 INK = {'x': 'k2', 'k': 'k1', 'c': 'k0', 'g': 'au1', 'G': 'au2'}
 
 
-def paint_map(img, rows):
-    for y, x0, row in rows:
-        for i, ch in enumerate(row):
-            put(img, x0 + i, y, INK[ch])
-
-
-def sleeve_with_hand(hand_rows):
-    """Ống tay chỉ: hàng 0..9 giống hệt ống tay cũ để nối liền sleeve_tile, rồi loe ra thành miệng
-    tay áo rộng, viền vàng rủ thấp bên phải; bàn tay vẽ trước để viền tay áo phủ lên cổ tay."""
-    W, H = 34, 66
-    img = new(W, H)
-    d = draw(img)
-    paint_map(img, hand_rows)
-    sleeve = [(3, 0), (30, 0), (30, 9), (32, 22)] + POINT_CUFF[::-1] + [(1, 20), (3, 9)]
-    d.polygon(sleeve, fill=c('n2'))
-    d.line([(4, 0), (4, 9), (2, 21), (2, 25)], fill=c('n3'))       # mép trái bắt sáng
-    d.line([(29, 0), (29, 9), (31, 22), (31, 36)], fill=c('n1'))   # mép phải trong bóng
-    for p in [(10, 6), (19, 12), (14, 21), (24, 4), (22, 24), (27, 29)]:
-        put(img, *p, 'cr')
-    # viền vàng hai hàng theo mép miệng tay áo, hàng dưới sẫm (au0) cho dày; chấm au2 cách 3 px
-    lay = new(W, H)
-    draw(lay).line(POINT_CUFF, fill=c('au1'))
-    lp = lay.load()
-    pts = sorted({(x, y) for y in range(H) for x in range(W) if lp[x, y][3]})
-    for x, y in pts:
-        put(img, x, y - 1, 'au1')
-        put(img, x, y, 'au1')
-    for x, y in pts:
-        if (x, y + 1) not in pts:
-            put(img, x, y + 1, 'au0')          # mép dưới viền sẫm, liền một nét chứ không thành bậc
-        if x % 3 == 1:
-            put(img, x, y - 1, 'au2')
-    # nếp vạt áo bên phải rủ xuống theo viền
-    d.line([(21, 16), (24, 25), (26, 32)], fill=c('n1'))
-    d.line([(26, 12), (29, 24), (30, 33)], fill=c('n1'))
-    return outline(img)
-
-
 def cloth_tile():
     """Mảnh khăn tím mận 96x96 lặp được (trang Bộ bài): dither hai tông như khăn trên bàn, vài sao thêu vàng.
     Mép trái/phải và trên/dưới khớp nhau vì dither Bayer theo toạ độ tuyệt đối và sao không chạm mép."""
@@ -198,21 +156,6 @@ def cloth_tile():
             for dx, dy in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
                 put(img, x + dx, y + dy, 'au0')
             put(img, x, y, 'au1')
-    return img
-
-
-def sleeve_tile():
-    """Đoạn ống tay áo 34x8 lặp dọc (repeat-y) phía trên hand_*.png, để cánh tay vươn từ mép xa của bàn."""
-    W, H = 34, 8
-    img = new(W, H)
-    d = draw(img)
-    d.rectangle([3, 0, 30, H - 1], fill=c('n2'))
-    d.line([(4, 0), (4, H - 1)], fill=c('n3'))
-    d.line([(29, 0), (29, H - 1)], fill=c('n1'))
-    for p in [(11, 2), (21, 5), (16, 7)]:
-        put(img, *p, 'cr')
-    d.line([(2, 0), (2, H - 1)], fill=c('out'))
-    d.line([(31, 0), (31, H - 1)], fill=c('out'))
     return img
 
 
@@ -325,10 +268,8 @@ def build():
     # mép gần và vòng đọc bài khớp chỗ máy lia tới ở góc mặt bàn (HomeClient/CameraRig): màn ngang và điện thoại
     save(tabletop(800, 420, 245, (400, 156, 150, 78), 7), 'table/tabletop.png', opaque=True)
     save(tabletop(800, 480, 341, (400, 210, 104, 84), 11), 'table/tabletop_doc.png', opaque=True)
-    save(sleeve_with_hand(POINT_HAND), 'table/hand_point.png')
     save(book(), 'table/book.png')
     save(book_frame(), 'table/book_frame.png', opaque=True)
-    save(sleeve_tile(), 'table/sleeve_tile.png')
     save(cloth_tile(), 'table/cloth_tile.png', opaque=True)
     for rel, im in portraits().items():
         save(im, rel)

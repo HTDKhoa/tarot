@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef } from "react";
-import { armRig } from "@/lib/armRig";
 import { cardFlight } from "@/lib/cardFlight";
-import { assetUrl } from "@/lib/assets";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
 import { TarotCard } from "./TarotCard";
 import { Mist, revealRibbon } from "./Mist";
+import { Arms } from "./Arm";
 
 /** Cả bộ 78 lá úp trải thành một dải dài để khách tự chọn. Chọn ô nào cũng không đổi lá: lá đã rút ở máy chủ. */
 const FAN_SIZE = 78;
@@ -39,99 +38,6 @@ interface Props {
   docked: boolean;
   /** cuốn sổ của Bấc */
   children?: React.ReactNode;
-}
-
-/** Ống tay áo lặp dọc rồi bàn tay chỉ ở cuối; bóng tiếp xúc là chính hình ấy tô đen, lệch theo hướng nến. */
-function Arm({ side, armRef }: { side: "left" | "right"; armRef: (el: HTMLSpanElement | null) => void }) {
-  const sleeve = { backgroundImage: `url("${assetUrl("/assets/table/sleeve_tile.png")}")` };
-  const src = assetUrl("/assets/table/hand_point.png");
-  const limb = (
-    <>
-      <span className="arm-sleeve" style={sleeve} />
-      <img src={src} alt="" />
-    </>
-  );
-  return (
-    <span ref={armRef} className={`table-arm is-${side}`} aria-hidden>
-      <span className="arm-shadow">{limb}</span>
-      <span className="arm-limb">{limb}</span>
-    </span>
-  );
-}
-
-/** Hàng sprite tay (hand_point.png 34×66): bàn tay rộng 15 px ảnh, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt. */
-const HAND_SPRITE = 15 / 20;
-/** Hàng dưới cùng của đầu ngón trỏ trong ảnh cao 66. */
-const TIP_ROW = 54;
-/** Tay chỉ dừng lơ lửng trên lá: khe giữa viền đầu ngón và mép trên lá, tính bằng pixel sprite tay. */
-const TIP_GAP = 3;
-/** Tâm đầu ngón trỏ theo chiều ngang trong ảnh rộng 34 (`POINT_TIP_X` của art/table.py): bàn tay ló ra ở nửa trái
- *  miệng tay áo, nên trục cánh tay lệch sang phải chừng ấy để đầu ngón rơi đúng giữa lá. */
-const TIP_X = 12;
-
-/**
- * Hai cánh tay Nguyệt, vẽ một lớp trên cả bàn: mỗi tay vươn từ khuỷu tay thật của nàng (CameraRig chiếu từ cảnh 3D
- * vào armRig) tới chỗ cần chạm, cùng thang với cơ thể nàng. Lá bên trái dùng tay trái, còn lại tay phải; tay không
- * dùng thì thu về phía người nàng (ra ngoài khung). Đổi lá thì tay lướt sang, không bật nhảy.
- */
-function Arms() {
-  const layer = useRef<HTMLDivElement>(null);
-  const refs = useRef<Record<"left" | "right", HTMLSpanElement | null>>({ left: null, right: null });
-  useEffect(() => {
-    const cur = { left: { len: 0, ang: 0 }, right: { len: 0, ang: 0 } };
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-    let last = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      raf = requestAnimationFrame(tick);
-      const root = layer.current?.parentElement;
-      if (!root) return;
-      const s = armRig.px / HAND_SPRITE; // px CSS cho một pixel của sprite tay
-      const aw = 34 * s;
-      const want: Record<"left" | "right", { x: number; y: number } | null> = { left: null, right: null };
-      if (armRig.ready) {
-        // Thập tự Celtic: tay không vươn vào (với tới hàng dưới thì ống tay đè lên chữ thập), lá chỉ được thắp sáng
-        const card = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers):not(.spread-celtic) .table-slot.is-active .tarot-card");
-        if (card) {
-          const r = card.getBoundingClientRect();
-          const mid = (armRig.left.x + armRig.right.x) / 2;
-          const side = r.left + r.width / 2 < mid - r.width * 0.25 ? "left" : "right";
-          // đầu ngón trỏ (kể cả viền 1 px) dừng cách mép trên của lá TIP_GAP pixel: dẫn mắt tới lá, không chọc vào viền
-          want[side] = { x: r.left + r.width / 2 + (17 - TIP_X) * s, y: r.top + (66 - TIP_ROW - 2 - TIP_GAP) * s };
-        }
-      }
-      (["left", "right"] as const).forEach((side) => {
-        const el = refs.current[side];
-        if (!el) return;
-        const p = armRig[side];
-        const w = want[side];
-        const tLen = w ? Math.hypot(w.x - p.x, w.y - p.y) : 0;
-        const tAng = w ? (-Math.atan2(w.x - p.x, w.y - p.y) * 180) / Math.PI : cur[side].ang;
-        const k = reduce ? 1 : 1 - Math.exp(-9 * dt);
-        cur[side].len += (tLen - cur[side].len) * k;
-        cur[side].ang += (tAng - cur[side].ang) * k;
-        const show = armRig.ready && cur[side].len > 24 * s;
-        el.style.visibility = show ? "visible" : "hidden";
-        if (!show) return;
-        el.style.left = `${p.x - aw / 2}px`;
-        el.style.top = `${p.y}px`;
-        el.style.width = `${aw}px`;
-        el.style.height = `${cur[side].len}px`;
-        el.style.transform = `rotate(${cur[side].ang}deg)`;
-        el.style.setProperty("--aw", `${aw}px`);
-      });
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, []);
-  return (
-    <div ref={layer} className="arm-layer" aria-hidden>
-      <Arm side="left" armRef={(el) => void (refs.current.left = el)} />
-      <Arm side="right" armRef={(el) => void (refs.current.right = el)} />
-    </div>
-  );
 }
 
 /**

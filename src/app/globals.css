@@ -1367,9 +1367,8 @@ img {
 .table-field.has-notebook > .table-spread:not(.spread-clarifiers) .tarot-name {
   font-size: 1.35rem;
 }
-/* Cánh tay Nguyệt (TableView Arms): một lớp phủ cả màn, mỗi tay đặt gốc ở khuỷu tay thật của nàng (chiếu từ cảnh 3D),
-   xoay quanh gốc ấy về phía lá; cỡ theo cơ thể nàng (bàn tay bằng bàn tay ở góc mặt Nguyệt), không theo cỡ lá.
-   Vị trí, chiều dài, góc do JS đặt mỗi khung; ống tay đi ra từ trên mép màn, phía nàng ngồi. */
+/* Cánh tay Nguyệt (Arm.tsx): một lớp phủ cả màn; tay dài cố định, vai ở ngoài mép trên màn, phía nàng ngồi.
+   Mỗi góc nghiêng là một ảnh vẽ sẵn; JS chỉ đổi ảnh, vị trí (và xoay 90° khi vào ngang) mỗi khung. */
 .arm-layer {
   position: fixed;
   inset: 0;
@@ -1378,44 +1377,30 @@ img {
   overflow: hidden;
 }
 .table-arm {
-  --aw: 60px;
   position: absolute;
+  left: 0;
+  top: 0;
   visibility: hidden;
-  transform-origin: 50% 0;
+  max-width: none;
   pointer-events: none;
+  image-rendering: pixelated;
+  will-change: transform;
 }
 /* sổ mở trên điện thoại phủ kín bàn: cất cánh tay để ống tay không thò ra phía trên sổ */
 .table-field:has(> .notebook.is-open) .table-arm {
   display: none;
 }
-.arm-limb,
-.arm-shadow {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
+/* bóng tay trên khăn: bản tô đen, nhoè mép, của chính cánh tay, lệch xuống dưới vài pixel theo toạ độ màn */
+.table-arm.is-shadow {
+  opacity: 0.3;
+  filter: brightness(0) blur(2px);
 }
-/* bóng tay trên khăn: nến ở góc xa bên phải nên bóng đổ xuống bên trái */
-.arm-shadow {
-  transform: translate(calc(var(--aw) * -0.16), calc(var(--aw) * 0.16));
-  opacity: 0.38;
-  filter: brightness(0);
+/* lá bị tay đè (không chọn được góc nào né hết) mờ đi tạm thời cho tới khi tay rút ra */
+.table-spread .table-slot {
+  transition: opacity 0.25s ease;
 }
-.arm-sleeve {
-  flex: 1 1 auto;
-  background-repeat: repeat-y;
-  background-position: bottom center;
-  background-size: 100% auto;
-  image-rendering: pixelated;
-  /* chồng 1px xuống bàn tay để không hở đường nối khi phóng to */
-  margin-bottom: -1px;
-}
-.table-arm img {
-  flex: none;
-  display: block;
-  width: 100%;
-  image-rendering: pixelated;
+.table-spread .table-slot.is-arm-veiled {
+  opacity: 0.35;
 }
 .table-count {
   display: flex;

@@ -14,6 +14,7 @@ import interior
 import characters
 import cards
 import table
+import arm
 
 PREVIEW = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'preview.png')
 
@@ -135,6 +136,7 @@ def main():
     characters.build()
     cards.build()
     table.build()
+    arm.build()
     files = write_manifest()
     fs, ins, cr = forest_scene(), interior_scene(), cards_row().convert('RGB')
     gap = 8
