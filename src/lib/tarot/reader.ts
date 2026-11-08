@@ -9,6 +9,7 @@ import { randomInt, type Draw } from "./draw";
 import type { CardData, EmotionTag, Orientation, ReaderLine, Topic } from "./types";
 import { TOPIC_LABELS } from "./types";
 import type { Spread } from "./spreads";
+import { LEAN_TEXT, yesNoLean } from "./yesNo";
 import { MAX_CLARIFIERS } from "./spreads";
 import { SOLEMN, WARM } from "./mood";
 
@@ -165,16 +166,20 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
 
   const opinionIdx = opinionIndex(draws);
 
+  // Có hay không: hướng nghiêng lấy cố định từ lá (yesNo.ts), nói ngay sau tên lá, không để AI tự quyết
+  const lean = spread.id === "yes_no" && draws[0] ? yesNoLean(draws[0].cardId, draws[0].reversed) : null;
+
   draws.forEach((d, i) => {
     const card = getCard(d.cardId);
     const o = orient(d);
     const label = spread.positions[i];
+    const title = `${label}: ${cardTitle(card, d.reversed)}.${lean ? ` ${LEAN_TEXT[lean]}` : ""}`;
     if (ai) {
       // Có lời AI: Nguyệt gọi tên lá rồi nói tiếp ngay trong cùng một lượt (chi tiết tranh nàng tự lồng vào lời),
       // không bắt khách chạm qua một trang chỉ có tên lá, vì tên đã ghi dưới lá và trong sổ.
-      lines.push(...kind(revealWith(`${label}: ${cardTitle(card, d.reversed)}.`, ai.meanings[i], tagFor(card, d.reversed), i), "meaning"));
+      lines.push(...kind(revealWith(title, ai.meanings[i], tagFor(card, d.reversed), i), "meaning"));
     } else {
-      lines.push(...kind(turns(`${label}: ${cardTitle(card, d.reversed)}. ${card.hinh_anh}`, "reveal", { revealPosition: i }), "image"));
+      lines.push(...kind(turns(`${title} ${card.hinh_anh}`, "reveal", { revealPosition: i }), "image"));
       lines.push(...kind(turns(`${card.y_nghia[o]} ${card.chu_de[topic][o]}`, tagFor(card, d.reversed)), "meaning"));
     }
     if (i === opinionIdx) lines.push(...kind(turns(ai ? ai.opinion : `Còn đây là ý riêng của ta. ${card.nguyet}`, d.reversed ? "concern" : "tease"), "opinion"));
@@ -183,9 +188,11 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
   const reversedCount = draws.filter((d) => d.reversed).length;
   const single = draws.length === 1 ? getCard(draws[0].cardId) : null;
   const offerClarifier =
-    reversedCount >= 2 ||
-    (spread.id === "situation_obstacle_advice" && draws[1]?.reversed === true) ||
-    (single !== null && single.yes_no === "maybe");
+    spread.clarifiers &&
+    (reversedCount >= 2 ||
+      (spread.id === "situation_obstacle_advice" && draws[1]?.reversed === true) ||
+      lean === "chua_ro" ||
+      (lean === null && single !== null && single.yes_no === "maybe"));
 
   // PERSONA: chỉ mời rút thêm khi có lý do, và nói ra lý do. Không có lý do thì không mời; khách vẫn có hai nút để chọn.
   if (offerClarifier) {

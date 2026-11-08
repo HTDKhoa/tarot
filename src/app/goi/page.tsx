@@ -34,7 +34,7 @@ export default async function PricingPage() {
           price={formatVnd(PLANS.year.price)}
           note={`≈ ${formatVnd(perMonth)}/tháng · tiết kiệm ${saving}%`}
           highlight
-          features={["Mọi quyền lợi của gói tháng", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Skin bộ bài riêng (sắp có)"]}
+          features={["Mọi quyền lợi của gói tháng", "Thập tự Celtic (10 lá) cho câu hỏi cần đọc sâu", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Skin bộ bài riêng (sắp có)"]}
           action={<BuyButton plan="year" loggedIn={!!user} />}
         />
       </div>

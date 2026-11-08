@@ -7,6 +7,13 @@
       "runtimeArgs": ["next", "start", "-p", "3020"],
       "env": { "DEMO_MODE": "1" },
       "port": 3020
+    },
+    {
+      "name": "tarot-demo-noai",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["next", "start", "-p", "3021"],
+      "env": { "DEMO_MODE": "1", "ANTHROPIC_API_KEY": "" },
+      "port": 3021
     }
   ]
 }

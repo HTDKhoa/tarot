@@ -3,17 +3,18 @@ import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
-import { SPREADS, MAX_CLARIFIERS, type SpreadId } from "@/lib/tarot/spreads";
+import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import { composeReading, crisisLines, opinionIndex } from "@/lib/tarot/reader";
 import { writeReadingWithAI } from "@/lib/tarot/readAI";
 import { isCrisis, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
-import { getPlanStatus, saveLines, toDrawnCards } from "@/lib/readings";
+import { getPlanStatus, quotaMessage, saveLines, toDrawnCards } from "@/lib/readings";
 
 const Body = z.object({
   question: z.string().trim().min(3, "Câu hỏi hơi ngắn quá").max(500, "Câu hỏi dài quá 500 ký tự"),
-  // Khách chỉ viết câu hỏi; cách trải do AI chọn từ chính câu hỏi (chooseAI.ts) khi không được gửi kèm.
+  // Cách trải: khách đồng ý với gợi ý của Nguyệt (/api/reading/suggest) hay tự chọn cách khác thì gửi kèm;
+  // không gửi thì AI chọn từ chính câu hỏi (chooseAI.ts).
   // Chủ đề chỉ còn là phỏng đoán nội bộ cho người đọc ghép câu (reader.ts), không giới hạn điều khách được hỏi.
   topic: z.enum(["tinh_cam", "cong_viec", "tai_chinh", "ban_than"]).optional(),
   spread: z.enum(Object.keys(SPREADS) as [SpreadId, ...SpreadId[]]).optional(),
@@ -37,24 +38,24 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cậu cần ghi tên vào sổ khách (đăng nhập) trước đã." }, { status: 401 });
   }
 
+  // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
+  let plan: string = "year";
   if (supabase && user) {
     const status = await getPlanStatus(supabase, user.id);
+    plan = status.plan;
     if (status.used >= status.limit) {
-      return NextResponse.json(
-        {
-          error: "quota",
-          message:
-            status.plan === "free"
-              ? `Tháng này cậu đã dùng hết ${status.limit} lượt trải bài của khách ghé chơi. Ngày 1 tháng sau lượt mới sẽ có. Lá bài của ngày thì vẫn rút được, còn nếu muốn ghé thường xuyên, cậu xem các gói nhé.`
-              : `Tháng này ta đã đọc cho cậu đủ ${status.limit} lần rồi. Nến cũng cần nghỉ. Ngày 1 tháng sau cậu quay lại nhé, lá bài của ngày thì vẫn rút được.`,
-        },
-        { status: 429 },
-      );
+      return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
     }
   }
 
+  const asked = parsed.data.spread;
+  if (asked && !spreadAllowed(asked, plan)) {
+    return SPREADS[asked].yearOnly
+      ? NextResponse.json({ error: "locked", message: CELTIC_LOCKED }, { status: 403 })
+      : NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
+  }
   // Gọi AI sau khi đã qua kiểm tra khủng hoảng và hạn mức, để không tốn lượt gọi cho phiên sẽ bị chặn.
-  const choice = parsed.data.spread ? { spread: parsed.data.spread, reason: null, by: "client" } : await chooseSpreadWithAI(question);
+  const choice = asked ? { spread: asked, reason: null, by: "client" } : await chooseSpreadWithAI(question, { allowCeltic: plan === "year" });
   const spreadId = choice.spread;
   const spread = SPREADS[spreadId];
   // AI chỉ quyết định số lá qua cách trải; lá vẫn rút ở đây bằng crypto RNG.
@@ -97,14 +98,15 @@ export async function POST(req: Request) {
     // Ở chế độ demo, trình duyệt giữ danh sách lá để gửi lại khi bốc thêm hoặc kết thúc.
     draws: supabase ? undefined : draws,
     cards,
-    clarifiersLeft: MAX_CLARIFIERS,
+    clarifiersLeft: clarifiersFor(spreadId),
   };
 
   // Lời đọc viết sau: Claude viết nghĩa từng lá theo đúng câu hỏi; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const writeLines = async () => {
     const sensitive = sensitiveKind(question);
     const ai = await writeReadingWithAI({ question, spread, draws, opinionIndex: opinionIndex(draws), sensitive });
-    const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive, byAI: choice.by === "ai", ai });
+    // khách đã nghe Nguyệt nói vì sao trải như vậy (gợi ý bằng AI, hay tự chọn sau gợi ý): câu mở không đoán chủ đề
+    const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive, byAI: choice.by !== "keywords", ai });
     if (admin && readingId) {
       const lineError = await saveLines(admin, readingId, lines);
       if (lineError) console.error("[reading] không lưu được lời thoại", lineError.message);

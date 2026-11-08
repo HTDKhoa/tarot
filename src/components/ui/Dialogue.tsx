@@ -18,6 +18,8 @@ interface Props {
   portrait?: React.ReactNode;
   /** tên trên thẻ tên; khách lạ đứng ngoài cửa chưa biết người trong nhà tên gì */
   speaker?: string;
+  /** chữ nghiêng hiện trong khung lúc chờ máy chủ (busy, chưa có câu) */
+  waitText?: string;
 }
 
 const SPEED_MS = 22;
@@ -32,7 +34,7 @@ const SPEED_MS = 22;
  * Bộ câu lật nhiều lá (mỗi câu có `revealPosition` mở một lá) thì hiện "Lá 2/3" và lối tắt "Sang lá kế":
  * các câu bị bỏ qua vẫn đi qua `onShown` nên vẫn được ghi vào sổ, không mất chữ nào.
  */
-export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt" }: Props) {
+export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt", waitText = "Nguyệt đang xào bài…" }: Props) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
@@ -146,12 +148,12 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       {/* chữ chạy chỉ để nhìn; chạm vào đâu trong khung cũng là "tiếp" */}
       <div ref={textRef} className="dialogue-text" onClick={advance} onScroll={(e) => markScrolled(e.currentTarget)} aria-hidden>
         {portrait && <span className="portrait-spacer" />}
-        {busy && !line ? <span className="dialogue-wait">Nguyệt đang xào bài…</span> : visible}
+        {busy && !line ? <span className="dialogue-wait">{waitText}</span> : visible}
         {!finished && line && <span className="next-room" />}
       </div>
       {/* trình đọc màn hình nghe trọn câu một lần, kèm tên người nói */}
       <p className="sr-only" aria-live="polite" aria-atomic>
-        {busy && !line ? "Nguyệt đang xào bài." : line ? `${speaker}: ${full}` : ""}
+        {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
       {starts.length > 1 && chapter > 0 && !finished && (
         <div className="dialogue-steps">

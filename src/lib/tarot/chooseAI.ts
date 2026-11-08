@@ -4,11 +4,12 @@ import { z } from "zod";
 import { claude, logClaudeError, NGUYET_MODEL } from "@/lib/claude";
 import { voiceProblem } from "./aiGuard";
 import { chooseSpread } from "./choose";
-import { SPREADS, type SpreadId } from "./spreads";
+import { SPREADS, SELECTABLE_SPREADS, type SpreadId } from "./spreads";
 
 /**
- * Chọn cách trải bằng Claude: AI đọc đúng câu khách viết, không gom về chủ đề nào, rồi chọn một cách trải trong SPREADS
- * và nói một câu vì sao trải như vậy. AI chỉ chọn cách trải, không bao giờ chọn lá: lá vẫn rút ở draw.ts bằng crypto RNG.
+ * Nguyệt gợi ý cách trải bằng Claude: AI đọc đúng câu khách viết, không gom về chủ đề nào, rồi chọn một cách trải
+ * khách dùng được và nói một câu vì sao trải như vậy. Khách đồng ý hay tự chọn cách khác (HomeClient).
+ * AI chỉ chọn cách trải, không bao giờ chọn lá: lá vẫn rút ở draw.ts bằng crypto RNG.
  *
  * Chưa đặt ANTHROPIC_API_KEY, hết giờ, lỗi mạng, AI từ chối hay trả về sai khuôn: quay về đoán bằng từ khóa (choose.ts),
  * khách không bao giờ bị kẹt vì AI.
@@ -16,25 +17,34 @@ import { SPREADS, type SpreadId } from "./spreads";
 
 const TIMEOUT_MS = 5000;
 
-const SPREAD_IDS = Object.keys(SPREADS) as [SpreadId, ...SpreadId[]];
+/** Mỗi cách trải một dòng: khi nào hợp. Thập tự Celtic chỉ có mặt khi khách có gói năm. */
+const WHEN: Record<Exclude<SpreadId, "one">, string> = {
+  yes_no:
+    "1 lá, nghiêng về có hay không: khách hỏi một việc cụ thể và muốn biết nó nghiêng về phía nào (\"… có … không\", \"liệu …\", \"được không\"). Không dùng khi khách đang cân nhắc giữa nhiều lối hay đang kẹt.",
+  past_present_path:
+    "3 lá, Quá khứ, Hiện tại, Hướng đi: muốn hiểu chuyện đang diễn ra, vì sao ra nông nỗi này, chuyện sẽ đi về đâu.",
+  situation_obstacle_advice:
+    "3 lá, Tình huống, Thử thách, Lời khuyên: đang phải chọn, đang kẹt, có nên hay không nên làm một việc, làm sao để vượt qua.",
+  love_three:
+    "3 lá, Cậu, Người ấy, Mối quan hệ: chuyện tình cảm giữa khách và một người cụ thể, câu hỏi gọn (người ấy nghĩ gì, hai người đang thế nào).",
+  love_five:
+    "5 lá, Cậu, Người ấy, Điều nối hai người, Điều cản trở, Hướng đi: chuyện tình cảm nhiều lớp, đã lấn cấn lâu, chia tay rồi muốn quay lại, có người thứ ba, muốn biết điều gì cản và nên đi tiếp ra sao.",
+  celtic_cross:
+    "10 lá, Thập tự Celtic: câu hỏi lớn, nhiều mặt, khách kể dài hay muốn nhìn toàn cảnh một giai đoạn đời (một ngã rẽ lớn, cả năm tới). Không dùng cho câu hỏi gọn hay câu có hay không.",
+};
 
-const Choice = z.object({
-  spread: z.enum(SPREAD_IDS),
-  reason: z.string(),
-});
-
-const SYSTEM = `Cậu là phần chọn cách trải bài cho Nguyệt, người giữ đèn trong một ngôi nhà giữa rừng.
+const system = (ids: SpreadId[]) => `Cậu là phần chọn cách trải bài cho Nguyệt, người giữ đèn trong một ngôi nhà giữa rừng.
 Khách viết một câu hỏi về bất cứ chuyện gì trong đời họ. Cậu không đọc bài, không chọn lá, không đoán tương lai.
-Việc duy nhất của cậu là đọc kỹ câu hỏi và chọn cách trải hợp nhất.
+Việc duy nhất của cậu là đọc kỹ câu hỏi và chọn cách trải hợp nhất trong các cách dưới đây.
 
 Các cách trải:
-- one (1 lá, Thông điệp): câu hỏi ngắn, muốn một lời nhắn cho hôm nay, hỏi có hay không, hoặc khách tự xin một lá.
-- past_present_path (3 lá: Quá khứ, Hiện tại, Hướng đi): muốn hiểu chuyện đang diễn ra, vì sao ra nông nỗi này, chuyện sẽ đi về đâu, người kia nghĩ gì.
-- situation_obstacle_advice (3 lá: Tình huống, Trở ngại, Lời khuyên): đang phải chọn, đang kẹt, hỏi có nên hay không nên, làm sao để vượt qua.
+${ids.map((id) => `- ${id} (${WHEN[id as keyof typeof WHEN]})`).join("\n")}
 
-Trường reason là một câu Nguyệt nói với khách, ngay trước khi mời khách tự chọn lá từ bộ bài.
+Chuyện tình cảm mà khách chỉ hỏi có hay không một việc cụ thể thì yes_no cũng được; muốn hiểu người kia hay mối quan hệ thì chọn cách trải tình yêu.
+
+Trường reason là một câu Nguyệt nói với khách, ngay trước khi gợi ý cách trải này.
 Câu đó nói Nguyệt muốn nhìn điều gì trong chuyện của khách, bám vào đúng chuyện khách kể, dài không quá 15 chữ.
-Không nói số lá, không kể tên các vị trí, không nói "ta rút": khách là người tự chọn lá, câu mời chọn lá đến ngay sau.
+Không nói số lá, không kể tên các vị trí, không nói tên cách trải, không nói "ta rút": tên cách trải hiện ngay sau câu này.
 Nguyệt xưng "ta", gọi khách là "cậu". Câu ngắn, ấm, hơi tinh nghịch, không giọng thầy bói, không giọng trợ lý ảo.
 Mỗi lần nói một cách khác, đừng lặp lại chữ của các ví dụ dưới đây.
 Không emoji. Không nêu tên lá bài nào. Không hứa hẹn kết quả. Không đưa lời khuyên (khám bệnh, mua bán, kiện tụng): Nguyệt sẽ tự nói giới hạn của mình sau.
@@ -61,10 +71,12 @@ function cleanReason(raw: string): string | null {
   return text;
 }
 
-export async function chooseSpreadWithAI(question: string): Promise<SpreadChoice> {
+export async function chooseSpreadWithAI(question: string, opts: { allowCeltic: boolean }): Promise<SpreadChoice> {
   const fallback: SpreadChoice = { spread: chooseSpread(question), reason: null, by: "keywords" };
   const client = claude();
   if (!client) return fallback;
+  const ids = SELECTABLE_SPREADS.filter((id) => opts.allowCeltic || !SPREADS[id].yearOnly);
+  const Choice = z.object({ spread: z.enum(ids as [SpreadId, ...SpreadId[]]), reason: z.string() });
 
   try {
     const res = await client.messages.parse({
@@ -73,7 +85,7 @@ export async function chooseSpreadWithAI(question: string): Promise<SpreadChoice
       // việc chọn nhanh và đơn giản: tắt suy nghĩ, effort thấp để khách không phải chờ
       thinking: { type: "disabled" },
       output_config: { effort: "low", format: zodOutputFormat(Choice) },
-      system: SYSTEM,
+      system: system(ids),
       messages: [{ role: "user", content: `<cau_hoi>${question}</cau_hoi>` }],
     }, { timeout: TIMEOUT_MS });
     if (res.stop_reason !== "end_turn" || !res.parsed_output) {

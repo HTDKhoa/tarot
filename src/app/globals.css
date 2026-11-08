@@ -707,6 +707,43 @@ img {
   align-items: center;
   margin-top: 1rem;
 }
+/* "Chọn cách khác": mọi cách trải trong hộp thoại, mỗi cách một hàng (tên trái, số lá phải); màn rộng chia hai cột.
+   Tên dài ("Tình huống – Thử thách – Lời khuyên") được xuống dòng trong nút, không tràn khung. */
+.spread-choices {
+  flex-basis: 100%;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+@media (min-width: 700px) {
+  .spread-choices {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.spread-choice {
+  justify-content: space-between;
+  gap: 0.8rem;
+  min-height: 44px;
+  padding: 0.4rem 0.75rem 0.35rem;
+  font-size: 1.2rem;
+  line-height: 1.1;
+  text-align: left;
+  white-space: normal;
+}
+.spread-choice-count {
+  flex: none;
+  color: var(--muted);
+}
+.spread-choice.btn-gold .spread-choice-count {
+  color: var(--candle-cream);
+}
+/* Thập tự Celtic khi chưa có gói năm: vẫn bấm được (Nguyệt nói rõ vì sao), viền nét đứt, nhãn "Gói năm" vàng */
+.spread-choice.is-locked {
+  border-style: dashed;
+}
+.spread-choice.is-locked .spread-choice-count {
+  color: var(--gold-hi);
+}
 /* góc mặt Nguyệt: lời đã nói xong thì ô chữ ôm sát chữ, nút đứng ngay dưới lời chứ không cách một khoảng chết.
    (góc mặt bàn giữ ô chữ cao cố định để bàn không nhảy) */
 .play-zone:not(.is-table) .dialogue:has(> .dialogue-actions) .dialogue-text {
@@ -1162,6 +1199,127 @@ img {
 /* tam giác: Trở ngại ở đỉnh, Tình huống và Lời khuyên thấp hơn hai bên */
 .spread-triangle .table-slot:not(:nth-child(2)) {
   margin-top: calc(var(--w) * 0.6);
+}
+/* Tình yêu ba lá: Cậu và Người ấy hai bên, Mối quan hệ ở giữa (thứ tự lật vẫn Cậu, Người ấy, Mối quan hệ) */
+.spread-love-three .table-slot:nth-child(2) {
+  order: 3;
+}
+.spread-love-three .table-slot:nth-child(3) {
+  order: 2;
+}
+/* Tình yêu năm lá: hàng trên Cậu, Điều nối hai người, Người ấy; hàng dưới Điều cản trở, Hướng đi, lệch nửa ô vào giữa */
+.table-spread.spread-love-five {
+  display: grid;
+  grid-template-columns: repeat(6, auto);
+  justify-content: center;
+  row-gap: 0.4rem;
+}
+.table-spread.spread-love-five .table-slot,
+.table-field.has-notebook > .table-spread.spread-love-five .table-slot {
+  --w: clamp(56px, min(17vw, 10.5vh), 118px);
+  width: max(calc(var(--w) * 1.25), min(6.5rem, 28vw));
+}
+.spread-love-five .table-slot:nth-child(1) {
+  grid-area: 1 / 1 / 2 / 3;
+}
+.spread-love-five .table-slot:nth-child(3) {
+  grid-area: 1 / 3 / 2 / 5;
+}
+.spread-love-five .table-slot:nth-child(2) {
+  grid-area: 1 / 5 / 2 / 7;
+}
+.spread-love-five .table-slot:nth-child(4) {
+  grid-area: 2 / 2 / 3 / 4;
+}
+.spread-love-five .table-slot:nth-child(5) {
+  grid-area: 2 / 4 / 3 / 6;
+}
+/* Thập tự Celtic: chữ thập sáu lá bên trái, cột bốn lá bên phải (lá 7 dưới cùng, lá 10 trên cùng).
+   Lá Thử thách nằm ngang đè lên lá Hiện tại. Mười lá không đủ chỗ cho chú thích dưới mỗi lá: mỗi lá chỉ hiện số thứ tự;
+   tên vị trí và tên lá nằm ở đầu câu Nguyệt nói và trong sổ. Tay Nguyệt không vươn vào bàn này (TableView): với tới
+   hàng dưới thì ống tay phải đè lên chữ thập; lá đang được nói chỉ được thắp bằng ánh nến. */
+.table-spread.spread-celtic {
+  /* cỡ lá đặt ở khung để khoảng cách cột tính được theo lá: lá Thử thách nằm ngang dài hơn ô một khúc,
+     nên hai cột hai bên cách ra nửa bề ngang lá để nó không đè lên Quá khứ gần và Tương lai gần */
+  --cw: clamp(40px, min(12vw, 8vh), 84px);
+  display: grid;
+  grid-template-columns: repeat(3, auto) 0.4rem auto;
+  grid-template-rows: repeat(4, auto);
+  justify-content: center;
+  align-items: center;
+  gap: 0.3rem calc(var(--cw) * 0.5);
+}
+/* ô đúng bằng lá: .table-slot là container (inline-size) nên trong cột "auto" nó không tự lấy bề ngang của lá */
+.table-spread.spread-celtic .table-slot,
+.table-field.has-notebook > .table-spread.spread-celtic .table-slot {
+  --w: var(--cw);
+  width: var(--cw);
+}
+.spread-celtic .table-slot:nth-child(1),
+.spread-celtic .table-slot:nth-child(2) {
+  grid-area: 2 / 2 / 4 / 3;
+}
+.spread-celtic .table-slot:nth-child(2) {
+  z-index: 1;
+}
+/* `rotate` riêng (không dùng transform) để cộng dồn với hiệu ứng lật và nhấc lá, không bị chúng ghi đè */
+.spread-celtic .table-slot:nth-child(2) .tarot-card {
+  rotate: 90deg;
+}
+.spread-celtic .table-slot:nth-child(3) {
+  grid-area: 4 / 2;
+}
+.spread-celtic .table-slot:nth-child(4) {
+  grid-area: 2 / 1 / 4 / 2;
+}
+.spread-celtic .table-slot:nth-child(5) {
+  grid-area: 1 / 2;
+}
+.spread-celtic .table-slot:nth-child(6) {
+  grid-area: 2 / 3 / 4 / 4;
+}
+.spread-celtic .table-slot:nth-child(7) {
+  grid-area: 4 / 5;
+}
+.spread-celtic .table-slot:nth-child(8) {
+  grid-area: 3 / 5;
+}
+.spread-celtic .table-slot:nth-child(9) {
+  grid-area: 2 / 5;
+}
+.spread-celtic .table-slot:nth-child(10) {
+  grid-area: 1 / 5;
+}
+.spread-celtic .table-slot .tarot-caption {
+  display: none;
+}
+/* số thứ tự trên mỗi lá: góc trên trái, tấm mực nhỏ (::after, vì ::before là quầng sáng tâm trạng dưới lá);
+   lá đang được nói thì số sáng vàng. Tên vị trí và tên lá đã có ở đầu câu Nguyệt nói và trong sổ. */
+.spread-celtic .table-slot::after {
+  content: attr(data-num);
+  position: absolute;
+  z-index: 2;
+  top: -0.35rem;
+  left: -0.35rem;
+  min-width: 1.2rem;
+  padding: 0 0.2rem;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1.2rem;
+  text-align: center;
+  color: var(--gold-hi);
+  background: rgba(8, 6, 13, 0.8);
+  pointer-events: none;
+}
+/* lá Thử thách chung ô với lá Hiện tại nên số của nó dời sang đầu phải của lá nằm ngang, không trùng số 1 */
+.spread-celtic .table-slot:nth-child(2)::after {
+  top: calc((var(--w) * 181 / 97 - var(--w)) / 2 - 0.35rem);
+  left: auto;
+  right: calc((var(--w) - var(--w) * 181 / 97) / 2 - 0.35rem);
+}
+.spread-celtic .table-slot.is-active::after {
+  color: var(--ink-dark);
+  background: var(--gold-hi);
 }
 /* thêm hàng lá làm rõ (tới 3 lá): tam giác dẹt hơn, hai hàng sát hơn, để cả bàn vừa trên hộp thoại */
 .table-field.has-extra {

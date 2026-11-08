@@ -42,13 +42,15 @@ const TOPIC_WORDS: Array<[Topic, RegExp]> = [
   ],
 ];
 
-/** Câu hỏi đang kẹt, cần chọn hay cần lối ra: Tình huống – Trở ngại – Lời khuyên. */
+/** Câu hỏi đang kẹt, cần chọn hay cần lối ra: Tình huống – Thử thách – Lời khuyên. */
 const DECISION = words([
   "có nên", "nên làm gì", "nên làm sao", "làm sao", "làm thế nào", "làm gì để", "phải làm", "lựa chọn", "chọn", "hay là", "bế tắc", "kẹt",
   "vượt qua", "giải quyết",
 ]);
-/** Khách tự nói muốn một lá. */
-const ONE_CARD = words(["một lá", "1 lá", "nhanh thôi"]);
+/** Khách tự nói muốn một lá, hay hỏi thẳng có hay không. */
+const ONE_CARD = words(["một lá", "1 lá", "nhanh thôi", "có hay không", "yes no", "yes/no"]);
+/** Câu hỏi đóng: "… có … không?", "… được không?", "liệu …?" (không tính "có nên … không": đó là đang cân nhắc). */
+const CLOSED = /(?<![\p{L}])(có|liệu|được|phải|đúng)(?![\p{L}]).*(?<![\p{L}])(không|chăng|ko|k)\s*\??\s*$/iu;
 
 const wordCount = (s: string) => s.split(/\s+/).filter(Boolean).length;
 
@@ -67,10 +69,16 @@ export function chooseTopic(question: string): Topic {
   return best;
 }
 
+/**
+ * Đoán cách trải khi không gọi được AI. Không bao giờ ra Thập tự Celtic: kiểu đó chỉ Nguyệt (AI) gợi ý,
+ * hoặc khách gói năm tự chọn.
+ */
 export function chooseSpread(question: string): SpreadId {
   const q = question.normalize("NFC").toLowerCase();
-  if (ONE_CARD.test(q) || wordCount(q) <= 4) return "one";
+  if (ONE_CARD.test(q) || wordCount(q) <= 4) return "yes_no";
   if (DECISION.test(q)) return "situation_obstacle_advice";
-  // còn lại (chuyện sẽ ra sao, vì sao, người ấy nghĩ gì…): nhìn theo dòng thời gian
+  if (CLOSED.test(q)) return "yes_no";
+  if (chooseTopic(q) === "tinh_cam") return "love_three";
+  // còn lại (chuyện sẽ ra sao, vì sao…): nhìn theo dòng thời gian
   return "past_present_path";
 }

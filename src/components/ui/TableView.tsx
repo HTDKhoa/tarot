@@ -16,8 +16,12 @@ const FAN_SIZE = 78;
 const SHAPE: Record<SpreadId | "daily", string> = {
   one: "spread-one",
   daily: "spread-one",
+  yes_no: "spread-one",
   past_present_path: "spread-row",
   situation_obstacle_advice: "spread-triangle",
+  love_three: "spread-row spread-love-three",
+  love_five: "spread-love-five",
+  celtic_cross: "spread-celtic",
 };
 
 interface Props {
@@ -88,7 +92,8 @@ function Arms() {
       const aw = 34 * s;
       const want: Record<"left" | "right", { x: number; y: number } | null> = { left: null, right: null };
       if (armRig.ready) {
-        const card = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active .tarot-card");
+        // Thập tự Celtic: tay không vươn vào (với tới hàng dưới thì ống tay đè lên chữ thập), lá chỉ được thắp sáng
+        const card = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers):not(.spread-celtic) .table-slot.is-active .tarot-card");
         if (card) {
           const r = card.getBoundingClientRect();
           const mid = (armRig.left.x + armRig.right.x) / 2;
@@ -236,7 +241,8 @@ function Slot({ c, i, revealed, active }: { c: DrawnCard; i: number; revealed: b
   // quầng sáng trên khăn và quầng viền lá đổi theo tâm trạng của lá khi Nguyệt đang nói tới nó
   const mood = revealed ? cardMood(c.card.slug, c.reversed) : "candle";
   return (
-    <div className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i}>
+    // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích
+    <div className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
       <TarotCard drawn={c} revealed={revealed} label={c.positionLabel} highlight={active} size="table" />
     </div>
   );

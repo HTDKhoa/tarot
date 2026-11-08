@@ -13,13 +13,37 @@ import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { sceneStore, useScene } from "@/lib/store";
 import { createClient } from "@/lib/supabase/client";
-import type { SpreadId } from "@/lib/tarot/spreads";
+import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 
 // Cảnh 3D (hoặc ảnh tĩnh nếu không có WebGL) chỉ chạy ở trình duyệt.
 const SceneStage = dynamic(() => import("../scene/SceneStage"), { ssr: false });
 
-type Phase = "menu" | "form" | "picking" | "reading" | "deciding" | "closing" | "summary" | "shuffling" | "done" | "daily" | "crisis" | "message" | "quota" | "login";
+type Phase =
+  | "menu"
+  | "form"
+  // Nguyệt đọc câu hỏi, gợi ý cách trải; khách đồng ý (proposing) hay tự chọn (choosing) rồi mới rút lá
+  | "suggesting"
+  | "proposing"
+  | "choosing"
+  | "picking"
+  | "reading"
+  | "deciding"
+  | "closing"
+  | "summary"
+  | "shuffling"
+  | "done"
+  | "daily"
+  | "crisis"
+  | "message"
+  | "quota"
+  | "login";
+
+const countWords = (n: number) => (n === 1 ? "một lá" : `${n} lá`);
+/** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi, có thể không có) rồi tên cách trải và số lá. */
+const proposalText = (id: SpreadId, reason: string | null) =>
+  `${reason ? `${reason} ` : ""}Ta muốn trải theo cách “${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}.`;
+const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cách nào ta cũng đọc kỹ.";
 interface Draw { cardId: number; reversed: boolean }
 interface Ctx {
   question: string;
@@ -182,6 +206,9 @@ export default function HomeClient() {
   const [gate, setGate] = useState<Gate | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [stayIndex, setStayIndex] = useState(0);
+  // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng gói của khách (để khoá Thập tự Celtic khi chưa có gói năm)
+  const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string } | null>(null);
+  const [celticAsked, setCelticAsked] = useState(false);
 
   const loadMe = useCallback(async () => {
     const r = await fetch("/api/me", { cache: "no-store" }).catch(() => null);
@@ -332,10 +359,42 @@ export default function HomeClient() {
     setStayIndex((i) => i + 1);
   };
 
-  // Khách chỉ gửi câu hỏi; máy chủ chọn chủ đề và cách trải rồi trả về cùng lá.
+  // Khách gửi câu hỏi: Nguyệt đọc câu hỏi rồi gợi ý cách trải, mặt đối mặt. Chưa rút lá, chưa trừ lượt;
+  // khách đồng ý hay tự chọn cách khác rồi mới rút (drawReading).
   const submitQuestion = async (question: string) => {
-    // An toàn trước vai diễn: câu hỏi có dấu hiệu khủng hoảng thì không hạ máy, không xào bài, thẻ hỗ trợ hiện ngay.
+    // An toàn trước vai diễn: câu hỏi có dấu hiệu khủng hoảng thì không gợi ý, không rút, thẻ hỗ trợ hiện ngay.
     // Kiểm bằng đúng hàm máy chủ dùng; máy chủ vẫn kiểm lại (và có thể bắt thêm) ở dưới.
+    if (isCrisis(question)) return enterCrisis(question);
+    setBusy(true);
+    setLastAsk(question);
+    setRetry("ask");
+    setCelticAsked(false);
+    say([], "suggesting");
+    try {
+      const r = await fetch("/api/reading/suggest", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
+      const j = await r.json().catch(() => ({}));
+      if (j.crisis) {
+        sessionSet(CRISIS_KEY, "1");
+        setCrisisLocked(true);
+        return say(j.lines, "crisis");
+      }
+      if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
+      if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
+      // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
+      if (!r.ok || !SPREADS[j.spread as SpreadId]) {
+        return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
+      }
+      setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free" });
+      say([{ tag: "shuffle", text: proposalText(j.spread, typeof j.reason === "string" ? j.reason : null) }], "proposing");
+    } catch {
+      say([{ tag: "concern", text: FAIL.askNetwork }], "message");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  // Rút lá theo cách trải khách đã đồng ý hay tự chọn: máy hạ xuống bàn, sương trôi trong lúc máy chủ rút.
+  const drawReading = async (question: string, spread: SpreadId) => {
     if (isCrisis(question)) return enterCrisis(question);
     setBusy(true);
     setLines([]);
@@ -348,7 +407,7 @@ export default function HomeClient() {
     setPhase("shuffling");
     const startedAt = performance.now();
     try {
-      const r = await fetch("/api/reading", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
+      const r = await fetch("/api/reading", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question, spread }) });
       // Máy chủ trả hai đợt (NDJSON): lá bài trước, lời đọc sau. Lỗi, khủng hoảng và bản demo một file vẫn trả JSON một lần.
       const nextPart = r.ok && r.body && r.headers.get("content-type")?.includes("ndjson") ? ndjsonReader(r.body) : null;
       const j = nextPart ? await nextPart() : await r.json().catch(() => ({}));
@@ -365,6 +424,11 @@ export default function HomeClient() {
       if (r.ok) await shuffleTime(startedAt);
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
+      // Thập tự Celtic mà chưa có gói năm (máy chủ kiểm lại): về danh sách cách trải, Nguyệt nói rõ
+      if (j.error === "locked") {
+        setCelticAsked(true);
+        return say([{ tag: "tease", text: j.message }], "choosing");
+      }
       // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
       if (!r.ok) return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
       setCtx({ question, readingId: j.readingId, demo: j.demo, topic: j.topic, spread: j.spread, draws: j.draws ?? [], clarifiers: [], clarifiersLeft: j.clarifiersLeft });
@@ -680,7 +744,16 @@ export default function HomeClient() {
             {phase === "form" ? (
               <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} />
             ) : (
-              <Dialogue key={greetingNow ? "greet" : script.id} lines={lines} onLine={onLine} onShown={onShown} onDone={onDone} busy={busy} portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}>
+              <Dialogue
+                key={greetingNow ? "greet" : script.id}
+                lines={lines}
+                onLine={onLine}
+                onShown={onShown}
+                onDone={onDone}
+                busy={busy}
+                waitText={phase === "suggesting" ? "Nguyệt đang đọc câu hỏi của cậu…" : undefined}
+                portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
+              >
                 {phase === "menu" && (
                   <>
                     <button className="btn-pixel btn-gold" onClick={startReading}>Trải bài</button>
@@ -688,6 +761,45 @@ export default function HomeClient() {
                     {me?.user && <Link className="btn-pixel" href="/nhat-ky">Nhật ký</Link>}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
                     {quotaText && <span className="quota-chip">{quotaText.charAt(0).toUpperCase() + quotaText.slice(1)}</span>}
+                  </>
+                )}
+                {phase === "proposing" && proposal && (
+                  <>
+                    <button className="btn-pixel btn-gold" onClick={() => drawReading(proposal.question, proposal.spread)}>
+                      Trải như vậy
+                    </button>
+                    <button className="btn-pixel btn-ghost" onClick={() => say([{ tag: "shuffle", text: CHOOSE_INVITE }], "choosing")}>
+                      Chọn cách khác
+                    </button>
+                  </>
+                )}
+                {phase === "choosing" && proposal && (
+                  <>
+                    {/* mọi cách trải khách chọn được; cách Nguyệt gợi ý tô vàng; Thập tự Celtic khoá khi chưa có gói năm */}
+                    <div className="spread-choices" role="group" aria-label="Các cách trải">
+                      {SELECTABLE_SPREADS.map((id) => {
+                        const locked = !spreadAllowed(id, proposal.plan);
+                        return (
+                          <button
+                            key={id}
+                            className={`btn-pixel spread-choice ${id === proposal.spread ? "btn-gold" : ""} ${locked ? "is-locked" : ""}`}
+                            onClick={() => {
+                              if (!locked) return drawReading(proposal.question, id);
+                              setCelticAsked(true);
+                              say([{ tag: "tease", text: CELTIC_LOCKED }], "choosing");
+                            }}
+                          >
+                            <span className="spread-choice-name">{SPREADS[id].name}</span>
+                            <span className="spread-choice-count">{locked ? "Gói năm" : `${SPREADS[id].positions.length} lá`}</span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                    {celticAsked && (
+                      <Link className="btn-pixel btn-gold" href="/goi">
+                        Xem gói năm
+                      </Link>
+                    )}
                   </>
                 )}
                 {phase === "login" && (

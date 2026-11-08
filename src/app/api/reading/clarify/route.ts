@@ -59,6 +59,8 @@ export async function POST(req: Request) {
 
   const spread = SPREADS[spreadId];
   if (!spread) return NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
+  // Thập tự Celtic đã đủ mười lá, không bốc thêm lá làm rõ
+  if (!spread.clarifiers) return NextResponse.json({ error: "Cách trải này không bốc thêm lá." }, { status: 409 });
   if (clarifiers.length >= MAX_CLARIFIERS) return NextResponse.json({ error: "Đã đủ 3 lá làm rõ." }, { status: 409 });
 
   const [d] = drawCards(1, [...draws, ...clarifiers].map((x) => x.cardId));
