@@ -720,8 +720,10 @@ img {
   color: var(--cream);
 }
 @media (max-width: 600px) {
+  /* dòng riêng thì xuống dòng được, không cắt mất "ngược" ở vị trí dài ("Người và việc quanh cậu · …") */
   .dialogue-step-card {
     flex-basis: 100%;
+    white-space: normal;
   }
 }
 .dialogue-skip {
@@ -1381,7 +1383,8 @@ img {
 .table-spread.spread-celtic {
   /* cỡ lá đặt ở khung để khoảng cách cột tính được theo lá: lá Thử thách nằm ngang dài hơn ô một khúc,
      nên hai cột hai bên cách ra nửa bề ngang lá để nó không đè lên Quá khứ gần và Tương lai gần */
-  --cw: clamp(40px, min(12vw, 8vh), 84px);
+  /* bốn hàng lá (≈7.5 lần --cw) phải vừa giữa đỉnh bàn và hộp thoại: 8vh làm lá 3 và lá 7 chạm hộp thoại ở 1440×810 */
+  --cw: clamp(40px, min(12vw, 7vh), 84px);
   display: grid;
   grid-template-columns: repeat(3, auto) 0.4rem auto;
   grid-template-rows: repeat(4, auto);

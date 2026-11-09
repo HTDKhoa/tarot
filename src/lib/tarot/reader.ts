@@ -179,7 +179,8 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
       // không bắt khách chạm qua một trang chỉ có tên lá, vì tên đã ghi dưới lá và trong sổ.
       lines.push(...kind(revealWith(title, ai.meanings[i], tagFor(card, d.reversed), i), "meaning"));
     } else {
-      lines.push(...kind(turns(`${title} ${card.hinh_anh}`, "reveal", { revealPosition: i }), "image"));
+      // tên lá dính vào lượt đầu như khi có AI: câu tả tranh dài cũng không đẩy tên thành một trang riêng
+      lines.push(...kind(revealWith(title, card.hinh_anh, "reveal", i), "image"));
       lines.push(...kind(turns(`${card.y_nghia[o]} ${card.chu_de[topic][o]}`, tagFor(card, d.reversed)), "meaning"));
     }
     if (i === opinionIdx) lines.push(...kind(turns(ai ? ai.opinion : `Còn đây là ý riêng của ta. ${card.nguyet}`, d.reversed ? "concern" : "tease"), "opinion"));
@@ -214,7 +215,7 @@ export function composeClarifier(d: Draw, topic: Topic, index: number, ai?: stri
   const lines: ReaderLine[] = ai
     ? kind(revealWith(`Lá làm rõ: ${cardTitle(card, d.reversed)}.`, ai, tagFor(card, d.reversed), -1), "meaning")
     : [
-        ...kind(turns(`Lá làm rõ: ${cardTitle(card, d.reversed)}. ${card.hinh_anh}`, "reveal", { revealPosition: -1 }), "image"),
+        ...kind(revealWith(`Lá làm rõ: ${cardTitle(card, d.reversed)}.`, card.hinh_anh, "reveal", -1), "image"),
         ...kind(turns(`${card.chu_de[topic][o]} ${card.loi_khuyen[o]}`, tagFor(card, d.reversed)), "meaning"),
       ];
   // Lá làm rõ không tự mời thêm lá nữa; hết lượt thì nói rõ vì sao dừng.

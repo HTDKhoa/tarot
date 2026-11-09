@@ -811,7 +811,9 @@ export default function HomeClient() {
                 onDone={onDone}
                 busy={busy}
                 waitText={phase === "suggesting" ? "Nguyệt đang đọc câu hỏi của cậu…" : undefined}
-                stepLabel={onTable ? cardStepLabel : undefined}
+                // vị trí và tên lá ở hàng bước chỉ cho Thập tự Celtic (mười lá không có chú thích dưới lá); hình trải khác
+                // đã có tên ở chú thích và ở câu đầu Nguyệt nói, ghi thêm một lần nữa chỉ lặp
+                stepLabel={onTable && ctx?.spread === "celtic_cross" ? cardStepLabel : undefined}
                 portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
               >
                 {phase === "menu" && (
@@ -883,15 +885,21 @@ export default function HomeClient() {
                 )}
                 {phase === "deciding" && ctx && (
                   <>
-                    {ctx.clarifiersLeft > 0 && (
-                      <button className="btn-pixel" onClick={clarify} disabled={busy}>
-                        Rút thêm một lá · còn {ctx.clarifiersLeft}
-                      </button>
-                    )}
-                    {/* lời của khách (xưng "mình"), nói rõ bấm là Nguyệt gom lại và khép phiên */}
+                    {/* lời của khách (xưng "mình"), nói rõ bấm là Nguyệt gom lại và khép phiên. Nút chính đứng trước và nhận
+                        focus: Enter không được rút thêm lá; Nguyệt chỉ mời rút thêm bằng lời khi có lý do */}
                     <button className="btn-pixel btn-gold" onClick={finish} disabled={busy}>
                       Gom lại giúp mình
                     </button>
+                    {ctx.clarifiersLeft > 0 && (
+                      <>
+                        <button className="btn-pixel btn-ghost" onClick={clarify} disabled={busy} aria-describedby="lam-ro-goi-y">
+                          Rút thêm một lá · còn {ctx.clarifiersLeft}
+                        </button>
+                        <span id="lam-ro-goi-y" className="hint">
+                          Không tính lượt.
+                        </span>
+                      </>
+                    )}
                   </>
                 )}
                 {phase === "summary" && (
