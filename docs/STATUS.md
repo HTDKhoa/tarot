@@ -1,29 +1,65 @@
-# Trạng thái (v0.2, 2026-11-01)
+# Trạng thái (v0.3, 2026-11-09)
 
-Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/artifact/6oHkSpp9omN939qmisxhQu (bản v0.1, chưa có các sửa đổi bên dưới)
+Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/artifact/6oHkSpp9omN939qmisxhQu (bản v0.1, rất cũ so với code hiện tại).
 
-Đánh giá tiếp quản và danh sách việc: `docs/ASSESSMENT.md`. Ảnh trước / sau: `docs/assessment/` và `docs/assessment/sau-p0/`.
+Đánh giá tiếp quản và danh sách việc: `docs/ASSESSMENT.md`. Ảnh trước / sau: `docs/assessment/`. Các lượt critique của cảnh mặt bàn: `.impeccable/critique/` (lần gần nhất 27/40, trước năm lượt sửa ngày 2026-11-08). Kế hoạch đang mở: `docs/KE_HOACH_DANG_NHAP_VA_SO.md` (đăng nhập và sổ lật trang cũ), `docs/KE_HOACH_KIEU_TRAI.md` (các kiểu trải, đã làm).
 
 ## Đã có
-- Next.js 16 + TS + Tailwind 4; deploy Cloudflare Workers qua @opennextjs/cloudflare (bundle ~1,8 MiB gzip, đo bằng `wrangler deploy --dry-run`).
-- Cảnh HD-2D: bìa rừng parallax (sương, đom đóm, trăng) → camera tiến vào cửa → trong nhà (ánh nến chập chờn, bloom, vignette). Nguyệt thở/chớp mắt/nói; mắt và mặt dây chuyền đổi màu theo tag; Bấc chớp mắt/nghiêng đầu; tự hạ đồ họa khi FPS < 38. Không có WebGL hoặc cảnh 3D lỗi thì hiện ảnh tĩnh (`public/assets/fallback/`, `SceneStage.tsx`).
-- Pixel art: `public/assets`, script vẽ lại ở `art/`.
-- 78 tranh lá bài (vẽ tay, 97×181, khung vàng + dải tên kem) và mặt sau cùng cỡ; làm sạch và xuất bằng `art/cards_clean.py` (xem `docs/CARD_ART.md`).
-- Luồng đọc bài: khách chỉ viết câu hỏi (chuyện gì cũng được, không gom chủ đề), Claude Haiku 5.5 chọn kiểu trải (1 lá; Quá khứ–Hiện tại–Hướng đi; Tình huống–Trở ngại–Lời khuyên) và viết một câu Nguyệt nói vì sao trải như vậy ngay trong lời mời "Cậu chọn N lá" (`chooseAI.ts`; chưa có `ANTHROPIC_API_KEY`, lỗi, quá 5 giây hay AI từ chối thì quay về đoán từ khóa trong `choose.ts`; kiểm khủng hoảng chạy trước AI; AI không bao giờ chọn lá) → khách chọn lá từ dải bài → lật từng lá theo lời thoại → chỉ mời bốc thêm khi có lý do (tối đa 3) → trang "Bàn hôm nay" trong sổ. Hai góc máy (mặt Nguyệt / mặt bàn): trải bài diễn ra trên mặt bàn với tay Nguyệt, lá theo đúng hình trải, cuốn sổ của Bấc (câu hỏi, lời Nguyệt theo từng lá, trang tổng kết) và ô chân dung trong hộp thoại. Lá bài của ngày cố định theo người/ngày.
-- Giọng: dữ liệu lá giữ giọng trung tính; `reader.ts` đổi "người hỏi" thành "cậu" và tách thành các lượt ≤ 28 từ.
-- An toàn: lọc từ khóa (`src/lib/safety.ts`); khủng hoảng thì khóa trải bài tới hết phiên (sessionStorage), câu hỏi khủng hoảng bị chặn ngay ở trình duyệt (cùng hàm với máy chủ) nên không hạ máy, không xào bài; thẻ hỗ trợ cố định có "Ngồi thêm một lúc" và "Ra về".
+
+**Nền tảng**
+- Next.js 16 + TS + Tailwind 4; deploy Cloudflare Workers qua @opennextjs/cloudflare. Bundle đo lần cuối khoảng 1,8 MiB gzip (`wrangler deploy --dry-run`), chưa đo lại sau đợt 2026-11-08 (không thêm thư viện nào).
+- Production thiếu biến Supabase thì đóng cửa và ghi log; muốn cố ý chạy demo thì đặt `DEMO_MODE=1`. Build không có `NEXT_PUBLIC_SUPABASE_URL` là bản demo (gói năm, không đăng nhập), dùng để thử luồng.
+- Font qua `next/font` (VT323, Be Vietnam Pro), không còn xô bố cục khi font tải.
+
+**Cảnh và nhân vật**
+- Cảnh HD-2D: bìa rừng parallax (sương, đom đóm, trăng) → đi tới cửa → trong nhà (ánh nến chập chờn, bloom, vignette). Nguyệt thở, chớp mắt, nói; mắt và mặt dây chuyền đổi màu theo tag; Bấc chớp mắt, nghiêng đầu; tự hạ đồ họa khi FPS < 38. Không có WebGL thì hiện ảnh tĩnh (`public/assets/fallback/`).
+- Áo và tay Nguyệt vẽ lại theo ảnh mẫu (vai đổ thon, ống tay loe như chuông, nếp áo chép từng pixel ở `art/keeper_folds.png`).
+- Trước thềm nhà: khách lạ dừng trước cửa, "Giọng sau cửa" hỏi tên (ghi tên bằng Google).
+- Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`, gồm cả `art/arm.py` cho tay chỉ).
+
+**Lá bài**
+- 78 tranh lá vẽ tay (bộ `art/aseprite/new_cards/`, xuất bằng `python art/cards_clean.py publish-new`, xem `docs/CARD_ART.md`), cỡ 97×181, khung mực–vàng–kem; ảnh phóng sẵn ×4 rồi thu nhỏ mượt.
+- Trang Bộ bài (`/la-bai`, `/la-bai/[slug]`): tra cứu tranh và nghĩa cả 78 lá, lá trên khăn của Nguyệt, nghĩa trên sổ của Bấc.
+
+**Luồng đọc bài**
+- Khách viết câu hỏi → Nguyệt đọc câu hỏi và gợi ý một cách trải kèm một câu vì sao (Claude Haiku 5.5, `chooseAI.ts`; không có khóa, lỗi hay quá 5 giây thì đoán theo từ khóa ở `choose.ts`, mỗi cách trải có câu lý do viết sẵn) → khách "Trải như vậy", "Chọn cách khác" (danh sách viết sẵn có mô tả, không gọi AI thêm) hoặc "Sửa câu hỏi"; Esc lùi một bước, chưa rút lá nên không mất lượt.
+- Bảy cách trải (`spreads.ts`): Có hay không (1 lá, nghiêng về Có/Không), Quá khứ – Hiện tại – Hướng đi, Tình huống – Thử thách – Lời khuyên, Tình yêu ba lá, Tình yêu năm lá, Thập tự Celtic (10 lá, chỉ gói năm; máy chủ kiểm lại), và một lá (lá của ngày).
+- Không có đoạn xào bài: sương tím pixel trôi trên khăn lúc máy chủ rút lá, rồi tụ thành dải 78 lá úp; khách tự chọn lá (chạm, kéo, hoặc ←/→ và Home/End). Lá vừa chọn bay về đúng ô trên khăn.
+- Đọc bài trên mặt bàn: lá theo đúng hình trải; tay Nguyệt (dài cố định, vào từ mép trên, sprite vẽ sẵn cho 0°, ±15°, ±30°) chỉ vào lá đang được nói, lá bị ống tay đè thì mờ tạm; ánh bàn đổi theo lá (ấm/lạnh); hàng "Lá n/N" ghi vị trí và tên lá; chạm lá đã lật để xem to. Lời đọc từng lá do Haiku viết theo đúng câu hỏi, qua bộ kiểm giọng `aiGuard.ts`, lỗi thì ghép câu từ dữ liệu (`reader.ts`). `/api/reading` trả hai đợt NDJSON: lá trước, lời đọc tới trong lúc khách chọn lá.
+- Bốc thêm tối đa 3 lá làm rõ (Nguyệt chỉ mời khi có lý do); "Gom lại giúp mình" → trang "Bàn hôm nay" trong sổ (lời dặn, hình trải vẽ lại bằng tranh thật thu nhỏ, từ khóa) → nhìn các lá dưới nến một nhịp rồi ngẩng lên chào Nguyệt.
+- Sổ của Bấc: điện thoại gập ở góc bàn (mép sổ luôn ghi câu hỏi), desktop ghim bên phải; ghi lời theo nhịp chữ chạy, ba giọng (tả tranh, nghĩa lá, "Nguyệt nói riêng").
+- Hai góc máy (mặt Nguyệt / mặt bàn), đổi bằng ô chân dung, nút, vuốt, bánh xe hay ↑/↓.
+- Lá bài của ngày cố định theo người/ngày.
+
+**Giọng và an toàn**
+- Giọng Nguyệt theo `docs/PERSONA.md`; dữ liệu lá giữ giọng trung tính, `reader.ts` đổi "người hỏi" thành "cậu".
+- An toàn: lọc từ khóa (`src/lib/safety.ts`); khủng hoảng thì khóa trải bài tới hết phiên, chặn ngay ở trình duyệt (cùng hàm với máy chủ), thẻ hỗ trợ có "Ngồi thêm một lúc" và "Ra về".
+- Form câu hỏi nói rõ câu hỏi được lưu hay không (ghi vào nhật ký khi đã ghi tên, không lưu khi chưa), kèm liên kết sang trang Riêng tư.
+
+**Chịu lỗi và cỡ màn** (đợt 2026-11-08/09)
+- Bấm "Trải như vậy" hai lần chỉ rút một lần; chờ máy chủ có giới hạn (25s gợi ý, 30s đợt lá, 90s lời đọc); lá đã rút mà lời đọc không tới thì khách có sổ được mời "Mở nhật ký" tới đúng phiên thay vì hỏi lại; kéo dải bài bị ngắt thì dừng.
+- Đo bằng Chromium chạy nền ở 320×640, 375×667, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1440×810, 1920×1080, 2560×1440: không tràn ngang, không lá nào nằm dưới hộp thoại hay mép sổ. Điện thoại xoay ngang: bàn bên trái, hộp thoại cột phải. Màn ≥1800×1000: chữ, lá và hộp thoại lớn theo màn. Chữ phóng 200%: nút của hộp thoại vẫn trong màn.
+
+**Trợ năng** (audit 2026-11-08, 15/20, đã sửa cả 7 lỗi tìm được)
+- `lang="vi"`, landmark và thứ bậc tiêu đề đúng; `aria-live` đọc trọn từng câu thoại; nét đứt vàng cho mọi focus; vùng chạm 44px trên cảm ứng (và cho chữ thương hiệu, "Sang lá kế" ở mọi loại con trỏ); lớp xem to lá giữ focus bên trong; tên lá tiếng Anh mang `lang="en"`; giảm chuyển động có nhánh riêng cho chữ chạy, máy lia, sương, lá bay, tay chỉ.
+- Bộ dò `impeccable detect` trên `src/components` và `src/app`: không còn lưu ý nào (màu ánh sáng đã thành token trong DESIGN.md).
+
+**Dữ liệu và thanh toán**
 - Supabase: schema + RLS (migrations 0001–0004), Google OAuth, nhật ký (danh sách, chi tiết, ghi chú, "đã xảy ra chưa", xóa phiên, xóa toàn bộ dữ liệu), hạn mức theo tháng giờ VN đếm ở `reading_usage`. Khách không ghi được lá bài / lời thoại; mọi ghi phía server dùng secret key và kiểm lỗi.
 - payOS: tạo link VietQR; webhook kiểm chữ ký, kích hoạt gói bằng hàm SQL `activate_payment` trong một transaction, lỗi thì trả 500 để payOS gửi lại.
-- Production thiếu biến Supabase thì đóng cửa và ghi log rõ ràng; muốn cố ý chạy demo thì đặt `DEMO_MODE=1`.
-- Trang: /goi, /nhat-ky, /nhat-ky/[id], /thanh-toan, /dieu-khoan, /rieng-tu (bản nháp).
+- Trang: /goi, /nhat-ky, /nhat-ky/[id], /thanh-toan, /la-bai, /dieu-khoan, /rieng-tu (bản nháp).
 
 ## Còn thiếu / biết là chưa tốt
-- Lời đọc: tên lá và lời tả tranh lấy từ dữ liệu theo kết quả rút; nghĩa từng lá và ý riêng "còn ta thì…" do Claude Haiku 5.5 viết theo đúng câu hỏi, chỉ dựa trên dữ liệu lá được đưa (`readAI.ts`), qua bộ kiểm giọng `aiGuard.ts` (không "tôi", emoji, gạch đầu dòng, giọng thầy bói, tên lá chưa rút); sai một chỗ hay lỗi/quá 15 giây thì cả bàn quay về ghép câu (`reader.ts`). `/api/reading` trả hai đợt NDJSON: lá bài sau khoảng 1,5–2,5 giây (khi AI chọn xong cách trải), lời đọc tới trong lúc khách chọn lá; chọn xong mà lời chưa tới thì Nguyệt nói "Để ta nhìn các lá cậu vừa chọn đã." và chờ. Lá làm rõ (nối với các lá đã có) và lời kết (lời gom lại, lời dặn, từ khóa chép đúng từ dữ liệu các lá trên bàn) cũng do Claude viết, mỗi lượt khoảng 2–3 giây, cùng đường lui về ghép câu.
-- Trời trong tranh lá là chấm nhiễu nhẹ, chưa phải dither đều; vài góc chỗ xóa số La Mã cũ còn thấy đường nối nếu soi kỹ.
+- **Chưa thử trên máy thật**: mọi kiểm tra đợt này chạy trên Chromium (giả lập cỡ màn và cảm ứng). Chưa thử iPhone Safari, Android thật, vuốt cảm ứng thật trên dải bài, bàn phím ảo lúc gõ câu hỏi; hiệu năng mobile chưa đo trên máy thật.
+- **Luồng đăng nhập thật** (Supabase + Google) chưa được kiểm lại sau đợt này: nút "Mở nhật ký" khi lời đọc không tới, Thập tự Celtic bị khóa với gói miễn phí, hạn mức. Kế hoạch sổ lật về trang cũ (`KE_HOACH_DANG_NHAP_VA_SO.md`, giai đoạn 2–4) chưa làm.
+- **Số đường dây hỗ trợ tâm lý VN chưa xác minh** (`SUPPORT_LINES` trong `src/lib/safety.ts` đang rỗng). Cần chủ dự án gọi thử và kiểm giờ hoạt động.
+- Chưa có test tự động trong repo. Các script Playwright dùng trong đợt này (chạy luồng đọc bài, đo bố cục nhiều cỡ màn, giả lỗi mạng) chỉ nằm ở máy làm việc, chưa đưa vào repo.
+- Góc mặt Nguyệt khi điện thoại xoay ngang giữ bố cục dọc: form câu hỏi và danh sách cách trải che gần hết người Nguyệt (vẫn dùng được). Danh sách sáu cách trải trên điện thoại dọc cũng che phần lớn mặt nàng lúc đang chọn.
+- Tay chỉ hiện chậm khoảng 2–3 giây sau khi bàn xuất hiện (chờ máy quay lia tới mặt bàn).
+- Thập tự Celtic trên màn thấp và khi xoay ngang: lá chỉ còn khoảng 37px, mép sổ chỉ còn bìa (câu hỏi không hiện thường trực trên bàn); chạm lá để xem to là đường xem tranh chính.
+- Sổ ghim trên màn lớn vẫn rộng tối đa 360px (cùng công thức với độ lệch camera trong `HomeClient.tsx`).
+- Lời dặn khi không có AI lấy từ lá cuối của hình trải chính; khi có AI vẫn do AI viết, chưa kiểm lại xem có tổng hợp đủ các lá chính không.
 - `npm run build:demo`: bước Vite cần cài lại `node_modules` trên Windows (thiếu `@rolldown/binding-win32-x64-msvc`).
-- Chưa có test tự động trong repo (migration đã được thử trên PGlite trong lúc làm, nhưng chưa thành bộ test).
+- Trang Gói/Nhật ký/Điều khoản dùng layout đơn giản, chưa được chăm chút như cảnh chính.
 - Chưa có âm thanh, tổng kết tháng, bộ nhớ dài hạn, "quên chuyện này", cài đặt xưng hô.
-- Trang Gói/Nhật ký/Điều khoản dùng layout đơn giản, chưa được chăm chút như cảnh chính. Lúc tổng kết, lá trên bàn che một phần mặt Nguyệt; bàn 6 lá trên mobile phải cuộn nhẹ.
-- Truy cập bàn phím/đọc màn hình chưa được audit; hiệu năng mobile chưa đo trên máy thật.
-- Số đường dây hỗ trợ tâm lý VN chưa xác minh (`SUPPORT_LINES` đang rỗng).
 - Điều khoản/quyền riêng tư là bản nháp, cần rà soát pháp lý.
