@@ -227,14 +227,19 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                     <p>{recap.advice}</p>
                   </div>
                 )}
-                {/* hình trải vẽ lại bằng tranh thật thu nhỏ, đúng hình trên bàn; lá làm rõ thành một hàng nhỏ phía dưới */}
-                <div className={`nb-spread ${spread === "situation_obstacle_advice" ? "is-triangle" : ""}`} aria-hidden>
+                {/* hình trải vẽ lại bằng tranh thật thu nhỏ, đúng hình trên bàn; lá làm rõ thành một hàng nhỏ phía dưới.
+                    Thập tự Celtic vẽ lại chữ thập và cột bốn lá (lưới như trên bàn), mỗi lá chỉ ghi số: mười nhãn vị trí
+                    không vừa cột sổ, tên vị trí đã có ở danh sách ngay dưới */}
+                <div
+                  className={`nb-spread ${spread === "situation_obstacle_advice" ? "is-triangle" : ""} ${spread === "celtic_cross" ? "is-celtic" : ""}`}
+                  aria-hidden
+                >
                   {cards
                     .filter((c) => !c.clarifier)
                     .map((c, i) => (
-                      <span key={`${c.card.id}-${i}`} className="nb-spread-slot">
+                      <span key={`${c.card.id}-${i}`} className="nb-spread-slot" data-num={i + 1}>
                         <Thumb c={c} />
-                        <span className="nb-pos">{c.positionLabel}</span>
+                        {spread !== "celtic_cross" && <span className="nb-pos">{c.positionLabel}</span>}
                       </span>
                     ))}
                 </div>
