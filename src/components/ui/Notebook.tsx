@@ -79,11 +79,17 @@ const tonight = () => {
 
 /** Câu đầu tiên trong lời Nguyệt về một lá, cho trang tổng kết. */
 function firstSentence(entries: LogEntry[]) {
-  const entry = entries.find((e) => e.line.kind === "meaning") ?? entries.find((e) => e.line.tag !== "reveal");
-  // lời AI gộp tên lá vào câu đầu; tên đã có ở đề mục nên bỏ đi
-  const said = entry ? (entry.line.revealPosition !== undefined ? withoutTitle(entry.line.text) : entry.line.text) : "";
-  const m = said.match(/^.*?[.!?…](\s|$)/);
-  return (m ? m[0] : said).trim();
+  // các câu nghĩa của lá (lời AI gộp tên lá vào câu đầu; tên đã có ở đề mục nên bỏ đi)
+  const meaning = entries.filter((e) => e.line.kind === "meaning");
+  const pool = meaning.length ? meaning : entries.filter((e) => e.line.tag !== "reveal");
+  const sentences = pool
+    .map((e) => (e.line.revealPosition !== undefined ? withoutTitle(e.line.text) : e.line.text))
+    .flatMap((t) => t.match(/[^.!?…]+[.!?…]+/g) ?? [t])
+    .map((t) => t.trim())
+    .filter(Boolean);
+  // ưu tiên câu nói thẳng với khách; không có thì câu cuối (phần áp vào câu hỏi), không lấy câu mở đầu thường là
+  // lý thuyết chất bài ("Nếu Gậy bắt đầu bằng một tia lửa…")
+  return sentences.find((t) => /(?<![\p{L}])cậu(?![\p{L}])/u.test(t)) ?? sentences.at(-1) ?? "";
 }
 
 /** Cuốn sổ của Bấc trên bàn: câu hỏi, lời Nguyệt theo từng lá, và trang tổng kết. Chữ thật, đọc được bằng trình đọc màn hình. */

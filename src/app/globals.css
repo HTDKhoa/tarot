@@ -514,6 +514,15 @@ img {
   overflow-y: auto;
   scrollbar-width: none;
 }
+/* điện thoại đủ cao, hình trải ít lá (không Celtic, chưa có hàng làm rõ): câu lật lá thường 4–5 dòng, khung 4 dòng
+   làm phần đầu câu (vị trí, tên, chiều) trôi mất dưới ô chân dung ngay khi Nguyệt nói xong, trong khi khăn còn trống
+   giữa hình trải và mép sổ. Khung cao 6 dòng; vẫn không quá 26% màn khi khách phóng chữ. */
+@media (max-width: 600px) and (min-height: 760px) {
+  .play-zone.is-table:not(:has(.spread-celtic, .table-field.has-extra)) .dialogue-text {
+    min-height: min(9.6em, 26dvh);
+    max-height: min(9.6em, 26dvh);
+  }
+}
 /* màn rộng: câu Nguyệt ít khi quá ba dòng, nên giữ ba dòng cho khỏi một khoảng trống lớn trong khung */
 @media (min-width: 900px) {
   .play-zone.is-table .dialogue-text {
@@ -532,9 +541,17 @@ img {
   mask-image: linear-gradient(to bottom, transparent 0.3em, #000 1.8em);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0.3em, #000 1.8em);
 }
+/* bề rộng sổ ghim trên desktop (khớp công thức độ lệch camera trong HomeClient). Lúc tổng kết sổ rộng ra: trang
+   "Bàn hôm nay" là thứ khách mang về, không nên dồn vào cột hẹp trong khi giữa màn chỉ còn các lá đã đọc xong */
+.play-zone {
+  --nb-w: min(30vw, 360px);
+}
+.play-zone.is-recap {
+  --nb-w: min(36vw, 480px);
+}
 /* desktop có sổ ghim: hộp thoại đứng giữa cột bàn (cùng trục với hình trải và vòng chấm), không giữa màn */
 .play-zone.is-table:has(.notebook.is-docked) > .dialogue-zone {
-  --col: calc(min(30vw, 360px) + 24px);
+  --col: calc(var(--nb-w) + 24px);
   --dw: min(calc(96vw - var(--col) - 2rem), 680px);
   align-self: flex-start;
   width: var(--dw);
@@ -1610,7 +1627,7 @@ img {
 /* ---------- cuốn sổ của Bấc ---------- */
 .table-field.has-notebook {
   width: 96vw;
-  padding-right: calc(min(30vw, 360px) + 24px);
+  padding-right: calc(var(--nb-w) + 24px);
 }
 /* điện thoại: chừa chỗ đều trên dưới cho mép sổ, để hình trải nằm giữa vòng chấm */
 .table-field:has(> .notebook-peek) {
@@ -1752,7 +1769,7 @@ img {
   right: 0;
   /* hộp thoại đứng ở cột bàn bên trái nên sổ xuống sát mép bàn, trang tổng kết có thêm chỗ */
   bottom: 0;
-  width: min(30vw, 360px);
+  width: var(--nb-w);
 }
 .notebook-head {
   display: flex;

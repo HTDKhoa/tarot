@@ -36,10 +36,36 @@ function cardTitle(card: CardData, reversed: boolean) {
  * Dữ liệu lá (tarot_vi.json) cố ý viết giọng trung tính, gọi khách là "người hỏi", để AI dùng sau này.
  * Khi Nguyệt nói thì gọi khách là "cậu", và đổi dấu chấm phẩy thành câu ngắn.
  */
-function speak(text: string): string {
+/**
+ * "mình" đứng làm chủ ngữ trong dữ liệu (giọng trung tính: "điều mình vừa nhận ra", "khiến mình mỉm cười"): trong miệng
+ * Nguyệt nó nghe như khách tự nói (nút của khách xưng "mình") hay như "chúng ta". Đổi thành "cậu", trừ khi trong cùng
+ * câu đã có "cậu" đứng trước (khi đó "mình" là phản thân, tự nhiên: "cậu theo đuổi điều mình muốn"). Giữ nguyên các
+ * cụm phản thân, thành ngữ: "chính mình", "một mình", "thu mình", "của mình", "với mình"…
+ */
+const SUBJECT_MINH =
+  /(?<![\p{L}])(điều|gì|biết|rằng|thấy|tưởng|xem|khiến|làm|thứ|lời|phép|khi|nếu|mà|để|vì|lúc|giúp)\s+mình(?![\p{L}])(?=\s+(?!(?:và|với|lẫn)(?![\p{L}]))\p{L})/gu;
+/** Trước "mình" trong câu đã có người khác làm chủ (người kia, nhân vật trên lá): "mình" là của họ, giữ nguyên. */
+const OTHER_SUBJECT =
+  /(?<![\p{L}])(?:bên kia|người kia|đối phương|người ấy|anh ấy|cô ấy|họ|người khác|cậu ta|anh ta|cô ta|ông ấy|bà ấy|người trong tranh|Vua|Hoàng Hậu|Nữ Hoàng|Hiệp Sĩ|Kỵ Sĩ|Tiểu Đồng)(?![\p{L}])/u;
+function addressCau(text: string): string {
   return text
-    .replaceAll("Người hỏi", "Cậu")
-    .replaceAll("người hỏi", "cậu")
+    .split(/(?<=[.!?…])\s+/u)
+    .map((sentence) =>
+      sentence
+        .replace(/^Mình(?=\s+\p{L})/u, (m, offset: number) => (offset === 0 ? "Cậu" : m))
+        .replace(SUBJECT_MINH, (m: string, word: string, offset: number, whole: string) => {
+          const before = whole.slice(0, offset);
+          // đã có "cậu" (phản thân, tự nhiên), có người khác làm chủ ngữ, hay "tự …" ngay trước: giữ "mình"
+          if (/(?<![\p{L}])[Cc]ậu(?![\p{L}])/u.test(before) || OTHER_SUBJECT.test(before) || /(?<![\p{L}])[Tt]ự\s+\p{L}+\s*$/u.test(before))
+            return m;
+          return `${word} cậu`;
+        }),
+    )
+    .join(" ");
+}
+
+function speak(text: string): string {
+  return addressCau(text.replaceAll("Người hỏi", "Cậu").replaceAll("người hỏi", "cậu"))
     // dữ liệu gọi lá Queen là "Nữ Hoàng <chất>"; cách gọi phổ biến là "Hoàng Hậu <chất>" (cards.ts)
     .replace(/Nữ Hoàng (Gậy|Cốc|Kiếm|Tiền)/g, "Hoàng Hậu $1")
     .replace(/;\s*(\S)/gu, (_, c: string) => `. ${c.toLocaleUpperCase("vi")}`);
@@ -204,6 +230,10 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
         "Các lá đang kéo hai ngả. Một lá nữa có thể cho ta biết cậu đang đứng gần bên nào hơn. Rút, hay để ta nói những gì đang thấy?",
       ]),
     });
+  } else if (n > 1) {
+    // không mời rút thêm thì khép phần đọc từng lá bằng một câu ngắn, để hàng nút không hiện ngay dưới một câu giải nghĩa
+    const COUNT: Record<number, string> = { 2: "Hai", 3: "Ba", 4: "Bốn", 5: "Năm", 10: "Mười" };
+    lines.push({ tag: "neutral", text: `${COUNT[n] ?? n} lá đã lật cả.` });
   }
   return { lines, offerClarifier };
 }
@@ -231,9 +261,14 @@ export function composeClosing(input: {
   draws: Draw[];
   clarifiers: Draw[];
   ai?: { synthesis: string; advice: string; themes: string[] } | null;
+  /** phiên được lưu vào nhật ký (khách đã ghi tên): chỉ khi đó Nguyệt mới được nói Bấc ghi lại hôm nay */
+  saved?: boolean;
 }): { lines: ReaderLine[]; summary: string; advice: string; themes: string[] } {
-  const all = [...input.draws, ...input.clarifiers];
-  const words = all.map((d) => getCard(d.cardId).tu_khoa[orient(d)][0]);
+  // tối đa bốn từ khóa (Thập tự Celtic mười lá thành mười con dấu chỉ là liệt kê): lá đầu, lá hai và lá cuối của
+  // hình trải chính trước, rồi lá làm rõ, rồi các lá còn lại; bỏ từ trùng
+  const d = input.draws;
+  const ordered = [d[0], d[1], d.at(-1), ...input.clarifiers, ...d.slice(2, -1)].filter((x): x is Draw => !!x);
+  const words = [...new Set(ordered.map((x) => getCard(x.cardId).tu_khoa[orient(x)][0]))].slice(0, 4);
   // lời dặn lấy từ lá cuối của hình trải chính (Hướng đi, Lời khuyên, Kết cục…): lá làm rõ chỉ bổ sung,
   // đã có mặt trong câu gom từ khóa ngay trước, không thay chỗ lời dặn của cả bàn
   const last = input.draws.at(-1)!;
@@ -241,7 +276,7 @@ export function composeClosing(input: {
   const ai = input.ai;
   const advice = ai ? ai.advice : speak(lastCard.loi_khuyen[orient(last)]);
   // từ khóa AI chọn chỉ dùng khi đủ để làm dấu trong sổ, không thì lấy từ khóa đầu của từng lá
-  const themes = ai && ai.themes.length >= 2 ? ai.themes : words;
+  const themes = ai && ai.themes.length >= 2 ? ai.themes.slice(0, 4) : words;
   const summary = ai ? ai.synthesis : `Các lá nói về: ${words.join(", ")}. Lời dặn: ${advice}`;
   const lines: ReaderLine[] = [
     // Có lời AI thì lời gom lại đã tự kết bằng điều khách mang về; không chen câu khuôn "Nếu cậu chỉ nhớ một điều".
@@ -255,7 +290,7 @@ export function composeClosing(input: {
       tag: "farewell",
       text: pick([
         "Đường về vẫn sáng. Ta để đèn chờ.",
-        "Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại.",
+        ...(input.saved ? ["Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại."] : []),
       ]),
     },
   ];

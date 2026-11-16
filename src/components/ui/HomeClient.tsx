@@ -107,16 +107,19 @@ const FADE_MS = 550;
 interface PendingLines {
   lines: ReaderLine[] | null;
   failed: boolean;
+  /** Nguyệt có mời rút thêm lá (có lý do) ở cuối lời đọc không */
+  offer: boolean;
   wait: Promise<void>;
 }
 
 /** Theo dõi lời đọc đang tới: biết ngay đã có chưa, và chờ được khi cần. */
-function pendingFrom(part: Promise<{ lines?: ReaderLine[] }>): PendingLines {
-  const p: PendingLines = { lines: null, failed: false, wait: Promise.resolve() };
+function pendingFrom(part: Promise<{ lines?: ReaderLine[]; offerClarifier?: boolean }>): PendingLines {
+  const p: PendingLines = { lines: null, failed: false, offer: false, wait: Promise.resolve() };
   p.wait = timeout(part, WAIT.lines).then(
     (x) => {
       if (Array.isArray(x.lines)) p.lines = x.lines;
       else p.failed = true;
+      p.offer = x.offerClarifier === true;
     },
     () => {
       p.failed = true;
@@ -207,6 +210,10 @@ export default function HomeClient() {
   // "diary": lá đã rút và đã lưu, chỉ lời đọc chưa tới: mời mở phiên trong nhật ký thay vì hỏi lại
   const [retry, setRetry] = useState<"ask" | "daily" | "diary" | null>(null);
   const drawing = useRef(false);
+  // chữ chờ trong hộp thoại lúc chờ máy chủ: "xào bài" chỉ đúng khi đang rút lá thật; gom lại và lá của ngày nói khác
+  const [waitNote, setWaitNote] = useState<string | undefined>(undefined);
+  // Nguyệt vừa hỏi "có muốn rút thêm một lá không": nút ở bước quyết định trả lời đúng câu hỏi ấy
+  const [invited, setInvited] = useState(false);
   // Desktop: sổ nằm mở sẵn bên phải khăn.
   const docked = useMedia("(min-width: 1024px) and (min-aspect-ratio: 4/3)");
 
@@ -297,6 +304,7 @@ export default function HomeClient() {
   };
 
   const resetTable = () => {
+    setInvited(false);
     setCards([]);
     setRevealed(new Set());
     setActive(null);
@@ -417,6 +425,7 @@ export default function HomeClient() {
     if (drawing.current) return;
     if (isCrisis(question)) return enterCrisis(question);
     drawing.current = true;
+    setWaitNote(undefined);
     setBusy(true);
     setLines([]);
     // Bấm "Xào bài" thì máy hạ xuống bàn ngay; trong lúc chờ máy chủ rút lá, sương trôi trên khăn (không còn hai tay xào).
@@ -492,6 +501,7 @@ export default function HomeClient() {
     if (pending.lines) {
       // ghi chỗ các lá đã chọn trong dải ngay trước khi dải nhường chỗ cho hình trải, để lá bay về đúng ô
       captureFlight(pickedOrder);
+      setInvited(pending.offer);
       return say(pending.lines, "reading");
     }
     toFace();
@@ -556,6 +566,8 @@ export default function HomeClient() {
       // 409: phiên đã khép hoặc đủ lá, lời máy chủ nói đúng tình huống
       if (!r.ok) return say([{ tag: "concern", text: r.status === 409 && j.error ? j.error : FAIL.clarify }], "deciding");
       setCards((c) => [...c, j.card]);
+      // lá làm rõ không tự mời thêm lá nữa: nút trở về dạng thường
+      setInvited(false);
       setCtx({ ...ctx, clarifiers: j.draw ? [...ctx.clarifiers, j.draw] : [...ctx.clarifiers, { cardId: j.card.card.id, reversed: j.card.reversed }], clarifiersLeft: j.clarifiersLeft });
       say(j.lines, "reading");
     } catch {
@@ -571,6 +583,7 @@ export default function HomeClient() {
     setActive(null);
     currentCard.current = null;
     setBusy(true);
+    setWaitNote("Nguyệt đang gom các lá lại…");
     setLines([]);
     try {
       const r = await fetch("/api/reading/finish", {
@@ -599,6 +612,7 @@ export default function HomeClient() {
     if (crisisLocked) return;
     resetTable();
     setBusy(true);
+    setWaitNote("Nguyệt đang rút lá của hôm nay…");
     setLines([]);
     toTable();
     try {
@@ -667,16 +681,18 @@ export default function HomeClient() {
     return () => window.removeEventListener("keydown", onKey);
   }, [canToggle, notebookOpen, docked, hasNotebook]);
   // Sổ nằm mở bên phải (desktop): camera lệch phải nửa bề rộng cột sổ, để vòng đọc bài nằm giữa phần bàn còn lại.
+  // Cùng công thức với --nb-w trong globals.css (lúc tổng kết sổ rộng ra).
+  const recapping = phase === "summary";
   useEffect(() => {
     const update = () => {
       const vw = window.innerWidth;
-      const col = Math.min(vw * 0.3, 360) + 24;
+      const col = (recapping ? Math.min(vw * 0.36, 480) : Math.min(vw * 0.3, 360)) + 24;
       sceneStore.set({ shiftX: docked && hasNotebook ? col / 2 / vw : 0 });
     };
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [docked, hasNotebook]);
+  }, [docked, hasNotebook, recapping]);
   const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
   const gestures = canToggle
     ? {
@@ -768,7 +784,7 @@ export default function HomeClient() {
         </h1>
       )}
       {(stage === "inside" || onTable) && (
-        <div className={`play-zone ${onTable ? "is-table" : ""}`}>
+        <div className={`play-zone ${onTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
           {onTable && (
             <TableView
               spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
@@ -810,7 +826,7 @@ export default function HomeClient() {
                 onShown={onShown}
                 onDone={onDone}
                 busy={busy}
-                waitText={phase === "suggesting" ? "Nguyệt đang đọc câu hỏi của cậu…" : undefined}
+                waitText={phase === "suggesting" ? "Nguyệt đang đọc câu hỏi của cậu…" : waitNote}
                 // vị trí và tên lá ở hàng bước chỉ cho Thập tự Celtic (mười lá không có chú thích dưới lá); hình trải khác
                 // đã có tên ở chú thích và ở câu đầu Nguyệt nói, ghi thêm một lần nữa chỉ lặp
                 stepLabel={onTable && ctx?.spread === "celtic_cross" ? cardStepLabel : undefined}
@@ -887,13 +903,14 @@ export default function HomeClient() {
                   <>
                     {/* lời của khách (xưng "mình"), nói rõ bấm là Nguyệt gom lại và khép phiên. Nút chính đứng trước và nhận
                         focus: Enter không được rút thêm lá; Nguyệt chỉ mời rút thêm bằng lời khi có lý do */}
+                    {/* Nguyệt vừa hỏi "có muốn rút thêm không" thì hai nút là hai câu trả lời ("Thôi…" / "Ừ…") */}
                     <button className="btn-pixel btn-gold" onClick={finish} disabled={busy}>
-                      Gom lại giúp mình
+                      {invited && ctx.clarifiersLeft > 0 ? "Thôi, gom lại giúp mình" : "Gom lại giúp mình"}
                     </button>
                     {ctx.clarifiersLeft > 0 && (
                       <>
                         <button className="btn-pixel btn-ghost" onClick={clarify} disabled={busy} aria-describedby="lam-ro-goi-y">
-                          Rút thêm một lá · còn {ctx.clarifiersLeft}
+                          {invited ? "Ừ, rút thêm một lá" : "Rút thêm một lá"} · còn {ctx.clarifiersLeft}
                         </button>
                         <span id="lam-ro-goi-y" className="hint">
                           Không tính lượt.

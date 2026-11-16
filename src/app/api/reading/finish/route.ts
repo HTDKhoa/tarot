@@ -60,7 +60,7 @@ export async function POST(req: Request) {
   // Claude gom cả bàn lại thành lời kết và lời dặn; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const spread = spreadId ? SPREADS[spreadId as SpreadId] : undefined;
   const ai = question && spread ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question) }) : null;
-  const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai });
+  const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai, saved: !!(supabase && parsed.data.readingId) });
 
   if (supabase && parsed.data.readingId) {
     // Khách chỉ được sửa note/happened; trạng thái và tóm tắt do server ghi bằng client secret key.
