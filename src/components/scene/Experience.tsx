@@ -36,6 +36,33 @@ function FpsProbe({ onLow }: { onLow: () => void }) {
   return null;
 }
 
+/**
+ * Giới hạn số khung vẽ mỗi giây (Canvas `frameloop="never"`, tự gọi `advance`): cảnh pixel không cần 120 khung trên
+ * màn 120 Hz, và máy yếu (mức "nhẹ") vẽ 30 khung là đủ, đỡ pin và đỡ nóng máy. Tab ẩn thì rAF tự dừng; quay lại
+ * thì đồng hồ của cảnh nối tiếp như vừa qua một khung, không nhảy cóc cả quãng đã ẩn.
+ */
+function FrameCap({ fps }: { fps: number }) {
+  const advance = useThree((s) => s.advance);
+  const get = useThree((s) => s.get);
+  useEffect(() => {
+    const step = 1000 / fps;
+    let raf = 0;
+    let last = -Infinity;
+    const tick = (t: number) => {
+      raf = requestAnimationFrame(tick);
+      // dung sai một phần tư khung, để màn đúng `fps` Hz không rơi khung chỉ vì rAF lệch vài phần nghìn giây
+      if (t - last < step * 0.75) return;
+      const clock = get().clock;
+      if (t - last > 1000) clock.elapsedTime = (t - step) / 1000;
+      last = t;
+      advance(t / 1000);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [advance, get, fps]);
+  return null;
+}
+
 function Effects({ quality }: { quality: Quality }) {
   if (quality === "low") {
     return (
@@ -115,7 +142,9 @@ export default function Experience() {
       gl={{ antialias: false, powerPreference: "high-performance" }}
       camera={{ fov: 30, position: [0, 0, CAM_D], near: 0.1, far: 50 }}
       flat
+      frameloop="never"
     >
+      <FrameCap fps={quality === "low" ? 30 : 60} />
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />
