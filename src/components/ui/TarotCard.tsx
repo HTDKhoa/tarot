@@ -23,16 +23,17 @@ interface Props {
 
 /**
  * Mặt lá đứng yên (không phải nút, không lật): dùng ở trang tra cứu bộ bài, nằm trong một liên kết.
- * Cùng khung, tranh và dải tên với lá trên bàn.
+ * Cùng khung, tranh và dải tên với lá trên bàn. `lazy`: trang bộ bài có 78 lá, chỉ tải tranh khi lá sắp cuộn tới,
+ * để tranh không giành băng thông với chữ và CSS lúc mở trang (khung lá có cỡ cố định nên không xô bố cục).
  */
-export function CardFace({ card, size = "md", reversed = false }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean }) {
+export function CardFace({ card, size = "md", reversed = false, lazy = false }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean; lazy?: boolean }) {
   const art = assetUrl(`/assets/cards/art/${String(card.id).padStart(2, "0")}.png`);
   return (
     <span className={`tarot-slot tarot-${size}`}>
       <span className="tarot-card is-revealed is-still">
         <span className={`tarot-face tarot-front ${reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }}>
           <span className="tarot-art">
-            <img src={art} alt="" />
+            <img src={art} alt="" width={356} height={624} loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} />
           </span>
           <span className="tarot-band" lang="en">{card.arcana === "major" ? card.name_en.replace(/^The /, "") : SUIT[card.suit ?? ""]}</span>
         </span>

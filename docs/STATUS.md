@@ -10,6 +10,7 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Next.js 16 + TS + Tailwind 4; deploy Cloudflare Workers qua @opennextjs/cloudflare. Bundle đo lần cuối khoảng 1,8 MiB gzip (`wrangler deploy --dry-run`), chưa đo lại sau đợt 2026-11-08 (không thêm thư viện nào).
 - Production thiếu biến Supabase thì đóng cửa và ghi log; muốn cố ý chạy demo thì đặt `DEMO_MODE=1`. Build không có `NEXT_PUBLIC_SUPABASE_URL` là bản demo (gói năm, không đăng nhập), dùng để thử luồng.
 - Font qua `next/font` (VT323, Be Vietnam Pro), không còn xô bố cục khi font tải.
+- Trang dựng sẵn (/, /la-bai và 78 trang lá, điều khoản, riêng tư) đọc từ static assets của Worker (`staticAssetsIncrementalCache` trong `open-next.config.ts`, miễn phí, chỉ đọc) thay vì render lại mỗi request: TTFB trên workerd 0,48 s → 0,22 s. Trang Bộ bài tải tranh lá khi cuộn tới (`CardFace lazy`): lúc mở trang 231 KB ảnh thay vì 1 MB, tải xong trên 4G chậm 6,9 s → 3,0 s. Đo 2026-11-16.
 
 **Cảnh và nhân vật**
 - Cảnh HD-2D: bìa rừng parallax (sương, đom đóm, trăng) → đi tới cửa → trong nhà (ánh nến chập chờn, bloom, vignette). Nguyệt thở, chớp mắt, nói; mắt và mặt dây chuyền đổi màu theo tag; Bấc chớp mắt, nghiêng đầu; tự hạ đồ họa khi FPS < 38. Không có WebGL thì hiện ảnh tĩnh (`public/assets/fallback/`).

@@ -61,7 +61,7 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
               {list.map((c, i) => (
                 <li key={c.id} style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as React.CSSProperties}>
                   <Link href={`/la-bai/${c.slug}`} className="deck-item">
-                    <CardFace card={c} size="md" />
+                    <CardFace card={c} size="md" lazy />
                     <span className="deck-name">{c.name_vi}</span>
                     <span className="deck-name-en" lang="en">
                       {c.name_en}
