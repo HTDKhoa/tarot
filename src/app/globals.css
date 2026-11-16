@@ -1844,10 +1844,10 @@ img {
   scrollbar-width: thin;
   scrollbar-color: var(--leather) transparent;
 }
-.notebook-page section + section {
+:is(.notebook-page, .journal-paper) section + section {
   margin-top: 1rem;
 }
-.notebook-page h3 {
+:is(.notebook-page, .journal-paper) h3 {
   font-family: var(--font-pixel);
   font-size: 1.2rem;
   color: var(--ink-soft);
@@ -1885,7 +1885,7 @@ img {
   margin-top: 0;
   margin-bottom: -18%;
 }
-.notebook-page h4 {
+:is(.notebook-page, .journal-paper) h4 {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -1915,24 +1915,24 @@ img {
   transform: rotate(-5deg);
 }
 /* lời tả tranh: chữ nghiêng nhỏ, mực nhạt, như chú thích Bấc ghi dưới hình */
-.notebook-page p.nb-image {
+:is(.notebook-page, .journal-paper) p.nb-image {
   font-size: 0.86rem;
   font-style: italic;
   line-height: 1.55;
   color: var(--ink-soft);
 }
 /* ý riêng của Nguyệt: một khối riêng trên nền da mờ, mở bằng dấu ngoặc kép lớn */
-.notebook-page p.nb-opinion {
+:is(.notebook-page, .journal-paper) p.nb-opinion {
   position: relative;
   margin: 0;
   padding: 0 0.6rem 0.5rem 1.7rem;
   background: rgba(90, 60, 46, 0.09);
 }
-.notebook-page p.nb-opinion.is-first {
+:is(.notebook-page, .journal-paper) p.nb-opinion.is-first {
   margin-top: 0.6rem;
   padding-top: 0.5rem;
 }
-.notebook-page p.nb-opinion.is-first::before {
+:is(.notebook-page, .journal-paper) p.nb-opinion.is-first::before {
   content: "“";
   position: absolute;
   left: 0.35rem;
@@ -1950,16 +1950,16 @@ img {
   line-height: 1.2;
   color: var(--ink-soft);
 }
-.notebook-page p.nb-opinion + p:not(.nb-opinion) {
+:is(.notebook-page, .journal-paper) p.nb-opinion + p:not(.nb-opinion) {
   margin-top: 0.6rem;
 }
 /* lời Nguyệt ngoài các lá (mời rút thêm, gom lại): lùi vào, mực nhạt hơn */
-.notebook-page p.nb-aside {
+:is(.notebook-page, .journal-paper) p.nb-aside {
   margin-top: 0.9rem;
   color: var(--ink-soft);
 }
-.notebook-page p,
-.notebook-page li {
+:is(.notebook-page, .journal-paper) p,
+:is(.notebook-page, .journal-paper) li {
   font-size: 0.94rem;
   line-height: 1.6;
   margin-bottom: 0.4rem;
@@ -2008,7 +2008,7 @@ img {
 .notebook-advice b {
   color: var(--ink-soft);
 }
-.notebook-page .notebook-advice p {
+:is(.notebook-page, .journal-paper) .notebook-advice p {
   margin: 0.2rem 0 0;
   font-size: 1rem;
   font-weight: 600;
@@ -2609,6 +2609,370 @@ img {
   gap: 1rem;
   margin-top: 2.4rem;
 }
+/* ---------- nhật ký: mỗi phiên là một trang sổ của Bấc mở cạnh tấm khăn bày lại hình trải đêm ấy ---------- */
+.journal-sheet {
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+  gap: 1.6rem;
+  align-items: start;
+}
+.journal-sheet.is-bare {
+  grid-template-columns: 1fr;
+}
+.journal-table {
+  gap: 1.2rem;
+  padding: 2.2rem 1rem 1.8rem;
+}
+/* lá trên khăn: tranh thật, lớn hơn trong sổ, bóng tiếp xúc sát mép như lá nằm trên bàn */
+.journal-spread {
+  margin: 0;
+  gap: 1rem 0.9rem;
+}
+.journal-spread .nb-spread-slot {
+  color: inherit;
+  text-decoration: none;
+  transition: transform 0.2s ease;
+}
+.journal-spread .nb-thumb {
+  width: 64px;
+  height: 112px;
+  border-color: var(--ink-dark);
+  box-shadow: -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.3);
+  transition: box-shadow 0.2s ease;
+}
+.journal-spread .nb-spread-slot:hover,
+.journal-spread .nb-spread-slot:focus-visible {
+  transform: translateY(-4px);
+}
+.journal-spread .nb-spread-slot:hover .nb-thumb,
+.journal-spread .nb-spread-slot:focus-visible .nb-thumb {
+  box-shadow: 0 0 14px rgba(243, 214, 139, 0.55), -3px 6px 0 rgba(8, 6, 13, 0.5);
+}
+.journal-spread .nb-spread-slot:focus-visible {
+  outline: 2px dashed var(--gold-hi);
+  outline-offset: 3px;
+}
+.journal-spread.is-triangle .nb-spread-slot:not(:nth-child(2)) {
+  margin-top: 38px;
+}
+.journal-spread.is-clarifiers .nb-thumb {
+  width: 44px;
+  height: 77px;
+}
+.journal-spread.is-celtic {
+  --t: 40px;
+}
+/* số lá Thập tự Celtic trên khăn: tấm mực như chú thích lá ở bàn */
+.journal-spread.is-celtic .nb-spread-slot::after {
+  color: var(--cream);
+  background: var(--ink-dark);
+}
+.journal-pos {
+  max-width: 7.5rem;
+  padding: 0 0.35rem;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1.15;
+  text-align: center;
+  color: var(--muted);
+  background: rgba(8, 6, 13, 0.6);
+}
+/* trang giấy: cùng chất liệu và ba giọng chữ với cuốn sổ trên bàn */
+.journal-paper {
+  padding: 0.4rem 0.9rem 1.2rem;
+}
+.journal-paper ::selection,
+.journal-index ::selection {
+  color: var(--ink);
+  background: rgba(116, 80, 29, 0.28);
+}
+.journal-paper > section + section,
+.journal-paper > .notebook-advice + section {
+  margin-top: 1.6rem;
+}
+.journal-paper .notebook-advice {
+  margin-top: 0.9rem;
+}
+.journal-paper .nb-name {
+  text-decoration: none;
+}
+.journal-paper .nb-name:hover {
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+.journal-paper .nb-name:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 2px;
+}
+.journal-closing {
+  padding-top: 0.8rem;
+  border-top: 4px double var(--leather);
+}
+/* lề sổ của khách: dòng kẻ mực để viết thêm, con dấu "đã xảy ra chưa" */
+.journal-note {
+  margin-top: 1.8rem;
+  padding-top: 0.8rem;
+  border-top: 2px solid rgba(58, 36, 16, 0.35);
+}
+.journal-note-text {
+  display: block;
+  width: 100%;
+  min-height: calc(1.75rem * 4);
+  margin-top: 0.3rem;
+  padding: 0 0.2rem;
+  font: inherit;
+  font-size: 0.95rem;
+  line-height: 1.75rem;
+  color: var(--ink);
+  caret-color: var(--ink);
+  background: transparent
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 2px), rgba(58, 36, 16, 0.3) calc(1.75rem - 2px) 1.75rem) local;
+  border: none;
+  resize: none;
+}
+.journal-note-text::placeholder {
+  font-style: italic;
+  color: var(--ink-soft);
+}
+.journal-note-text:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 4px;
+}
+.journal-happened {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  margin-top: 1rem;
+  font-family: var(--font-pixel);
+  font-size: 1.2rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.journal-stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+/* con dấu: viền mực nghiêng; dấu đang chọn là mực đặc như vừa ấn xuống giấy */
+.journal-choice {
+  padding: 0.1rem 0.6rem;
+  font-family: var(--font-pixel);
+  font-size: 1.15rem;
+  color: var(--ink);
+  background: transparent;
+  border: 2px solid rgba(58, 36, 16, 0.55);
+  transform: rotate(-1.5deg);
+  cursor: pointer;
+}
+.journal-choice:nth-child(even) {
+  transform: rotate(1.5deg);
+}
+.journal-choice:hover {
+  background: rgba(90, 60, 46, 0.12);
+}
+.journal-choice.is-on {
+  color: var(--paper);
+  background: var(--ink);
+  border-color: var(--ink);
+}
+.journal-choice:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 3px;
+}
+.journal-paper .journal-saved {
+  min-height: 1.5em;
+  margin: 0.6rem 0 0;
+  font-size: 0.86rem;
+  color: var(--ink-soft);
+}
+.journal-paper .journal-saved.is-fail {
+  font-weight: 600;
+  color: var(--ink);
+}
+.journal-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+/* mục lục cuốn sổ: một trang giấy chia theo tháng, mỗi lần ghé một dòng mực */
+.journal-index {
+  padding: 0.4rem 0.9rem 1rem;
+}
+.journal-count {
+  margin-left: auto;
+}
+.journal-month + .journal-month {
+  margin-top: 1.2rem;
+}
+.journal-index h2 {
+  margin-top: 0.2rem;
+}
+.journal-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.journal-list li + li {
+  border-top: 2px dashed rgba(58, 36, 16, 0.35);
+}
+.journal-row {
+  display: grid;
+  grid-template-columns: 4.4rem minmax(0, 1fr) auto;
+  grid-template-areas:
+    "when what thumbs"
+    "when stamp thumbs";
+  align-items: center;
+  column-gap: 1rem;
+  padding: 0.8rem 0.5rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.journal-row:hover {
+  background: rgba(90, 60, 46, 0.1);
+}
+.journal-row:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 2px;
+}
+.journal-when {
+  grid-area: when;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-family: var(--font-pixel);
+  line-height: 1;
+}
+.journal-when b {
+  white-space: nowrap;
+  font-size: 1.45rem;
+  font-weight: 400;
+}
+.journal-when span {
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+.journal-what {
+  grid-area: what;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.journal-kind {
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  line-height: 1.1;
+  color: var(--ink-soft);
+}
+.journal-q {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.journal-q::before {
+  content: "\201C";
+}
+.journal-q::after {
+  content: "\201D";
+}
+.journal-thumbs {
+  grid-area: thumbs;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.journal-thumbs .nb-thumb {
+  width: 24px;
+  height: 42px;
+}
+.journal-more {
+  margin-left: 0.2rem;
+  font-family: var(--font-pixel);
+  font-size: 1.05rem;
+  color: var(--ink-soft);
+}
+.journal-stamp {
+  grid-area: stamp;
+  justify-self: start;
+  margin-top: 0.4rem;
+  padding: 0 0.4rem;
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  border: 2px solid rgba(116, 80, 29, 0.7);
+  transform: rotate(-3deg);
+}
+.journal-empty {
+  display: grid;
+  justify-items: start;
+  gap: 1rem;
+  padding: 0.4rem 0 0.6rem;
+}
+/* nút trên trang giấy: viền da, chữ mực như "Gập sổ" (Luật Trang Sổ: không nút vàng trên giấy) */
+.journal-enter {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.journal-enter:focus-visible {
+  outline: 2px dashed var(--gold);
+  outline-offset: 3px;
+}
+.journal-data {
+  margin-top: 3rem;
+}
+@media (max-width: 760px) {
+  .journal-sheet {
+    grid-template-columns: 1fr;
+    gap: 1.4rem;
+  }
+  .journal-table {
+    position: static;
+  }
+}
+@media (max-width: 560px) {
+  .journal-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 0.8rem;
+    grid-template-areas:
+      "when what"
+      "when thumbs"
+      "when stamp";
+    row-gap: 0.5rem;
+    padding-inline: 0.2rem;
+  }
+  .journal-thumbs {
+    justify-self: start;
+  }
+  .journal-spread .nb-thumb {
+    width: 56px;
+    height: 98px;
+  }
+  .journal-spread.is-celtic {
+    --t: 34px;
+  }
+  .journal-paper,
+  .journal-index {
+    padding-inline: 0.4rem;
+  }
+}
+@media (pointer: coarse) {
+  .journal-choice {
+    min-height: 44px;
+  }
+}
+
 @media (max-width: 760px) {
   .card-sheet {
     grid-template-columns: 1fr;

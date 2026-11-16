@@ -36,7 +36,7 @@ const withoutTitle = (text: string) => text.replace(/^[^:.]+: [^.]+\.\s*/, "");
 const OPINION_OPEN = /^Còn đây là ý riêng của ta\.\s*/;
 
 /** Lá vẽ nhỏ trong sổ: khung lá và biểu tượng chất (hoặc ngôi sao Ẩn Chính), lá ngược thì lộn ngược. */
-function MiniCard({ c }: { c: DrawnCard }) {
+export function MiniCard({ c }: { c: DrawnCard }) {
   const icon = assetUrl(c.card.arcana === "major" ? "/assets/cards/major_star.png" : `/assets/cards/suit_${c.card.suit}.png`);
   return (
     <span className={`nb-card ${c.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_mini.png")}")` }} aria-hidden>
@@ -46,7 +46,7 @@ function MiniCard({ c }: { c: DrawnCard }) {
 }
 
 /** Tranh thật của lá, thu nhỏ, cho hình trải vẽ lại ở trang tổng kết; lá ngược thì lộn ngược. */
-function Thumb({ c }: { c: DrawnCard }) {
+export function Thumb({ c }: { c: DrawnCard }) {
   const art = assetUrl(`/assets/cards/art/${String(c.card.id).padStart(2, "0")}.png`);
   return (
     <span className={`nb-thumb ${c.reversed ? "is-reversed" : ""}`} aria-hidden>
