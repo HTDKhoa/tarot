@@ -53,7 +53,7 @@ CLAUDE.md                    hướng dẫn cho Claude Code / agent
 ### 1. Supabase
 1. Tạo project tại supabase.com (gói Free).
 2. Vào **SQL Editor**, lần lượt dán và Run **từng file** trong `supabase/migrations/` theo thứ tự số (`0001_…`, `0002_…`, …). Khi có file mới, chỉ chạy các file chưa chạy.
-3. Vào **Authentication → Providers → Google** và bật lên. Client ID và Secret lấy từ Google Cloud Console (OAuth consent screen + OAuth client loại Web). Redirect URI của Google ghi là `https://<project>.supabase.co/auth/v1/callback`.
+3. Vào **Authentication → Providers → Google** và bật lên. Client ID và Secret lấy từ Google Cloud Console (OAuth consent screen + OAuth client loại Web). Redirect URI của Google ghi là `https://<project>.supabase.co/auth/v1/callback`. Nút Google ngay trên trang cần thêm `NEXT_PUBLIC_GOOGLE_CLIENT_ID` (cùng Client ID ấy) vào `.env.local`, và địa chỉ trang (ví dụ `http://localhost:3000` và tên miền đã deploy) vào mục **Authorized JavaScript origins** của OAuth client; thiếu biến này thì web dùng cách cũ là chuyển trang qua Supabase.
 4. Vào **Authentication → URL Configuration**:
    - Site URL: domain của bạn.
    - Redirect URLs: thêm `http://localhost:3000/**` và `https://<domain>/**`.

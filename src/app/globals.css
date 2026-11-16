@@ -1694,6 +1694,19 @@ img {
     display: none;
   }
 }
+/* nút ghi tên của Google (GoogleSignIn): khung chiếm đúng chỗ một nút, cao 44px, chữ chờ khói sương bên cạnh */
+.gsi-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .dialogue-actions > .gsi-slot {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+}
 /* sổ gập ở góc dưới trái, luôn thò mép trang ghi câu hỏi hoặc lá đang đọc */
 .notebook-peek {
   position: absolute;

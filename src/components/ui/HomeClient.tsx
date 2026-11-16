@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialogue } from "./Dialogue";
 import { TableView } from "./TableView";
+import { GoogleSignIn } from "./GoogleSignIn";
 import { Notebook, type LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
 import { useMedia } from "@/lib/useMedia";
@@ -336,6 +337,22 @@ export default function HomeClient() {
       setGate("retry");
       sceneStore.set({ stage: "gate" });
     }
+  };
+
+  // Ghi tên bằng nút Google ngay trên trang: phiên đã mở mà không rời trang, nên tự vào nhà (như khi trở về từ
+  // /auth/callback?next=/?vao=1), hay quay lại menu nếu khách đang ở trong nhà lúc được mời ghi tên.
+  const afterSignIn = async () => {
+    setSigningIn(false);
+    setGate(null);
+    await loadMe();
+    storageSet("nguyet_visited", "1");
+    if (sceneStore.get().stage !== "inside") sceneStore.set({ stage: "inside" });
+    say([], "menu");
+  };
+  const signInFailed = () => {
+    setSigningIn(false);
+    setGate("retry");
+    sceneStore.set({ stage: "gate" });
   };
 
   const backToForest = () => {
@@ -764,9 +781,15 @@ export default function HomeClient() {
         <div className="play-zone gate-zone">
           <div className="dialogue-zone">
             <Dialogue key={gate} speaker="Giọng sau cửa" lines={GATE_LINES[gate]}>
-              <button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>
-                {signingIn ? "Đang mở trang ghi tên…" : "Ghi tên"}
-              </button>
+              <GoogleSignIn
+                onSignedIn={afterSignIn}
+                onError={signInFailed}
+                fallback={
+                  <button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>
+                    {signingIn ? "Đang mở trang ghi tên…" : "Ghi tên"}
+                  </button>
+                }
+              />
               <button className="btn-pixel btn-ghost" onClick={backToForest}>
                 Quay ra bìa rừng
               </button>
@@ -895,7 +918,15 @@ export default function HomeClient() {
                 )}
                 {phase === "login" && (
                   <>
-                    {me?.configured ? <button className="btn-pixel btn-gold" onClick={login}>Ghi tên</button> : <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>}
+                    {me?.configured ? (
+                      <GoogleSignIn
+                        onSignedIn={afterSignIn}
+                        onError={signInFailed}
+                        fallback={<button className="btn-pixel btn-gold" onClick={login}>Ghi tên</button>}
+                      />
+                    ) : (
+                      <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>
+                    )}
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Để sau</button>
                   </>
                 )}
