@@ -1,0 +1,131 @@
+{
+  "1_tinhcam": {
+    "q": "Mình thích một người học cùng lớp đàn được nửa năm rồi, mà không biết người đó có để ý mình không. Có nên nói ra không?",
+    "spread": "love_three",
+    "draws": [
+      [
+        "page-of-cups",
+        false
+      ],
+      [
+        "two-of-swords",
+        true
+      ],
+      [
+        "the-star",
+        false
+      ]
+    ]
+  },
+  "2_congviec": {
+    "q": "Sếp mới về được hai tháng, mình thấy bị soi từng lỗi nhỏ, làm gì cũng không vừa ý. Mình nên xử lý thế nào?",
+    "spread": "situation_obstacle_advice",
+    "draws": [
+      [
+        "seven-of-wands",
+        false
+      ],
+      [
+        "the-emperor",
+        true
+      ],
+      [
+        "page-of-pentacles",
+        false
+      ]
+    ]
+  },
+  "3_taichinh": {
+    "q": "Mình vay tiền bạn bè mở một quán cà phê nhỏ, giờ quán vắng khách mấy tháng liền, mình áp lực lắm. Chuyện này sẽ đi về đâu?",
+    "spread": "past_present_path",
+    "sensitive": "money",
+    "draws": [
+      [
+        "ace-of-pentacles",
+        false
+      ],
+      [
+        "five-of-pentacles",
+        false
+      ],
+      [
+        "wheel-of-fortune",
+        true
+      ]
+    ]
+  },
+  "4_banthan": {
+    "q": "Dạo này mình hay lướt mạng rồi so mình với bạn bè, thấy ai cũng giỏi hơn mình. Lá bài có lời nhắn gì cho mình không?",
+    "spread": "one",
+    "draws": [
+      [
+        "four-of-swords",
+        false
+      ]
+    ]
+  },
+  "5_giadinh": {
+    "q": "Bố mẹ muốn mình về quê làm việc cho gần nhà, còn mình thì muốn ở lại thành phố. Mình nên làm sao để không ai buồn?",
+    "spread": "situation_obstacle_advice",
+    "draws": [
+      [
+        "two-of-wands",
+        false
+      ],
+      [
+        "the-hierophant",
+        false
+      ],
+      [
+        "queen-of-swords",
+        false
+      ]
+    ]
+  },
+  "6_mu": {
+    "q": "Người yêu cũ vừa công khai người mới. Mình biết là nên mừng cho họ mà lòng cứ nặng trĩu. Chuyện này rồi sẽ đi về đâu?",
+    "spread": "past_present_path",
+    "draws": [
+      [
+        "knight-of-cups",
+        true
+      ],
+      [
+        "three-of-swords",
+        false
+      ],
+      [
+        "the-lovers",
+        false
+      ]
+    ]
+  },
+  "7_haihuoc": {
+    "q": "Con mèo nhà mình cứ nằm lên bàn phím mỗi lần mình họp online. Nó muốn nói gì với mình không, hay nó chỉ ghét sếp mình?",
+    "spread": "one",
+    "draws": [
+      [
+        "page-of-wands",
+        false
+      ]
+    ]
+  },
+  "8_matmat": {
+    "q": "Bà mình mất tuần trước, mình ở xa nên không kịp về gặp bà lần cuối. Mình cứ thấy có lỗi, không biết làm sao để lòng nhẹ đi.",
+    "spread": "situation_obstacle_advice",
+    "draws": [
+      [
+        "five-of-cups",
+        false
+      ],
+      [
+        "eight-of-swords",
+        false
+      ],
+      [
+        "six-of-cups",
+        false
+      ]
+    ]
+  }
+}
