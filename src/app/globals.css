@@ -559,7 +559,7 @@ img {
 }
 .dialogue-zone {
   position: relative;
-  z-index: 1;
+  z-index: 5;
   flex: none;
   width: var(--dialogue-w);
   /* chừa chỗ cho thẻ tên nhô lên trên mép hộp thoại */
@@ -984,7 +984,11 @@ img {
   border: 0;
   padding: 0;
   cursor: default;
+  -webkit-tap-highlight-color: transparent;
   transition: transform 0.2s ease;
+}
+.tarot-card:focus:not(:focus-visible) {
+  outline: none;
 }
 .tarot-card:not(:disabled) {
   cursor: pointer;
@@ -1004,35 +1008,137 @@ img {
   50% { transform: scaleX(0.02); }
   100% { transform: scaleX(1); }
 }
-/* Lá nằm trên khăn: bóng tiếp xúc sát mép, đổ về phía xa nến (dưới trái), không đổ dài xuống như lá đang nhấc lên;
-   ánh nến phủ lá như phủ khăn: sáng hơn về phía nến, tối dần sang góc dưới trái. Lá đang được nói thì nến thắp rõ hơn. */
-.table-slot .tarot-face {
-  box-shadow: -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
+/* Lá nằm trên khăn nhung tím mận dưới ánh nến đêm:
+   1) ::before (multiply) nhuộm ánh sáng phòng tím mận + ánh nến ấm từ góc trên phải, kèm hạt giấy 4px đồng chất pixel với khăn.
+   2) ::after (screen) đón ánh nến chập chờn đồng bộ theo ngọn nến 3D (--candle-glow) và phản hồi nhẹ khi đầu ngón tay Nguyệt chỉ tới.
+   3) Chỉ giữ bóng đổ mềm tự nhiên trên mặt vải (không vẽ thêm viền sáng hay viền khung kép quanh lá). */
+.table-slot .tarot-card,
+.fan-card .tarot-card {
+  isolation: isolate;
 }
-.table-slot .tarot-card::after {
+.table-slot .tarot-face,
+.fan-card .tarot-face {
+  box-shadow:
+    -2px 3px 4px rgba(4, 1, 10, 0.9),
+    -7px 9px 16px rgba(4, 1, 10, 0.68),
+    -13px 16px 28px rgba(6, 2, 14, 0.38);
+  transition: box-shadow 0.28s ease;
+}
+@media (hover: hover) {
+  .table-slot .tarot-card:not(:disabled):hover {
+    transform: translateY(-3px);
+  }
+  .table-slot .tarot-card:not(:disabled):hover .tarot-face {
+    box-shadow:
+      -3px 5px 6px rgba(4, 1, 10, 0.82),
+      -10px 14px 22px rgba(4, 1, 10, 0.6),
+      -16px 20px 34px rgba(6, 2, 14, 0.34);
+  }
+}
+.table-slot .tarot-card::before,
+.fan-card .tarot-card::before {
   content: "";
   position: absolute;
   inset: 0;
+  z-index: 1;
   pointer-events: none;
-  background: linear-gradient(215deg, rgba(255, 190, 110, 0.1), rgba(8, 6, 13, 0) 45%, rgba(8, 6, 13, 0.34));
+  mix-blend-mode: multiply;
+  background-image:
+    repeating-conic-gradient(rgba(22, 12, 28, 0.045) 0% 25%, transparent 0% 50%),
+    linear-gradient(218deg, rgba(246, 206, 184, 0.9) 0%, rgba(184, 146, 174, 0.84) 52%, rgba(96, 70, 118, 0.76) 100%);
+  background-size: 4px 4px, 100% 100%;
+  transition: opacity 0.45s ease;
+}
+.table-slot .tarot-card.is-highlight::before {
+  background-image:
+    repeating-conic-gradient(rgba(22, 12, 28, 0.04) 0% 25%, transparent 0% 50%),
+    linear-gradient(218deg, rgba(255, 228, 198, 0.95) 0%, rgba(212, 176, 194, 0.9) 54%, rgba(128, 96, 146, 0.84) 100%);
+}
+.table-slot .tarot-card::after,
+.fan-card .tarot-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 196, 120, 0.16), rgba(255, 170, 90, 0.04) 55%, transparent 80%);
+  opacity: clamp(0.45, calc(var(--candle-glow, 1) * 0.85), 1.25);
 }
 .table-slot .tarot-card.is-highlight::after {
-  background: linear-gradient(215deg, rgba(255, 190, 110, 0.16), rgba(8, 6, 13, 0) 55%, rgba(8, 6, 13, 0.16));
+  background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 204, 132, 0.2), rgba(255, 176, 98, 0.05) 58%, transparent 82%);
+  transition: opacity 0.55s ease;
 }
+/* Lá được ánh sáng từ tay Nguyệt chạm tới: ánh vàng cục bộ hắt nhẹ lên phần tranh hướng về tay, giữ nguyên nét vẽ */
+.table-slot[data-pointed="true"] .tarot-card.is-highlight::after {
+  background:
+    radial-gradient(ellipse 68% 42% at var(--tip-x, 50%) var(--tip-y, 14%), rgba(255, 232, 178, 0.24), rgba(243, 214, 139, 0.08) 54%, transparent 80%),
+    radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 204, 132, 0.22), rgba(255, 176, 98, 0.06) 58%, transparent 82%);
+}
+.table-slot[data-pointed="true"][data-point-dist="near"] .tarot-card.is-highlight::after {
+  background:
+    radial-gradient(ellipse 72% 44% at var(--tip-x, 50%) var(--tip-y, 8%), rgba(255, 242, 198, 0.34), rgba(246, 216, 140, 0.14) 50%, transparent 78%),
+    radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 204, 132, 0.22), rgba(255, 176, 98, 0.06) 58%, transparent 82%);
+}
+/* Bóng nằm trên khăn; khi lá được Nguyệt thắp sáng bằng đầu ngón thì hiện quầng viền vàng dịu bao mép lá */
 .table-slot .tarot-card.is-highlight .tarot-face {
-  box-shadow: 0 0 12px rgba(243, 214, 139, 0.55), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
+  box-shadow:
+    -2px 3px 4px rgba(4, 1, 10, 0.9),
+    -7px 9px 16px rgba(4, 1, 10, 0.68),
+    -13px 16px 28px rgba(6, 2, 14, 0.38);
+  transition: box-shadow 0.55s ease;
+}
+.table-slot[data-pointed="true"] .tarot-card.is-highlight .tarot-face {
+  box-shadow:
+    0 0 0 1.5px rgba(246, 216, 140, 0.72),
+    0 0 12px rgba(246, 216, 140, 0.44),
+    0 0 26px rgba(217, 174, 85, 0.24),
+    -2px 3px 4px rgba(4, 1, 10, 0.88),
+    -7px 9px 16px rgba(4, 1, 10, 0.64),
+    -13px 16px 28px rgba(6, 2, 14, 0.34);
+}
+/* Khi có một lá đang được thắp sáng, các lá còn lại giữ nguyên độ sắc nét và dễ đọc, chỉ bớt ánh hắt rất nhẹ */
+.table-spread:has(.table-slot[data-pointed="true"]) .table-slot:not(.is-active) .tarot-card::before {
+  background-image:
+    repeating-conic-gradient(rgba(22, 12, 28, 0.04) 0% 25%, transparent 0% 50%),
+    linear-gradient(218deg, rgba(232, 204, 184, 0.9) 0%, rgba(182, 148, 174, 0.86) 52%, rgba(102, 76, 124, 0.8) 100%);
+}
+.table-spread:has(.table-slot[data-pointed="true"]) .table-slot:not(.is-active) .tarot-card::after {
+  opacity: 0.58;
+}
+/* Góc đặt tay tự nhiên: lệch rất nhẹ ±0.7°–1.5° thay vì thẳng tắp 0° như lưới web (trừ Thập tự Celtic đã xoay chéo) */
+.table-spread:not(.spread-celtic) .table-slot .tarot-card {
+  rotate: var(--card-tilt, 0deg);
+}
+.spread-one .table-slot {
+  --card-tilt: -0.8deg;
+}
+.table-spread:not(.spread-celtic):not(.spread-one) .table-slot:nth-child(5n + 1) {
+  --card-tilt: -1.4deg;
+}
+.table-spread:not(.spread-celtic):not(.spread-one) .table-slot:nth-child(5n + 2) {
+  --card-tilt: 0.9deg;
+}
+.table-spread:not(.spread-celtic):not(.spread-one) .table-slot:nth-child(5n + 3) {
+  --card-tilt: -0.7deg;
+}
+.table-spread:not(.spread-celtic):not(.spread-one) .table-slot:nth-child(5n + 4) {
+  --card-tilt: 1.5deg;
+}
+.table-spread:not(.spread-celtic):not(.spread-one) .table-slot:nth-child(5n + 5) {
+  --card-tilt: -1.1deg;
 }
 /* ---------- ánh sáng theo lá (Persona Bible: lá nặng thì phòng tối đi, lá khó ánh trăng lạnh, tin tốt ánh vàng ấm) ----------
-   Màu là ánh sáng của bàn, không là mảng sơn: quầng trên khăn quanh lá đang được nói, quầng viền lá, và một lớp phủ cảnh.
+   Màu là ánh sáng của bàn, không là mảng sơn: quầng trên khăn quanh lá đang được nói, ánh hắt lên mặt lá, và một lớp phủ cảnh.
    Trăng dùng đúng Xanh Trăng của chữ "ngược"; ấm là vàng nến cháy đậm hơn. */
 .table-slot {
-  --pool: rgba(255, 190, 110, 0.16);
+  --pool: rgba(255, 198, 120, 0.14);
 }
 .table-slot.mood-warm {
-  --pool: rgba(255, 168, 78, 0.26);
+  --pool: rgba(255, 182, 96, 0.18);
 }
 .table-slot.mood-moon {
-  --pool: rgba(150, 188, 255, 0.3);
+  --pool: rgba(214, 196, 168, 0.09);
 }
 /* quầng sáng đổ xuống khăn quanh lá đang được nói, nằm dưới lá và chú thích */
 .table-slot::before {
@@ -1045,23 +1151,59 @@ img {
   transform: translate(-50%, -50%);
   background: radial-gradient(closest-side, var(--pool), transparent);
   opacity: 0;
-  transition: opacity 0.7s ease;
+  transition: opacity 0.7s ease, transform 0.7s ease;
   pointer-events: none;
 }
 .table-slot.is-active::before {
-  opacity: 1;
+  opacity: 0.88;
 }
-.table-slot.mood-moon .tarot-card.is-highlight .tarot-face {
-  box-shadow: 0 0 16px rgba(158, 195, 255, 0.75), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
+.table-slot[data-pointed="true"]::before {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1.06);
+}
+.table-slot.mood-moon .tarot-card.is-highlight::before {
+  background-image:
+    repeating-conic-gradient(rgba(22, 12, 28, 0.04) 0% 25%, transparent 0% 50%),
+    linear-gradient(218deg, rgba(198, 206, 246, 0.92) 0%, rgba(146, 142, 194, 0.86) 55%, rgba(88, 72, 132, 0.8) 100%);
 }
 .table-slot.mood-moon .tarot-card.is-highlight::after {
-  background: linear-gradient(215deg, rgba(158, 195, 255, 0.16), rgba(8, 6, 13, 0) 55%, rgba(8, 6, 13, 0.22));
+  background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 214, 166, 0.1), transparent 76%);
 }
-.table-slot.mood-warm .tarot-card.is-highlight .tarot-face {
-  box-shadow: 0 0 16px rgba(255, 190, 110, 0.75), -2px 2px 0 rgba(8, 6, 13, 0.7), -4px 4px 0 rgba(8, 6, 13, 0.28);
+.table-slot.mood-moon[data-pointed="true"] .tarot-card.is-highlight::after {
+  background:
+    radial-gradient(ellipse 64% 38% at var(--tip-x, 50%) var(--tip-y, 14%), rgba(248, 224, 178, 0.2), rgba(158, 195, 255, 0.08) 56%, transparent 80%),
+    radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 214, 166, 0.12), transparent 76%);
+}
+.table-slot.mood-moon[data-pointed="true"] .tarot-card.is-highlight .tarot-face {
+  box-shadow:
+    0 0 0 1px rgba(243, 214, 139, 0.34),
+    0 0 12px rgba(217, 186, 126, 0.24),
+    0 0 22px rgba(158, 195, 255, 0.14),
+    -2px 3px 4px rgba(4, 1, 10, 0.9),
+    -7px 9px 16px rgba(4, 1, 10, 0.68),
+    -13px 16px 28px rgba(6, 2, 14, 0.38);
+}
+.table-slot.mood-warm .tarot-card.is-highlight::before {
+  background-image:
+    repeating-conic-gradient(rgba(22, 12, 28, 0.04) 0% 25%, transparent 0% 50%),
+    linear-gradient(218deg, rgba(255, 224, 174, 0.97) 0%, rgba(226, 182, 168, 0.92) 55%, rgba(144, 102, 132, 0.86) 100%);
 }
 .table-slot.mood-warm .tarot-card.is-highlight::after {
-  background: linear-gradient(215deg, rgba(255, 190, 110, 0.24), rgba(8, 6, 13, 0) 60%, rgba(8, 6, 13, 0.12));
+  background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 196, 110, 0.22), rgba(255, 168, 84, 0.06) 60%, transparent 84%);
+}
+.table-slot.mood-warm[data-pointed="true"] .tarot-card.is-highlight::after {
+  background:
+    radial-gradient(ellipse 68% 42% at var(--tip-x, 50%) var(--tip-y, 14%), rgba(255, 232, 174, 0.28), rgba(255, 196, 110, 0.1) 54%, transparent 80%),
+    radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 196, 110, 0.24), rgba(255, 168, 84, 0.07) 60%, transparent 84%);
+}
+.table-slot.mood-warm[data-pointed="true"] .tarot-card.is-highlight .tarot-face {
+  box-shadow:
+    0 0 0 1px rgba(246, 216, 140, 0.48),
+    0 0 14px rgba(246, 216, 140, 0.36),
+    0 0 26px rgba(255, 186, 104, 0.2),
+    -2px 3px 4px rgba(4, 1, 10, 0.86),
+    -7px 9px 16px rgba(4, 1, 10, 0.62),
+    -13px 16px 28px rgba(6, 2, 14, 0.32);
 }
 /* lớp phủ cảnh: trăng làm cả bàn tối và lạnh đi một chút (mép tối hơn giữa), ấm thì ánh nến loang rộng hơn */
 .table-mood {
@@ -1080,9 +1222,6 @@ img {
 }
 .table-mood.is-warm {
   background: radial-gradient(ellipse 65% 60% at 45% 42%, rgba(255, 172, 88, 0.12), transparent 75%);
-}
-.tarot-card.is-highlight .tarot-face {
-  box-shadow: 0 0 14px rgba(243, 214, 139, 0.7), 0 6px 0 rgba(0, 0, 0, 0.45);
 }
 /* Ảnh lá (khung, mặt sau, tranh) đã phóng sẵn ×4 bằng nearest (art/cards_clean.py), nên thu nhỏ mượt
    cho pixel đều nhau ở mọi cỡ lá; nearest ở tỉ lệ lẻ làm nét dày mỏng không đều. */
@@ -1134,6 +1273,9 @@ img {
   height: 100%;
   image-rendering: auto; /* ảnh ×4, xem .tarot-face */
 }
+.table-slot .tarot-art {
+  box-shadow: inset 0 1px 2px rgba(18, 9, 26, 0.52), inset 0 -1px 0 rgba(255, 228, 186, 0.22);
+}
 /* dải kem hàng 162–176 */
 .tarot-band {
   position: absolute;
@@ -1149,6 +1291,12 @@ img {
   color: var(--ink);
   white-space: nowrap;
   overflow: hidden;
+}
+/* trên bàn: dải tên giống mực in dập trên giấy kem cũ thay vì ô phẳng UI */
+.table-slot .tarot-band {
+  background: linear-gradient(180deg, rgba(22, 12, 28, 0.14), rgba(255, 228, 188, 0.05) 30%, rgba(74, 34, 72, 0.12));
+  color: #241420;
+  text-shadow: 0 1px 0 rgba(255, 236, 200, 0.32);
 }
 .tarot-caption {
   text-align: center;
@@ -1264,7 +1412,9 @@ img {
   transform: translateY(calc(var(--wave) - 24px)) rotate(var(--tilt));
 }
 .fan-card.is-picked .tarot-face {
-  box-shadow: 0 0 14px rgba(243, 214, 139, 0.9), 0 6px 0 rgba(0, 0, 0, 0.45);
+  box-shadow:
+    0 0 10px rgba(243, 214, 139, 0.32),
+    -4px 8px 16px rgba(4, 2, 10, 0.68);
 }
 .fan-hint {
   font-size: 1.05rem;
@@ -1290,13 +1440,18 @@ img {
   flex: 1 1 auto;
   min-height: 0;
   margin-top: 0;
-  /* lá, tay Nguyệt và sổ hiện ra khi máy đã lia gần tới mặt bàn, không trôi theo cảnh đang lia */
-  animation: field-in 0.45s ease-out 0.4s both;
+  z-index: 1;
 }
-@keyframes field-in {
-  from {
-    opacity: 0;
-  }
+/* Đồng bộ 1:1 vị trí DOM theo mặt bàn 3D: lá bài và sổ luôn rắn (opacity: 1), trượt phía sau hộp thoại */
+.table-field.is-synced.is-exiting {
+  pointer-events: none;
+}
+.table-field.is-synced.is-moving > :not(.table-mood):not(.arm-layer) {
+  transform: translate3d(var(--table-dx, 0px), var(--table-dy, 0px), 0);
+  will-change: transform;
+}
+.table-field.is-synced.is-moving > .table-mood[data-on="true"] {
+  opacity: var(--table-mood-op, 1);
 }
 .table-field {
   position: relative;
@@ -1495,16 +1650,21 @@ img {
 .table-slot .tarot-caption {
   max-width: 100%;
   min-height: 3.6rem;
+  margin-top: 0.2rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.1rem;
 }
-/* nền mực mờ sau chữ: đọc được cả trên vùng khăn sáng nhất cạnh ngọn nến */
+/* quầng bóng chữ mềm thay cho hộp đen góc vuông: vẫn đọc rõ trên vùng khăn sáng cạnh nến nhưng không tách thành thẻ UI */
 .table-slot .tarot-pos,
 .table-slot .tarot-name {
-  background: rgba(8, 6, 13, 0.66);
-  padding: 0.05rem 0.35rem;
+  background: none;
+  padding: 0 0.2rem;
+  text-shadow:
+    0 1px 2px rgba(8, 6, 13, 0.96),
+    0 0 8px rgba(8, 6, 13, 0.92),
+    0 2px 14px rgba(8, 6, 13, 0.75);
 }
 /* tên lá và chữ "ngược" chỉ hiện khi lá đã lật quá nửa (lật 0.5s, đổi mặt ở giữa): không lộ tên dưới mặt sau lá */
 .table-slot .tarot-name,
@@ -1547,12 +1707,11 @@ img {
 .table-field.has-notebook > .table-spread:not(.spread-clarifiers) .tarot-name {
   font-size: 1.35rem;
 }
-/* Cánh tay Nguyệt (Arm.tsx): một lớp phủ cả màn; tay dài cố định, vai ở ngoài mép trên màn, phía nàng ngồi.
-   Mỗi góc nghiêng là một ảnh vẽ sẵn; JS chỉ đổi ảnh, vị trí (và xoay 90° khi vào ngang) mỗi khung. */
+/* Cánh tay Nguyệt (Arm.tsx): nằm trong vùng cử chỉ gọn ở mép trên bàn + lớp canvas bụi sáng pixel dẫn tới lá chọn. */
 .arm-layer {
   position: fixed;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1566,21 +1725,30 @@ img {
   image-rendering: pixelated;
   will-change: transform;
 }
-/* sổ mở trên điện thoại phủ kín bàn: cất cánh tay để ống tay không thò ra phía trên sổ */
-.table-field:has(> .notebook.is-open) .table-arm {
+.arm-magic {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  image-rendering: pixelated;
+}
+/* sổ mở trên điện thoại phủ kín bàn: cất cánh tay và ánh sáng phép */
+.table-field:has(> .notebook.is-open) .table-arm,
+.table-field:has(> .notebook.is-open) .arm-magic {
   display: none;
 }
-/* bóng tay trên khăn: bản tô đen, nhoè mép, của chính cánh tay, lệch xuống dưới vài pixel theo toạ độ màn */
-.table-arm.is-shadow {
-  opacity: 0.3;
-  filter: brightness(0) blur(2px);
+.table-arm:not(.is-shadow) {
+  /* hạ nhẹ độ chói để da tay và ống tay hòa vào ánh sáng phòng đêm (transform thuần 2D, giữ pixel sắc nét) */
+  filter: brightness(0.92) contrast(1.03);
 }
-/* lá bị tay đè (không chọn được góc nào né hết) mờ đi tạm thời cho tới khi tay rút ra */
+/* bóng tay trên khăn: bản tô đen mềm, đổ về dưới-trái trùng hướng nến */
+.table-arm.is-shadow {
+  opacity: 0.34;
+  filter: brightness(0) blur(2.5px);
+}
 .table-spread .table-slot {
   transition: opacity 0.25s ease;
-}
-.table-spread .table-slot.is-arm-veiled {
-  opacity: 0.35;
 }
 .table-count {
   display: flex;

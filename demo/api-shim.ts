@@ -20,6 +20,14 @@ async function handle(path: string, body: Record<string, unknown> | null): Promi
     case "/api/me":
       return json({ configured: false, user: null, status: null, greeting: greeting({ hour: vnHour(), returning: storageGet("nguyet_demo_returning") === "1" }) });
 
+    case "/api/reading/suggest": {
+      const question = String(body?.question ?? "").trim();
+      if (question.length < 3) return json({ error: "Câu hỏi hơi ngắn quá" }, 400);
+      if (isCrisis(question)) return json({ crisis: true, lines: crisisLines() });
+      const spread = chooseSpread(question);
+      return json({ spread, reason: SPREADS[spread].reason, by: "rules", plan: "year" });
+    }
+
     case "/api/reading": {
       const question = String(body?.question ?? "").trim();
       const topic = (body?.topic as Topic | undefined) ?? chooseTopic(question);

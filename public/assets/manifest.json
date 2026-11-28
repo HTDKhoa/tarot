@@ -48,627 +48,734 @@
   ],
   "files": [
     {
-      "path": "cards/art/00.png",
+      "path": "cards\\art\\00.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/01.png",
+      "path": "cards\\art\\01.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/02.png",
+      "path": "cards\\art\\02.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/03.png",
+      "path": "cards\\art\\03.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/04.png",
+      "path": "cards\\art\\04.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/05.png",
+      "path": "cards\\art\\05.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/06.png",
+      "path": "cards\\art\\06.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/07.png",
+      "path": "cards\\art\\07.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/08.png",
+      "path": "cards\\art\\08.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/09.png",
+      "path": "cards\\art\\09.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/10.png",
+      "path": "cards\\art\\10.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/11.png",
+      "path": "cards\\art\\11.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/12.png",
+      "path": "cards\\art\\12.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/13.png",
+      "path": "cards\\art\\13.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/14.png",
+      "path": "cards\\art\\14.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/15.png",
+      "path": "cards\\art\\15.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/16.png",
+      "path": "cards\\art\\16.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/17.png",
+      "path": "cards\\art\\17.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/18.png",
+      "path": "cards\\art\\18.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/19.png",
+      "path": "cards\\art\\19.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/20.png",
+      "path": "cards\\art\\20.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/21.png",
+      "path": "cards\\art\\21.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/22.png",
+      "path": "cards\\art\\22.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/23.png",
+      "path": "cards\\art\\23.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/24.png",
+      "path": "cards\\art\\24.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/25.png",
+      "path": "cards\\art\\25.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/26.png",
+      "path": "cards\\art\\26.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/27.png",
+      "path": "cards\\art\\27.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/28.png",
+      "path": "cards\\art\\28.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/29.png",
+      "path": "cards\\art\\29.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/30.png",
+      "path": "cards\\art\\30.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/31.png",
+      "path": "cards\\art\\31.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/32.png",
+      "path": "cards\\art\\32.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/33.png",
+      "path": "cards\\art\\33.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/34.png",
+      "path": "cards\\art\\34.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/35.png",
+      "path": "cards\\art\\35.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/36.png",
+      "path": "cards\\art\\36.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/37.png",
+      "path": "cards\\art\\37.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/38.png",
+      "path": "cards\\art\\38.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/39.png",
+      "path": "cards\\art\\39.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/40.png",
+      "path": "cards\\art\\40.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/41.png",
+      "path": "cards\\art\\41.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/42.png",
+      "path": "cards\\art\\42.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/43.png",
+      "path": "cards\\art\\43.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/44.png",
+      "path": "cards\\art\\44.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/45.png",
+      "path": "cards\\art\\45.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/46.png",
+      "path": "cards\\art\\46.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/47.png",
+      "path": "cards\\art\\47.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/48.png",
+      "path": "cards\\art\\48.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/49.png",
+      "path": "cards\\art\\49.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/50.png",
+      "path": "cards\\art\\50.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/51.png",
+      "path": "cards\\art\\51.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/52.png",
+      "path": "cards\\art\\52.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/53.png",
+      "path": "cards\\art\\53.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/54.png",
+      "path": "cards\\art\\54.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/55.png",
+      "path": "cards\\art\\55.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/56.png",
+      "path": "cards\\art\\56.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/57.png",
+      "path": "cards\\art\\57.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/58.png",
+      "path": "cards\\art\\58.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/59.png",
+      "path": "cards\\art\\59.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/60.png",
+      "path": "cards\\art\\60.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/61.png",
+      "path": "cards\\art\\61.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/62.png",
+      "path": "cards\\art\\62.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/63.png",
+      "path": "cards\\art\\63.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/64.png",
+      "path": "cards\\art\\64.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/65.png",
+      "path": "cards\\art\\65.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/66.png",
+      "path": "cards\\art\\66.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/67.png",
+      "path": "cards\\art\\67.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/68.png",
+      "path": "cards\\art\\68.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/69.png",
+      "path": "cards\\art\\69.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/70.png",
+      "path": "cards\\art\\70.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/71.png",
+      "path": "cards\\art\\71.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/72.png",
+      "path": "cards\\art\\72.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/73.png",
+      "path": "cards\\art\\73.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/74.png",
+      "path": "cards\\art\\74.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/75.png",
+      "path": "cards\\art\\75.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/76.png",
+      "path": "cards\\art\\76.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/art/77.png",
+      "path": "cards\\art\\77.png",
       "w": 356,
       "h": 624
     },
     {
-      "path": "cards/card_back.png",
+      "path": "cards\\card_back.png",
       "w": 388,
       "h": 724
     },
     {
-      "path": "cards/card_frame.png",
+      "path": "cards\\card_frame.png",
       "w": 388,
       "h": 724
     },
     {
-      "path": "cards/card_mini.png",
+      "path": "cards\\card_mini.png",
       "w": 48,
       "h": 80
     },
     {
-      "path": "cards/major_star.png",
+      "path": "cards\\major_star.png",
       "w": 16,
       "h": 16
     },
     {
-      "path": "cards/suit_cups.png",
+      "path": "cards\\suit_cups.png",
       "w": 16,
       "h": 16
     },
     {
-      "path": "cards/suit_pentacles.png",
+      "path": "cards\\suit_pentacles.png",
       "w": 16,
       "h": 16
     },
     {
-      "path": "cards/suit_swords.png",
+      "path": "cards\\suit_swords.png",
       "w": 16,
       "h": 16
     },
     {
-      "path": "cards/suit_wands.png",
+      "path": "cards\\suit_wands.png",
       "w": 16,
       "h": 16
     },
     {
-      "path": "characters/anchors.json"
+      "path": "characters\\anchors.json"
     },
     {
-      "path": "characters/keeper_blink.png",
+      "path": "characters\\keeper_blink.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_glow.png",
+      "path": "characters\\keeper_glow.png",
       "w": 160,
       "h": 176,
       "kind": "glow"
     },
     {
-      "path": "characters/keeper_glow_blink.png",
+      "path": "characters\\keeper_glow_blink.png",
       "w": 160,
       "h": 176,
       "kind": "glow"
     },
     {
-      "path": "characters/keeper_glow_up.png",
+      "path": "characters\\keeper_glow_up.png",
       "w": 160,
       "h": 176,
       "kind": "glow"
     },
     {
-      "path": "characters/keeper_idle_0.png",
+      "path": "characters\\keeper_idle_0.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_idle_1.png",
+      "path": "characters\\keeper_idle_1.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_idle_2.png",
+      "path": "characters\\keeper_idle_2.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_idle_3.png",
+      "path": "characters\\keeper_idle_3.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_speak_0.png",
+      "path": "characters\\keeper_point_arm.png",
+      "w": 160,
+      "h": 206
+    },
+    {
+      "path": "characters\\keeper_point_glow.png",
+      "w": 160,
+      "h": 206,
+      "kind": "glow"
+    },
+    {
+      "path": "characters\\keeper_speak_0.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_speak_1.png",
+      "path": "characters\\keeper_speak_1.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/keeper_speak_2.png",
+      "path": "characters\\keeper_speak_2.png",
       "w": 160,
       "h": 176
     },
     {
-      "path": "characters/owl_glow.png",
+      "path": "characters\\owl_glow.png",
       "w": 40,
       "h": 44,
       "kind": "glow"
     },
     {
-      "path": "characters/owl_glow_tilt.png",
+      "path": "characters\\owl_glow_tilt.png",
       "w": 40,
       "h": 44,
       "kind": "glow"
     },
     {
-      "path": "characters/owl_idle_0.png",
+      "path": "characters\\owl_idle_0.png",
       "w": 40,
       "h": 44
     },
     {
-      "path": "characters/owl_idle_1.png",
+      "path": "characters\\owl_idle_1.png",
       "w": 40,
       "h": 44
     },
     {
-      "path": "characters/owl_idle_2.png",
+      "path": "characters\\owl_idle_2.png",
       "w": 40,
       "h": 44
     },
     {
-      "path": "characters/owl_idle_3.png",
+      "path": "characters\\owl_idle_3.png",
       "w": 40,
       "h": 44
     },
     {
-      "path": "forest/far.png",
+      "path": "fallback\\rung-doc.png",
+      "w": 360,
+      "h": 640
+    },
+    {
+      "path": "fallback\\rung-ngang.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "forest/ground.png",
+      "path": "fallback\\trong-nha-doc.png",
+      "w": 360,
+      "h": 640
+    },
+    {
+      "path": "fallback\\trong-nha-ngang.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "forest/house.png",
+      "path": "forest\\far.png",
+      "w": 640,
+      "h": 360
+    },
+    {
+      "path": "forest\\ground.png",
+      "w": 640,
+      "h": 360
+    },
+    {
+      "path": "forest\\house.png",
       "w": 160,
       "h": 140
     },
     {
-      "path": "forest/house_glow.png",
+      "path": "forest\\house_glow.png",
       "w": 160,
       "h": 140,
       "kind": "glow"
     },
     {
-      "path": "forest/mid.png",
+      "path": "forest\\mid.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "forest/near.png",
+      "path": "forest\\near.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "forest/near_glow.png",
+      "path": "forest\\near_glow.png",
       "w": 640,
       "h": 360,
       "kind": "glow"
     },
     {
-      "path": "forest/sky.png",
+      "path": "forest\\sky.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "forest/sky_glow.png",
+      "path": "forest\\sky_glow.png",
       "w": 640,
       "h": 360,
       "kind": "glow"
     },
     {
-      "path": "interior/candle.png",
+      "path": "interior\\candle.png",
       "w": 20,
       "h": 40
     },
     {
-      "path": "interior/crystal.png",
+      "path": "interior\\crystal.png",
       "w": 28,
       "h": 28
     },
     {
-      "path": "interior/crystal_glow.png",
+      "path": "interior\\crystal_glow.png",
       "w": 28,
       "h": 28,
       "kind": "glow"
     },
     {
-      "path": "interior/flame_0.png",
+      "path": "interior\\flame_0.png",
       "w": 10,
       "h": 16
     },
     {
-      "path": "interior/flame_1.png",
+      "path": "interior\\flame_1.png",
       "w": 10,
       "h": 16
     },
     {
-      "path": "interior/flame_2.png",
+      "path": "interior\\flame_2.png",
       "w": 10,
       "h": 16
     },
     {
-      "path": "interior/flame_3.png",
+      "path": "interior\\flame_3.png",
       "w": 10,
       "h": 16
     },
     {
-      "path": "interior/room.png",
+      "path": "interior\\room.png",
       "w": 640,
       "h": 360
     },
     {
-      "path": "interior/room_glow.png",
+      "path": "interior\\room_glow.png",
       "w": 640,
       "h": 360,
       "kind": "glow"
     },
     {
-      "path": "interior/table.png",
+      "path": "interior\\table.png",
       "w": 640,
       "h": 110
+    },
+    {
+      "path": "portrait\\nguyet_blink.png",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "path": "portrait\\nguyet_glow.png",
+      "w": 48,
+      "h": 48,
+      "kind": "glow"
+    },
+    {
+      "path": "portrait\\nguyet_idle.png",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "path": "portrait\\nguyet_speak_0.png",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "path": "portrait\\nguyet_speak_1.png",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "path": "portrait\\nguyet_speak_2.png",
+      "w": 48,
+      "h": 48
+    },
+    {
+      "path": "table\\arm_center.png",
+      "w": 120,
+      "h": 120
+    },
+    {
+      "path": "table\\arm_idle.png",
+      "w": 120,
+      "h": 120
+    },
+    {
+      "path": "table\\arm_left.png",
+      "w": 120,
+      "h": 120
+    },
+    {
+      "path": "table\\arm_right.png",
+      "w": 120,
+      "h": 120
+    },
+    {
+      "path": "table\\book.png",
+      "w": 70,
+      "h": 50
+    },
+    {
+      "path": "table\\book_frame.png",
+      "w": 40,
+      "h": 42
+    },
+    {
+      "path": "table\\cloth_tile.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "table\\tabletop.png",
+      "w": 800,
+      "h": 420
+    },
+    {
+      "path": "table\\tabletop_doc.png",
+      "w": 800,
+      "h": 480
     }
   ],
   "layout": {

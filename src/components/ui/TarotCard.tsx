@@ -19,6 +19,8 @@ interface Props {
   pressed?: boolean;
   /** dải bài đi bằng phím mũi tên: chỉ một lá nằm trong thứ tự Tab (0), các lá khác -1 */
   tabIndex?: number;
+  /** lá đã lật sẵn từ trước khi quay lại bàn: không chạy lại hoạt ảnh lật lá */
+  still?: boolean;
 }
 
 /**
@@ -43,7 +45,7 @@ export function CardFace({ card, size = "md", reversed = false, lazy = false }: 
 }
 
 /** Lá bài DOM: mặt sau / mặt trước pixel, lật bằng CSS 3D. Lá ngược thì xoay 180° mặt trước. */
-export function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex }: Props) {
+export function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex, still = false }: Props) {
   const c = drawn?.card;
   // tranh lá do art/cards_clean.py xuất, số La Mã đã vẽ sẵn trong tranh
   const art = c ? assetUrl(`/assets/cards/art/${String(c.id).padStart(2, "0")}.png`) : null;
@@ -56,7 +58,7 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
         aria-label={name ?? (revealed && c ? `${c.name_en}${drawn?.reversed ? " ngược" : ""}` : "Lá bài úp")}
         aria-pressed={pressed}
         tabIndex={tabIndex}
-        className={`tarot-card ${revealed ? "is-revealed" : ""} ${selected ? "is-selected" : ""} ${highlight ? "is-highlight" : ""}`}
+        className={`tarot-card ${revealed ? "is-revealed" : ""} ${still ? "is-still" : ""} ${selected ? "is-selected" : ""} ${highlight ? "is-highlight" : ""}`}
       >
         <span className="tarot-face tarot-back" style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_back.png")}")` }} />
         <span className={`tarot-face tarot-front ${drawn?.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }}>

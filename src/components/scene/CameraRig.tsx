@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import * as THREE from "three";
 import { CAM_D, FRAME_H, FRAME_W, PX, framePos } from "./pixel";
 import { armRig } from "@/lib/armRig";
+import { tableRig } from "@/lib/tableRig";
 import { sceneStore } from "@/lib/store";
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -11,25 +12,45 @@ const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.
 /**
  * Camera nhìn thẳng (không xoay) để pixel không bị méo. Góc nhìn tự tính để phủ kín khung ngắm
  * (mặc định 640×360) ở mọi tỉ lệ màn hình (cắt hai bên khi màn hình dọc). Con trỏ chuột tạo hiệu ứng thị sai nhẹ.
- * Đổi focus/khung thì camera lia và zoom mượt theo trục dọc (hạ xuống bàn, ngẩng lên mặt Nguyệt);
- * người dùng chọn giảm chuyển động thì cắt thẳng.
+ * Trong nhà, đổi giữa mặt Nguyệt và mặt bàn chạy theo một lò xo giảm chấn tới hạn đồng bộ cả hai trục X/Y,
+ * đồng thời áp toạ độ chiếu xuống `tableRig` ngay trong cùng khung vẽ để lá bài DOM bám chặt 1:1 vào mặt khăn.
  *
  * Đi vào nhà là một chuyển động liền: ở bìa rừng máy tăng tốc dần về phía cửa và vẫn đang tiến khi chìm vào
  * bóng tối; vào trong (`arrive`) máy mở ra hơi gần rồi lùi nhẹ về khung nghỉ, như mắt vừa quen ánh nến.
  */
 /**
- * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z 0.5, overscan 1.08): ngay sau hai bàn tay
+ * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z = 0, overscan 1.08): ngay sau hai bàn tay
  * đang đặt trên bàn ở góc mặt Nguyệt (keeper hands x ~296 và ~344, y 251), lùi vào phía người nàng.
  * Bàn tay trong sprite ở `HAND_LEFT_X0` / `HAND_RIGHT_X0` của art/characters.py; dời bàn tay thì dời gốc này theo.
  */
 const ELBOWS = { left: [290, 236], right: [349, 236] } as const;
-const TABLE_Z = 0.5;
+const TABLE_Z = 0;
 const OVERSCAN = 1.08;
 const tmp = new THREE.Vector3();
+const restCam = new THREE.PerspectiveCamera();
+
+function projectWorld(cam: THREE.Camera, x: number, y: number, z: number, w: number, h: number) {
+  tmp.set(x, y, z).project(cam);
+  return { x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h };
+}
+
 function project(cam: THREE.Camera, u: number, v: number, w: number, h: number) {
   const [x, y] = framePos(u, v, TABLE_Z);
-  tmp.set(x * OVERSCAN, y * OVERSCAN, TABLE_Z).project(cam);
-  return { x: ((tmp.x + 1) / 2) * w, y: ((1 - tmp.y) / 2) * h };
+  return projectWorld(cam, x * OVERSCAN, y * OVERSCAN, TABLE_Z, w, h);
+}
+
+/** Lò xo giảm chấn tới hạn (critically-damped spring): khởi động có quán tính, dừng dứt khoát không nảy. */
+function stepSpring(t: number, v: number, target: number, omega: number, dt: number): [number, number] {
+  const h = Math.min(dt, 0.05);
+  const f = 1 + 2 * h * omega;
+  const oo = omega * omega;
+  const hoo = h * oo;
+  const hhoo = h * hoo;
+  const detInv = 1 / (f + hhoo);
+  const nextT = (f * t + h * v + hhoo * target) * detInv;
+  const nextV = (v + hoo * (target - t)) * detInv;
+  if (Math.abs(target - nextT) < 0.0005 && Math.abs(nextV) < 0.001) return [target, 0];
+  return [nextT, nextV];
 }
 
 /** Thời gian máy đi tới cửa (giây), khớp với lịch mờ đen trong HomeClient.enterHouse. */
@@ -38,6 +59,7 @@ const DOOR_WALK = 2.4;
 const GATE_DOLLY = 0.6;
 /** Độ gần lúc mở cảnh trong nhà (cùng thang với dolly ra cửa: 1 = 4.6 đơn vị). */
 const ARRIVE_FROM = 0.14;
+
 export function CameraRig({
   focus = [0, 0] as [number, number],
   zoom = 1,
@@ -45,7 +67,7 @@ export function CameraRig({
   frame = [FRAME_W, FRAME_H] as [number, number],
   shift = false,
   arrive = false,
-  top,
+  tableTop = -1.26,
 }: {
   focus?: [number, number];
   zoom?: number;
@@ -56,8 +78,8 @@ export function CameraRig({
   shift?: boolean;
   /** vừa bước vào: bắt đầu hơi gần rồi lùi về khung nghỉ */
   arrive?: boolean;
-  /** đặt mép trên khung ở toạ độ này (thay cho tâm focus[1]): góc mặt bàn lia dọc tới ngay dưới tay Nguyệt */
-  top?: number;
+  /** mép trên khung ở góc mặt bàn (toạ độ thế giới) */
+  tableTop?: number;
 }) {
   const { camera, size, pointer } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
@@ -67,14 +89,17 @@ export function CameraRig({
   const dolly = useRef(arriveFrom);
   const doorT = useRef(0);
   const ready = useRef(false);
+  const transT = useRef(0);
+  const transV = useRef(0);
 
   useFrame((_, dt) => {
     const aspect = size.width / size.height;
+    const portrait = aspect < 0.8;
     const frameW = frame[0] * PX;
     const frameH = frame[1] * PX;
     // chiều cao nhìn thấy tại z = 0, chừa 6% lề cho thị sai
     // màn hình dọc có thể lùi camera (zoom < 1) để thấy trọn nhân vật; phần thừa trên/dưới là nền tối
-    const z = aspect < 0.8 && portraitZoom ? portraitZoom : zoom;
+    const z = portrait && portraitZoom ? portraitZoom : zoom;
     const visH = (Math.min(frameH, frameW / aspect) * 0.94) / z;
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(visH / 2 / CAM_D));
     const snap = !ready.current || reduce.current;
@@ -83,7 +108,7 @@ export function CameraRig({
       cam.fov = nextFov;
       cam.updateProjectionMatrix();
     }
-    const stage = sceneStore.get().stage;
+    const { stage, shiftX } = sceneStore.get();
     if (stage === "door") {
       // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc bóng tối phủ (khoảng 1.4–1.9 giây) vẫn đang đi
       doorT.current = Math.min(DOOR_WALK, doorT.current + dt);
@@ -96,30 +121,83 @@ export function CameraRig({
       dolly.current = THREE.MathUtils.damp(dolly.current, 0, 2, dt);
     }
     const d = dolly.current;
-    // góc mặt bàn: bỏ thị sai theo chuột, để mặt bàn (3D) và lá bài, tay Nguyệt (DOM) không trượt lệch nhau
-    const still = stage === "table" ? 0 : 1 - Math.min(1, Math.max(0, d));
-    // màn hình dọc: giới hạn biên độ ngang để không lộ mép khung
     const maxX = Math.max(0, (frameW - visH * aspect) / 2) * 0.9;
+
+    if (stage === "inside" || stage === "table") {
+      const goal = stage === "table" ? 1 : 0;
+      if (snap) {
+        transT.current = goal;
+        transV.current = 0;
+      } else {
+        const [nt, nv] = stepSpring(transT.current, transV.current, goal, 6.8, dt);
+        transT.current = nt;
+        transV.current = nv;
+      }
+      const t = transT.current;
+      const still = (1 - t) * (1 - Math.min(1, Math.max(0, d)));
+      const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
+      const faceX = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12);
+      const faceY = focus[1] + pointer.y * 0.05 * still;
+      const tableX = focus[0] + shiftX * visH * aspect;
+      const tableY = tableTop - visH / 2;
+
+      cam.position.set(THREE.MathUtils.lerp(faceX, tableX, t), THREE.MathUtils.lerp(faceY, tableY, t), CAM_D - d * 4.6);
+      cam.rotation.set(0, 0, 0);
+      cam.updateMatrixWorld();
+
+      restCam.fov = cam.fov;
+      restCam.aspect = cam.aspect;
+      restCam.near = cam.near;
+      restCam.far = cam.far;
+      restCam.position.set(tableX, tableY, CAM_D);
+      restCam.rotation.set(0, 0, 0);
+      restCam.updateProjectionMatrix();
+      restCam.updateMatrixWorld();
+
+      const ringV = portrait ? 250 + 210 : 250 + 156;
+      const [ax0, ay0] = framePos(320, ringV, TABLE_Z);
+      const ax = ax0 * OVERSCAN;
+      const ay = ay0 * OVERSCAN;
+      const pNow = projectWorld(cam, ax, ay, TABLE_Z, size.width, size.height);
+      const pRest = projectWorld(restCam, ax, ay, TABLE_Z, size.width, size.height);
+      tableRig.progress = t;
+      tableRig.dx = pNow.x - pRest.x;
+      tableRig.dy = pNow.y - pRest.y;
+      tableRig.apply();
+
+      if (stage === "table" && t > 0.88) {
+        const l = project(cam, ELBOWS.left[0], ELBOWS.left[1], size.width, size.height);
+        const r = project(cam, ELBOWS.right[0], ELBOWS.right[1], size.width, size.height);
+        const far = project(cam, ELBOWS.left[0] + 40, ELBOWS.left[1], size.width, size.height);
+        armRig.left = l;
+        armRig.right = r;
+        armRig.px = (far.x - l.x) / 40;
+        armRig.ready = true;
+      } else armRig.ready = false;
+
+      ready.current = true;
+      return;
+    }
+
+    // Bìa rừng / trước thềm / đi vào cửa
+    cam.rotation.set(0, 0, 0);
+    transT.current = 0;
+    transV.current = 0;
+    tableRig.progress = 0;
+    tableRig.dx = 0;
+    tableRig.dy = 0;
+    tableRig.apply();
+    armRig.ready = false;
+
+    const still = 1 - Math.min(1, Math.max(0, d));
     const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
-    // lệch đặt sau phép kẹp: ảnh mặt bàn rộng thêm phần gỗ hai bên nên lệch không lộ mép
-    const offset = shift ? sceneStore.get().shiftX * visH * aspect : 0;
+    const offset = shift ? shiftX * visH * aspect : 0;
     const tx = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
-    const cy = top !== undefined ? top - visH / 2 : focus[1];
-    const ty = cy + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0); // tiến về phía cửa nhà
+    const ty = focus[1] + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0);
     cam.position.x = snap ? tx : THREE.MathUtils.damp(cam.position.x, tx, 4, dt);
     cam.position.y = snap ? ty : THREE.MathUtils.damp(cam.position.y, ty, 3.2, dt);
     cam.position.z = CAM_D - d * 4.6;
     ready.current = true;
-    if (stage === "table") {
-      cam.updateMatrixWorld();
-      const l = project(cam, ELBOWS.left[0], ELBOWS.left[1], size.width, size.height);
-      const r = project(cam, ELBOWS.right[0], ELBOWS.right[1], size.width, size.height);
-      const far = project(cam, ELBOWS.left[0] + 40, ELBOWS.left[1], size.width, size.height);
-      armRig.left = l;
-      armRig.right = r;
-      armRig.px = (far.x - l.x) / 40;
-      armRig.ready = true;
-    } else armRig.ready = false;
   });
   return null;
 }

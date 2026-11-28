@@ -18,9 +18,11 @@ export interface SceneState {
   fade: number;
   /** cảnh bàn: lệch camera sang phải, tính theo phần bề ngang màn (sổ mở bên phải thì bàn lùi sang trái) */
   shiftX: number;
+  /** đang chỉ vào một lá trên bàn: khi ngẩng lên nhìn Nguyệt, tay phải nàng vẫn vươn ra bàn */
+  pointing: boolean;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0 };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {

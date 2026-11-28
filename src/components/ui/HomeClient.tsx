@@ -180,6 +180,7 @@ const CRISIS_STAY: ReaderLine[] = [
 export default function HomeClient() {
   const stage = useScene((s) => s.stage);
   const fade = useScene((s) => s.fade);
+  const [leavingTable, setLeavingTable] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [visited, setVisited] = useState(false);
   const [phase, setPhase] = useState<Phase>("menu");
@@ -261,6 +262,32 @@ export default function HomeClient() {
       history.replaceState(null, "", "/");
     }
   }, [loadMe]);
+
+  // Giữ lớp DOM mặt bàn sống thêm một nhịp khi ngẩng lên mặt Nguyệt để lá bài và sổ trượt theo mặt bàn 3D rồi mới gỡ
+  useEffect(() => {
+    let prev = sceneStore.get().stage;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const unsub = sceneStore.subscribe(() => {
+      const next = sceneStore.get().stage;
+      if (next === prev) return;
+      const wasTable = prev === "table";
+      prev = next;
+      if (timer) {
+        clearTimeout(timer);
+        timer = null;
+      }
+      if (wasTable && next === "inside") {
+        setLeavingTable(true);
+        timer = setTimeout(() => setLeavingTable(false), 750);
+      } else {
+        setLeavingTable(false);
+      }
+    });
+    return () => {
+      unsub();
+      if (timer) clearTimeout(timer);
+    };
+  }, []);
 
   // vừa vào nhà mà chưa nói gì thì Nguyệt chào
   const greetingNow = stage === "inside" && phase === "menu" && script.lines.length === 0 && me ? me.greeting : null;
@@ -681,6 +708,7 @@ export default function HomeClient() {
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
   const canToggle = TABLE_PHASES.includes(phase) || (phase === "done" && cards.length > 0);
   const onTable = stage === "table";
+  const showTable = onTable || (leavingTable && stage === "inside");
   const touchY = useRef<number | null>(null);
   const lastWheel = useRef(0);
   const hasNotebook = (!!ctx || phase === "shuffling") && phase !== "daily";
@@ -710,6 +738,13 @@ export default function HomeClient() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [docked, hasNotebook, recapping]);
+  // Đồng bộ trạng thái tay chỉ của Nguyệt sang cảnh 3D: khi ngẩng lên nhìn nàng lúc đang đọc lá,
+  // tay phải nàng vẫn vươn tự nhiên ra mặt bàn thay vì thu về nghỉ.
+  const isPointing = active !== null && revealed.has(active) && !cards[active]?.clarifier;
+  useEffect(() => {
+    sceneStore.set({ pointing: isPointing });
+    return () => sceneStore.set({ pointing: false });
+  }, [isPointing]);
   const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
   const gestures = canToggle
     ? {
@@ -807,8 +842,8 @@ export default function HomeClient() {
         </h1>
       )}
       {(stage === "inside" || onTable) && (
-        <div className={`play-zone ${onTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
-          {onTable && (
+        <div className={`play-zone ${showTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
+          {showTable && (
             <TableView
               spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
               cards={cards}
@@ -819,6 +854,7 @@ export default function HomeClient() {
               picked={picked}
               onPick={pickFromFan}
               docked={docked && hasNotebook}
+              exiting={!onTable}
             >
               {hasNotebook && (
                 <Notebook

@@ -541,6 +541,13 @@ def build():
     save(keeper_glow(-1), 'characters/keeper_glow_up.png')
     save(keeper_glow(0, eye=False), 'characters/keeper_glow_blink.png')
 
+    # Lớp tay chỉ góc nhìn mặt Nguyệt (vẽ bằng Aseprite tại art/aseprite/keeper_point_arm.aseprite):
+    # giữ nguyên PNG đã xuất nếu đã có, khớp bảng màu chung để build_all luôn bảo toàn.
+    for fn in ('keeper_point_arm.png', 'keeper_point_glow.png'):
+        p = os.path.join(ROOT, 'characters', fn)
+        if os.path.exists(p):
+            save(Image.open(p).convert('RGBA'), f'characters/{fn}')
+
     owls = []
     for i, kind in enumerate(['base', 'breathe', 'blink', 'tilt']):
         o = save(owl_frame(kind), f'characters/owl_idle_{i}.png')

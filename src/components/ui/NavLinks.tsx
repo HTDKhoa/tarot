@@ -24,7 +24,7 @@ export function NavLinks({ show }: { show: NavKey[] }) {
       {show.map((k) => {
         const l = LINKS[k];
         const base = l.href.split("?")[0];
-        const current = k !== "home" && (path === base || path.startsWith(`${base}/`));
+        const current = k !== "home" && !!path && (path === base || path.startsWith(`${base}/`));
         return (
           <Link key={k} href={l.href} className="nav-sign" aria-current={current ? "page" : undefined}>
             <img src={assetUrl(l.icon)} alt="" className={`nav-icon is-${k}`} />

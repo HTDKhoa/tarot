@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cardFlight } from "@/lib/cardFlight";
+import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
@@ -37,6 +38,8 @@ interface Props {
   onPick: (i: number) => void;
   /** desktop: cuốn sổ nằm mở sẵn bên phải khăn, hình trải lùi sang trái nhường chỗ */
   docked: boolean;
+  /** đang ngẩng lên mặt Nguyệt (Hướng A/B): lớp bàn trượt theo mặt bàn 3D rồi mới gỡ */
+  exiting?: boolean;
   /** cuốn sổ của Bấc */
   children?: React.ReactNode;
 }
@@ -188,7 +191,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
   );
 }
 
-function Slot({ c, i, revealed, active, onZoom }: { c: DrawnCard; i: number; revealed: boolean; active: boolean; onZoom: (i: number) => void }) {
+function Slot({ c, i, revealed, still, active, onZoom }: { c: DrawnCard; i: number; revealed: boolean; still: boolean; active: boolean; onZoom: (i: number) => void }) {
   // quầng sáng trên khăn và quầng viền lá đổi theo tâm trạng của lá khi Nguyệt đang nói tới nó
   const mood = revealed ? cardMood(c.card.slug, c.reversed) : "candle";
   return (
@@ -197,6 +200,7 @@ function Slot({ c, i, revealed, active, onZoom }: { c: DrawnCard; i: number; rev
       <TarotCard
         drawn={c}
         revealed={revealed}
+        still={still}
         label={c.positionLabel}
         highlight={active}
         size="table"
@@ -292,8 +296,11 @@ function flyCardsIn() {
   });
 }
 
-export function TableView({ spread, cards, revealed, active, shuffling, picking, picked, onPick, docked, children }: Props) {
-  const field = (extra = "") => `table-field ${docked ? "has-notebook" : ""} ${extra}`;
+export function TableView({ spread, cards, revealed, active, shuffling, picking, picked, onPick, docked, exiting = false, children }: Props) {
+  const fieldRef = useRef<HTMLDivElement>(null);
+  // Ghi nhớ các lá đã lật sẵn khi mở lại góc bàn để chúng nằm im, không chạy lại hoạt ảnh lật lá
+  const [initiallyRevealed] = useState(() => new Set(revealed));
+  const field = (extra = "") => `table-field ${docked ? "has-notebook" : ""} is-synced ${exiting ? "is-exiting" : ""} ${extra}`;
   const [zoom, setZoom] = useState<number | null>(null);
   const closeZoom = useCallback(() => setZoom(null), []);
   // hình trải vừa thay chỗ dải bài: cho lá bay về (chạy trước khi trình duyệt vẽ, để lá không chớp ở ô đích)
@@ -301,6 +308,11 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   useLayoutEffect(() => {
     if (settled) flyCardsIn();
   }, [settled]);
+  // Gắn phần tử vào tableRig trước khi trình duyệt vẽ khung đầu tiên (chặn chớp ở dy = 0 và đồng bộ 0 khung trễ với CameraRig)
+  useLayoutEffect(() => {
+    tableRig.bind(fieldRef.current);
+    return () => tableRig.bind(null);
+  }, [shuffling, picking]);
   const main = cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier);
   const extra = cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier);
 
@@ -308,7 +320,7 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
     // Không còn đoạn xào bài: lúc chờ, sương trôi xoáy trên khăn ngay chỗ dải bài sẽ nằm; máy chủ rút xong thì sương
     // tụ về từng lá và lá hiện dần. Hai bước chung một cây để sương và dải bài không bị dựng lại giữa chừng.
     return (
-      <div className={field()}>
+      <div ref={fieldRef} className={field()} inert={exiting || undefined}>
         {/* bộ đếm và lời nhắc chung một tấm mực, ngay trên dải bài; lúc chờ vẫn giữ chỗ (ẩn) để dải không xê dịch */}
         <div className={`table-count ${shuffling ? "is-veiled" : ""}`} aria-hidden={shuffling || undefined}>
           <span aria-live="polite">
@@ -328,21 +340,21 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   const activeCard = active !== null && revealed.has(active) ? cards[active] : null;
   const mood: CardMood = activeCard ? cardMood(activeCard.card.slug, activeCard.reversed) : "candle";
   return (
-    <div className={field(extra.length ? "has-extra" : "")}>
+    <div ref={fieldRef} className={field(extra.length ? "has-extra" : "")} inert={exiting || undefined}>
       {/* hai lớp ánh sáng phủ cảnh (dưới lá, chú thích và hộp thoại), mờ vào mờ ra khi đổi lá */}
       <div className="table-mood is-moon" data-on={mood === "moon"} aria-hidden />
       <div className="table-mood is-warm" data-on={mood === "warm"} aria-hidden />
       <Arms />
       <div className={`table-spread ${SHAPE[spread]}`}>
         {main.map(({ c, i }) => (
-          <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} onZoom={setZoom} />
+          <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} still={initiallyRevealed.has(i)} active={active === i} onZoom={setZoom} />
         ))}
       </div>
       {extra.length > 0 && (
         <div className="table-spread spread-clarifiers" role="group" aria-label="Lá làm rõ">
           {extra.map(({ c, i }) => (
             // hàng làm rõ nằm sát dưới chú thích hàng trên: tay đưa vào sẽ che chữ, nên chỉ thắp lá bằng ánh nến
-            <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} active={active === i} onZoom={setZoom} />
+            <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} still={initiallyRevealed.has(i)} active={active === i} onZoom={setZoom} />
           ))}
         </div>
       )}

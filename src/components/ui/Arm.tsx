@@ -2,66 +2,59 @@
 import { useEffect, useRef } from "react";
 import { armRig } from "@/lib/armRig";
 import { assetUrl } from "@/lib/assets";
-import { ARM_LEN, ARM_SPRITES } from "@/lib/armSprites";
+import { ARM_SPRITES, type ArmOrientation } from "@/lib/armSprites";
 
 /**
- * Cánh tay Nguyệt chỉ vào lá đang được nói.
+ * Cử chỉ chỉ tay nhẹ của Nguyệt và ánh sáng dẫn hướng tới lá bài đang được nói.
  *
- * Cánh tay có ĐỘ DÀI CỐ ĐỊNH (ARM_LEN pixel sprite) và không bao giờ bị kéo giãn hay phóng to: chỉ đổi vị trí và góc.
- * Mỗi góc nghiêng 0°, ±15°, ±30° là một ảnh vẽ sẵn (art/arm.py: ống tay hình thang đổ bóng hình trụ, nếp vải và viền
- * vàng ở cổ tay), nên trình duyệt không phải xoay ảnh pixel; chỉ hai đường dự phòng vào ngang mới xoay thêm 90°, góc
- * vuông không làm vỡ nét. Điểm neo là đầu ngón trỏ; vai nằm cách đầu ngón đúng độ dài cánh tay, luôn ngoài
- * màn. Nguyệt ngồi phía trên bàn (mép dưới màn là phía người xem; chân dung trên hộp thoại chỉ là giao diện), nên tay
- * đi vào từ mép trên, ngón trỏ chỉ xuống về phía người xem như trong ảnh, vai ở ngoài màn phía trên. Cột bốn lá bên phải
- * của Thập tự Celtic (lá 7–10) ưu tiên vào từ góc trên phải (nghiêng +15°/+30°).
- * Bàn tay phải luôn nhìn thấy (không nằm sau hộp thoại hay sổ); nếu mọi đường từ trên đều bị che, tay được vào ngang từ
- * mép trái hay phải (90°/270°, vẫn là góc cố định). Lá bị cánh tay đè thì mờ đi tạm thời.
- *
- * Góc chỉ lấy trong vài giá trị cố định (0°, ±15°, ±30° quanh hướng đi vào) để nét pixel không vỡ lắt nhắt. Mỗi lần
- * đổi lá, góc được chọn sao cho tay đè ít nhất lên các lá khác (đo bằng điểm mẫu trên từng lá và chú thích của nó);
- * không né được thì lá bị đè mờ đi tạm thời.
- *
- * Đổi lá: tay rút ra theo trục của nó cho tới khi ra hẳn ngoài màn, đổi góc ở ngoài màn, rồi đưa vào lá mới, vượt quá
- * một chút rồi lùi về; đứng yên thì nhấp nhô 0–2 px. Cửa sổ đổi cỡ thì tay theo lá ngay. Giảm chuyển động: đặt thẳng.
+ * Nguyệt ngồi phía trên bàn: bàn tay phải góc 3/4 và ống tay áo chuông rộng bất đối xứng (vẽ bằng Aseprite
+ * tại art/aseprite/nguyet_hand.aseprite với 4 khung: idle nghỉ bình tĩnh và 3 hướng cổ tay left/center/right)
+ * chỉ cử động gọn trong một vùng hạn chế gần người nàng ở mép trên mặt bàn — không vươn dài xuyên bàn,
+ * không che lá nào.
+ * Chuỗi trạng thái 4 nhịp (idle → pointing → selecting → settled):
+ * - Idle: khi chưa có lá nào được chọn trên bàn (ví dụ bước quyết định/tổng kết), tay thả lỏng ở thế nghỉ
+ *   `arm_idle.png` với nhịp thở rất chậm (~3.4s, tối đa 1 px).
+ * - Lá gần: đầu ngón phát sáng vàng dịu và hắt ánh sáng cục bộ tức thì lên lá ngay dưới tay (không nối dây).
+ * - Lá xa: tay giữ nguyên trong vùng cử chỉ gọn, khẽ xoay cổ tay về phía lá; luồng bụi sáng pixel mảnh
+ *   uốn cong nhẹ (7–9 hạt thưa) dẫn từ đầu ngón tới lá được chọn, lá phản hồi bằng quầng viền vàng dịu,
+ *   ánh sáng trên tranh và đốm phản xạ ấm trên lớp khăn nhung quanh viền lá, rồi lắng êm về độ sáng dịu.
  */
 
-/** Bàn tay trong ảnh rộng 20 px, bằng bàn tay Nguyệt rộng 20 px khung ở góc mặt Nguyệt: một pixel sprite là một pixel khung. */
-const HAND_SPRITE = 20 / 20;
-/** Bàn tay (pixel sprite, gốc ở đầu ngón): từ đầu ngón lên tới cổ tay áo trong; ngón trỏ ở mép trái nắm tay. */
-const HAND_LEN = 28;
-const HAND_L = -6.5;
-const HAND_R = 13.5;
-/** Trục ống tay lệch phải trục ngón trỏ (ống tay ôm giữa nắm tay); cổ tay áo trong và vành ống tay ngoài. */
-const SLEEVE_DX = 4;
-const CUFF_TOP = 33;
-const RIM_V = 37;
-/** Khe giữa đầu ngón (kể cả viền) và lá hay chú thích của lá, tính bằng pixel sprite: dẫn mắt tới lá, không chọc vào. */
-const TIP_GAP = 3;
-/** Góc nghiêng quanh hướng đi vào, theo thứ tự ưu tiên. */
-const TILTS = [0, -15, 15, -30, 30];
-/** Góc xoay CSS của hướng đi vào: 0 là ngón chỉ xuống như trong ảnh (vào từ mép trên). */
-const BASE = { top: 0, right: 90, left: 270 } as const;
-const OUT_MS = 220;
-const IN_MS = 520;
-/** Tay vượt quá đích chừng này (pixel sprite) rồi mới lùi về. */
-const OVERSHOOT = 2;
-/** Bóng tay trên khăn: lệch xuống dưới (và nhích sang trái, xa nến) chừng này pixel sprite. */
-const SHADOW = { x: -1, y: 4 };
+/** Tỉ lệ quy đổi từ 1 pixel khung sang 1 pixel sprite tay: đồng nhất mật độ pixel với Nguyệt và để ống tay vòm luôn rõ. */
+const HAND_SPRITE = 1.65;
+/** Kích thước một ô điểm ảnh của lớp canvas ánh sáng phép (khớp phong cách Mist.tsx). */
+const MAGIC_PIXEL = 3;
 
-/** Nửa bề ngang ống tay ngoài ở khoảng cách u phía trên vành (khớp `hw` của art/arm.py, cộng viền 1 px). */
-const sleeveHalf = (u: number) => {
-  const k = Math.max(u, 0);
-  return 17.5 + 5.5 * Math.exp(-(((k - 7) / 11) ** 2)) + 4 * (1 - Math.exp(-k / 220));
-};
+const ENTER_MS = 440;
+const SHIFT_MS = 360;
+const FADE_OUT_MS = 350;
+/** Bóng tay trên khăn: đổ nhẹ về dưới-trái, trùng hướng ánh nến góc trên phải. */
+const SHADOW = { x: -3.2, y: 4.5 };
 
 interface Pose {
-  /** đầu ngón trỏ (mép dưới của viền ngón), toạ độ màn */
+  /** đầu ngón trỏ (hoặc mép dưới bàn tay nghỉ), toạ độ màn (px CSS) */
   x: number;
   y: number;
-  /** góc của cả cánh tay theo chiều kim đồng hồ; 0 là ngón chỉ xuống như trong ảnh */
-  deg: number;
-  /** phần góc do CSS xoay (0 khi vào từ trên, 90/270 khi vào ngang); phần còn lại là ảnh vẽ sẵn */
-  rot: number;
+  /** trạng thái tay trong 4 khung vẽ tay Aseprite */
+  dir: ArmOrientation;
+  /** góc hướng tới lá (độ, dương = sang trái, âm = sang phải) dùng cho độ cong nhẹ của bụi sáng */
+  aimDeg: number;
+}
+
+interface CardTarget {
+  x: number;
+  y: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+  distant: boolean;
+}
+
+interface Plan {
+  key: string;
+  pose: Pose;
+  target: CardTarget | null;
 }
 
 interface Box {
@@ -71,155 +64,308 @@ interface Box {
   b: number;
 }
 
-const rad = (d: number) => (d * Math.PI) / 180;
-/** Hướng từ đầu ngón về phía vai (toạ độ màn, y xuống), với góc xoay CSS (chiều kim đồng hồ). */
-const axis = (deg: number) => ({ x: Math.sin(rad(deg)), y: -Math.cos(rad(deg)) });
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const easeOutCubic = (u: number) => 1 - (1 - u) ** 3;
-const easeInCubic = (u: number) => u * u * u;
 const easeInOut = (u: number) => (u < 0.5 ? 2 * u * u : 1 - (-2 * u + 2) ** 2 / 2);
-
-/** Quãng đường từ p theo hướng d tới khi ra khỏi màn. */
-function exitDistance(p: { x: number; y: number }, d: { x: number; y: number }, w: number, h: number) {
-  const tx = d.x > 1e-6 ? (w - p.x) / d.x : d.x < -1e-6 ? -p.x / d.x : Infinity;
-  const ty = d.y > 1e-6 ? (h - p.y) / d.y : d.y < -1e-6 ? -p.y / d.y : Infinity;
-  return Math.max(0, Math.min(tx, ty));
-}
-
 const toBox = (r: DOMRect): Box => ({ l: r.left, t: r.top, r: r.right, b: r.bottom });
-const union = (a: Box, b: Box): Box => ({ l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) });
 
-/** Điểm (x, y) trên màn có nằm trên cánh tay không: bàn tay hay ống tay hình thang (cả viền). */
-function onArm(pose: Pose, x: number, y: number, s: number) {
-  const a = rad(pose.deg);
-  const dx = x - pose.x;
-  const dy = y - pose.y;
-  // lx ngang trục tay, v từ đầu ngón về phía vai, đơn vị pixel sprite
-  const lx = (dx * Math.cos(a) + dy * Math.sin(a)) / s;
-  const v = -(-dx * Math.sin(a) + dy * Math.cos(a)) / s;
-  if (v < 0 || v > ARM_LEN) return false;
-  if (v <= HAND_LEN) return lx >= HAND_L && lx <= HAND_R;
-  // cổ tay áo trong (hẹp) rồi ống tay ngoài loe chuông
-  return Math.abs(lx - SLEEVE_DX) <= (v < CUFF_TOP ? 10.5 : sleeveHalf(v - RIM_V));
+function chooseOrientation(aimDeg: number): ArmOrientation {
+  if (aimDeg > 7) return "left";
+  if (aimDeg < -7) return "right";
+  return "center";
 }
 
-/** Phần tay đè lên một hình chữ nhật trên màn (0..1), đo bằng lưới điểm mẫu. */
-function covered(pose: Pose, box: Box, s: number) {
-  let hit = 0;
-  let n = 0;
-  for (let i = 0; i < 5; i++) {
-    for (let j = 0; j < 7; j++) {
-      n++;
-      if (onArm(pose, box.l + ((i + 0.5) / 5) * (box.r - box.l), box.t + ((j + 0.5) / 7) * (box.b - box.t), s)) hit++;
-    }
-  }
-  return hit / n;
-}
-
-/** Phần bàn tay bị che bởi các hộp `occ` hay nằm ngoài màn (0..1). */
-function handHidden(pose: Pose, occ: Box[], s: number, w: number, h: number) {
-  const a = rad(pose.deg);
-  const cos = Math.cos(a);
-  const sin = Math.sin(a);
-  let hid = 0;
-  let n = 0;
-  for (let i = 0; i < 4; i++) {
-    for (let j = 0; j < 5; j++) {
-      // điểm trên bàn tay: lx ngang trục, ly âm về phía vai
-      const lx = (HAND_L + ((i + 0.5) / 4) * (HAND_R - HAND_L)) * s;
-      const ly = -((j + 0.5) / 5) * HAND_LEN * s;
-      const x = pose.x + lx * cos - ly * sin;
-      const y = pose.y + lx * sin + ly * cos;
-      n++;
-      if (x < 0 || y < 0 || x > w || y > h || occ.some((b) => x >= b.l && x <= b.r && y >= b.t && y <= b.b)) hid++;
-    }
-  }
-  return hid / n;
-}
-
-interface Plan {
-  key: string;
-  pose: Pose;
-  veil: HTMLElement[];
-}
-
-/** Chọn chỗ đặt đầu ngón và góc cho lá đang được nói, né các lá khác; null khi không có lá nào để chỉ. */
+/** Tính vị trí tay gọn trong vùng cử chỉ phía trên bàn (không đè lên bất kỳ lá nào) và đích ánh sáng trên lá chọn. */
 function planFor(root: HTMLElement, s: number, w: number, h: number): Plan | null {
-  // lá làm rõ chỉ được thắp bằng ánh nến (hàng ấy sát chú thích hàng trên), nên tay chỉ vào hình trải chính
+  const mainCards = [...root.querySelectorAll<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card")]
+    .map((el) => toBox(el.getBoundingClientRect()))
+    .filter((b) => b.r - b.l > 4 && b.b - b.t > 4);
+  if (!mainCards.length) return null;
+
+  const allCards = [...root.querySelectorAll<HTMLElement>(".table-spread .table-slot .tarot-card")]
+    .map((el) => toBox(el.getBoundingClientRect()))
+    .filter((b) => b.r - b.l > 4 && b.b - b.t > 4);
+
+  const spreadLeft = Math.min(...allCards.map((b) => b.l));
+  const spreadRight = Math.max(...allCards.map((b) => b.r));
+  const spreadWidth = Math.max(80, spreadRight - spreadLeft);
+  const spreadCenterX = (spreadLeft + spreadRight) / 2;
+  const minCardTop = Math.min(...allCards.map((b) => b.t));
+
+  const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect();
+  const topbarBottom = topbar ? topbar.bottom : 48;
+  const nb = root.querySelector<HTMLElement>(".notebook.is-docked")?.getBoundingClientRect();
+  const nbLeft = nb && nb.width > 4 ? nb.left : w;
+
+  // Vùng cử chỉ ngang gọn quanh tâm bàn (phía Nguyệt ngồi), tránh sát mép màn và tránh sổ ghim
+  const marginX = Math.max(48, Math.round(34 * s));
+  const rightLimit = Math.max(marginX + 20, Math.min(w - marginX, nbLeft - Math.round(32 * s)));
+  const anchorX = clamp(spreadCenterX, marginX, rightLimit);
+  const nearGap = Math.max(2, Math.round(1.5 * s));
+  const handHalfW = Math.round(16 * s);
+
   const slot = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active");
   const card = slot?.querySelector<HTMLElement>(".tarot-card");
-  if (!slot || !card) return null;
+  if (!slot || !card) {
+    // Trạng thái nghỉ (idle): bàn vẫn đang bày lá (ví dụ bước quyết định/tổng kết), tay thả lỏng ở mép trên bàn
+    let safeCeiling = h * 0.28;
+    for (const b of allCards) {
+      if (anchorX + handHalfW > b.l && anchorX - handHalfW < b.r) {
+        safeCeiling = Math.min(safeCeiling, b.t - nearGap - Math.round(6 * s));
+      }
+    }
+    const idleMaxY = Math.round((ARM_SPRITES.idle.ay - 4) * s);
+    const preferredIdleY = Math.max(topbarBottom + Math.round(34 * s), Math.round(h * 0.12));
+    const idleY = Math.max(
+      Math.min(safeCeiling, topbarBottom + Math.round(20 * s)),
+      Math.min(safeCeiling, idleMaxY, Math.max(preferredIdleY, minCardTop - nearGap - Math.round(10 * s))),
+    );
+    return {
+      key: "idle",
+      pose: { x: anchorX, y: idleY, dir: "idle", aimDeg: 0 },
+      target: null,
+    };
+  }
+
   const cr = card.getBoundingClientRect();
   if (cr.width < 4) return null;
-  const gap = TIP_GAP * s;
-  const others = [...root.querySelectorAll<HTMLElement>(".table-spread .table-slot")]
-    .filter((el) => el !== slot)
-    .map((el) => {
-      const c = el.querySelector<HTMLElement>(".tarot-card");
-      const box = c ? union(toBox(el.getBoundingClientRect()), toBox(c.getBoundingClientRect())) : toBox(el.getBoundingClientRect());
-      return { el, box };
-    });
-  // sổ ghim trên desktop nằm trên lớp tay: tay không được chui dưới nó
-  const nb = root.querySelector<HTMLElement>(".notebook.is-docked");
-  const hard = nb ? [toBox(nb.getBoundingClientRect())] : [];
-  // những thứ nằm trên lớp tay và che mất bàn tay: hộp thoại, sổ (gập hay ghim)
-  const occ = [...document.querySelectorAll<HTMLElement>(".dialogue-zone, .notebook-peek, .notebook.is-docked")]
-    .map((el) => toBox(el.getBoundingClientRect()))
-    .filter((b) => b.r > b.l && b.b > b.t);
 
-  const candidates: Array<{ pose: Pose; side: keyof typeof BASE; fallback?: boolean }> = [];
-  const rightColumn = !!slot.closest(".spread-celtic") && Number(slot.dataset.num) >= 7;
-  // đầu ngón dừng trên mép trên của lá một khe nhỏ (chú thích nằm dưới lá nên không bị che)
-  for (const t of TILTS)
-    candidates.push({ side: "top", pose: { x: (cr.left + cr.right) / 2, y: cr.top - gap, deg: BASE.top + t, rot: BASE.top } });
-  // đường dự phòng: vào ngang từ hai mép bên, chỉ dùng khi mọi đường kia đều để bàn tay bị che
-  for (const t of TILTS) {
-    const y = (cr.top + cr.bottom) / 2;
-    candidates.push({ side: "left", fallback: true, pose: { x: cr.left - gap, y, deg: BASE.left + t, rot: BASE.left } });
-    candidates.push({ side: "right", fallback: true, pose: { x: cr.right + gap, y, deg: BASE.right + t, rot: BASE.right } });
+  const maxDx = Math.min(130, Math.max(42, spreadWidth * 0.27));
+  const cardCenterX = (cr.left + cr.right) / 2;
+  const tipX = clamp(anchorX + clamp(cardCenterX - anchorX, -maxDx, maxDx), marginX, rightLimit);
+
+  // Vùng cử chỉ dọc gọn phía trên bàn, luôn đứng phía trên mọi lá trong dải ngang của bàn tay (không che lá)
+  let safeCeiling = h * 0.32;
+  for (const b of allCards) {
+    if (tipX + handHalfW > b.l && tipX - handHalfW < b.r) {
+      safeCeiling = Math.min(safeCeiling, b.t - nearGap);
+    }
   }
-  let best: { score: number; pose: Pose; veil: HTMLElement[] } | null = null;
-  candidates.forEach(({ pose, side, fallback }, k) => {
-    const hits = others.map((o) => ({ el: o.el, f: covered(pose, o.box, s) }));
-    const hardHit = hard.some((b) => covered(pose, b, s) > 0.02);
-    const hidden = handHidden(pose, occ, s, w, h) > 0.25;
-    const tilt = Math.abs(pose.deg - pose.rot);
-    // cột bốn lá bên phải của Thập tự Celtic: ưu tiên vào từ góc trên phải (nghiêng dương)
-    const fromTopRight = side === "top" && pose.deg > 0;
-    // bàn tay phải nhìn thấy; rồi ít đè lá nhất; hòa thì nghiêng ít hơn (lá 7–10: góc trên phải trước);
-    // vào ngang từ hai bên chỉ là đường dự phòng
-    const score =
-      (hidden ? 50 : 0) +
-      (hardHit ? 100 : 0) +
-      hits.reduce((a, x) => a + x.f, 0) +
-      tilt * 0.002 -
-      (rightColumn && fromTopRight ? 0.05 : 0) +
-      // dự phòng đắt hơn cả việc làm mờ vài lá: chỉ dùng khi mọi đường từ trên đều để bàn tay bị che
-      (fallback ? 20 : 0) +
-      k * 1e-5;
-    if (!best || score < best.score) best = { score, pose, veil: hits.filter((x) => x.f > 0.04).map((x) => x.el) };
-  });
-  const chosen = best as { score: number; pose: Pose; veil: HTMLElement[] } | null;
-  if (!chosen) return null;
-  return { key: `${slot.dataset.pos}`, pose: chosen.pose, veil: chosen.veil };
+  // Đảm bảo ống tay áo rộng phía trên đầu ngón luôn nối liền vào mép trên màn (không bao giờ hở mép trên ảnh)
+  const minPointAy = Math.min(ARM_SPRITES.left.ay, ARM_SPRITES.center.ay, ARM_SPRITES.right.ay);
+  const spriteMaxTipY = Math.round((minPointAy - 2) * s);
+  const preferredMinY = Math.max(topbarBottom + Math.round(40 * s), Math.round(h * 0.135));
+  const maxTipY = Math.min(spriteMaxTipY, Math.round(h * 0.27), Math.round(topbarBottom + 90 * s));
+  const isNearHoriz = Math.abs(cardCenterX - tipX) <= Math.max(48, 28 * s);
+  const isNearVert = cr.top - nearGap <= maxTipY;
+
+  let tipY: number;
+  if (isNearHoriz && isNearVert) {
+    tipY = Math.min(cr.top - nearGap, safeCeiling, spriteMaxTipY);
+  } else {
+    const calmY = Math.min(maxTipY, Math.max(preferredMinY, minCardTop - nearGap));
+    tipY = Math.min(calmY, safeCeiling, spriteMaxTipY);
+  }
+  tipY = Math.max(Math.min(safeCeiling, topbarBottom + Math.round(24 * s)), tipY);
+
+  const targetX = cardCenterX;
+  const targetY = cr.top + Math.min(24, cr.height * 0.14);
+
+  // Góc hướng về lá (dương = lá ở bên trái, âm = lá ở bên phải)
+  const dx = targetX - tipX;
+  const dy = Math.max(24, targetY - tipY);
+  const aimDeg = (-Math.atan2(dx, dy) * 180) / Math.PI;
+  const dir = chooseOrientation(aimDeg);
+
+  const dist = Math.hypot(cardCenterX - tipX, cr.top + 8 - tipY);
+  const distant = dist > Math.max(76, 36 * s);
+
+  return {
+    key: `${slot.dataset.pos}`,
+    pose: { x: tipX, y: tipY, dir, aimDeg },
+    target: { x: targetX, y: targetY, left: cr.left, top: cr.top, width: cr.width, height: cr.height, distant },
+  };
+}
+
+/** Vẽ đốm sáng đầu ngón, luồng bụi sáng pixel mảnh (khi lá xa), phản xạ ấm trên khăn nhung và hạt sáng quanh viền lá. */
+function drawMagic(
+  ctx: CanvasRenderingContext2D,
+  gw: number,
+  gh: number,
+  pose: Pose,
+  target: CardTarget,
+  now: number,
+  tipLight: number,
+  connectProg: number,
+  cardLit: number,
+  reduce: boolean,
+) {
+  ctx.clearRect(0, 0, gw, gh);
+  if (tipLight <= 0.01) return;
+
+  const px = (x: number) => Math.round(x / MAGIC_PIXEL);
+  const py = (y: number) => Math.round(y / MAGIC_PIXEL);
+  const dot = (gx: number, gy: number, rgba: string, w = 1, h = 1) => {
+    if (gx < -2 || gy < -2 || gx > gw + 2 || gy > gh + 2) return;
+    ctx.fillStyle = rgba;
+    ctx.fillRect(gx, gy, w, h);
+  };
+
+  const tx = px(pose.x);
+  const ty = py(pose.y);
+  // Nhịp sáng thở chậm bình tĩnh (~2.2s), không chớp giật liên tục
+  const pulse = reduce ? 0.94 : 0.9 + 0.1 * Math.sin(now / 1100);
+
+  // 1. Ánh sáng vàng dịu nơi đầu ngón trỏ (ngôi sao 4 cánh mảnh + quầng bậc pixel ấm, không chói gắt)
+  const aHalo = tipLight * pulse;
+  for (let dy = -3; dy <= 3; dy++) {
+    for (let dx = -3; dx <= 3; dx++) {
+      const r2 = dx * dx + dy * dy;
+      if (r2 > 9 || r2 <= 1) continue;
+      if ((dx + dy) % 2 !== 0 && r2 > 5) continue;
+      const falloff = r2 <= 4 ? 0.2 : 0.08;
+      dot(tx + dx, ty + dy, `rgba(217, 174, 85, ${(falloff * aHalo).toFixed(3)})`);
+    }
+  }
+  dot(tx - 1, ty, `rgba(246, 216, 140, ${(0.5 * aHalo).toFixed(3)})`, 3, 1);
+  dot(tx, ty - 1, `rgba(246, 216, 140, ${(0.5 * aHalo).toFixed(3)})`, 1, 3);
+  dot(tx, ty, `rgba(255, 246, 214, ${(0.92 * aHalo).toFixed(3)})`);
+  const glint = reduce ? 0.65 : 0.52 + 0.34 * Math.sin(now / 900);
+  if (aHalo * glint > 0.1) {
+    const gc1 = `rgba(246, 216, 140, ${(0.68 * aHalo * glint).toFixed(3)})`;
+    const gc2 = `rgba(217, 174, 85, ${(0.3 * aHalo * glint).toFixed(3)})`;
+    dot(tx - 2, ty, gc1);
+    dot(tx + 2, ty, gc1);
+    dot(tx, ty - 2, gc1);
+    dot(tx, ty + 2, gc1);
+    dot(tx - 3, ty, gc2);
+    dot(tx + 3, ty, gc2);
+    dot(tx, ty - 3, gc2);
+    dot(tx, ty + 3, gc2);
+  }
+
+  // 2. Kết nối ánh sáng mảnh bằng bụi vàng pixel thưa cho lá xa (không vẽ tia đặc hay đường thẳng cứng)
+  if (target.distant && connectProg > 0.02) {
+    const ex = px(target.x);
+    const ey = py(target.y);
+    const dx = ex - tx;
+    const dy = ey - ty;
+    const len = Math.max(1, Math.hypot(dx, dy));
+    const sway = reduce ? 0 : Math.sin(now / 1600) * 1.1;
+    const bow = clamp(len * 0.15, 4, 13) * (pose.aimDeg >= 0 ? -1 : 1) + sway;
+    const cx = (tx + ex) * 0.5 + (-dy / len) * bow;
+    const cy = (ty + ey) * 0.5 + (dx / len) * bow;
+
+    const bez = (u: number) => {
+      const m = 1 - u;
+      return {
+        x: m * m * tx + 2 * m * u * cx + u * u * ex,
+        y: m * m * ty + 2 * m * u * cy + u * u * ey,
+      };
+    };
+
+    const trailSteps = Math.max(9, Math.min(20, Math.round(len / 4.2)));
+    for (let i = 1; i < trailSteps; i++) {
+      const u = i / trailSteps;
+      if (u > connectProg) break;
+      const p = bez(u);
+      const env = Math.sin(u * Math.PI);
+      const shimmer = reduce ? 0.65 : 0.55 + 0.45 * Math.sin(now / 950 - i * 0.7);
+      const alpha = 0.11 * env * shimmer * tipLight;
+      if (alpha < 0.022) continue;
+      dot(Math.round(p.x), Math.round(p.y), `rgba(243, 214, 139, ${alpha.toFixed(3)})`);
+    }
+
+    const moteCount = reduce ? 6 : 8;
+    for (let i = 0; i < moteCount; i++) {
+      const phase = reduce ? (i + 0.5) / moteCount : ((now / 3200 + i / moteCount) % 1);
+      if (phase > connectProg) continue;
+      const p = bez(phase);
+      const env = Math.sin(phase * Math.PI);
+      const drift = reduce ? 0 : Math.sin(now / 900 + i * 2.1) * 1.1;
+      const mx = Math.round(p.x + (-dy / len) * drift);
+      const my = Math.round(p.y + (dx / len) * drift);
+      const bright = i % 3 === 0;
+      const a = (bright ? 0.64 : 0.4) * env * tipLight;
+      if (a < 0.04) continue;
+      dot(mx, my, bright ? `rgba(255, 246, 214, ${a.toFixed(3)})` : `rgba(246, 216, 140, ${a.toFixed(3)})`);
+      if (bright && a > 0.34) {
+        dot(mx, my + 1, `rgba(217, 174, 85, ${(a * 0.32).toFixed(3)})`);
+      }
+    }
+  }
+
+  // 3. Phản xạ ánh sáng ấm trên khăn nhung quanh viền lá + vài ngôi sao pixel mảnh bình tĩnh
+  if (cardLit > 0.08) {
+    const cl = px(target.left);
+    const ct = py(target.top);
+    const cw = Math.max(6, Math.round(target.width / MAGIC_PIXEL));
+    const ch = Math.max(10, Math.round(target.height / MAGIC_PIXEL));
+
+    // Phản xạ pixel ấm loang nhẹ ra các điểm ảnh khăn nhung sát viền lá (mạnh hơn ở mép trên hướng về tay)
+    const clothBase = 0.11 * cardLit * pulse;
+    for (let x = cl - 1; x <= cl + cw; x += 2) {
+      const mid = 1 - Math.abs((x - (cl + cw * 0.5)) / Math.max(1, cw * 0.6));
+      if (mid > 0.15) {
+        dot(x, ct - 2, `rgba(243, 214, 139, ${(clothBase * 1.25 * mid).toFixed(3)})`);
+        if ((x + ct) % 2 === 0) {
+          dot(x, ct - 3, `rgba(217, 174, 85, ${(clothBase * 0.65 * mid).toFixed(3)})`);
+        }
+        dot(x, ct + ch + 1, `rgba(217, 174, 85, ${(clothBase * 0.72 * mid).toFixed(3)})`);
+      }
+    }
+    for (let y = ct; y <= ct + ch; y += 3) {
+      const mid = 1 - Math.abs((y - (ct + ch * 0.48)) / Math.max(1, ch * 0.6));
+      if (mid > 0.15) {
+        const col = `rgba(217, 174, 85, ${(clothBase * 0.85 * mid).toFixed(3)})`;
+        dot(cl - 2, y, col);
+        dot(cl + cw + 1, y, col);
+      }
+    }
+
+    // 3 ngôi sao pixel 4 cánh mảnh hai bên lá, nhấp nháy rất chậm
+    const stars = [
+      { sx: cl - 3, sy: ct + Math.round(ch * 0.28), phase: 0.0 },
+      { sx: cl + cw + 2, sy: ct + Math.round(ch * 0.54), phase: 2.1 },
+      { sx: cl - 2, sy: ct + Math.round(ch * 0.72), phase: 4.0 },
+    ];
+    for (const st of stars) {
+      const tw = reduce ? 0.6 : 0.4 + 0.5 * Math.max(0, Math.sin(now / 1050 + st.phase));
+      const a = tw * cardLit;
+      if (a < 0.12) continue;
+      dot(st.sx, st.sy, `rgba(255, 246, 214, ${(0.82 * a).toFixed(3)})`);
+      const armCol = `rgba(246, 216, 140, ${(0.42 * a).toFixed(3)})`;
+      dot(st.sx - 1, st.sy, armCol);
+      dot(st.sx + 1, st.sy, armCol);
+      dot(st.sx, st.sy - 1, armCol);
+      dot(st.sx, st.sy + 1, armCol);
+    }
+
+    if (!reduce) {
+      const emberCount = 5;
+      for (let i = 0; i < emberCount; i++) {
+        const cycle = (now / 3600 + i * 0.21) % 1;
+        const env = Math.sin(cycle * Math.PI);
+        const side = i % 3;
+        const bx = side === 0 ? cl + Math.round(((i * 0.37) % 1) * cw) : side === 1 ? cl - 1 : cl + cw;
+        const by = side === 0 ? ct - 1 : ct + Math.round(((i * 0.29) % 0.45) * ch);
+        const mx = bx + Math.round(Math.sin(now / 1100 + i * 1.9) * 0.8);
+        const my = by - Math.round(cycle * 4);
+        const a = 0.42 * env * cardLit;
+        if (a < 0.04) continue;
+        dot(mx, my, i % 2 === 0 ? `rgba(255, 246, 214, ${a.toFixed(3)})` : `rgba(246, 216, 140, ${a.toFixed(3)})`);
+      }
+    }
+  }
 }
 
 export function Arms() {
   const layer = useRef<HTMLDivElement>(null);
   const armRef = useRef<HTMLImageElement>(null);
   const shadowRef = useRef<HTMLImageElement>(null);
+  const magicRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const reduce = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
     let raf = 0;
-    // lá đang chỉ, chỗ đích, và đoạn chuyển động đang chạy (rút ra hay đưa vào)
     let key: string | null = null;
     let target: Pose | null = null;
-    let pending: Plan | null = null;
-    let anim: { kind: "out" | "in"; t0: number; from: Pose } | null = null;
-    let veiled: HTMLElement[] = [];
-    // Chỗ đặt tay (planFor đo mọi lá, chấm điểm từng góc) chỉ tính lại khi bàn có thể vừa đổi: đổi lá, đổi cỡ
-    // màn hay cỡ tay, khách vừa thao tác (mở sổ, cuộn, bấm). Sau mỗi lần như vậy tính lại mỗi khung trong một lúc
-    // (`fresh`) để theo kịp lá đang bay về chỗ và máy đang lia; còn lại dùng kết quả cũ, mỗi khung chỉ tính nhấp nhô.
+    let cardTarget: CardTarget | null = null;
+    let fadeOut: { t0: number; pose: Pose; target: CardTarget } | null = null;
+    let anim: { kind: "enter" | "shift"; t0: number; from: Pose } | null = null;
+    let seqStart = 0;
+    let pointedSlot: HTMLElement | null = null;
+
     let plan: Plan | null = null;
     let fresh = 0;
     let seen: { key: string | null; s: number; w: number; h: number } | null = null;
@@ -232,129 +378,229 @@ export function Arms() {
     const watch = new ResizeObserver(onStir);
     if (layer.current?.parentElement) watch.observe(layer.current.parentElement);
 
-    const setVeil = (els: HTMLElement[]) => {
-      veiled.filter((e) => !els.includes(e)).forEach((e) => e.classList.remove("is-arm-veiled"));
-      els.forEach((e) => e.classList.add("is-arm-veiled"));
-      veiled = els;
+    const clearPointed = () => {
+      if (!pointedSlot) return;
+      delete pointedSlot.dataset.pointed;
+      delete pointedSlot.dataset.pointDist;
+      pointedSlot.style.removeProperty("--tip-x");
+      pointedSlot.style.removeProperty("--tip-y");
+      pointedSlot = null;
     };
+
+    const setPointed = (slot: HTMLElement | null, pose: Pose, ct: CardTarget) => {
+      if (pointedSlot && pointedSlot !== slot) clearPointed();
+      pointedSlot = slot;
+      if (!slot) return;
+      if (slot.dataset.pointed !== "true") slot.dataset.pointed = "true";
+      const distKind = ct.distant ? "far" : "near";
+      if (slot.dataset.pointDist !== distKind) slot.dataset.pointDist = distKind;
+      const tipPctX = clamp(((pose.x - ct.left) / Math.max(1, ct.width)) * 100, 15, 85);
+      const tipPctY = ct.distant ? 16 : 10;
+      slot.style.setProperty("--tip-x", `${tipPctX.toFixed(1)}%`);
+      slot.style.setProperty("--tip-y", `${tipPctY}%`);
+    };
+
     const place = (el: HTMLImageElement | null, p: Pose, s: number, dx = 0, dy = 0) => {
       if (!el) return;
-      const sp = ARM_SPRITES[String(p.deg - p.rot)];
+      const sp = ARM_SPRITES[p.dir] ?? ARM_SPRITES.center;
       const src = assetUrl(sp.src);
       if (el.getAttribute("src") !== src) el.setAttribute("src", src);
-      // đầu ngón trong ảnh vẽ sẵn là gốc xoay; CSS chỉ xoay thêm khi tay vào ngang
       const ox = sp.ax * s;
       const oy = sp.ay * s;
-      // chỉ ghi khi đổi: phần lớn khung tay đứng yên, nhấp nhô theo bậc nguyên nên ít khi đổi
       const set = (k: "width" | "height" | "transformOrigin" | "transform" | "visibility", v: string) => {
         if (el.style[k] !== v) el.style[k] = v;
       };
       set("width", `${sp.w * s}px`);
       set("height", `${sp.h * s}px`);
       set("transformOrigin", `${ox}px ${oy}px`);
-      set("transform", `translate(${Math.round(p.x - ox + dx)}px, ${Math.round(p.y - oy + dy)}px) rotate(${p.rot}deg)`);
+      set("transform", `translate(${Math.round(p.x - ox + dx)}px, ${Math.round(p.y - oy + dy)}px)`);
       set("visibility", "visible");
     };
+
+    const clearCanvas = () => {
+      const cv = magicRef.current;
+      const ctx = cv?.getContext("2d");
+      if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+    };
+
     const hide = () => {
       [armRef.current, shadowRef.current].forEach((el) => el && (el.style.visibility = "hidden"));
+      clearCanvas();
     };
-    /** chỗ tay ra hẳn ngoài màn theo trục của nó, tính từ tư thế p */
-    const offscreen = (p: Pose, s: number, w: number, h: number): Pose => {
-      const d = axis(p.deg);
-      const dist = exitDistance(p, d, w, h) + 6 * s;
-      return { ...p, x: p.x + d.x * dist, y: p.y + d.y * dist };
+
+    const currentPose = (now: number, s: number): Pose | null => {
+      if (!target) return null;
+      if (!anim) {
+        if (reduce) return target;
+        // Nhịp thở rất chậm bình tĩnh (~3.4s, tối đa 1 px theo bậc nguyên) — không nhấp nhô vội vã
+        const b = Math.sin(now / 1700) > 0.35 ? 1 : 0;
+        // Nhấn cổ tay nhẹ khi ánh sáng vừa bừng lên ở một lá mới rồi lắng êm về vị trí ổn định
+        const emphasis =
+          cardTarget && now - seqStart < 620
+            ? Math.sin(clamp((now - seqStart - 160) / 460, 0, 1) * Math.PI) * 2.5 * s
+            : 0;
+        return { ...target, y: target.y + b + Math.round(emphasis) };
+      }
+      const dur = anim.kind === "enter" ? ENTER_MS : SHIFT_MS;
+      const u = clamp((now - anim.t0) / dur, 0, 1);
+      if (anim.kind === "enter") {
+        const e = easeOutCubic(u);
+        return {
+          x: anim.from.x + (target.x - anim.from.x) * e,
+          y: anim.from.y + (target.y - anim.from.y) * e,
+          dir: target.dir,
+          aimDeg: target.aimDeg,
+        };
+      }
+      const e = easeInOut(u);
+      const lift = Math.sin(Math.PI * u) * 3.5 * s;
+      const dir = u < 0.45 ? anim.from.dir : target.dir;
+      return {
+        x: anim.from.x + (target.x - anim.from.x) * e,
+        y: anim.from.y + (target.y - anim.from.y) * e - lift,
+        dir,
+        aimDeg: anim.from.aimDeg + (target.aimDeg - anim.from.aimDeg) * e,
+      };
     };
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
       const root = layer.current?.parentElement;
-      if (!root || !armRig.ready) return hide();
-      const s = armRig.px / HAND_SPRITE; // px CSS cho một pixel sprite tay
+      if (!root || !armRig.ready) {
+        clearPointed();
+        return hide();
+      }
+      if (root.querySelector(".notebook.is-open")) {
+        clearCanvas();
+        return;
+      }
+
+      const s = armRig.px / HAND_SPRITE;
       const w = window.innerWidth;
       const h = window.innerHeight;
-      // lá đang được nói: đọc thuộc tính, không đo bố cục, nên rẻ để hỏi mỗi khung
-      const activeKey = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active")?.dataset.pos ?? null;
-      // cỡ tay lấy từ máy quay đang tiến dần về đích (damp) nên lệch li ti mỗi khung: chỉ tính là đổi khi quá 0.5%
+
+      const activeSlot = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active");
+      const hasMainCards = !!root.querySelector(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card");
+      const activeKey = activeSlot?.dataset.pos ?? (hasMainCards ? "idle" : null);
       if (!seen || seen.key !== activeKey || Math.abs(seen.s - s) > s * 0.005 || seen.w !== w || seen.h !== h) {
         seen = { key: activeKey, s, w, h };
-        stir(2500);
+        stir(2400);
       }
       if (now < fresh) plan = planFor(root, s, w, h);
 
-      // đổi lá (hay hết lá để chỉ): rút tay ra trước, rồi mới đưa vào lá mới
       if ((plan?.key ?? null) !== key) {
+        const prevPose = currentPose(now, s);
+        const prevTarget = cardTarget;
         key = plan?.key ?? null;
-        pending = plan;
-        if (target && !reduce) {
-          if (anim?.kind !== "out") anim = { kind: "out", t0: now, from: currentPose(now, s, w, h) ?? target };
+        target = plan?.pose ?? null;
+        cardTarget = plan?.target ?? null;
+        seqStart = now;
+        if (prevPose && prevTarget && !cardTarget && !reduce) {
+          fadeOut = { t0: now, pose: prevPose, target: prevTarget };
         } else {
-          target = plan?.pose ?? null;
-          anim = target && !reduce ? { kind: "in", t0: now, from: offscreen(target, s, w, h) } : null;
+          fadeOut = null;
         }
-      } else if (plan && (!anim || anim.kind === "in")) {
-        // cùng lá: theo đúng chỗ lá mỗi khung (đổi cỡ cửa sổ, lá còn đang bay về chỗ)
+        if (!target || reduce) {
+          anim = null;
+        } else if (prevPose) {
+          anim = { kind: "shift", t0: now, from: prevPose };
+        } else {
+          anim = { kind: "enter", t0: now, from: { x: target.x, y: target.y - 32 * s, dir: target.dir, aimDeg: target.aimDeg } };
+        }
+      } else if (plan) {
         target = plan.pose;
-        pending = plan;
+        cardTarget = plan.target;
       }
 
-      if (anim?.kind === "out" && now - anim.t0 >= OUT_MS) {
-        target = pending?.pose ?? null;
-        anim = target ? { kind: "in", t0: now, from: offscreen(target, s, w, h) } : null;
+      if (anim) {
+        const dur = anim.kind === "enter" ? ENTER_MS : SHIFT_MS;
+        if (now - anim.t0 >= dur) anim = null;
       }
-      if (anim?.kind === "in" && now - anim.t0 >= IN_MS) anim = null;
 
-      const pose = currentPose(now, s, w, h);
+      const pose = currentPose(now, s);
       if (!pose) {
-        setVeil([]);
+        clearPointed();
         return hide();
       }
-      // lá bị tay đè mờ đi khi tay đang ở trên bàn (không mờ lúc tay đang rút ra)
-      setVeil(anim?.kind === "out" ? [] : (pending?.veil ?? []));
+
       place(armRef.current, pose, s);
-      // bóng tay trên khăn: lệch xuống dưới vài pixel, theo toạ độ màn (không xoay theo tay)
       place(shadowRef.current, pose, s, SHADOW.x * s, SHADOW.y * s);
+
+      const cv = magicRef.current;
+      const drawCanvas = (
+        p: Pose,
+        ct: CardTarget,
+        tipLight: number,
+        connectProg: number,
+        cardLit: number,
+      ) => {
+        if (!cv) return;
+        const gw = Math.max(1, Math.ceil(w / MAGIC_PIXEL));
+        const gh = Math.max(1, Math.ceil(h / MAGIC_PIXEL));
+        if (cv.width !== gw || cv.height !== gh) {
+          cv.width = gw;
+          cv.height = gh;
+        }
+        const ctx = cv.getContext("2d");
+        if (ctx) {
+          drawMagic(ctx, gw, gh, p, ct, now, tipLight, connectProg, cardLit, reduce);
+        }
+      };
+
+      // Trạng thái nghỉ (idle): tắt điểm chọn trên lá và cho ánh sáng lắng dần trong 350 ms
+      if (!cardTarget) {
+        clearPointed();
+        if (fadeOut) {
+          const rem = 1 - clamp((now - fadeOut.t0) / FADE_OUT_MS, 0, 1);
+          if (rem > 0.01) {
+            drawCanvas(fadeOut.pose, fadeOut.target, rem * 0.84, fadeOut.target.distant ? rem : 0, rem * 0.84);
+          } else {
+            fadeOut = null;
+            clearCanvas();
+          }
+        } else {
+          clearCanvas();
+        }
+        return;
+      }
+
+      const elapsed = now - seqStart;
+      // Lá gần sáng lên tức thì (~140 ms); lá xa nối bụi sáng rồi mới thắp lá (420–780 ms); sau đó lắng êm về 0.84
+      const settleStart = cardTarget.distant ? 860 : 520;
+      const settleScale = reduce ? 0.86 : 1 - 0.16 * easeOutCubic(clamp((elapsed - settleStart) / 600, 0, 1));
+      const tipLight = (reduce ? 1 : clamp((elapsed - (cardTarget.distant ? 180 : 100)) / 220, 0, 1)) * settleScale;
+      const connectProg = !cardTarget.distant ? 0 : reduce ? 1 : clamp((elapsed - 220) / 420, 0, 1);
+      const cardLit =
+        (reduce ? 1 : clamp((elapsed - (cardTarget.distant ? 420 : 140)) / (cardTarget.distant ? 360 : 240), 0, 1)) *
+        settleScale;
+
+      if (cardLit > 0.05 && activeSlot) {
+        setPointed(activeSlot, pose, cardTarget);
+      } else {
+        clearPointed();
+      }
+
+      drawCanvas(pose, cardTarget, tipLight, connectProg, cardLit);
     };
 
-    /** tư thế tay ở thời điểm now: đang rút ra, đang đưa vào (vượt quá rồi lùi về), hay đứng yên nhấp nhô */
-    function currentPose(now: number, s: number, w: number, h: number): Pose | null {
-      if (!target) return null;
-      if (!anim) {
-        if (reduce) return target;
-        // nhấp nhô 0–2 px dọc trục tay, theo bậc nguyên để nét pixel không nhoè
-        const d = axis(target.deg);
-        const b = Math.round(1 + Math.sin(now / 260));
-        return { ...target, x: target.x - d.x * b, y: target.y - d.y * b };
-      }
-      const u = Math.min(1, (now - anim.t0) / (anim.kind === "out" ? OUT_MS : IN_MS));
-      if (anim.kind === "out") {
-        const end = offscreen(anim.from, s, w, h);
-        const e = easeInCubic(u);
-        return { ...anim.from, x: anim.from.x + (end.x - anim.from.x) * e, y: anim.from.y + (end.y - anim.from.y) * e };
-      }
-      const d = axis(target.deg);
-      const start = offscreen(target, s, w, h);
-      const far = (start.x - target.x) * d.x + (start.y - target.y) * d.y;
-      const os = OVERSHOOT * s;
-      // 0–75%: từ ngoài màn vào, quá đích một chút; 75–100%: lùi về đúng đích
-      const off = u < 0.75 ? far + (-os - far) * easeOutCubic(u / 0.75) : -os + os * easeInOut((u - 0.75) / 0.25);
-      return { ...target, x: target.x + d.x * off, y: target.y + d.y * off };
-    }
-
-    // tải sẵn mọi góc để lúc đổi lá ảnh mới đã có
-    Object.values(ARM_SPRITES).forEach((sp) => (new Image().src = assetUrl(sp.src)));
+    Object.values(ARM_SPRITES).forEach((sp) => {
+      const im = new Image();
+      im.src = assetUrl(sp.src);
+    });
     raf = requestAnimationFrame(tick);
     return () => {
       cancelAnimationFrame(raf);
       stirEvents.forEach((ev) => window.removeEventListener(ev, onStir));
       watch.disconnect();
-      setVeil([]);
+      clearPointed();
     };
   }, []);
 
   return (
     <div ref={layer} className="arm-layer" aria-hidden>
-      <img ref={shadowRef} className="table-arm is-shadow" src={assetUrl(ARM_SPRITES["0"].src)} alt="" />
-      <img ref={armRef} className="table-arm" src={assetUrl(ARM_SPRITES["0"].src)} alt="" />
+      <img ref={shadowRef} className="table-arm is-shadow" src={assetUrl(ARM_SPRITES.center.src)} alt="" />
+      <img ref={armRef} className="table-arm" src={assetUrl(ARM_SPRITES.center.src)} alt="" />
+      <canvas ref={magicRef} className="arm-magic" />
     </div>
   );
 }

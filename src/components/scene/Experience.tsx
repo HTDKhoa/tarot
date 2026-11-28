@@ -85,10 +85,10 @@ function Effects({ quality }: { quality: Quality }) {
  * Cả hai cảnh cùng được dựng nên khi đổi góc, camera lia liền một mạch thay vì cắt.
  */
 /**
- * Mép trên khung ở góc mặt bàn (toạ độ thế giới): ngay dưới chân nến và đầu ngón tay Nguyệt trên mép xa của bàn
- * (khung y ~296), để nến và tay nàng ra khỏi khung trọn vẹn thay vì lấp ló dưới thanh trên cùng.
+ * Mép trên khung ở góc mặt bàn (toạ độ thế giới, mặt bàn ở z = 0): đặt vòng chấm vàng trên khăn đúng tâm
+ * vùng lá bài ở cả màn ngang lẫn điện thoại, đồng thời vẫn giữ quầng ấm của ngọn nến ở góc trên phải.
  */
-const TABLE_VIEW_TOP = -1.16;
+const TABLE_VIEW_TOP = -1.26;
 
 function World({ stage }: { stage: Stage }) {
   const { size } = useThree();
@@ -109,12 +109,12 @@ function World({ stage }: { stage: Stage }) {
     );
   }
   const onTable = stage === "table";
-  // Góc mặt bàn: cùng khung và cùng độ zoom với góc mặt Nguyệt, máy chỉ lia dọc xuống mặt bàn ngay dưới tay nàng
-  // (mép trên khung dừng ngay dưới các ngón tay đang đặt trên bàn), cộng lệch ngang khi sổ ghim bên phải.
+  // Góc mặt bàn: cùng khung và cùng độ zoom với góc mặt Nguyệt, máy lia dọc đồng bộ với lớp bài DOM
+  // theo lò xo giảm chấn tới hạn, cộng lệch ngang khi sổ ghim bên phải.
   return (
     <>
       <InteriorScene portrait={portrait} />
-      <CameraRig focus={[0, -0.17]} top={onTable ? TABLE_VIEW_TOP : undefined} zoom={1.25} portraitZoom={0.8} shift={onTable} arrive />
+      <CameraRig focus={[0, -0.17]} tableTop={TABLE_VIEW_TOP} zoom={1.25} portraitZoom={0.8} shift={onTable} arrive />
     </>
   );
 }
