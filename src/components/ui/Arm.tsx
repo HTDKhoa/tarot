@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { armRig } from "@/lib/armRig";
+import { sceneStore } from "@/lib/store";
 import { assetUrl } from "@/lib/assets";
 import { ARM_SPRITES, type ArmOrientation } from "@/lib/armSprites";
 
@@ -509,6 +510,8 @@ export function Arms() {
         const prevTarget = cardTarget;
         key = plan?.key ?? null;
         target = plan?.pose ?? null;
+        // báo hướng tay cho cảnh 3D (ngẩng lên nhìn Nguyệt vẫn thấy nàng chỉ cùng hướng); chỉ set khi đổi để không vẽ lại thừa
+        if (target && target.dir !== "idle" && sceneStore.get().pointDir !== target.dir) sceneStore.set({ pointDir: target.dir });
         cardTarget = plan?.target ?? null;
         seqStart = now;
         if (prevPose && prevTarget && !cardTarget && !reduce) {

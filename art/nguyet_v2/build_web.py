@@ -426,19 +426,19 @@ PORTRAIT_MOUTH = (           # chân dung, góc trên trái (38, 61)
     "........................",
     "....................s...",
     "....s....ss..ss....s....",
-    ".....sssddddddddsss.....",
+    ".....ssssssddssssss.....",
     "........................",
     "...........hh...........",
     "........ssssssss........",
     "..........ssss..........",
     "........................",
 )
-KEEPER_MOUTH = (             # sprite trong cảnh, góc trên trái (72, 50)
-    "............s.",
-    "..s........s..",
-    "...sskkkkss...",
-    "..............",
-    ".....ssss.....",
+KEEPER_MOUTH = (             # sprite trong cảnh, góc trên trái (72, 50): nét cong ngắn, không lõi tối
+    "..........s...",
+    "...s.....s....",
+    "....sssss.....",
+    ".....hhh......",
+    ".....sss......",
     "..............",
 )
 
@@ -483,6 +483,50 @@ def smile_face(base):
     return out
 
 
+def build_point_hands(base, hand, C):
+    """Bàn tay chỉ bài: giữ mu bàn tay và gốc các ngón của bàn tay gốc (tới hàng 165) để đọc ra các ngón co lại,
+    bo đáy gốc ngón bằng một hàng bóng, rồi duỗi ngón trỏ 3 px có sáng tối, móng tím như tay gốc, theo hướng lá
+    (left / center / right, khớp ARM_SPRITES ở góc mặt bàn). Glow ở móng ngón trỏ, vàng ấm như tay chỉ bài DOM."""
+    A, M, E, K, G = rgb("#A67D7A"), rgb("#BA9791"), rgb("#916363"), rgb("#482F2C"), rgb("#522941")
+    NAIL, NAIL_D = rgb("#827D97"), rgb("#625678")
+    back = np.zeros_like(base)
+    keep = hand.copy()
+    keep[166:] = False
+    back[keep] = base[keep]
+    # đáy gốc ngón (hàng 165): bo bằng bóng, đọc ra ngón đang co
+    for x in np.nonzero(back[165, :, 3])[0]:
+        if tuple(int(v) for v in back[165, x, :3]) in (A, M):
+            back[165, x, :3] = E
+
+    def put(a, x, y, c):
+        if 0 <= y < a.shape[0] and 0 <= x < a.shape[1]:
+            a[y, x, :3] = c
+            a[y, x, 3] = 255
+
+    for d, slope in (("left", -0.34), ("center", 0.0), ("right", 0.34)):
+        a = back.copy()
+        cx = 75
+        tip = None
+        n = 9
+        for i in range(n):
+            y = 164 + i
+            x = int(round(cx + slope * i))
+            if i < n - 2:   # thân ngón: viền tối, sáng trái, da, bóng phải, viền tối
+                for dx, c in ((-2, K), (-1, M), (0, A), (1, E), (2, K)):
+                    put(a, x + dx, y, c)
+            else:           # móng tím như tay gốc, viền tối
+                for dx, c in ((-2, K), (-1, NAIL), (0, NAIL), (1, NAIL_D), (2, K)):
+                    put(a, x + dx, y, c)
+            tip = (x, y)
+        put(a, tip[0], tip[1] + 1, G)
+        put(a, tip[0] - 1, tip[1] + 1, G)
+        save(a, os.path.join(C, f"keeper_hand_point_{d}.png"))
+        g = np.zeros_like(base)
+        for (x, y) in ((tip[0] - 1, tip[1]), (tip[0], tip[1])):
+            g[y, x] = (255, 255, 255, 255)
+        save(g, os.path.join(C, f"keeper_hand_point_{d}_glow.png"))
+
+
 def build_keeper():
     """Nguồn: nguyet_seated_keeper_1x.png (160×176, nhóm vẽ chốt). Cẳng tay tì mép bàn, bàn tay đan nằm trên khăn.
     Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn đứng yên); chớp mắt, nói, glow mắt trăng khuyết."""
@@ -525,12 +569,23 @@ def build_keeper():
         "keeper_idle_3": base,
         "keeper_blink": seated_blink(base),
         "keeper_speak_0": base,
-        "keeper_speak_1": paint_pts(paint_pts(paint_pts(base, [(78, 53), (79, 53)], "#522941"),
-                                              [(x, 54) for x in range(77, 81)], "#A67D7A"), [(x, 55) for x in range(77, 81)], "#916363"),
-        "keeper_speak_2": paint_pts(paint_pts(paint_pts(paint_pts(paint_pts(base, [(78, 53), (79, 53), (78, 54), (79, 54)], "#522941"), [(77, 53), (80, 53)], "#916363"),
-                                                        [(77, 54), (80, 54)], "#A67D7A"), [(x, 55) for x in range(77, 81)], "#A67D7A"),
-                                    [(x, 56) for x in range(77, 81)], "#916363"),
+        "keeper_speak_1": paint_pts(paint_pts(paint_pts(base, [(77, 53), (78, 53), (79, 53)], "#522941"),
+                                              [(77, 54), (78, 54), (79, 54)], "#BA9791"), [(77, 55), (78, 55), (79, 55)], "#916363"),
+        "keeper_speak_2": paint_pts(paint_pts(paint_pts(base, [(77, 53), (78, 53), (79, 53), (78, 54)], "#522941"),
+                                              [(77, 55), (78, 55), (79, 55)], "#BA9791"), [(77, 56), (78, 56), (79, 56)], "#916363"),
     }
+    # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) giống nhau ở mọi khung: tách ra lớp riêng để đổi tư thế
+    # nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở / nói / chớp
+    hand = np.zeros(base.shape[:2], bool)
+    hand[156:, 62:109] = base[156:, 62:109, 3] > 0
+    for k in list(frames):
+        f = frames[k].copy()
+        f[hand] = 0
+        frames[k] = f
+    rest = np.zeros_like(base)
+    rest[hand] = base[hand]
+    save(rest, os.path.join(C, "keeper_hand_rest.png"))
+    build_point_hands(base, hand, C)
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
     # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng ở (89,38)–(89,39): glow đúng hai pixel đó

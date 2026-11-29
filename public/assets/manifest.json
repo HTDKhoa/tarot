@@ -498,6 +498,41 @@
       "h": 176
     },
     {
+      "path": "characters\\keeper_hand_point_center.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_point_center_glow.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_point_left.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_point_left_glow.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_point_right.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_point_right_glow.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_hand_rest.png",
+      "w": 160,
+      "h": 176
+    },
+    {
       "path": "characters\\keeper_idle_0.png",
       "w": 160,
       "h": 176

@@ -60,10 +60,13 @@ const IDLE_ORDER = [0, 1, 2, 3, 2, 1];
 const idleUp = (i: number) => i === 1 || i === 2;
 
 const GLOW = EYE_GLOW;
+const HAND_DIRS = ["left", "center", "right"] as const;
 
 function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
   const tag = useScene((s) => s.tag);
+  const pointing = useScene((s) => s.pointing);
+  const pointDir = useScene((s) => s.pointDir);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
   const idle = useMemo(() => IDLE_ORDER.map((i) => `${C}/keeper_idle_${i}.png`), []);
@@ -96,12 +99,19 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const up = !speaking && !blinking && idleUp(IDLE_ORDER[frame % IDLE_ORDER.length]);
   const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`], [idle, speak]);
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
+  const hands = useMemo(() => [`${C}/keeper_hand_rest.png`, ...HAND_DIRS.map((d) => `${C}/keeper_hand_point_${d}.png`)], []);
+  const handGlows = useMemo(() => HAND_DIRS.map((d) => `${C}/keeper_hand_point_${d}_glow.png`), []);
   return (
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
       <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+      {/* bàn tay đặt trên khăn: đan nghỉ, hoặc duỗi ngón trỏ chỉ lá đang đọc (cùng hướng với tay ở góc mặt bàn) */}
+      <PixelSprite src={hands} frame={pointing ? HAND_DIRS.indexOf(pointDir) + 1 : 0} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />
+      {pointing && (
+        <PixelSprite src={handGlows} frame={HAND_DIRS.indexOf(pointDir)} position={[0, 0, 0.0058]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor="#ffd280" glowStrength={1.4} />
+      )}
     </>
   );
 }

@@ -738,6 +738,12 @@ export default function HomeClient() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [docked, hasNotebook, recapping]);
+  // Đồng bộ tư thế chỉ bài sang cảnh 3D: khi ngẩng lên nhìn Nguyệt lúc đang đọc lá, nàng vẫn duỗi ngón trỏ ra khăn
+  const isPointing = active !== null && revealed.has(active) && !cards[active]?.clarifier;
+  useEffect(() => {
+    sceneStore.set({ pointing: isPointing });
+    return () => sceneStore.set({ pointing: false });
+  }, [isPointing]);
   const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
   const gestures = canToggle
     ? {
