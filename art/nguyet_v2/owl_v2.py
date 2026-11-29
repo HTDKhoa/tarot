@@ -30,6 +30,11 @@ B0, B1, B2, B3, B4 = (rgb(h) for h in ("#17101C", "#221A2A", "#30263A", "#43384F
 F0, F1, F2, F3 = (rgb(h) for h in ("#6A6280", "#9894AA", "#BFBFCA", "#D8D7E0"))               # đĩa mặt
 EG, EGD, BRZ, BRZD = rgb("#ECD28E"), rgb("#C7A05C"), rgb("#A98348"), rgb("#6E5030")            # mắt vàng, đồng
 STAR, STAR_HI = rgb("#B9BACB"), rgb("#E2E0E8")
+# 6 tông thêm (20 màu): vân lông giữa các mảng thân, rìa ấm ánh nến, điểm sáng sắc của mắt, sáng ngón và móng sừng
+FT1, FT2 = rgb("#291F31"), rgb("#3A2F46")                                                        # vân lông
+RIM = rgb("#7A6070")                                                                              # rìa ấm phía nến
+EGH = rgb("#F8E8B4")                                                                              # điểm sáng mắt
+BRZH, CLAW = rgb("#CFA466"), rgb("#625058")  # móng sừng xám ấm: nổi trên vải áo choàng tối                                                       # sáng ngón, móng sừng
 
 
 class Sprite:
@@ -71,6 +76,23 @@ def draw(blink=False, hx=0, hy=0):
         xs = np.nonzero(wing[y])[0]
         if len(xs):
             s.put(xs.min(), y, B0)
+    # vảy lông trên ngực: các vòm nhỏ so le, tông giữa hai mảng thân, thưa dần xuống dưới
+    for row, y in enumerate(range(33, 64, 4)):
+        for x in range(9 + (row % 2) * 3, 27, 6):
+            if body[y, x] and body[y + 1, x - 2] and body[y + 1, x + 2] and not wing[y, x]:
+                for dx, dy in ((-2, 1), (-1, 0), (0, 0), (1, 0), (2, 1)):
+                    s.put(x + dx, y + dy, FT1 if y > 48 else FT2)
+    # sọc lông dài dọc cánh, chéo theo hướng rủ của cánh
+    for x0 in (30, 33, 36, 39):
+        for k in range(0, 40, 1):
+            x, y = x0 - k // 9, 40 + k
+            if wing[y, x] and k % 7 < 5:
+                s.put(x, y, FT2 if x0 < 36 else B3)
+    # khe lông đuôi
+    for (x0, y0) in ((26, 72), (29, 70), (32, 71)):
+        for k in range(12):
+            if tail[y0 + k, x0] or body[y0 + k, x0]:
+                s.put(x0, y0 + k, B0 if k % 4 else FT1)
     # ngực: vài vằn chữ V thưa, so le, nhạt dần xuống dưới
     for (x, y) in ((14, 35), (21, 37), (11, 42), (18, 44), (15, 51), (21, 55), (12, 58)):
         if body[y, x] and not wing[y, x]:
@@ -78,18 +100,35 @@ def draw(blink=False, hx=0, hy=0):
             s.put(x, y, c)
             s.put(x - 1, y - 1, c)
             s.put(x + 1, y - 1, c)
-    # --- hai bàn chân quặp lên vai áo choàng: ngón đồng dài 2 hàng, móng tối cắm xuống vải ---
-    for fx in (FEET[0] - 5, FEET[0] + 4):
-        for k in range(3):
-            s.put(fx, FEET[1] - 4 + k, B3)       # ống chân lông
-            s.put(fx + 1, FEET[1] - 4 + k, B2)
-        for dx in range(-3, 4):
-            s.put(fx + dx, FEET[1] - 1, BRZ if abs(dx) < 3 else BRZD)
-        for dx in (-3, -1, 1, 3):                 # bốn ngón quặp xuống
-            s.put(fx + dx, FEET[1], BRZ)
-            s.put(fx + dx, FEET[1] + 1, BRZD)
-        for dx in (-3, 3):                        # hai móng ngoài cắm sâu hơn
-            s.put(fx + dx, FEET[1] + 2, B0)
+    # --- bàn chân vẽ tay từng pixel: ống chân phủ lông, mu bàn đồng, ngón xoè quặp qua mép vai (sáng mép phải,
+    #     phía nến), móng sừng tối cong quặp vào trong. Bàn trước lớn, bàn sau nhỏ nửa khuất sau ngực ---
+    FOOT_FRONT = (
+        ".....gGg......",
+        "....gfGGg.....",
+        "...dbhhbhbd...",
+        "..dbh.bh..hbd.",
+        ".dbh..bh...hb.",
+        ".bh...bh....hb",
+        "db....bd....bd",
+        "c.....bd.....c",
+        "c.....dc....c.",
+        ".c.....c......",
+    )
+    FOOT_BACK = (
+        "..gGg....",
+        ".dbhhbd..",
+        "db.bh.hbd",
+        "b..bd...b",
+        "b..bd...b",
+        "c..dc...c",
+        ".c..c..c.",
+    )
+    pal = {"g": B2, "G": B3, "f": FT2, "b": BRZ, "h": BRZH, "d": BRZD, "c": CLAW}
+    for stamp, (x0, y0) in ((FOOT_BACK, (FEET[0] + 3, FEET[1] - 5)), (FOOT_FRONT, (FEET[0] - 11, FEET[1] - 7))):
+        for j, row in enumerate(stamp):
+            for i, ch in enumerate(row):
+                if ch != ".":
+                    s.put(x0 + i, y0 + j, pal[ch])
     # --- đầu tròn, hai túm lông tai nhọn ---
     head = s.mask(lambda d: d.ellipse((6 + hx, 4 + hy, 38 + hx, 31 + hy), fill=1))
     s.shade_x(head, [B1, B2, B2, B2, B3], 6 + hx, 38 + hx)
@@ -124,17 +163,25 @@ def draw(blink=False, hx=0, hy=0):
                 s.put(cx + dx, cy + (1 if abs(dx) == 3 else 0), B0)
                 s.put(cx + dx, cy - 1, F1)
             continue
-        rows = ("  BBBBB ", " BeeE@EB", "  BEEEB ") if side == "L" else (" BBBBB  ", "BE@Eee B", " BEEEB  ")
+        # mi trên dày phủ một phần tròng; tròng vàng 2 tông + một điểm sáng sắc; con ngươi khe dọc 2 px phía trong;
+        # góc trong thấp hơn góc ngoài một hàng (xếch xuống về mỏ) như trong ảnh tham chiếu
+        L_ = ("BBBBBB   ", "BBEhee@BB", " BEEeE@BB", "   BBBBB ")
+        rows = L_ if side == "L" else tuple(r[::-1] for r in L_)
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch != " ":
-                    s.put(cx - 4 + i, cy - 1 + j, {"e": EG, "E": EGD, "@": B0, "B": B0}[ch])
-            if j == 0:  # bóng mí đổ lên đĩa mặt ngay trên mắt
-                for i in range(2, 7):
-                    s.put(cx - 4 + i, cy - 2, F0)
+                    s.put(cx - 4 + i, cy - 1 + j, {"e": EG, "E": EGD, "h": EGH, "@": B0, "B": B0}[ch])
+        for i in range(1, 7):  # bóng mi trên đĩa mặt
+            s.put(cx - 4 + (i if side == "L" else 8 - i), cy - 2, F0)
     # mỏ móc đồng giữa hai mắt
     for (x, y, c) in ((22, 19, BRZ), (23, 19, BRZD), (22, 20, BRZ), (23, 20, BRZD), (22, 21, BRZD), (22, 22, B0)):
         s.put(x + hx, y + hy, c)
+    # --- rìa ấm: mép phải của thân/cánh từ ngang ngực trở xuống bắt ánh nến bên phải bàn ---
+    sil = s.a[..., 3] > 0
+    for y in range(34, 80):
+        xs = np.nonzero(sil[y])[0]
+        if len(xs) and xs.max() > 30:
+            s.put(xs.max(), y, RIM)
     # --- đốm sao bạc thưa trên cánh (concept), hai sao chữ thập ---
     inner = nd.binary_erosion(wing, iterations=2)
     for (x, y) in ((33, 40), (36, 47), (31, 52), (35, 58), (32, 66), (34, 72), (30, 44)):
@@ -158,7 +205,7 @@ def breathe(a):
 
 def glow(a):
     m = np.zeros_like(a)
-    sel = ((a[..., :3] == EG).all(-1) | (a[..., :3] == EGD).all(-1)) & (np.arange(H)[:, None] < 26)
+    sel = ((a[..., :3] == EG).all(-1) | (a[..., :3] == EGD).all(-1) | (a[..., :3] == EGH).all(-1)) & (np.arange(H)[:, None] < 26)
     m[sel] = (255, 255, 255, 255)
     return m
 
