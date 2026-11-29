@@ -312,9 +312,28 @@ def pad(a):
     return out
 
 
+RIM_ROWS = (3, 62)   # thân và đầu (bỏ chỏm tai và hàng móng: móng giữ màu đồng riêng)
+
+
+def rim(a):
+    """Viền sáng 1 px để Bấc tách khỏi khung cửa gỗ tối: điểm viền tối ngoài cùng mỗi hàng đổi sang ánh trăng ở mép trái
+    (#827D97, phía cửa sổ) và ánh nến ở mép phải (#87643A, phía chân nến). Chỉ đổi màu, không thêm pixel ra ngoài
+    nên dáng và điểm bám vai giữ nguyên."""
+    out = a.copy()
+    L = lum(a[..., :3].astype(float))
+    for y in range(*RIM_ROWS):
+        xs = np.nonzero(a[y, :, 3])[0]
+        if len(xs) < 4:
+            continue
+        for x, c in ((xs.min(), "#827D97"), (xs.max(), "#87643A")):
+            if L[y, x] < 70:
+                out[y, x, :3] = hx(c)
+    return out
+
+
 def save_all(owl):
     owl = artist_fixes(owl)
-    frames = [pad(f) for f in (owl, breathe_fixed(owl), blink_fixed(owl), tilt_fixed(owl))]
+    frames = [rim(pad(f)) for f in (owl, breathe_fixed(owl), blink_fixed(owl), tilt_fixed(owl))]
     # đuôi (dưới hàng móng) rủ ra sau vai Nguyệt: tách thành lớp riêng vẽ sau nàng, các khung chỉ giữ đầu, thân, móng
     TAIL_FROM = 69
     tail = frames[0].copy()

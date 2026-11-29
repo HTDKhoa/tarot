@@ -570,6 +570,10 @@ img {
   position: relative;
   padding: 1.4rem 1.2rem 1rem;
 }
+/* hộp thoại cùng tông tím mận trầm với phòng Nguyệt Môn (khung pixel chung vẫn xanh đêm cho các bảng khác) */
+.dialogue.pixel-frame {
+  background: linear-gradient(180deg, rgba(38, 26, 48, 0.94), rgba(27, 19, 36, 0.96));
+}
 /* thẻ tên và thẻ "▲ Nhìn Nguyệt" cùng cao, cùng tâm nằm trên nét viền khung: hai nhãn đọc thành một hàng */
 .dialogue-name {
   position: absolute;

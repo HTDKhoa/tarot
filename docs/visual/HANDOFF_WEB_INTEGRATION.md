@@ -1,8 +1,9 @@
 # HANDOFF — Tích Hợp Bộ Visual Mới (Nguyệt + Ngôi Nhà Nguyệt Môn) Vào Web App
 
 > **Ngày lập:** 2026-11-29  
+> **Cập nhật mới nhất:** 2026-11-30 (Bổ sung gói nâng cấp V2 tại `docs/visual/nguyet-v2-upgrades/`: 3 cánh tay chỉ bài mềm mại, mặt bàn nhung thêu ánh trăng `800×450`, và mặt lưng lá bài Nguyệt Môn đồng nhất `388×724` & `48×80`)  
 > **Dự án:** `E:\Web\tarot` (Next.js + React Three Fiber pixel-art Tarot web app, sân khấu gốc `640×360` Nearest-Neighbor)  
-> **Trạng thái cây git hiện tại:** Toàn bộ code trong `src/` và asset production trong `public/assets/` **chưa bị chỉnh sửa**. Toàn bộ tài sản hình ảnh đã chốt nằm độc lập trong `docs/visual/nguyet-character-concept/` và `docs/visual/nguyet-house-concept/`.
+> **Tài sản mỹ thuật đã chốt:** Toàn bộ tài sản hình ảnh của nhóm vẽ nằm độc lập trong `docs/visual/nguyet-character-concept/`, `docs/visual/nguyet-house-concept/`, và `docs/visual/nguyet-v2-upgrades/`.
 
 ---
 
@@ -19,14 +20,14 @@
 | :--- | :--- | :---: | :--- |
 | **Nền nội thất** | `public/assets/interior/room.png` (`640×360`) | **Sẵn sàng 95%** | Đã có `interior_room_clean_640x360.png`. Chỉ cần tạo thêm `room_glow.png` (mask sáng trăng khuyết, nến sàn, vệt nước) bằng Python. |
 | **Tiền cảnh rèm & ghế** | `public/assets/interior/props_front.png` (`640×360` RGBA) | **Sẵn sàng 100%** | Đã có `interior_props_front_640x360.png` (đã khử viền xanh & ám xanh). Cần bật render mặc định trong `InteriorScene.tsx` (hiện đang bị bọc trong `{PROTO && ...}`). |
-| **Mặt bàn trải bài** | `public/assets/table/tabletop.png` (`800×420`) & `tabletop_doc.png` (`800×480`) | **Đạt 65%** | Đã có phần mép trên (`interior_table_640x360.png` — khăn tím mận viền vàng, chân nến đồng, sổ, bút, ấm trà, giữa trống). **Cần mở rộng bề mặt khăn xuống dưới & sang hai bên** thành `800×420` / `800×480` để khi `CameraRig.tsx` lia xuống góc trải bài (`stage === "table"`) không bị hụt màn hình. |
+| **Mặt bàn trải bài** | `public/assets/table/tabletop.png` (`800×450`) & `tabletop_doc.png` (`800×510`) | **Sẵn sàng 100% (Bản V2)** | Đã có bản nâng cấp V2 `docs/visual/nguyet-v2-upgrades/tabletop/tabletop_v2_800x450.png` & `tabletop_v2_640x360.png` (khăn nhung tím mận thêu trăng khuyết, sổ + ấm trà góc trên trái, 2 chân nến đồng + quầng sáng ấm góc trên phải khớp hệ bóng đổ lá bài DOM, giữa trống đặt bài, đã xóa sạch sao Gemini). |
 | **Nguyệt trong cảnh 3D** | `public/assets/characters/keeper_*.png` (`160×176` & `point_arm`) | **Đạt 90%** | Đã chốt **dáng ngồi thực thụ đan tay trên mép bàn đúng chuẩn `160×176` RGBA** (`nguyet_seated_keeper_1x.png` — gập khuỷu tay vào trong, tựa tay ghế gỗ thấp, mắt trăng khuyết, khóa 17 màu TCWS). Chỉ cần sinh thêm frame thở/chớp/nói/glow mắt bằng Python ở Pha 1. |
 | **Cú đậu vai (`Owl`)** | `public/assets/characters/owl_{idle_0..3,glow,glow_tilt}.png` (`48×88`) | **Sẵn sàng 100%** | Đã chốt bộ Cú Đêm lông mày vuốt ngang (`48×88` RGBA) tách nguyên bản hốc mắt tối sâu bí ẩn + móng vuốt quặp 45° bám vai Nguyệt + 2 glow mask khe mắt tại `docs/visual/nguyet-character-concept/owl/`. |
 | **Chân dung hội thoại** | `public/assets/portrait/nguyet_*.png` (`Portrait.tsx`) | **Đạt 75%** | Đã có `nguyet_portrait_front_362x360.png` & 6 biểu cảm. Chỉ cần cắt/xuất bộ `nguyet_idle`, `nguyet_blink`, `nguyet_speak_0..2`, `nguyet_glow` (mask mắt trăng khuyết) bằng Python. |
 | **Ngoại thất parallax** | `public/assets/forest/{sky,far,mid,house,ground,near}*.png` | **Sẵn sàng 95%** | Đã tách sạch 4 lớp + 2 glow masks tại `docs/visual/nguyet-house-concept/layers_exterior/` (`sky_far`, `sky_glow`, `house_willow`, `house_glow`, `ground`, `near`). Chỉ cần nối vào `ForestScene.tsx` (dùng `FrameLayer` `640×360` cho `house_willow` & `sky_far`). |
-| **Cánh tay chỉ bài** | `public/assets/table/arm_{idle,left,center,right}.png` (`120×120`) | **Sẵn sàng 100%** | Đã cắt sạch 4 thế tay + khử viền xanh + đo sẵn tọa độ `(ax, ay)` trong `docs/visual/nguyet-character-concept/hands/arm_sprites_config.json`. |
+| **Cánh tay chỉ bài** | `public/assets/characters/keeper_point_{left,center,right}.png` | **Sẵn sàng 100% (Bản V2 ưu tiên)** | Đã chốt bộ 3 cánh tay mềm mại `docs/visual/nguyet-v2-upgrades/arms/arm_point_{left,center,right}_1x.png` (`104×108` RGBA, khóa 20 màu TCWS, ống tay áo xếp ly + xăm trăng bạc + nhẫn vàng) & `arm_point_v2_config.json` (thay thế hoàn toàn cánh tay lưới ASCII trong `point_arm.py` và bộ `hands/` cũ). |
 | **Ảnh Fallback tĩnh** | `public/assets/fallback/*.png` | **Polish (Pha 3)** | Xuất tự động 4 ảnh tĩnh ngang/dọc từ bộ cảnh mới. |
-| **Bộ 78 lá bài Tarot** | `public/assets/cards/*` | **Dùng tiếp 100%** | Không bị ảnh hưởng, giữ nguyên. |
+| **Mặt lưng lá bài Tarot** | `public/assets/cards/card_back.png` (`388×724`) & `card_mini.png` (`48×80`) | **Sẵn sàng 100% (Bản V2 đồng nhất)** | Đã chốt mặt lưng Nguyệt Môn (trăng khuyết bạc-vàng + oải hương trên nền tím mận, sạch sao Gemini, khóa 14 màu) tại `docs/visual/nguyet-v2-upgrades/card_back/` — giải quyết triệt để lỗi 2 mặt lưng khác nhau (mục 4 `HANDOFF_NEXT_TEAM.md`). Mặt trước 78 lá bài giữ nguyên 100%. |
 
 ---
 
@@ -41,6 +42,7 @@
   - Chân dung chính diện & 3/4: `nguyet_portrait_front_{362x360,1086x1080}.png`, `nguyet_portrait_3_4_{362x360,1086x1080}.png`
   - Toàn thân đứng & ngồi (RGBA): `nguyet_fullbody_standing_{1x,3x}.png` (`170×316` @1×), `nguyet_fullbody_seated_{1x,3x}.png`
   - **Bản Keeper ngồi đan tay trên bàn (RGBA — đúng chuẩn `160×176` cho `InteriorScene.tsx`):** `docs/visual/nguyet-character-concept/final_assets/nguyet_seated_keeper_{1x,3x}.png` (`160×176` @1×) & `docs/visual/nguyet-character-concept/nguyet_seated_keeper_sheet.png`
+  - **Bảng đối chiếu khuôn mặt & nụ cười:** `docs/visual/nguyet-character-concept/nguyet_master_face_transplant_sheet.png` (M1–M4 ghép trực tiếp từ Master Sheet) & `docs/visual/nguyet-character-concept/nguyet_smirk_comparison_sheet.png` (A1–A3)
   - 6 biểu cảm: `nguyet_expr_01_quiet_observer` → `nguyet_expr_06_tender_empathy` (`_1x.png` & `_3x.png`)
 - **Bộ 4 Bàn Tay Chỉ Bài (`docs/visual/nguyet-character-concept/hands/`):**
   - `arm_idle.png`, `arm_left.png`, `arm_center.png`, `arm_right.png` (`120×120` RGBA, tay áo choàng tím mận viền vàng + tay áo bạc xếp ly + hình xăm sao bạc + nhẫn vàng)
@@ -75,6 +77,23 @@
   - `layers_exterior/exterior_near_{640x360,1920x1080}.png` (RGBA)
   - `layers_exterior/exterior_live_assembly_{640x360,1920x1080}.png` & `nguyet_exterior_layers_sheet.png`
 
+### C. Gói Tài Sản Nâng Cấp V2 (`docs/visual/nguyet-v2-upgrades/`)
+- **Ảnh tổng duyệt & ghép sống cả 3 nâng cấp:**
+  - `docs/visual/nguyet-v2-upgrades/nguyet_v2_upgrades_showcase.png`
+- **1. Bộ 3 Cánh Tay Chỉ Bài Mềm Mại (`docs/visual/nguyet-v2-upgrades/arms/`):**
+  - `docs/visual/nguyet-v2-upgrades/arms/arm_point_{left,center,right}_1x.png` (`104×108` RGBA, khóa 20 màu TCWS, khử 100% viền xanh `#00FF00`, tay áo xếp ly + xăm trăng bạc + nhẫn vàng)
+  - `docs/visual/nguyet-v2-upgrades/arms/arm_point_{left,center,right}_3x.png` (`312×324` RGBA)
+  - `docs/visual/nguyet-v2-upgrades/arms/arm_point_v2_config.json` (tọa độ đầu ngón đo sẵn: `left=(18.5, 90)`, `center=(51.5, 103)`, `right=(83.0, 93)`)
+- **2. Mặt Bàn Nhung Thêu Ánh Trăng (`docs/visual/nguyet-v2-upgrades/tabletop/`):**
+  - `docs/visual/nguyet-v2-upgrades/tabletop/tabletop_v2_800x450.png` (`800×450` RGB — khớp trực tiếp `public/assets/table/tabletop.png`)
+  - `docs/visual/nguyet-v2-upgrades/tabletop/tabletop_v2_640x360.png` (`640×360` RGB — native) & `docs/visual/nguyet-v2-upgrades/tabletop/tabletop_v2_1920x1080.png` (`3×`)
+  - Đã xóa sạch dấu sao Gemini góc phải dưới bằng đối xứng góc trái dưới; 2 chân nến đồng & quầng sáng ấm nằm sẵn góc trên phải (khớp hệ bóng đổ lá bài DOM).
+- **3. Mặt Lưng Lá Bài Nguyệt Môn Đồng Nhất (`docs/visual/nguyet-v2-upgrades/card_back/`):**
+  - `docs/visual/nguyet-v2-upgrades/card_back/card_back_v2_388x724_web.png` (`388×724` RGBA — khớp trực tiếp `public/assets/cards/card_back.png`)
+  - `docs/visual/nguyet-v2-upgrades/card_back/card_back_v2_48x80_mini.png` (`48×80` RGBA — khớp trực tiếp `public/assets/cards/card_mini.png`)
+  - `docs/visual/nguyet-v2-upgrades/card_back/card_back_v2_96x160.png` (`96×160` master) & `docs/visual/nguyet-v2-upgrades/card_back/card_back_v2_384x640_4x.png` (`4×`)
+  - Đã xóa sạch dấu sao Gemini góc phải dưới, bo góc sắc nét, khóa 14 màu tím-mận / vàng đồng cổ / oải hương.
+
 ---
 
 ## 3. Lộ Trình Tích Hợp Web Đề Xuất (3 Pha Độc Lập)
@@ -108,9 +127,21 @@
    - Giữ `DoorLight` và `WarmSpill` căn đúng cửa chính `x = 320`, `Mist` trôi giữa `house` (`-1.4`) và `ground` (`-0.6`), và `Fireflies` bay giữa `ground` (`-0.6`) và `near` (`+0.6`) để nhịp dolly `forest → gate → door` trong `CameraRig.tsx` hoạt động mượt tuyệt đối.
 
 ### Pha 3 — Polish & Đồng Bộ Toàn Cục
-1. Copy bộ 4 bàn tay `docs/visual/nguyet-character-concept/hands/arm_{idle,left,center,right}.png` sang `public/assets/table/` và cập nhật tọa độ `(ax, ay)` từ `arm_sprites_config.json` vào `src/lib/armSprites.ts`.
+1. Copy bộ 4 bàn tay `docs/visual/nguyet-character-concept/hands/arm_{idle,left,center,right}.png` sang `public/assets/table/` và cập nhật tọa độ `(ax, ay)` từ `arm_sprites_config.json` vào `src/lib/armSprites.ts` *(hoặc ưu tiên dùng thẳng bộ cánh tay V2 ở Pha 4 bên dưới)*.
 2. Xuất lại 4 ảnh tĩnh `public/assets/fallback/{rung,trong-nha}-{ngang,doc}.png` từ bộ cảnh mới.
 3. Cập nhật `public/assets/manifest.json`, dọn bỏ cờ tạm `?proto=` trong `src/lib/assets.ts` khi đã chốt production, chạy `npm run build` và kiểm tra hiển thị trên desktop (`16:9`) + mobile dọc.
+
+### Pha 4 — Cắm Gói Nâng Cấp V2 & Tinh Chỉnh Thị Giác (Cho Nhánh `visual/nguyet-v2`)
+> Đọc kèm `docs/visual/HANDOFF_NEXT_TEAM.md` và pipeline `art/nguyet_v2/build_web.py`.
+
+1. **Thay cánh tay chỉ bài (`PointArm`):** Nạp `docs/visual/nguyet-v2-upgrades/arms/arm_point_{left,center,right}_1x.png` + `arm_point_v2_config.json` thay cho lưới ASCII `art/nguyet_v2/point_arm.py`. *(Lưu ý: nếu cho cánh tay trượt từ dưới ống tay áo của Nguyệt ngồi, cắt/ẩn phần vai áo choàng tối ở đỉnh sprite để chỉ phần ống tay bạc xếp ly + cẳng tay + bàn tay nhô ra liền mạch.)*
+2. **Thay texture mặt bàn (`tabletop.png`):** Dùng `docs/visual/nguyet-v2-upgrades/tabletop/tabletop_v2_800x450.png` (và nối thêm 60px viền dưới cho `tabletop_doc.png` `800×510`), giữ nguyên hệ tọa độ đặt lá bài DOM; căn lại 2 ngọn lửa `FLAMES_AT` trong `InteriorScene.tsx` khớp đúng 2 cây nến đồng góc trên phải của bàn mới.
+3. **Đồng nhất 2 mặt lưng lá bài (giải quyết mục 4 `HANDOFF_NEXT_TEAM.md`):** Dùng `docs/visual/nguyet-v2-upgrades/card_back/card_back_v2_388x724_web.png` → `public/assets/cards/card_back.png` và `card_back_v2_48x80_mini.png` → `public/assets/cards/card_mini.png`, đảm bảo mọi component (bộ bài, trải bài, lật bài) hiển thị chung 1 mặt lưng Nguyệt Môn.
+4. **4 tinh chỉnh thị giác nhanh bằng code/pixel (không cần gen thêm ảnh):**
+   - **Chân dung 6 biểu cảm:** Nối đủ `nguyet_expr_01..06` vào `Portrait.tsx` theo `EmotionTag` thay vì 1 biểu cảm cố định.
+   - **Tách khối con cú Bấc:** Thêm 1px viền sáng ánh trăng (`#827D97`) mép trái và ánh nến (`#87643A`) mép phải thân cú để Bấc không chìm vào khung cửa gỗ tối.
+   - **Đồng bộ UI & góc tay trên desktop:** Đổi nền hộp thoại từ xanh navy lạnh sang tím mận trầm (`#1B1324`) đồng bộ phòng Nguyệt Môn; khi `pointing = true` trên desktop, dịch nhẹ camera xuống `~12–16px` (hoặc thu gọn lề dưới hộp thoại) để lộ rõ cổ tay & đốm sáng đầu ngón.
+   - **Trăng ngoại thất trên mobile dọc (`390×844`):** Dịch vầng trăng khuyết trên lớp `sky` sang phải `~28–32px` để không bị cắt mất nửa mép trái trên điện thoại.
 
 ---
 

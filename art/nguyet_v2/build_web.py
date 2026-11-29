@@ -28,12 +28,6 @@ def load(p):
     return np.array(Image.open(p).convert("RGBA"))
 
 
-def git_png(rel, rev="main"):
-    import io
-    data = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
-    return np.array(Image.open(io.BytesIO(data)).convert("RGBA"))
-
-
 def save(a, p):
     os.makedirs(os.path.dirname(p), exist_ok=True)
     Image.fromarray(a.astype(np.uint8)).save(p, optimize=True)
@@ -198,12 +192,31 @@ SKY_EXT = 60      # hàng trời kéo thêm phía trên khung
 GROUND_EXT = 60   # hàng đất chuyển bậc về bóng tối phía dưới khung
 
 
+SKY_MOON = (100, 262, 0, 105)  # khối trăng khuyết kèm quầng sáng trên lớp trời bìa rừng (x0, x1, y0, y1), trên dãy núi
+SKY_MOON_DX = 30               # màn dọc 390×844 cắt mất nửa trăng ở mép trái: dời cả khối sang phải chừng này
+
+
+def move_sky_moon(sky, glow):
+    """Dời cả khối trăng và quầng sang phải SKY_MOON_DX px. Trời phía trên dãy núi là các dải ngang đều màu, nên dải trống
+    bên trái lấp bằng màu trời cùng hàng (lấy ngay bên trái khối) mà không lộ đường nối."""
+    x0, x1, y0, y1 = SKY_MOON
+    dx = SKY_MOON_DX
+    s, g = sky.copy(), glow.copy()
+    s[y0:y1, x0 + dx:x1 + dx] = sky[y0:y1, x0:x1]
+    g[y0:y1, x0 + dx:x1 + dx] = glow[y0:y1, x0:x1]
+    for y in range(y0, y1):
+        s[y, x0:x0 + dx, :3] = np.median(sky[y, x0 - 12:x0, :3], 0).astype(np.uint8)
+    g[y0:y1, x0:x0 + dx] = 0
+    return s, g
+
+
 def build_forest(house):
     F = os.path.join(PUB, "forest")
-    sky = load(os.path.join(HOUSE, "layers_exterior", "exterior_sky_far_640x360.png"))
+    sky, sky_glow = move_sky_moon(load(os.path.join(HOUSE, "layers_exterior", "exterior_sky_far_640x360.png")),
+                                  load(os.path.join(HOUSE, "layers_exterior", "exterior_sky_glow_640x360.png")))
     top = np.repeat(sky[:1], SKY_EXT, axis=0)
     save(np.concatenate([top, sky], 0), os.path.join(F, "sky.png"))
-    save(load(os.path.join(HOUSE, "layers_exterior", "exterior_sky_glow_640x360.png")), os.path.join(F, "sky_glow.png"))
+    save(sky_glow, os.path.join(F, "sky_glow.png"))
     save(house["house"], os.path.join(F, "house.png"))
     save(house["house_glow"], os.path.join(F, "house_glow.png"))
     save(house["ground_glow"], os.path.join(F, "ground_glow.png"))
@@ -262,157 +275,33 @@ def build_room(house):
 
 
 # ---------- mặt bàn ----------
-TABLE_SRC = os.path.join(HOUSE, "layers_interior", "interior_table_640x360.png")
-SRC_FAR = 292           # mép xa của bàn trong ảnh bàn gốc
-LIP = 30                # số hàng phía trên mép xa (đạo cụ nhô lên)
-PROP_BOXES = [(188, 214, 276, 330), (212, 234, 283, 323), (400, 454, 269, 308), (353, 454, 305, 355)]
-CLOTH = [rgb("#2B1929"), rgb("#351B29"), rgb("#3B2236"), rgb("#432737"), rgb("#4C2C3E"), rgb("#57374A")]
-GOLDS = [rgb("#87643A"), rgb("#C7A05C"), rgb("#ECD28E")]
-WOOD = [rgb("#1E1520"), rgb("#2C1E26"), rgb("#3E2A2E"), rgb("#56393A")]
-# chân nến: thân sáp ngà + bấc, đặt trên miệng hai chân nến đồng (toạ độ ảnh bàn gốc)
-CANDLES = [(199, 279, 11), (221, 286, 8)]   # (tâm x, y miệng chân nến, chiều cao sáp)
-
-
-def recolor_by_rank(a, mask, ramp):
-    """Đổi màu các pixel trong mask sang dải `ramp` theo thứ hạng độ sáng (giữ hoa văn, đổi bảng màu)."""
-    L = lum(a[..., :3].astype(float))
-    vals = np.unique(L[mask])
-    out = a.copy()
-    if not len(vals):
-        return out
-    qs = np.quantile(vals, np.linspace(0, 1, len(ramp) + 1)[1:-1]) if len(vals) > len(ramp) else vals[:-1]
-    idx = np.searchsorted(qs, L, side="right")
-    for i, c in enumerate(ramp):
-        sel = mask & (idx == i)
-        out[sel, :3] = c
-    return out
+# Bàn nhung thêu ánh trăng V2 của nhóm vẽ, nhìn thẳng từ trên. Bản gốc là 640×360 (bản 1920×1080 đúng bằng nó phóng ×3;
+# bản 800×450 là ảnh resample, pixel không đều nên không dùng), đặt 1 px ảnh = 1 px khung như Nguyệt: mặt bàn phủ đúng
+# bề ngang khung, viền gỗ trên nằm ngay dưới cẳng tay nàng. Hai bên và phía dưới đệm thêm gỗ tối dần để máy lia không hụt.
+TABLE_V2 = os.path.join(ROOT, "docs", "visual", "nguyet-v2-upgrades", "tabletop", "tabletop_v2_640x360.png")
+LIP = 6                 # số hàng viền gỗ phía trên mép xa (y 250 của khung): cẳng tay Nguyệt tì lên viền gỗ
+TABLE_SIZE = {"tabletop": (800, 450), "tabletop_doc": (800, 510)}
+DOC_ROW = 165           # hàng lặng của bàn (hai cột trăng bên lề trống, cạnh oval thẳng đứng): bản dọc nhân hàng này
+# đáy ngọn lửa vẽ sẵn trên hai cây nến (toạ độ bàn 640×360): ngọn lửa động trong cảnh trùm lên đúng chỗ đó
+TABLE_FLAMES = [(543, 28), (574, 59)]
 
 
 def build_table():
     T = os.path.join(PUB, "table")
-    src = load(TABLE_SRC)
-    for name, h in (("tabletop", 420), ("tabletop_doc", 480)):
-        old = git_png(f"public/assets/table/{name}.png")  # luôn dựng từ bản gốc trong git, chạy lại không chồng màu
-        W = old.shape[1]
-        L = lum(old[..., :3].astype(float))
-        r, g, b = [old[..., i].astype(int) for i in range(3)]
-        goldm = (r - b > 50) & (r > 120)
-        # vùng khăn: hàng trên mép gần (dò hàng viền vàng dài nhất)
-        rows_gold = goldm.sum(1)
-        near = int(np.argmax(rows_gold[40:])) + 40
-        cloth_m = np.zeros(old.shape[:2], bool)
-        cloth_m[:near] = True
-        cloth_m &= ~goldm & (old[..., 3] > 0)
-        wood_m = np.zeros(old.shape[:2], bool)
-        wood_m[near:] = True
-        wood_m &= ~goldm & (old[..., 3] > 0)
-        new = recolor_by_rank(old, cloth_m, CLOTH)
-        new = recolor_by_rank(new, wood_m, WOOD)
-        new = recolor_by_rank(new, goldm & (old[..., 3] > 0), GOLDS)
-        canvas = np.zeros((h + LIP, W, 4), np.uint8)
-        canvas[LIP:LIP + old.shape[0]] = new[:h]
-        # tách đạo cụ từ ảnh bàn gốc, đổ bóng tiếp xúc ngay dưới đáy thật của từng món, rồi dán lên khăn mới
+    src = load(TABLE_V2)
+    for name, (W, H) in TABLE_SIZE.items():
+        board = src
+        extra = H - 450
+        if extra:  # bản màn dọc: oval kéo dài thành hình viên thuốc, hoa văn không bị cắt
+            board = np.concatenate([src[:DOC_ROW + 1], np.repeat(src[DOC_ROW:DOC_ROW + 1], extra, 0), src[DOC_ROW + 1:]], 0)
         ox = (W - 640) // 2
-        cloth_cols = [tuple(c) for c in CLOTH]
-        tab = src[SRC_FAR:][src[SRC_FAR:, :, 3] > 0][:, :3]
-        cols, cnt = np.unique(tab, axis=0, return_counts=True)
-        cloth_pal = {tuple(c) for c, n in zip(cols.tolist(), cnt) if n >= 120}
-        props = []
-        for (x0, x1, y0, y1) in PROP_BOXES:
-            blk = src[y0:y1, x0:x1]
-            bl = lum(blk[..., :3].astype(float))
-            not_cloth = np.array([[tuple(p[:3]) not in cloth_pal for p in row] for row in blk.tolist()])
-            br, bb = blk[..., 0].astype(int), blk[..., 2].astype(int)
-            # đồng thau (ngả cam rõ), sứ và giấy (sáng), phần tối của chính món đồ (không phải màu khăn) sát bên phần sáng
-            brass = (br - bb > 28) & (bl > 58)
-            pale = bl > 100
-            m = (blk[..., 3] > 0) & (brass | pale | (not_cloth & (bl < 60)))
-            lab, n = nd.label(m, structure=np.ones((3, 3)))
-            sizes = nd.sum(m, lab, range(1, n + 1))
-            m = np.isin(lab, [i + 1 for i, s in enumerate(sizes) if s >= 12])
-            core = nd.binary_dilation((blk[..., 3] > 0) & (brass | pale), iterations=2)
-            m = nd.binary_fill_holes(nd.binary_closing(m & core, structure=np.ones((3, 3)))) & (blk[..., 3] > 0)
-            if x1 - x0 < 30:  # chân nến: thân đồng mảnh và tối, lấy theo cột sáng của chính nó để không lộ khăn xuyên qua
-                cols_lit = np.nonzero((brass | pale).any(0))[0]
-                if len(cols_lit):
-                    stem = np.zeros_like(m)
-                    stem[:, cols_lit.min():cols_lit.max() + 1] = True
-                    m |= stem & not_cloth & (blk[..., 3] > 0)
-                    m = nd.binary_fill_holes(m)
-            # lật gương: chân nến sang phải (ánh nến của cả hệ lá bài DOM chiếu từ góc trên phải), ấm trà và sổ sang trái
-            props.append((639 - (x0 + blk.shape[1] - 1), y0, blk[:, ::-1], m[:, ::-1], (m & (brass | pale))[:, ::-1]))
-        for x0, y0, blk, m, light in props:
-            # đáy thật = đáy của mảng sáng lớn nhất (bỏ vài pixel sáng lẻ của mép giấy, bóng không bị đẩy xuống)
-            ll, nl = nd.label(light, structure=np.ones((3, 3)))
-            if nl:
-                big = 1 + int(np.argmax(nd.sum(light, ll, range(1, nl + 1))))
-                light = ll == big
-            ys, xs = np.nonzero(light)
-            if not len(ys):
-                continue
-            # sổ mở nằm phẳng: gáy và mép bìa dưới tối, không tách được khỏi khăn, nên bóng nhích lên nằm dưới thân sổ
-            cy = y0 + ys.max() - SRC_FAR + LIP + 1 - (4 if xs.max() - xs.min() > 60 else 0)
-            cx = x0 + (xs.min() + xs.max()) / 2 + ox
-            rx = (xs.max() - xs.min()) / 2 + 2
-            for y in range(cy - 2, cy + 3):
-                for x in range(int(cx - rx), int(cx + rx) + 1):
-                    if ((x - cx) / rx) ** 2 + ((y - cy) / 2.2) ** 2 <= 1 and 0 <= y < canvas.shape[0]:
-                        c = tuple(int(v) for v in canvas[y, x, :3])
-                        if c in cloth_cols:
-                            canvas[y, x, :3] = CLOTH[max(0, cloth_cols.index(c) - 2)]
-        for k, (x0, y0, blk, m, _) in enumerate(props):
-            for yy, xx in zip(*np.nonzero(m)):
-                Y, X = y0 + yy - SRC_FAR + LIP, x0 + xx + ox
-                if 0 <= Y < canvas.shape[0]:
-                    canvas[Y, X] = blk[yy, xx]
-            if blk.shape[1] < 30:  # chân nến: thân đồng tối tách khỏi khăn, sáng 1 px phía nến (phải), bóng dưới đế
-                bottom = -1
-                for yy in range(m.shape[0]):
-                    xs_ = np.nonzero(m[yy])[0]
-                    if not len(xs_):
-                        continue
-                    bottom = yy
-                    Y = y0 + yy - SRC_FAR + LIP
-                    for xx in xs_:
-                        X = x0 + xx + ox
-                        if lum(canvas[Y, X, :3][None].astype(float))[0] < 110:
-                            canvas[Y, X, :3] = rgb("#7a5a32")
-                    canvas[Y, x0 + xs_.min() + ox, :3] = rgb("#3b2a1c")
-                    canvas[Y, x0 + xs_.max() + ox, :3] = rgb("#e0a84a")
-                    if len(xs_) >= 5:  # đoạn rộng (cổ chén, bầu đế): một điểm sáng ở mép phải bên trong
-                        canvas[Y, x0 + xs_.max() + ox - 1, :3] = rgb("#f4d08a")
-                if bottom >= 0:
-                    xs_ = np.nonzero(m[bottom])[0]
-                    Y = y0 + bottom - SRC_FAR + LIP
-                    for dy in (1, 2):
-                        for X in range(x0 + xs_.min() + ox - 1, x0 + xs_.max() + ox + 2):
-                            if 0 <= Y + dy < canvas.shape[0] and tuple(int(v) for v in canvas[Y + dy, X, :3]) in cloth_cols:
-                                canvas[Y + dy, X, :3] = rgb("#1a0d14")
-        # mép xa của khăn: một hàng sáng mảnh để đọc ra cạnh bàn phía trước Nguyệt; bóng nàng đổ lên khăn ngay sau mép
-        # dải mép cũ (tối, chỉ vàng ở hàng +7) dựng lại thành cạnh bàn đọc rõ: 2 hàng khăn sáng, chỉ vàng, rồi khăn thường
-        edge = [CLOTH[5], CLOTH[4], GOLDS[1], GOLDS[0], CLOTH[2], CLOTH[3], CLOTH[3], CLOTH[3]]
-        base_cols = {tuple(c) for c in CLOTH + GOLDS}
-        for i, c in enumerate(edge):
-            row = canvas[LIP + i]
-            # chỉ đổi màu khăn/chỉ vàng của mặt bàn, không đè lên đạo cụ đã dán (thân chân nến, đáy ấm trà)
-            is_base = np.array([tuple(int(v) for v in px[:3]) in base_cols for px in row]) & (row[:, 3] > 0)
-            row[is_base, :3] = c
-        ccx = W // 2
-        for y in range(LIP + 4, LIP + 14):
-            half = 96 - (y - LIP - 4) * 5
-            for x in range(ccx - half, ccx + half):
-                c = tuple(int(v) for v in canvas[y, x, :3])
-                if c in cloth_cols:
-                    canvas[y, x, :3] = CLOTH[max(0, cloth_cols.index(c) - (3 if y - LIP < 9 else 2))]
-        # thân nến sáp ngà trên hai chân nến đồng
-        for (cx, top, hgt) in CANDLES:
-            X = (639 - cx) + ox
-            Y1 = top - SRC_FAR + LIP
-            for y in range(Y1 - hgt, Y1):
-                for dx, c in ((-1, rgb("#C9B7A4")), (0, rgb("#E6D7C2")), (1, rgb("#A8927E"))):
-                    canvas[y, X + dx] = c + (255,)
-            canvas[Y1 - hgt - 1, X] = rgb("#3A2620") + (255,)   # bấc
-            canvas[Y1 - hgt, X - 1] = rgb("#E6D7C2") + (255,)     # mép sáp chảy
+        canvas = np.pad(board, ((0, H - board.shape[0]), (ox, ox), (0, 0)), mode="edge")
+        # phần đệm: gỗ tối dần theo khoảng cách tới mép bàn
+        yy, xx = np.mgrid[0:H, 0:W]
+        d = np.maximum(np.maximum(ox - xx, xx - (ox + 639)), yy - (board.shape[0] - 1)).clip(0)
+        k = 1 - 0.55 * np.minimum(1, d / 48)
+        canvas[..., :3] = (canvas[..., :3] * k[..., None]).round().astype(np.uint8)
+        canvas[..., 3] = 255
         save(canvas, os.path.join(T, f"{name}.png"))
     return LIP
 
@@ -681,22 +570,35 @@ def build_portrait():
                 g[y, x] = (255, 255, 255, 255)
     save(g, os.path.join(P, "nguyet_glow.png"))
 
+    # biểu cảm 02–06 của nhóm vẽ (và 01 nguyên bản, chưa ghép mặt cười), cùng khung cắt với ô chân dung: Portrait.tsx hiện
+    # khi Nguyệt nói xong một câu mang tag tương ứng. Các mặt này không có trăng khuyết sáng trong mắt nên không có lớp ánh mắt.
+    for name in ("01_quiet_observer", "02_knowing_smile", "03_moonlit_oracle", "04_quiet_wonder", "05_playful_wit", "06_tender_empathy"):
+        ex = load(os.path.join(CH, f"nguyet_expr_{name}_1x.png"))[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+        save(ex, os.path.join(P, f"nguyet_expr_{name[:2]}.png"))
+
 
 # ---------- tay chỉ bài ----------
 def build_arms(meta):
     """Cánh tay chỉ bài là một phần của sprite Nguyệt trong cảnh (art/nguyet_v2/point_arm.py), dùng chung cho góc mặt
-    Nguyệt và góc mặt bàn. Ghi src/lib/armSprites.ts: cỡ sprite, điểm neo đầu ngón, trục trượt của từng hướng."""
+    Nguyệt và góc mặt bàn. Ghi src/lib/armSprites.ts: cỡ sprite, điểm neo đầu ngón, cột đầu ngón của từng hướng."""
     ts = os.path.join(ROOT, "src", "lib", "armSprites.ts")
     body = json.dumps(meta, indent=2, ensure_ascii=False)
     open(ts, "w", encoding="utf-8", newline="\n").write(
         "// Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.\n"
-        "// ax, ay: đầu ngón trỏ trong ảnh. Cánh tay trượt dọc trục của nó qua miệng ống tay áo: đầu ngón ở hàng y (khung 640×360)\n"
-        "// thì x = pivotX - (y - pivotY) / den (den 0 = thẳng đứng). Chỉ vẽ phần từ clipY trở xuống; y không vượt maxY.\n"
+        "// Mỗi hướng là nguyên ảnh cánh tay V2 (không cắt, không nối). ax, ay: đầu ngón trỏ trong ảnh; sx, sy: điểm neo (tâm ống\n"
+        "// tay áo ngay dưới vạt áo choàng). Góc mặt Nguyệt: điểm neo trùng miệng tay áo của nàng (sleeveX, sleeveY, khung 640×360),\n"
+        "// chỉ vẽ từ clipY trở xuống. Góc mặt bàn: nguyên cánh tay thò xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.\n"
         'export type ArmDir = "left" | "center" | "right";\n'
-        f"export const POINT_ARM: {{ w: number; h: number; ax: number; ay: number; pivotX: number; pivotY: number; clipY: number; maxY: number; dirs: Record<ArmDir, {{ src: string; den: number }}> }} = {body};\n"
-        "export function armTipX(dir: ArmDir, y: number) {\n"
-        "  const den = POINT_ARM.dirs[dir].den;\n"
-        "  return Math.round(POINT_ARM.pivotX - (den ? (y - POINT_ARM.pivotY) / den : 0));\n"
+        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; ax: number; ay: number; sx: number; sy: number }}> }} = {body};\n"
+        "/** Cột đầu ngón của một hướng (khung 640×360): ở góc mặt Nguyệt khi neo ở miệng tay áo, góc mặt bàn giữ cùng cột. */\n"
+        "export function armTipX(dir: ArmDir) {\n"
+        "  const d = POINT_ARM.dirs[dir];\n"
+        "  return POINT_ARM.sleeveX + d.ax - d.sx;\n"
+        "}\n"
+        "/** Hàng đầu ngón ở góc mặt Nguyệt (neo ở miệng tay áo). */\n"
+        "export function armFaceTipY(dir: ArmDir) {\n"
+        "  const d = POINT_ARM.dirs[dir];\n"
+        "  return POINT_ARM.sleeveY + d.ay - d.sy;\n"
         "}\n")
 
 
@@ -738,7 +640,6 @@ def add_hand_shadow(meta):
     k[..., 3] = np.where(SHADOW_ALPHA, 255, 0)
     fr = meta["keeper"]["forearm_row"]
     left = 320 - k.shape[1] // 2
-    cloth_cols = {tuple(c) for c in CLOTH}
     for name in ("tabletop", "tabletop_doc"):
         p = os.path.join(PUB, "table", f"{name}.png")
         t = load(p)
@@ -752,9 +653,8 @@ def add_hand_shadow(meta):
                 X, Y = left + x + ox + 1, (250 + (y - fr)) - 250 + meta["lip"] + 2
                 if (X, Y) in done or not (0 <= Y < t.shape[0] and 0 <= X < t.shape[1]):
                     continue
-                if tuple(int(v) for v in t[Y, X, :3]) in cloth_cols:
-                    t[Y, X, :3] = (t[Y, X, :3] * 0.4 + dark * 0.6).round().astype(np.uint8)
-                    done.add((X, Y))
+                t[Y, X, :3] = (t[Y, X, :3] * 0.4 + dark * 0.6).round().astype(np.uint8)
+                done.add((X, Y))
         save(t, p)
 
 
@@ -769,7 +669,7 @@ def main():
     build_forest(house)
     build_room(house)
     lip = build_table()
-    flames = [[639 - cx, 250 + (top - SRC_FAR) - hgt + 3] for (cx, top, hgt) in CANDLES]
+    flames = [[x, 250 - LIP + y] for (x, y) in TABLE_FLAMES]
     k, arm_meta = build_keeper()
     build_portrait()
     build_arms(arm_meta)

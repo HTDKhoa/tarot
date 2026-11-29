@@ -4,8 +4,8 @@ Ngày bàn giao: 2026-11-29. Đọc kèm `CLAUDE.md` (bất biến của dự á
 
 ## 1. Trạng thái nhánh
 
-- Nhánh `visual/nguyet-v2`, tách từ `main` ở `2ede6fb`, 16 commit, **chưa push, chưa deploy, chưa mở PR**.
-- Đã qua `npm run typecheck`, `npm run lint`, build sạch, và `npx wrangler deploy --dry-run` (bundle ≈ 1,94 MiB gzip, dưới trần 3 MiB).
+- Nhánh `visual/nguyet-v2`, tách từ `main` ở `2ede6fb`, **chưa push, chưa deploy, chưa mở PR**.
+- Đã qua `npm run typecheck`, `npm run lint`, build sạch, và `npx wrangler deploy --dry-run` (bundle ≈ 1,86 MiB gzip, dưới trần 3 MiB).
 - Kiểm thử mới chỉ trên Chromium + SwiftShader (ảnh tĩnh), desktop 1440×810 và điện thoại 390×844. Chưa chạy trên GPU thật hay máy thật.
 
 | Commit | Nội dung |
@@ -19,6 +19,7 @@ Ngày bàn giao: 2026-11-29. Đọc kèm `CLAUDE.md` (bất biến của dự á
 | `6766d52`, `435bef6` | Bỏ thanh ngang ở miệng, hết móm; một cánh tay cho cả hai góc nhìn |
 | `4e5941f` | Tay chỉ bài là cánh tay của chính sprite ngồi; môi chân dung có khối |
 | `e0cb2bd` | Lưu ảnh ghép và cấu hình cú mới nhất của nhóm vẽ, tài liệu phân tích thị giác |
+| (2026-11-30) | Gói nâng cấp V2 (Pha 4 của `HANDOFF_WEB_INTEGRATION.md`): tay chỉ bài V2 neo ở miệng tay áo, bàn nhung V2, mặt lưng Nguyệt Môn, chân dung theo cảm xúc, viền sáng cho Bấc, hộp thoại tím mận, trăng bìa rừng dời phải. Ảnh chụp ở `docs/visual/integration/v2/` |
 
 ## 2. Kiến trúc cảnh
 
@@ -30,7 +31,7 @@ Ngày bàn giao: 2026-11-29. Đọc kèm `CLAUDE.md` (bất biến của dự á
 | --- | --- |
 | -0,8 / -0,79 | `room.png` + `room_glow.png` |
 | -0,3 | `props_front.png` |
-| 0 | mặt bàn |
+| 0 | mặt bàn nhung V2 (`tabletop.png` 800×450, bản dọc `tabletop_doc.png` 800×510) |
 | 0,003 | `owl_tail.png` (đuôi Bấc rủ sau vai) |
 | 0,005 | Nguyệt ngồi `keeper_*.png` 160×176 |
 | 0,0055 | `keeper_hand_rest.png` (cẳng tay và bàn tay đan, lúc nghỉ) |
@@ -40,13 +41,16 @@ Ngày bàn giao: 2026-11-29. Đọc kèm `CLAUDE.md` (bất biến của dự á
 
 **Neo quan trọng.**
 - Nguyệt: hàng 156 của sprite (mép dưới cẳng tay) trùng mép xa của bàn ở y 250, nên `KEEPER_AT = { x: 320, bottom: 250 - 156 + 176 }`.
+- Mặt bàn: bản gốc 640×360 của nhóm vẽ đặt 1 px = 1 px khung, phủ đúng bề ngang khung; 6 hàng viền gỗ trên nằm trên y 250 (dưới cẳng tay Nguyệt); hai bên và phía dưới đệm gỗ tối dần. Bản 800×450 nhóm vẽ giao là ảnh resample (pixel không đều) nên không dùng. Hai ngọn lửa động đặt ở (543, 272) và (574, 303).
 - Bấc: điểm bám trong sprite cú `[13, 66]` đặt vào `[120, 86]` của sprite Nguyệt. Số liệu nằm ở `art/nguyet_v2/_meta.json` (`owl_feet`, `owl_feet_sprite`). Khung ngẩng đầu của Nguyệt dịch Bấc lên 1 px.
 
-**Cánh tay chỉ bài**, một cánh tay cho cả hai góc máy:
-- `PointArm` (trong InteriorScene) vẽ `keeper_point_{left,center,right}.png`.
-- Cánh tay trượt dọc trục của nó qua miệng ống tay áo, theo công thức trong `src/lib/armSprites.ts` (`POINT_ARM`, `armTipX`). File này do `build_web.py` sinh, không sửa tay.
-- `src/components/ui/Arm.tsx` không vẽ tay DOM nữa. Nó chọn hướng (`left`/`center`/`right`) và hàng vươn tới (`REACH_ROWS`, `REACH_GAP`, né thanh tiêu đề), ghi vào `armRig.want`, rồi vẽ đốm sáng đầu ngón và luồng bụi sáng tới lá từ `armRig.tip`.
-- Cầu nối 3D ↔ DOM nằm ở `src/lib/armRig.ts`. CameraRig ghi mốc chiếu `ELBOWS` và `face`; cảnh 3D ghi `tip`.
+**Cánh tay chỉ bài** (bộ tay V2 của nhóm vẽ, từ 2026-11-30):
+- `PointArm` (trong InteriorScene) vẽ `keeper_point_{left,center,right}.png`: **nguyên ảnh** `docs/visual/nguyet-v2-upgrades/arms/arm_point_*_1x.png` (104×108), không kéo dãn, không nối ống tay áo.
+- Góc mặt Nguyệt: cả ba hướng neo cùng một điểm, miệng tay áo trái của nàng (sprite ngồi (115, 142), khung (355, 236)); điểm neo trong từng ảnh là `sx, sy`. Phần trên điểm neo khuất sau thân nàng (`clipY`). Đầu ngón dừng ở y 286–296. Trên desktop máy hạ thêm tối đa 24 hàng (`armRig.faceShift`) để bàn tay lộ trên hộp thoại.
+- Góc mặt bàn: khi mép trên màn đã qua thân Nguyệt (hàng 270), tay đổi sang lớp thứ hai (mờ chuyển 150 ms): nguyên cánh tay thò từ mép trên màn, vai và vạt áo choàng nằm ngoài màn. Đầu ngón cùng cột với góc mặt, hàng do `Arm.tsx` chọn, không bao giờ thấp tới mức lộ vai.
+- Số liệu nằm ở `src/lib/armSprites.ts` (`POINT_ARM`, `armTipX`, `armFaceTipY`). File này do `build_web.py` sinh, không sửa tay.
+- `src/components/ui/Arm.tsx` không vẽ tay DOM. Nó chọn hướng có đầu ngón gần lá nhất và hàng vươn tới (`REACH_ROWS`, `REACH_GAP`, né thanh tiêu đề), ghi vào `armRig.want`, rồi vẽ đốm sáng đầu ngón và luồng bụi sáng tới lá từ `armRig.tip`.
+- Cầu nối 3D ↔ DOM nằm ở `src/lib/armRig.ts`. CameraRig ghi mốc chiếu `ELBOWS`, `face`, `viewTop`, `tableTop`; cảnh 3D ghi `tip` và `faceShift`.
 - `sceneStore.pointing` (`src/lib/store.ts`, `HomeClient.tsx`) bật khi đang đọc một lá. Khi tắt, Nguyệt về thế đan tay.
 
 **Bìa rừng** (`ForestScene.tsx`, `Experience.tsx`):
@@ -66,7 +70,8 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 | --- | --- |
 | Dựng toàn bộ asset web (rừng, phòng, mặt bàn, Nguyệt, chân dung, tay, icon cú, fallback, manifest, `armSprites.ts`) | `python -X utf8 art/nguyet_v2/build_web.py` |
 | Chép lại Bấc từ ảnh tham chiếu | `python -X utf8 art/nguyet_v2/owl_copy.py` (nguồn `art/nguyet_v2/ref/owl_concept_1376x768.webp`) |
-| Lưới vẽ cánh tay chỉ bài | `art/nguyet_v2/point_arm.py` (build_web gọi) |
+| Cánh tay chỉ bài (ô tay khoét, lớp nền, điểm neo của bộ tay V2) | `art/nguyet_v2/point_arm.py` (build_web gọi) |
+| Mặt lưng lá bài (lấy từ bản V2 388×724 = 97×181 ×4) | `art/cards_clean.py` (`back()`), ảnh `public/assets/cards/card_back.png` |
 | Vá lỗi ảnh của nhóm vẽ (lủng lỗ, mất màu…) | `art/nguyet_fix/fix_assets.py` |
 | Ghép thử nhanh không cần trình duyệt | `python -X utf8 art/nguyet_v2/preview.py <thư mục ra>` |
 
@@ -74,7 +79,7 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
   - `art/aseprite/nguyet_v2/`: 6 biểu cảm, toàn thân đứng/ngồi, chân dung, `nguyet_seated_point.aseprite`;
   - `art/aseprite/nguyet_house_v2/`: nhà, phòng, `bac_owl.aseprite`.
 - Thư mục `_layers/` là lớp trung gian, đã gitignore.
-- Nếu nhóm vẽ giao lại sprite ngồi hay cú: chạy lại `build_web.py`, rồi soát lại hàng 156, điểm bám cú, và vùng khoét cẳng tay trong `point_arm.py` (`HOLE`, `PIVOT`). Ba thứ này dựa trên tọa độ pixel của bản hiện tại.
+- Nếu nhóm vẽ giao lại sprite ngồi hay cú: chạy lại `build_web.py`, rồi soát lại hàng 156, điểm bám cú, và vùng khoét cẳng tay cùng điểm neo trong `point_arm.py` (`HOLE`, `SLEEVE`, `ANCHOR`). Ba thứ này dựa trên tọa độ pixel của bản hiện tại.
 
 ## 4. Cách kiểm tra
 
@@ -98,17 +103,18 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 - Bấc **chép từng pixel** từ ảnh tham chiếu (23 màu), mắt khe sắc, đậu vai trái của nàng. Chủ dự án đã bác mắt tròn.
 - Nụ cười: chỉ ghép **mắt** của mặt M1. Giữ môi của nhóm vẽ, nhếch hai khoé. Ghép cả miệng M1 thì mặt trông móm.
 - Đạo cụ bàn lật gương: chân nến bên phải, khớp hệ bóng đổ của lá bài DOM.
-- Hình học mặt bàn giữ như cũ, vì lá DOM khớp với nó.
+- Cánh tay chỉ bài giữ đúng tầm vươn của ảnh, không kéo dài ống tay áo (đã thử, ra ống sọc cứng và gãy khớp).
+- Chân dung: lúc đang nói luôn là mặt cười M1 (chỉ mặt này có khung miệng mấp máy); nói xong câu thì đổi sang biểu cảm theo tag (`EXPRESSION` trong `Portrait.tsx`).
 - Bỏ quả cầu pha lê.
 
 Chi tiết và lý do: `docs/visual/integration/README.md`.
 
 ## 6. Việc còn mở (đã xếp theo ưu tiên)
 
-1. **Tay chỉ ở góc mặt Nguyệt trên desktop còn nhạt.** Chỉ 14 hàng khăn lộ trên hộp thoại, nên chỉ thấy bàn tay vừa ló khỏi ống tay áo. Ba hướng chỉ khác nhau vài pixel ở góc này. Hướng xử lý: hạ máy ở góc mặt, thu hộp thoại, hoặc vẽ thêm tư thế giơ tay cao hơn. Chủ dự án đã phàn nàn nhiều lần về tay, nên ưu tiên số một.
+1. **Tay chỉ bài vừa đổi sang bộ V2 (2026-11-30).** Cần chủ dự án duyệt trên máy thật, nhất là lúc máy lia giữa hai góc (mờ chuyển 150 ms) và trên điện thoại.
 2. **Góc mặt bàn lúc không đọc lá** (bước quyết định / tổng kết): không thấy tay nghỉ nào trên khăn.
 3. **Chưa thử trên GPU và điện thoại thật.** Chưa chụp riêng trải 3 lá sau lần sửa tay cuối của `4e5941f`.
-4. Hai mặt lưng lá bài khác nhau. Lỗi này có từ trước nhánh này.
+4. `card_mini.png` (48×80) là khung mặt trước của lá nhỏ trong sổ (có biểu tượng chất vẽ đè), không phải mặt lưng, nên **không** thay bằng bản mini V2. Mặt lưng duy nhất trên web là `card_back.png`, đã là bản V2.
 5. `nguyet_portrait_3_4`: bàn tay đưa lên cằm cần vẽ tay. Web không dùng ảnh này.
 6. Dọn code: `KEEPER_MOUTH` trong `build_web.py` không còn dùng.
 7. Ảnh ghép mới nhất của nhóm vẽ (`docs/visual/nguyet-character-concept/owl/`, `nguyet-house-concept/layers_interior/`, `owl_anchor_config.json`) đã lưu ở `e0cb2bd` nhưng **chưa so** với bản đang chạy trên web. Bộ cú của nhóm vẽ (≈416 màu) không dùng.

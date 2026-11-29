@@ -1,32 +1,45 @@
 // Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.
-// ax, ay: đầu ngón trỏ trong ảnh. Cánh tay trượt dọc trục của nó qua miệng ống tay áo: đầu ngón ở hàng y (khung 640×360)
-// thì x = pivotX - (y - pivotY) / den (den 0 = thẳng đứng). Chỉ vẽ phần từ clipY trở xuống; y không vượt maxY.
+// Mỗi hướng là nguyên ảnh cánh tay V2 (không cắt, không nối). ax, ay: đầu ngón trỏ trong ảnh; sx, sy: điểm neo (tâm ống
+// tay áo ngay dưới vạt áo choàng). Góc mặt Nguyệt: điểm neo trùng miệng tay áo của nàng (sleeveX, sleeveY, khung 640×360),
+// chỉ vẽ từ clipY trở xuống. Góc mặt bàn: nguyên cánh tay thò xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.
 export type ArmDir = "left" | "center" | "right";
-export const POINT_ARM: { w: number; h: number; ax: number; ay: number; pivotX: number; pivotY: number; clipY: number; maxY: number; dirs: Record<ArmDir, { src: string; den: number }> } = {
-  "w": 78,
-  "h": 107,
-  "ax": 9,
-  "ay": 106,
-  "pivotX": 351,
-  "pivotY": 240,
-  "clipY": 236,
-  "maxY": 341,
+export const POINT_ARM: { w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, { src: string; ax: number; ay: number; sx: number; sy: number }> } = {
+  "w": 104,
+  "h": 108,
+  "sleeveX": 355,
+  "sleeveY": 236,
+  "clipY": 233,
   "dirs": {
     "left": {
       "src": "/assets/characters/keeper_point_left.png",
-      "den": 2
+      "ax": 18,
+      "ay": 90,
+      "sx": 68,
+      "sy": 40
     },
     "center": {
       "src": "/assets/characters/keeper_point_center.png",
-      "den": 4
+      "ax": 51,
+      "ay": 103,
+      "sx": 51,
+      "sy": 43
     },
     "right": {
       "src": "/assets/characters/keeper_point_right.png",
-      "den": 0
+      "ax": 83,
+      "ay": 93,
+      "sx": 35,
+      "sy": 40
     }
   }
 };
-export function armTipX(dir: ArmDir, y: number) {
-  const den = POINT_ARM.dirs[dir].den;
-  return Math.round(POINT_ARM.pivotX - (den ? (y - POINT_ARM.pivotY) / den : 0));
+/** Cột đầu ngón của một hướng (khung 640×360): ở góc mặt Nguyệt khi neo ở miệng tay áo, góc mặt bàn giữ cùng cột. */
+export function armTipX(dir: ArmDir) {
+  const d = POINT_ARM.dirs[dir];
+  return POINT_ARM.sleeveX + d.ax - d.sx;
+}
+/** Hàng đầu ngón ở góc mặt Nguyệt (neo ở miệng tay áo). */
+export function armFaceTipY(dir: ArmDir) {
+  const d = POINT_ARM.dirs[dir];
+  return POINT_ARM.sleeveY + d.ay - d.sy;
 }

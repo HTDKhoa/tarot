@@ -1,0 +1,40 @@
+{
+  "width": 104,
+  "height": 108,
+  "scale_from_src": 0.21,
+  "dirs": {
+    "right": {
+      "file": "arm_point_right_1x.png",
+      "ax": 83.0,
+      "ay": 93,
+      "bbox": [
+        18,
+        0,
+        84,
+        93
+      ]
+    },
+    "center": {
+      "file": "arm_point_center_1x.png",
+      "ax": 51.5,
+      "ay": 103,
+      "bbox": [
+        37,
+        0,
+        66,
+        103
+      ]
+    },
+    "left": {
+      "file": "arm_point_left_1x.png",
+      "ax": 18.5,
+      "ay": 90,
+      "bbox": [
+        18,
+        0,
+        85,
+        90
+      ]
+    }
+  }
+}

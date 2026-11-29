@@ -524,8 +524,8 @@
     },
     {
       "path": "characters\\keeper_point_center.png",
-      "w": 78,
-      "h": 107
+      "w": 104,
+      "h": 108
     },
     {
       "path": "characters\\keeper_point_fill.png",
@@ -534,13 +534,13 @@
     },
     {
       "path": "characters\\keeper_point_left.png",
-      "w": 78,
-      "h": 107
+      "w": 104,
+      "h": 108
     },
     {
       "path": "characters\\keeper_point_right.png",
-      "w": 78,
-      "h": 107
+      "w": 104,
+      "h": 108
     },
     {
       "path": "characters\\keeper_speak_0.png",
@@ -708,6 +708,36 @@
       "h": 96
     },
     {
+      "path": "portrait\\nguyet_expr_01.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "portrait\\nguyet_expr_02.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "portrait\\nguyet_expr_03.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "portrait\\nguyet_expr_04.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "portrait\\nguyet_expr_05.png",
+      "w": 96,
+      "h": 96
+    },
+    {
+      "path": "portrait\\nguyet_expr_06.png",
+      "w": 96,
+      "h": 96
+    },
+    {
       "path": "portrait\\nguyet_glow.png",
       "w": 96,
       "h": 96
@@ -788,7 +818,7 @@
       ],
       "room_bottom": 340,
       "table_far_edge": 250,
-      "tabletop_lip": 30,
+      "tabletop_lip": 6,
       "keeper_frame": [
         160,
         176
@@ -799,12 +829,12 @@
       ],
       "flames_bottom_center": [
         [
-          440,
-          229
+          543,
+          272
         ],
         [
-          418,
-          239
+          574,
+          303
         ]
       ],
       "owl_feet_in_keeper": [

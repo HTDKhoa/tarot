@@ -9,7 +9,7 @@ import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
 import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
-import { POINT_ARM, armTipX, type ArmDir } from "@/lib/armSprites";
+import { POINT_ARM, armFaceTipY, armTipX, type ArmDir } from "@/lib/armSprites";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW } from "@/lib/tarot/emotion";
 
@@ -25,10 +25,11 @@ const KEEPER_W = 160;
 const KEEPER_H = 176;
 const KEEPER_FOREARM = 156;
 const KEEPER_AT = { x: 320, bottom: 250 - KEEPER_FOREARM + KEEPER_H };
-/** Hai ngọn nến trên chân nến đồng ở mép xa bên phải bàn (sáp vẽ sẵn trong tabletop.png, đáy ngọn lửa trùm bấc). */
+/** Hai ngọn lửa trên hai cây nến đồng góc trên phải của bàn nhung V2 (ngọn lửa vẽ sẵn trong tabletop.png, đáy ngọn lửa
+ * động trùm lên đúng chỗ đó; art/nguyet_v2/build_web.py TABLE_FLAMES). */
 const FLAMES_AT = [
-  { x: 440, bottom: 229 },
-  { x: 418, bottom: 239 },
+  { x: 543, bottom: 272 },
+  { x: 574, bottom: 303 },
 ];
 /** Phòng neo đáy ở y 340 để hàng nến sàn và vệt nước hiện ngay trên mép xa của bàn. */
 const ROOM_AT = { x: 320, bottom: 340 };
@@ -123,100 +124,131 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
 }
 
 /**
- * Cánh tay Nguyệt chỉ lá đang đọc: MỘT sprite trong cảnh cho cả hai góc máy (art/nguyet_v2/point_arm.py), cùng thang
- * pixel với thân nàng. Cánh tay trượt dọc trục của nó ra khỏi ống tay áo: ở góc mặt Nguyệt đầu ngón dừng ngay trên mép
- * hộp thoại; máy hạ xuống mặt bàn tới đâu thì tay vươn theo tới đó (tableRig.progress), nên đổi góc máy không có cánh tay
- * nào "bật ra" hay đổi cỡ. Hướng (trái / giữa / phải) và tầm vươn ở góc mặt bàn do lớp DOM chọn theo lá (armRig.want);
- * đầu ngón hiện tại ghi lại vào armRig.tip để lớp DOM thắp sáng đúng chỗ.
+ * Cánh tay Nguyệt chỉ lá đang đọc: nguyên ảnh cánh tay V2 của nhóm vẽ (art/nguyet_v2/point_arm.py), cùng thang pixel với
+ * thân nàng, không kéo dãn hay nối thêm ống tay áo.
+ *  - Góc mặt Nguyệt: cả ba hướng neo cùng một điểm ở miệng tay áo trái của nàng, phần trên khuất sau thân nàng; máy hạ
+ *    vừa đủ (armRig.faceShift) để bàn tay lộ trên hộp thoại.
+ *  - Góc mặt bàn: khi thân nàng đã trôi khỏi mép trên màn, cánh tay đổi sang lớp thứ hai (mờ dần ~150 ms): nguyên cánh tay
+ *    thò xuống từ mép trên màn, vai và vạt áo choàng nằm ngoài màn, đầu ngón ở cùng cột với góc mặt Nguyệt và ở hàng lớp
+ *    DOM chọn (armRig.want), bám theo mép trên màn khi máy còn đang hạ.
+ * Đổi hướng hay vừa đưa tay: tay rút lên một chút rồi vươn lại. Đầu ngón hiện tại ghi vào armRig.tip để lớp DOM thắp sáng.
  */
 const ARM_DIRS: ArmDir[] = ["left", "center", "right"];
 const ARM_Z = 0.004;
 const ARM_WANT = { dir: "center" as ArmDir, y: 324 };
-/** Đầu ngón ở góc mặt Nguyệt khi không đo được hộp thoại, và mức thấp nhất (bàn tay vừa ló khỏi ống tay áo). */
-const ARM_FACE_Y = 261;
-const ARM_FACE_MIN = 257;
-/** Mép xa của bàn (y khung): bóng tay chỉ đổ lên khăn từ đây trở xuống, về dưới-trái vì nến ở góc trên phải. */
+/** Thân Nguyệt (cả hai bàn tay trên mép bàn) hết ở hàng này: mép trên màn qua khỏi đây thì đổi sang lớp tay góc mặt bàn. */
+const KEEPER_BOTTOM = KEEPER_AT.bottom;
+/** Thời gian mờ chuyển giữa hai lớp tay (giây) và quãng rút tay khi đổi hướng (hàng khung). */
+const ARM_FADE = 0.15;
+const ARM_SLIDE = 10;
+/** Máy hạ tối đa ở góc mặt Nguyệt để lộ bàn tay (hàng khung): nhiều hơn thì mũ trùm chạm mép trên màn. */
+const FACE_SHIFT_MAX = 24;
+/** Bóng tay đổ lên khăn, về dưới-trái vì nến ở góc trên phải; ở góc mặt Nguyệt chỉ đổ từ mép xa của bàn trở xuống. */
 const ARM_SHADOW = { dx: -2, dy: 3, from: 251 };
 /** Ở góc mặt bàn bàn tay nằm xa nến, sát mép màn (vignette) nên chìm vào khăn: cho da tự sáng thêm theo ánh vàng ở đầu
- * ngón (lớp DOM vẽ). Chỉ lên ở cuối quãng hạ máy (mũ ba): giữa chừng còn thấy cả ống tay áo cạnh thân nàng, phải cùng
- * độ sáng; ở góc mặt Nguyệt bàn tay chỉ nhận ánh nến như thân nàng. */
+ * ngón (lớp DOM vẽ). Ở góc mặt Nguyệt bàn tay chỉ nhận ánh nến như thân nàng. */
 const ARM_GLOW = 0.7;
 
-function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, tipX: number, tipY: number, clipY: number, z: number) {
+/** Đặt sprite một hướng với đầu ngón tại (tipX, tipY); chỉ vẽ các hàng từ clipY trở xuống. */
+function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, dir: ArmDir, tipX: number, tipY: number, clipY: number, z: number, opacity: number) {
   if (!mesh) return;
-  const rows = THREE.MathUtils.clamp(tipY - clipY + 1, 0, POINT_ARM.h);
-  mesh.visible = rows > 0;
-  if (!rows) return;
+  const d = POINT_ARM.dirs[dir];
+  const top = tipY - d.ay;
+  const rows = THREE.MathUtils.clamp(top + POINT_ARM.h - clipY, 0, POINT_ARM.h);
+  mesh.visible = rows > 0 && opacity > 0.01;
+  if (!mesh.visible) return;
   const mat = mesh.material as THREE.MeshBasicMaterial;
   if (mat.map !== tex) mat.map = tex;
-  // chỉ lấy `rows` hàng dưới cùng của ảnh (đầu ngón ở đáy): phần trên luôn khuất sau ống tay áo
+  mat.opacity = opacity * ((mat.userData.baseOpacity as number | undefined) ?? 1);
+  // chỉ lấy `rows` hàng dưới cùng của ảnh: phần trên khuất sau thân nàng
   tex.repeat.set(1, rows / POINT_ARM.h);
   const k = depthScale(z) * OVERSCAN;
-  const [wx, wy] = framePos(tipX - POINT_ARM.ax + POINT_ARM.w / 2, tipY + 1 - rows / 2, z);
+  const [wx, wy] = framePos(tipX - d.ax + POINT_ARM.w / 2, top + POINT_ARM.h - rows / 2, z);
   mesh.position.set(wx * OVERSCAN, wy * OVERSCAN, z);
   mesh.scale.set(POINT_ARM.w * PX * k, rows * PX * k, 1);
 }
 
 function PointArm({ active }: { active: boolean }) {
   const maps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].src))) as THREE.Texture[];
-  // mỗi lớp (tay, bóng) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng (chung ảnh nguồn)
-  const armTex = useMemo(() => maps.map((t) => prepPixelTexture(t.clone())), [maps]);
-  const shadowTex = useMemo(() => maps.map((t) => prepPixelTexture(t.clone())), [maps]);
-  const arm = useRef<THREE.Mesh>(null);
-  const shadow = useRef<THREE.Mesh>(null);
-  const reach = useRef<number | null>(null);
+  // mỗi lớp (tay, bóng; góc mặt / góc bàn) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng (chung ảnh nguồn)
+  const tex = useMemo(() => [0, 1, 2, 3].map(() => maps.map((t) => prepPixelTexture(t.clone()))), [maps]);
+  const faceArm = useRef<THREE.Mesh>(null);
+  const faceShadow = useRef<THREE.Mesh>(null);
+  const tableArm = useRef<THREE.Mesh>(null);
+  const tableShadow = useRef<THREE.Mesh>(null);
   const dir = useRef<ArmDir>("center");
-  const face = useRef({ wait: 0, y: ARM_FACE_Y });
+  const slide = useRef(ARM_SLIDE);
+  const mode = useRef(0);
+  const shown = useRef(false);
+  const dialog = useRef({ wait: 0, top: Infinity });
 
   useFrame((_, dt) => {
     if (!active) {
-      reach.current = null;
+      shown.current = false;
       armRig.tip = null;
-      if (arm.current) arm.current.visible = false;
-      if (shadow.current) shadow.current.visible = false;
+      armRig.faceShift = 0;
+      for (const m of [faceArm, faceShadow, tableArm, tableShadow]) if (m.current) m.current.visible = false;
       return;
     }
     const want = armRig.want ?? ARM_WANT;
-    // mép trên hộp thoại đổi theo độ dài câu: đo lại thưa (3 lần mỗi giây), đổi sang hàng khung của góc mặt Nguyệt
-    face.current.wait -= dt;
-    if (face.current.wait <= 0) {
-      face.current.wait = 0.33;
-      const box = document.querySelector<HTMLElement>(".dialogue");
-      face.current.y = box ? armRig.face.top + box.getBoundingClientRect().top / armRig.face.px - 3 : ARM_FACE_Y;
+    const toTable = armRig.viewTop > KEEPER_BOTTOM ? 1 : 0;
+    if (!shown.current) {
+      shown.current = true;
+      dir.current = want.dir;
+      slide.current = ARM_SLIDE;
+      mode.current = toTable;
     }
-    const faceY = THREE.MathUtils.clamp(face.current.y, ARM_FACE_MIN, want.y);
-    const t = tableRig.progress;
-    const down = t * t * (3 - 2 * t);
-    const goal = Math.min(THREE.MathUtils.lerp(faceY, want.y, down), POINT_ARM.maxY);
-    // vừa đưa tay: bắt đầu từ trong ống tay áo rồi trượt ra; đổi hướng: rút nhẹ về rồi vươn lại
-    if (reach.current === null) reach.current = Math.min(goal, ARM_FACE_MIN - 6);
     if (want.dir !== dir.current) {
       dir.current = want.dir;
-      reach.current = Math.max(ARM_FACE_MIN - 6, reach.current - 10);
+      slide.current = ARM_SLIDE;
     }
-    reach.current = THREE.MathUtils.damp(reach.current, goal, 9, dt);
-    const y = Math.round(reach.current);
-    const x = armTipX(dir.current, y);
+    slide.current = THREE.MathUtils.damp(slide.current, 0, 10, dt);
+    mode.current = THREE.MathUtils.clamp(mode.current + Math.sign(toTable - mode.current) * (dt / ARM_FADE), 0, 1);
     const i = ARM_DIRS.indexOf(dir.current);
-    armRig.tip = { x, y, dir: dir.current };
-    placeArm(arm.current, armTex[i], x, y, POINT_ARM.clipY, ARM_Z);
-    if (arm.current) {
-      const mat = arm.current.material as THREE.MeshLambertMaterial;
-      mat.emissiveMap = armTex[i];
-      mat.emissiveIntensity = ARM_GLOW * down * down * down;
+    const x = armTipX(dir.current);
+    const faceY = Math.round(armFaceTipY(dir.current) - slide.current);
+    // bám mép trên màn khi máy còn đang hạ; tới góc mặt bàn thì đúng hàng lớp DOM chọn
+    const tableY = Math.round(want.y + Math.min(0, armRig.viewTop - armRig.tableTop) - slide.current);
+
+    // mép trên hộp thoại đổi theo độ dài câu: đo thưa (3 lần mỗi giây), đổi sang hàng khung của góc mặt Nguyệt
+    dialog.current.wait -= dt;
+    if (dialog.current.wait <= 0) {
+      dialog.current.wait = 0.33;
+      const box = document.querySelector<HTMLElement>(".dialogue");
+      dialog.current.top = box ? armRig.face.top + box.getBoundingClientRect().top / armRig.face.px : Infinity;
     }
-    placeArm(shadow.current, shadowTex[i], x + ARM_SHADOW.dx, y + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002);
+    armRig.faceShift = THREE.MathUtils.clamp(armFaceTipY(dir.current) + 3 - dialog.current.top, 0, FACE_SHIFT_MAX);
+
+    const m = mode.current;
+    placeArm(faceArm.current, tex[0][i], dir.current, x, faceY, POINT_ARM.clipY, ARM_Z, 1 - m);
+    placeArm(faceShadow.current, tex[1][i], dir.current, x + ARM_SHADOW.dx, faceY + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002, 1 - m);
+    placeArm(tableArm.current, tex[2][i], dir.current, x, tableY, -Infinity, ARM_Z, m);
+    placeArm(tableShadow.current, tex[3][i], dir.current, x + ARM_SHADOW.dx, tableY + ARM_SHADOW.dy, -Infinity, ARM_Z - 0.002, m);
+    if (tableArm.current) {
+      const mat = tableArm.current.material as THREE.MeshLambertMaterial;
+      mat.emissiveMap = tex[2][i];
+      mat.emissiveIntensity = ARM_GLOW;
+    }
+    armRig.tip = { x, y: m > 0.5 ? tableY : faceY, dir: dir.current };
   });
 
   return (
     <>
-      <mesh ref={shadow} visible={false}>
+      <mesh ref={faceShadow} visible={false}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={shadowTex[1]} color="#0b0408" transparent opacity={0.4} depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial map={tex[1][1]} color="#0b0408" transparent opacity={0.4} userData={{ baseOpacity: 0.4 }} depthWrite={false} toneMapped={false} />
       </mesh>
-      <mesh ref={arm} visible={false}>
+      <mesh ref={tableShadow} visible={false}>
         <planeGeometry args={[1, 1]} />
-        <meshLambertMaterial map={armTex[1]} emissiveMap={armTex[1]} emissive="#ffe6c8" emissiveIntensity={0} transparent alphaTest={0.5} />
+        <meshBasicMaterial map={tex[3][1]} color="#0b0408" transparent opacity={0.4} userData={{ baseOpacity: 0.4 }} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={faceArm} visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshLambertMaterial map={tex[0][1]} transparent alphaTest={0.01} />
+      </mesh>
+      <mesh ref={tableArm} visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshLambertMaterial map={tex[2][1]} emissiveMap={tex[2][1]} emissive="#ffe6c8" emissiveIntensity={0} transparent alphaTest={0.01} />
       </mesh>
     </>
   );
@@ -303,21 +335,22 @@ function Candle() {
         <planeGeometry />
         <meshBasicMaterial map={tex} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
-      {/* hai ngọn lửa lệch nhịp nhau nửa vòng để không chập chờn cùng lúc */}
+      {/* hai ngọn lửa lệch nhịp nhau nửa vòng để không chập chờn cùng lúc; sáng vừa phải vì đè lên ngọn lửa vẽ sẵn của bàn,
+          mạnh hơn thì cháy trắng và ngả xanh chanh dưới tone mapping */}
       {FLAMES_AT.map((at, i) => (
-        <PixelSprite key={i} src={flames} frame={(flame + i * 2) % 4} position={[0, 0, 0.035]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={1.7} glowColor="#ffc47a" />
+        <PixelSprite key={i} src={flames} frame={(flame + i * 2) % 4} position={[0, 0, 0.035]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.9} glowColor="#ffc47a" />
       ))}
     </>
   );
 }
 
 /**
- * Ảnh mặt bàn (art/nguyet_v2/build_web.py): 30 hàng đầu là đạo cụ nhô lên trên mép xa (sáp nến, ấm trà),
- * mép xa của khăn ở y 250 của khung. Neo theo cạnh dưới nên chiều cao phần khăn vẫn là 420 / 480.
+ * Ảnh mặt bàn (art/nguyet_v2/build_web.py): bàn nhung V2 640×360 đặt 1 px = 1 px khung, đệm gỗ tối ra 800 px bề ngang.
+ * 6 hàng đầu là viền gỗ phía trên mép xa (y 250 của khung), nơi cẳng tay Nguyệt tì lên; neo theo cạnh dưới.
  */
 const T = "/assets/table";
 const TABLE_FAR = 250;
-const TABLE_IMG_H = { landscape: 420, portrait: 480 };
+const TABLE_IMG_H = { landscape: 444, portrait: 504 };
 
 /** Hạt bụi sáng ấm lơ lửng phía trên mặt bàn (lớp tiền cảnh) với thị sai chuột rất nhẹ; tắt ở mức đồ họa nhẹ. */
 function TableDust() {

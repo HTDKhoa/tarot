@@ -68,10 +68,13 @@ function planFor(root: HTMLElement): Plan | null {
   const targetX = (cr.left + cr.right) / 2;
   const targetY = cr.top + Math.min(24, cr.height * 0.14);
 
-  // hướng: cánh tay nào trong ba trục (nghiêng trái 1:2, 1:4, thẳng đứng) chĩa gần lá nhất, tính từ miệng ống tay áo
-  const lean = (frameX(targetX) - POINT_ARM.pivotX) / Math.max(24, frameY(targetY) - POINT_ARM.pivotY);
-  const dir: ArmDir = lean < -0.375 ? "left" : lean < -0.125 ? "center" : "right";
-  // tầm vươn: bàn tay ló trọn dưới thanh tiêu đề, nhưng không chạm hàng lá trên cùng
+  // hướng: mỗi hướng có một cột đầu ngón cố định (neo ở miệng tay áo Nguyệt); chọn hướng có đầu ngón gần lá nhất
+  const fx = frameX(targetX);
+  const dir = (Object.keys(POINT_ARM.dirs) as ArmDir[]).reduce((best, d) =>
+    Math.abs(armTipX(d) - fx) < Math.abs(armTipX(best) - fx) ? d : best,
+  );
+  // tầm vươn: bàn tay ló trọn dưới thanh tiêu đề, nhưng không chạm hàng lá trên cùng, và vai cùng vạt áo choàng của ảnh
+  // cánh tay luôn nằm ngoài mép trên màn (cánh tay không kéo dài thêm)
   const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect();
   const rows = Math.max(REACH_ROWS, ((topbar ? topbar.bottom : 48) + REACH_BELOW_TOPBAR) / armRig.px);
   let cardsTop = cr.top;
@@ -79,10 +82,10 @@ function planFor(root: HTMLElement): Plan | null {
     const r = el.getBoundingClientRect();
     if (r.width > 4 && r.height > 4) cardsTop = Math.min(cardsTop, r.top);
   });
-  const y = Math.round(Math.min(frameY(0) + rows, frameY(cardsTop) - REACH_GAP, POINT_ARM.maxY));
+  const y = Math.round(Math.min(frameY(0) + rows, frameY(cardsTop) - REACH_GAP, frameY(0) + POINT_ARM.dirs[dir].ay - 3));
   armRig.want = { dir, y };
 
-  const distant = Math.hypot(targetX - screenX(armTipX(dir, y)), cr.top + 8 - screenY(y)) > Math.max(76, 36 * armRig.px);
+  const distant = Math.hypot(targetX - screenX(armTipX(dir)), cr.top + 8 - screenY(y)) > Math.max(76, 36 * armRig.px);
   return {
     key: `${slot.dataset.pos}`,
     target: { x: targetX, y: targetY, left: cr.left, top: cr.top, width: cr.width, height: cr.height, distant },

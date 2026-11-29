@@ -94,6 +94,7 @@ export function CameraRig({
   const ready = useRef(false);
   const transT = useRef(0);
   const transV = useRef(0);
+  const faceShift = useRef(0);
 
   useFrame((_, dt) => {
     const aspect = size.width / size.height;
@@ -145,13 +146,17 @@ export function CameraRig({
       const still = (1 - t) * (1 - Math.min(1, Math.max(0, d)));
       const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
       const faceX = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12);
-      const faceY = focus[1] + pointer.y * 0.05 * still;
+      // đang chỉ bài ở góc mặt Nguyệt: hạ máy vừa đủ để bàn tay lộ trên hộp thoại (PointArm đo, armRig.faceShift hàng khung)
+      faceShift.current = snap ? armRig.faceShift : THREE.MathUtils.damp(faceShift.current, armRig.faceShift, 4, dt);
+      const faceY = focus[1] - faceShift.current * PX * OVERSCAN + pointer.y * 0.05 * still;
       const tableX = focus[0] + shiftX * visH * aspect;
       const tableY = tableTop - visH / 2;
 
       cam.position.set(THREE.MathUtils.lerp(faceX, tableX, t), THREE.MathUtils.lerp(faceY, tableY, t), CAM_D - d * 4.6);
       cam.rotation.set(0, 0, 0);
       cam.updateMatrixWorld();
+      armRig.viewTop = FRAME_H / 2 - (cam.position.y + visH / 2) / (PX * OVERSCAN);
+      armRig.tableTop = FRAME_H / 2 - tableTop / (PX * OVERSCAN);
 
       restCam.fov = cam.fov;
       restCam.aspect = cam.aspect;

@@ -359,42 +359,12 @@ def frame():
 
 
 def back():
-    """Mặt sau 97×181 từ thiết kế 48×80 cũ (cards.card_back): đèn lồng giữa vòng trăng, hoa
-    văn góc trên/dưới, viền chấm. Họa tiết phóng EPX ×2; khung và viền chấm vẽ lại ở cỡ thật để
-    nét mảnh như mặt trước. Hoa văn trên/dưới bám mép, đèn lồng ở giữa, phần dư là nền navy."""
-    src = cards.card_back().convert('RGB')
-    navy = src.getpixel((5, 5))
-    inner = src.crop((4, 4, 44, 76))  # 40×72, trong khung cũ
-    d = ImageDraw.Draw(inner)
-    d.rectangle((0, 0, 39, 71), outline=navy)  # viền chấm cũ (cột 2, hàng 2 / 69) vẽ lại sau
-    for x in (2, 37):
-        d.line((x, 0, x, 71), fill=navy)
-    for y in (2, 69):
-        d.line((0, y, 39, y), fill=navy)
-    big = scale2x(inner)  # 80×144
-    iw, ih = W - 8, H - 8
-    im = Image.new('RGBA', (W, H), (0, 0, 0, 0))
-    ImageDraw.Draw(im).rectangle((4, 4, W - 5, H - 5), fill=navy)
-    ox = 4 + (iw - 80) // 2
-    im.paste(big.crop((0, 0, 80, 36)), (ox, 4 + 6))                    # hoa văn trên
-    im.paste(big.crop((0, 108, 80, 144)), (ox, H - 4 - 6 - 36))        # hoa văn dưới
-    im.paste(big.crop((0, 36, 80, 108)), (ox, 4 + (ih - 72) // 2))     # đèn lồng
-    dot = src.getpixel((6, 6))
-    for x in range(8, W - 8, 2):
-        im.putpixel((x, 7), dot)
-        im.putpixel((x, H - 8), dot)
-    for y in range(9, H - 9, 2):
-        im.putpixel((7, y), dot)
-        im.putpixel((W - 8, y), dot)
-    d = ImageDraw.Draw(im)
-    for i, c in enumerate((INK, src.getpixel((2, 1)), GOLD, GOLD_DK)):
-        d.rectangle((i, i, W - 1 - i, H - 1 - i), outline=c + (255,))
-    for x, y in ((0, 0), (1, 0), (0, 1), (W - 1, 0), (W - 2, 0), (W - 1, 1),
-                 (0, H - 1), (1, H - 1), (0, H - 2), (W - 1, H - 1), (W - 2, H - 1), (W - 1, H - 2)):
-        im.putpixel((x, y), (0, 0, 0, 0))
-    for x, y in ((1, 1), (W - 2, 1), (1, H - 2), (W - 2, H - 2)):
-        im.putpixel((x, y), INK + (255,))
-    return im
+    """Mặt sau 97×181: mặt lưng Nguyệt Môn V2 của nhóm vẽ (trăng khuyết bạc-vàng và oải hương trên nền tím mận,
+    docs/visual/nguyet-v2-upgrades/card_back/). Bản web 388×724 của nhóm vẽ đúng bằng 97×181 phóng ×4 nên thu về
+    cỡ thật bằng nearest không mất pixel nào."""
+    src = Image.open(os.path.join(HERE, '..', 'docs', 'visual', 'nguyet-v2-upgrades', 'card_back',
+                                  'card_back_v2_388x724_web.png')).convert('RGBA')
+    return src.resize((W, H), Image.NEAREST)
 
 
 def compose(art):
