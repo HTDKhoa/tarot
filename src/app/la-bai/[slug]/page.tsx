@@ -46,7 +46,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
 
         <div className="card-sheet-text card-paper" style={{ borderImageSource: `url("${assetUrl("/assets/table/book_frame.png")}")` }}>
           <div className="card-paper-head">
-            <img src={assetUrl("/assets/characters/owl_idle_0.png")} alt="" />
+            <img src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
             <span>
               Bấc chép về lá
               <b>

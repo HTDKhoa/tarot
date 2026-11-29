@@ -479,57 +479,57 @@
     },
     {
       "path": "characters\\keeper_blink.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_glow.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_glow_blink.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_glow_up.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_0.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_1.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_2.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_3.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_speak_0.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_speak_1.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_speak_2.png",
-      "w": 182,
+      "w": 160,
       "h": 176
     },
     {
@@ -546,6 +546,11 @@
       "path": "characters\\owl_glow_tilt.png",
       "w": 40,
       "h": 84
+    },
+    {
+      "path": "characters\\owl_icon.png",
+      "w": 40,
+      "h": 34
     },
     {
       "path": "characters\\owl_idle_0.png",
@@ -775,12 +780,12 @@
       "table_far_edge": 250,
       "tabletop_lip": 30,
       "keeper_frame": [
-        182,
+        160,
         176
       ],
       "keeper_top_left": [
-        229,
-        78.5
+        240,
+        94
       ],
       "flames_bottom_center": [
         [
@@ -793,8 +798,8 @@
         ]
       ],
       "owl_feet_in_keeper": [
-        116,
-        72
+        117,
+        74
       ]
     },
     "card_frame": {

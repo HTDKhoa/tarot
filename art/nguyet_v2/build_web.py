@@ -400,29 +400,43 @@ def build_table():
     return LIP
 
 
-# ---------- Nguyệt trong cảnh ----------
+# ---------- Nguyệt trong cảnh: ngồi sau bàn, hai tay đan đặt lên mép bàn ----------
 KEEPER_H = 176
-KEEPER_CROP_TOP = 2
+FOREARM_ROW = 156   # hàng dưới cùng của cẳng tay trong sprite ngồi: trùng mép xa của bàn (y 250 của khung)
 
 
 def build_keeper():
+    """Nguồn: nguyet_seated_keeper_1x.png (160×176, nhóm vẽ chốt). Cẳng tay tì mép bàn, bàn tay đan nằm trên khăn.
+    Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn đứng yên); chớp mắt, nói, glow mắt trăng khuyết."""
     C = os.path.join(PUB, "characters")
-    full = load(os.path.join(CH, "nguyet_fullbody_standing_1x.png"))
-    W = full.shape[1]
-    base = full[KEEPER_CROP_TOP:KEEPER_CROP_TOP + KEEPER_H].copy()
-    # toạ độ mắt/miệng đo trên ảnh gốc (chưa đệm) -> +6 đệm - crop
-    # toạ độ đo trên ảnh toàn thân đã sửa (đã có lề 6 px) -> trừ phần cắt đỉnh
-    off = -KEEPER_CROP_TOP
-    EYE_L = (76, 87, 33 + off + 2, 40 + off)
-    EYE_R = (95, 106, 33 + off + 2, 40 + off)
-    MOUTH = (86, 95, 51 + off, 55 + off)
+    base = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
+    W = base.shape[1]
     SKIN = [rgb("#916363"), rgb("#A67D7A"), rgb("#BA9791")]
+    EYE_L, EYE_R = (62, 75, 34, 41), (83, 97, 34, 41)
 
     def up1(a):
-        """Nhịp thở: phần trên thắt lưng nhích lên 1 px (như bộ cũ)."""
         b = a.copy()
-        cut = 120
+        cut = 140  # phía trên cẳng tay
         b[:cut - 1] = a[1:cut]
+        return b
+
+    def seated_blink(a):
+        """Khép mắt: lấp hốc mắt (hàng 36–40) bằng da ngay dưới mắt theo từng cột, rồi một nét mí cong tối,
+        hai đầu nhích lên một hàng; bóng mí nhạt ở hàng trên. Xoá luôn điểm trăng khuyết sáng."""
+        b = a.copy()
+        for (x0, x1) in ((63, 75), (84, 97)):
+            for x in range(x0, x1):
+                if not (int(a[44, x, 0]) > int(a[44, x, 2]) + 15):  # cột không phải da (tóc ở mép) thì để nguyên
+                    continue
+                for y in range(36, 42):
+                    b[y, x, :3] = SKIN[1]
+                    b[y, x, 3] = 255
+            for x in range(x0 + 1, x1 - 1):
+                end = x in (x0 + 1, x1 - 2)
+                b[38 if end else 39, x, :3] = (82, 41, 65)
+                b[38 if end else 39, x, 3] = 255
+                if not end:
+                    b[38, x, :3] = SKIN[0]
         return b
 
     frames = {
@@ -430,29 +444,21 @@ def build_keeper():
         "keeper_idle_1": up1(base),
         "keeper_idle_2": up1(base),
         "keeper_idle_3": base,
-        "keeper_blink": eye_blink(base, [EYE_L, EYE_R], SKIN[0], h=3),
+        "keeper_blink": seated_blink(base),
         "keeper_speak_0": base,
-        "keeper_speak_1": mouth_open(base, 52 + off, 89, 92, 1, SKIN[0]),
-        "keeper_speak_2": mouth_open(base, 52 + off, 88, 93, 2, SKIN[0]),
+        "keeper_speak_1": mouth_open(base, 53, 78, 82, 1, SKIN[0]),
+        "keeper_speak_2": mouth_open(base, 53, 77, 83, 2, SKIN[0]),
     }
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
-    # mask phát sáng: tròng mắt trái của nàng (bên phải người xem), chỉ vài pixel tròng sáng ngả tím
-    g = iris_mask(base, (97, 105, 34, 38))
+    # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng ở (89,38)–(89,39): glow đúng hai pixel đó
+    g = np.zeros_like(base)
+    for (x, y) in ((89, 38), (89, 39)):
+        g[y, x] = (255, 255, 255, 255)
     save(g, os.path.join(C, "keeper_glow.png"))
     save(up1(g), os.path.join(C, "keeper_glow_up.png"))
     save(np.zeros_like(base), os.path.join(C, "keeper_glow_blink.png"))
-    ey, ex = np.argwhere(g[..., 3] > 0).mean(0) if g[..., 3].any() else (0, 0)
-    # vai phải người xem (vai trái của nàng... cú đậu bên không có bím tóc)
-    op = base[..., 3] > 0
-    shoulder = {}
-    for x in range(124, 150):
-        ys = np.nonzero(op[60:, x])[0]
-        if len(ys):
-            shoulder[x] = 60 + ys[0]
-    sx = 136
-    sy = shoulder.get(sx, 80)
-    return {"w": W, "h": KEEPER_H, "eye": [round(float(ex), 1), round(float(ey), 1)], "shoulder": [sx, int(sy)], "mouth": [(MOUTH[0] + MOUTH[1]) // 2, MOUTH[2] + 2]}
+    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [80, 53]}
 
 
 # ---------- chân dung hội thoại ----------
@@ -571,9 +577,15 @@ def build_fallback_and_manifest(meta):
                              "full_frame_layers_at": [0, 0], "door_center": [320, 240]}
     m["layout"]["interior"] = {"frame": [640, 360], "room_bottom": meta["room_bottom"], "table_far_edge": 250,
                                "tabletop_lip": meta["lip"], "keeper_frame": [meta["keeper"]["w"], meta["keeper"]["h"]],
-                               "keeper_top_left": [320 - meta["keeper"]["w"] // 2, 78.5], "flames_bottom_center": meta["flames"],
+                               "keeper_top_left": [320 - meta["keeper"]["w"] // 2, 250 - meta["keeper"]["forearm_row"]], "flames_bottom_center": meta["flames"],
                                "owl_feet_in_keeper": meta["owl_feet"]}
     json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
+
+
+def build_owl_icon():
+    """Icon Bấc cho sổ, trang lá bài, nhật ký: cắt đầu và ngực (40×34) từ khung nghỉ, hiện ×1 (không bóp méo sprite 40×84)."""
+    o = load(os.path.join(PUB, "characters", "owl_idle_0.png"))
+    save(o[0:34], os.path.join(PUB, "characters", "owl_icon.png"))
 
 
 def main():
@@ -585,7 +597,8 @@ def main():
     k = build_keeper()
     build_portrait()
     build_arms()
-    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [116, 72], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
+    build_owl_icon()
+    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [117, 74], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
     json.dump(meta, open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json"), "w"), indent=1)
     build_fallback_and_manifest(meta)
     print(json.dumps(meta))

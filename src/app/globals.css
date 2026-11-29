@@ -1965,8 +1965,9 @@ img {
 /* Bấc đứng ở đầu trang sổ của mình; tên sổ và đêm hôm nay như dòng ghi đầu trang */
 .nb-owl {
   flex: none;
-  width: 26px;
-  height: 30px;
+  /* icon Bấc 40×34 (đầu và ngực), hiện ×1 */
+  width: 40px;
+  height: 34px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;
@@ -2654,8 +2655,8 @@ img {
   border-bottom: 4px double var(--leather);
 }
 .card-paper-head img {
-  width: 26px;
-  height: 30px;
+  width: 40px;
+  height: 34px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;

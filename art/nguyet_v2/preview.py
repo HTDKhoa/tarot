@@ -24,15 +24,16 @@ def interior(meta, owl_feet):
     put(c, im("interior/room.png"), 320, 340)
     put(c, im("interior/props_front.png"), 320, 340)
     k = meta["keeper"]
-    put(c, im("characters/keeper_idle_0.png"), 320, 252.5)
-    owl = im("characters/owl_idle_0.png")
+    tt = im("table/tabletop.png")
+    put(c, tt, 320, 250 - meta["lip"] + tt.height)
+    # Nguyệt ngồi: cẳng tay trùng mép xa của bàn, vẽ sau mặt bàn để hai bàn tay nằm trên khăn
+    top = 250 - k["forearm_row"]
     left = 320 - k["w"] / 2
-    top = 252.5 - k["h"]
+    put(c, im("characters/keeper_idle_0.png"), 320, top + k["h"])
+    owl = im("characters/owl_idle_0.png")
     fx, fy = owl_feet
     sx, sy = meta.get("owl_feet_sprite", [owl.width // 2, owl.height - 1])
     c.alpha_composite(owl, (int(left + fx - sx), int(top + fy - sy)))
-    tt = im("table/tabletop.png")
-    put(c, tt, 320, 250 - meta["lip"] + tt.height)
     for (x, y) in meta.get("flames", []):
         put(c, im("interior/flame_0.png"), x, y)
     return c
@@ -48,7 +49,7 @@ def forest():
 if __name__ == "__main__":
     out = sys.argv[1]
     meta = json.load(open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json")))
-    feet = meta.get("owl_feet", meta["keeper"]["shoulder"])
+    feet = meta["owl_feet"]
     i = interior(meta, feet)
     i.crop((0, 0, 640, 360)).resize((1280, 720), Image.NEAREST).save(os.path.join(out, "prev_inside.png"))
     i.crop((0, 200, 640, 560)).resize((1280, 720), Image.NEAREST).save(os.path.join(out, "prev_table.png"))

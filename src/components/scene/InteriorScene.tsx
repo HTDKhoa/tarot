@@ -14,11 +14,12 @@ const C = "/assets/characters";
 const I = "/assets/interior";
 const OVERSCAN = 1.08;
 
-/** Nửa thân trên của Nguyệt (art/nguyet_v2/build_web.py, cắt từ toàn thân đứng 182×328): mũ trùm tới thắt lưng. */
-const KEEPER_W = 182;
+/** Nguyệt ngồi sau bàn (art/nguyet_v2/build_web.py, từ nguyet_seated_keeper_1x.png 160×176): ghế tay vịn thấp,
+ * hai cẳng tay tì mép xa của bàn, bàn tay đan đặt lên khăn. Hàng 156 (mép dưới cẳng tay) trùng mép xa y = 250. */
+const KEEPER_W = 160;
 const KEEPER_H = 176;
-/** Đỉnh sprite ở y 78.5; 4.5 hàng dưới cùng khuất sau cạnh xa của bàn (y = 250), thắt lưng trở xuống ở sau mặt bàn. */
-const KEEPER_AT = { x: 320, bottom: 78.5 + KEEPER_H };
+const KEEPER_FOREARM = 156;
+const KEEPER_AT = { x: 320, bottom: 250 - KEEPER_FOREARM + KEEPER_H };
 /** Hai ngọn nến trên chân nến đồng ở mép xa bên phải bàn (sáp vẽ sẵn trong tabletop.png, đáy ngọn lửa trùm bấc). */
 const FLAMES_AT = [
   { x: 440, bottom: 229 },
@@ -97,9 +98,10 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
   return (
     <>
-      {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt sát sau mép bàn (z = -0.01 vs 0) để cạnh xa của bàn che gọn 4.5 hàng dưới cùng mà không sinh thị sai khi lia dọc */}
-      <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, -0.01]} at={KEEPER_AT} overscan={OVERSCAN} />
-      <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, -0.008]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.06} />
+      {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
+          khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
+      <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
+      <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
     </>
   );
 }
@@ -124,7 +126,7 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   });
   // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
   // điểm chân của sprite (sx, sy) đặt đúng lên điểm vai (fx, fy) trong khung keeper; `at` neo theo tâm ngang và cạnh dưới
-  const [fx, fy] = anchors.owl_feet ?? [116, 72];
+  const [fx, fy] = anchors.owl_feet ?? [117, 74];
   const [sx, sy] = anchors.owl_feet_sprite ?? [13, 66];
   const [ow, oh] = anchors.owl_frame ?? [40, 84];
   const left = KEEPER_AT.x - KEEPER_W / 2 + fx - sx;
@@ -134,8 +136,8 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_breath.png`, `${C}/owl_glow_tilt.png`], []);
   return (
     <>
-      <PixelSprite src={frames} frame={f} position={[0, 0, -0.004]} at={at} overscan={OVERSCAN} />
-      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 2 : f} position={[0, 0, -0.002]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
+      <PixelSprite src={frames} frame={f} position={[0, 0, 0.007]} at={at} overscan={OVERSCAN} />
+      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 2 : f} position={[0, 0, 0.009]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
     </>
   );
 }
@@ -218,7 +220,7 @@ function TableDust() {
 
 /**
  * Trong nhà là một khung liền từ trên xuống: Nguyệt, rồi ngay dưới tay nàng là mặt bàn nhìn chếch từ trên
- * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt z = -0.01, Bấc z = -0.004,
+ * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt ngồi z = 0.005, Bấc z = 0.007,
  * lửa nến z = 0.035) đặt gần đồng phẳng để không bị lệch thị sai khi máy lia dọc; rèm ở z = -0.3 và bức tường phía sau ở z = -0.8 giữ chiều sâu.
  */
 export function InteriorScene({ portrait = false }: { portrait?: boolean }) {

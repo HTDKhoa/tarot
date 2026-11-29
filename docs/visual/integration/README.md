@@ -24,6 +24,9 @@ python -X utf8 art/nguyet_v2/preview.py <dir> # ghép thử theo toạ độ c�
 
 ## Quyết định thiết kế
 
+- **Nguyệt ngồi** (theo chốt mới trong handoff): sprite `nguyet_seated_keeper_1x.png` 160×176, ghế tay vịn thấp, hai cẳng tay tì mép xa của bàn, bàn tay đan đặt lên khăn. Hàng 156 (mép dưới cẳng tay) trùng mép xa y 250; sprite vẽ ngay trước mặt bàn (z 0.005), Bấc z 0.007. Khung thở chỉ nhích phần trên cẳng tay (tay trên bàn đứng yên); chớp mắt lấp hốc mắt bằng da và vẽ nét mí cong; glow chỉ 2 pixel trăng khuyết ở mắt trái của nàng.
+- **Icon Bấc trong sổ, nhật ký, trang lá bài:** cắt đầu và ngực 40×34 từ khung nghỉ (`owl_icon.png`), hiện ×1 thay vì bóp sprite 40×84 vào ô nhỏ.
+
 - **Mặt bàn:** giữ đúng hình học của mặt bàn cũ (vòng chấm đặt bài, chiều sâu 240 px), vì lá bài DOM và tay đã khớp sẵn với nó. Khăn đổi màu theo bảng mới, đạo cụ của bàn mới đặt ở mép xa.
 - **Đạo cụ lật gương:** chân nến sang phải, ấm trà và sổ sang trái. Toàn bộ hệ ánh nến của lá bài DOM (bóng đổ, quầng sáng, gradient trong `globals.css`) dựng theo nguồn sáng góc trên phải; lật đạo cụ giữ được hệ đó mà không phải viết lại.
 - **Bấc chép từng pixel từ ảnh tham chiếu** (`art/nguyet_v2/ref/owl_concept_1376x768.webp`): ảnh là khung 640×360 phóng ×2,15. `art/nguyet_v2/owl_copy.py` dò lưới, lấy trung vị 2×2 ở tâm mỗi ô, cắt vùng cú (phía trời tách theo màu, phía giáp tóc, mũ trùm, áo choàng khoanh tay) và gom 23 màu lấy từ chính cú (nhóm ấm riêng để móng và mỏ giữ màu đồng). Các khung thở, chớp mắt, nghiêng đầu được sinh từ bản chép. Sprite 39×83, điểm bám (13,65) đặt lên vai (116,72) của khung Nguyệt. Bộ cú giao kèm trong `owl/` (≈416 màu, mép vụn, mắt khe tối, móng nhoè) không dùng.

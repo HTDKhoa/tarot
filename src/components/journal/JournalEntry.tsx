@@ -108,7 +108,7 @@ export function JournalEntry({ r }: { r: SavedReading }) {
 
         <article className="card-paper journal-paper" style={{ borderImageSource: `url("${assetUrl("/assets/table/book_frame.png")}")` }}>
           <header className="card-paper-head">
-            <img src={assetUrl("/assets/characters/owl_idle_0.png")} alt="" />
+            <img src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
             <span>
               Sổ của Bấc
               <b>Bàn đêm ấy</b>

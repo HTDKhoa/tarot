@@ -168,7 +168,7 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
           style={{ borderImageSource: `url("${assetUrl("/assets/table/book_frame.png")}")` }}
         >
           <div className="notebook-head">
-            <img className="nb-owl" src={assetUrl("/assets/characters/owl_idle_0.png")} alt="" />
+            <img className="nb-owl" src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
             <h2 tabIndex={-1}>
               Sổ của Bấc
               <span className="nb-date">{tonight()}</span>

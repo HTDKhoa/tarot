@@ -20,7 +20,8 @@
 | **Nền nội thất** | `public/assets/interior/room.png` (`640×360`) | **Sẵn sàng 95%** | Đã có `interior_room_clean_640x360.png`. Chỉ cần tạo thêm `room_glow.png` (mask sáng trăng khuyết, nến sàn, vệt nước) bằng Python. |
 | **Tiền cảnh rèm & ghế** | `public/assets/interior/props_front.png` (`640×360` RGBA) | **Sẵn sàng 100%** | Đã có `interior_props_front_640x360.png` (đã khử viền xanh & ám xanh). Cần bật render mặc định trong `InteriorScene.tsx` (hiện đang bị bọc trong `{PROTO && ...}`). |
 | **Mặt bàn trải bài** | `public/assets/table/tabletop.png` (`800×420`) & `tabletop_doc.png` (`800×480`) | **Đạt 65%** | Đã có phần mép trên (`interior_table_640x360.png` — khăn tím mận viền vàng, chân nến đồng, sổ, bút, ấm trà, giữa trống). **Cần mở rộng bề mặt khăn xuống dưới & sang hai bên** thành `800×420` / `800×480` để khi `CameraRig.tsx` lia xuống góc trải bài (`stage === "table"`) không bị hụt màn hình. |
-| **Nguyệt trong cảnh 3D** | `public/assets/characters/keeper_*.png` (`160×176` & `160×206`) | **Đạt 60%** | Đã có sprite chốt `nguyet_fullbody_standing_1x.png` + 6 biểu cảm. Cần tạo bằng Python: `keeper_idle_0..3.png` (nhịp thở 1px), `keeper_blink.png`, `keeper_speak_0..2.png`, `keeper_glow*.png` (mask **mắt trái trăng khuyết** cho `EYE_GLOW[tag]`), `keeper_point_arm.png` + quyết định giữ/vẽ lại hay ẩn `Owl`. |
+| **Nguyệt trong cảnh 3D** | `public/assets/characters/keeper_*.png` (`160×176` & `point_arm`) | **Đạt 90%** | Đã chốt **dáng ngồi thực thụ đan tay trên mép bàn đúng chuẩn `160×176` RGBA** (`nguyet_seated_keeper_1x.png` — gập khuỷu tay vào trong, tựa tay ghế gỗ thấp, mắt trăng khuyết, khóa 17 màu TCWS). Chỉ cần sinh thêm frame thở/chớp/nói/glow mắt bằng Python ở Pha 1. |
+| **Cú đậu vai (`Owl`)** | `public/assets/characters/owl_{idle_0..3,glow,glow_tilt}.png` (`48×88`) | **Sẵn sàng 100%** | Đã chốt bộ Cú Đêm lông mày vuốt ngang (`48×88` RGBA) tách nguyên bản hốc mắt tối sâu bí ẩn + móng vuốt quặp 45° bám vai Nguyệt + 2 glow mask khe mắt tại `docs/visual/nguyet-character-concept/owl/`. |
 | **Chân dung hội thoại** | `public/assets/portrait/nguyet_*.png` (`Portrait.tsx`) | **Đạt 75%** | Đã có `nguyet_portrait_front_362x360.png` & 6 biểu cảm. Chỉ cần cắt/xuất bộ `nguyet_idle`, `nguyet_blink`, `nguyet_speak_0..2`, `nguyet_glow` (mask mắt trăng khuyết) bằng Python. |
 | **Ngoại thất parallax** | `public/assets/forest/{sky,far,mid,house,ground,near}*.png` | **Sẵn sàng 95%** | Đã tách sạch 4 lớp + 2 glow masks tại `docs/visual/nguyet-house-concept/layers_exterior/` (`sky_far`, `sky_glow`, `house_willow`, `house_glow`, `ground`, `near`). Chỉ cần nối vào `ForestScene.tsx` (dùng `FrameLayer` `640×360` cho `house_willow` & `sky_far`). |
 | **Cánh tay chỉ bài** | `public/assets/table/arm_{idle,left,center,right}.png` (`120×120`) | **Sẵn sàng 100%** | Đã cắt sạch 4 thế tay + khử viền xanh + đo sẵn tọa độ `(ax, ay)` trong `docs/visual/nguyet-character-concept/hands/arm_sprites_config.json`. |
@@ -39,10 +40,14 @@
 - **Final Assets (`docs/visual/nguyet-character-concept/final_assets/`):**
   - Chân dung chính diện & 3/4: `nguyet_portrait_front_{362x360,1086x1080}.png`, `nguyet_portrait_3_4_{362x360,1086x1080}.png`
   - Toàn thân đứng & ngồi (RGBA): `nguyet_fullbody_standing_{1x,3x}.png` (`170×316` @1×), `nguyet_fullbody_seated_{1x,3x}.png`
+  - **Bản Keeper ngồi đan tay trên bàn (RGBA — đúng chuẩn `160×176` cho `InteriorScene.tsx`):** `docs/visual/nguyet-character-concept/final_assets/nguyet_seated_keeper_{1x,3x}.png` (`160×176` @1×) & `docs/visual/nguyet-character-concept/nguyet_seated_keeper_sheet.png`
   - 6 biểu cảm: `nguyet_expr_01_quiet_observer` → `nguyet_expr_06_tender_empathy` (`_1x.png` & `_3x.png`)
 - **Bộ 4 Bàn Tay Chỉ Bài (`docs/visual/nguyet-character-concept/hands/`):**
   - `arm_idle.png`, `arm_left.png`, `arm_center.png`, `arm_right.png` (`120×120` RGBA, tay áo choàng tím mận viền vàng + tay áo bạc xếp ly + hình xăm sao bạc + nhẫn vàng)
   - `arm_sprites_config.json` (tọa độ đầu ngón `(ax, ay)` đo sẵn cho `src/lib/armSprites.ts`) & `nguyet_hands_master_sheet.png`
+- **Cú Đậu Vai Nguyệt (`docs/visual/nguyet-character-concept/owl/`):**
+  - `owl_idle_0..3.png`, `owl_glow.png`, `owl_glow_tilt.png` (`48×88` RGBA, Cú Đêm lông mày/tai vuốt ngang trầm tĩnh, hốc mắt tối sâu bí ẩn, chấm sao bạc, móng vuốt quặp 45° bám sát vai Nguyệt)
+  - `owl_anchor_config.json` (tọa độ bám vai trái Nguyệt `(345, 161)`, `owl_sprite_offset_in_keeper = [105, 27]` + ghi chú cập nhật `+ 24 / + 88` trong `InteriorScene.tsx`), `nguyet_owl_master_sheet.png`, `interior_live_assembly_with_owl_{640x360,1920x1080}.png`
 - **Bảng màu 17 sắc đã khóa của Nguyệt:**
   - Da: `#BA9791`, `#A67D7A`, `#916363`
   - Áo choàng mận thẫm: `#3B3040`, `#2C2130`, `#211724`
@@ -60,7 +65,7 @@
   - `interior_room_clean_{640x360,1920x1080}.png`
   - `interior_props_front_{640x360,1920x1080}.png` (RGBA, đã khử viền xanh & ám xanh rèm)
   - `interior_table_{640x360,1920x1080}.png` (RGBA, trống giữa cho lá Tarot)
-  - `interior_live_assembly_{640x360,1920x1080}.png` (bản ghép sống 4 lớp với Nguyệt bản chốt)
+  - `interior_live_assembly_final_{640x360,1920x1080}.png` (bản ghép sống cuối cùng: Phòng Nguyệt Môn + Nguyệt ngồi hai tay đặt lên bàn + Cú đậu vai + Bàn + Rèm)
   - `nguyet_interior_layers_sheet.png`
 - **Ngoại thất Hero & Tách Lớp (`docs/visual/nguyet-house-concept/exterior/` & `layers_exterior/`):**
   - `nguyet_exterior_hero_{640x360,1920x1080}.png`, `nguyet_exterior_master_sheet.png`
@@ -82,9 +87,9 @@
    - Neo mép xa bàn đúng `TABLE_FAR = 250` trong `InteriorScene.tsx`.
    - Ghép phần mép bàn & đạo cụ từ `interior_table_640x360.png` lên đỉnh canvas `800×420` / `800×480`, kéo dài liền mạch phần khăn tím mận & viền chỉ vàng đồng xuống dưới để góc `stage === "table"` (`CameraRig.tsx`) trải 3–5 lá bài thoải mái không hụt viền.
 3. **Sinh bộ sprite nhân vật `public/assets/characters/keeper_*.png`:**
-   - Nguồn: `nguyet_fullbody_standing_1x.png` (cắt phần thân trên từ đỉnh mũ xuống quá mép bàn, khớp `KEEPER_W/H` hoặc cập nhật hằng số `KEEPER_W/H` & `KEEPER_AT` trong `InteriorScene.tsx`).
+   - **Nguồn chốt:** `docs/visual/nguyet-character-concept/final_assets/nguyet_seated_keeper_1x.png` (**đã đúng sẵn `160×176` RGBA** khớp `KEEPER_W = 160, KEEPER_H = 176`, dáng ngồi đan tay đặt trực tiếp lên mặt bàn). Đặt tại `keeper_at = (240, 134)` (cạnh mép bàn khớp `y = 292`) và render `Keeper` hơi nhỉnh phía trước `tabletop.png` (vd `z = +0.005`) để đôi tay đan tì tự nhiên trên khăn tím mận.
    - Xuất đủ: `keeper_idle_0..3.png` (dịch phần thân trên lên `1px` ở frame 1–2 theo `IDLE_ORDER`), `keeper_blink.png` (nhắm mắt), `keeper_speak_0..2.png` (3 mức mở miệng), `keeper_glow{,_up,_blink}.png` (chấm sáng đúng trăng khuyết ở mắt trái để đổi màu theo `EYE_GLOW[tag]`), và `keeper_point_arm.png` + `keeper_point_glow.png`.
-   - **Quyết định cần hỏi user khi làm Pha 1:** Có giữ nhân vật phụ `Owl` (con cú đậu vai) trong `InteriorScene.tsx` không, hay tắt/dời sang đậu trên kệ/thành ghế để không che bím tóc hoa oải hương của Nguyệt mới?
+   - Copy thẳng bộ `docs/visual/nguyet-character-concept/owl/owl_{idle_0..3,glow,glow_tilt}.png` (`48×88` RGBA) sang `public/assets/characters/`, render `Owl` ở `z = +0.007` với `owl_sprite_offset_in_keeper = [105, 27]` trong `anchors.json` (theo `owl_anchor_config.json`, cập nhật `+ 24` / `+ 88` trong `InteriorScene.tsx`).
 4. **Sinh bộ chân dung `public/assets/portrait/nguyet_*.png`:**
    - Cắt sát mặt từ `nguyet_portrait_front_362x360.png` (có thể giữ `48×48` hoặc nâng lên `96×96`/`128×128` sắc nét bằng Nearest-Neighbor trong `Portrait.tsx`), tạo `nguyet_idle.png`, `nguyet_blink.png`, `nguyet_speak_0..2.png` và `nguyet_glow.png` (mask mắt trăng khuyết).
 5. **Cập nhật `src/components/scene/InteriorScene.tsx`:**

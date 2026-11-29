@@ -1,6 +1,6 @@
 {
   "keeper_frame": [
-    182,
+    160,
     176
   ],
   "owl_frame": [
@@ -8,20 +8,20 @@
     84
   ],
   "owl_feet_in_keeper": [
-    116,
-    72
+    117,
+    74
   ],
   "owl_feet_in_owl_sprite": [
     13,
     66
   ],
   "glowing_eye_center": [
-    97.5,
-    37
+    89,
+    38.5
   ],
   "mouth_center": [
-    90,
-    50
+    80,
+    53
   ],
   "per_frame": {
     "keeper_idle_0": {
@@ -72,7 +72,8 @@
     }
   },
   "notes": [
-    "Nửa dưới sprite (dưới thắt lưng) khuất sau mép xa của bàn.",
-    "Bấc 40×84 chép từng pixel từ ảnh tham chiếu (art/nguyet_v2/owl_copy.py): điểm bám (13,66) đặt lên vai (116, 72) của khung keeper; thân và đuôi rủ xuống dưới điểm bám."
-  ]
+    "Bấc 40×84 chép từng pixel từ ảnh tham chiếu (art/nguyet_v2/owl_copy.py): điểm bám (13,66) đặt lên vai (116, 72) của khung keeper; thân và đuôi rủ xuống dưới điểm bám.",
+    "Nguyệt ngồi (nguyet_seated_keeper_1x.png): hàng 156 (mép dưới cẳng tay) trùng mép xa của bàn; sprite vẽ trước mặt bàn để tay đan nằm trên khăn."
+  ],
+  "keeper_forearm_row": 156
 }
