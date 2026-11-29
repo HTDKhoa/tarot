@@ -30,6 +30,9 @@ const ROOM_AT = { x: 320, bottom: 340 };
 interface Anchors {
   /** điểm chân cú (giữa hai chân) trong khung keeper */
   owl_feet?: [number, number];
+  /** điểm chân trong chính sprite cú, và cỡ sprite: thân và đuôi rủ xuống dưới điểm bám */
+  owl_feet_sprite?: [number, number];
+  owl_frame?: [number, number];
 }
 
 function useAnchors() {
@@ -44,8 +47,11 @@ function useAnchors() {
 }
 
 function normalizeAnchors(j: Record<string, unknown>): Anchors {
-  const v = j["owl_feet_in_keeper"];
-  return Array.isArray(v) && v.length >= 2 ? { owl_feet: [Number(v[0]), Number(v[1])] } : {};
+  const pair = (k: string): [number, number] | undefined => {
+    const v = j[k];
+    return Array.isArray(v) && v.length >= 2 ? [Number(v[0]), Number(v[1])] : undefined;
+  };
+  return { owl_feet: pair("owl_feet_in_keeper"), owl_feet_sprite: pair("owl_feet_in_owl_sprite"), owl_frame: pair("owl_frame") };
 }
 
 /** Frame idle 1–2 nâng phần trên người lên 1px (anchors.json: upper_dy). */
@@ -116,8 +122,13 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
     }
   });
   // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
-  const [fx, fy] = anchors.owl_feet ?? [128, 73];
-  const at = { x: KEEPER_AT.x - KEEPER_W / 2 + fx, bottom: KEEPER_AT.bottom - KEEPER_H + fy + 1 - (up ? 1 : 0) };
+  // điểm chân của sprite (sx, sy) đặt đúng lên điểm vai (fx, fy) trong khung keeper; `at` neo theo tâm ngang và cạnh dưới
+  const [fx, fy] = anchors.owl_feet ?? [132, 74];
+  const [sx, sy] = anchors.owl_feet_sprite ?? [21, 68];
+  const [ow, oh] = anchors.owl_frame ?? [48, 88];
+  const left = KEEPER_AT.x - KEEPER_W / 2 + fx - sx;
+  const top = KEEPER_AT.bottom - KEEPER_H + fy - sy - (up ? 1 : 0);
+  const at = { x: left + ow / 2, bottom: top + oh };
   const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_tilt.png`], []);
   return (
     <>

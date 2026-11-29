@@ -29,7 +29,8 @@ def interior(meta, owl_feet):
     left = 320 - k["w"] / 2
     top = 252.5 - k["h"]
     fx, fy = owl_feet
-    c.alpha_composite(owl, (int(left + fx - owl.width // 2), int(top + fy - owl.height + 1)))
+    sx, sy = meta.get("owl_feet_sprite", [owl.width // 2, owl.height - 1])
+    c.alpha_composite(owl, (int(left + fx - sx), int(top + fy - sy)))
     tt = im("table/tabletop.png")
     put(c, tt, 320, 250 - meta["lip"] + tt.height)
     for (x, y) in meta.get("flames", []):

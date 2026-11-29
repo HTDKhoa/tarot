@@ -1,0 +1,17 @@
+{
+  "owl_size": [
+    48,
+    88
+  ],
+  "live_assembly_640x360_top_left": [
+    338,
+    128
+  ],
+  "owl_sprite_offset_in_keeper": [
+    98,
+    51.5
+  ],
+  "interior_scene_anchor_note": "Update Owl() in InteriorScene.tsx to use + 24 (half of 48) and + 88 (height) instead of + 20 / + 44",
+  "shoulder_side": "nguyet_left_shoulder_viewers_right",
+  "glow_color": "#ffc46b"
+}

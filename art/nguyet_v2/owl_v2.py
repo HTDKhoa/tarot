@@ -1,0 +1,192 @@
+"""Bấc bản concept mới (docs/visual/nguyet-character-concept/owl): cú mận đen, đĩa mặt sáng hình tim, mắt vàng dưới mày
+chữ V, hai túm lông tai, đốm sao bạc trên cánh, 48×88, đậu vai trái Nguyệt (bên phải người xem).
+
+Sprite giao kèm là ảnh thu nhỏ còn nhiễu (≈416 màu, mép vụn, đỉnh đầu dẹt như đội mũ, mắt là hai khe tối, móng nhoè
+lồi ra mép trái, khung thở trùng khung nghỉ). Bản này vẽ lại bằng hình khối theo đúng tạo hình concept, giữ cỡ và tư thế
+của sprite giao kèm (lưu làm lớp tham chiếu ẩn trong .aseprite). Sáng từ phải (cụm nến bên phải bàn).
+
+    python -X utf8 art/nguyet_v2/owl_v2.py
+"""
+import os
+import subprocess
+import numpy as np
+from PIL import Image, ImageDraw
+from scipy import ndimage as nd
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "owl")
+OUT = os.path.join(ROOT, "public", "assets", "characters")
+ASE = os.path.join(ROOT, "art", "aseprite", "nguyet_house_v2")
+TMP = os.path.join(ROOT, "art", "nguyet_v2", "_layers")
+W, H = 48, 88
+FEET = (21, 68)  # giữa hai bàn chân, toạ độ trong sprite (neo lên vai Nguyệt)
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+B0, B1, B2, B3, B4 = (rgb(h) for h in ("#17101C", "#221A2A", "#30263A", "#43384F", "#5C4F6E"))  # thân: tối -> rìa sáng
+F0, F1, F2, F3 = (rgb(h) for h in ("#6A6280", "#9894AA", "#BFBFCA", "#D8D7E0"))               # đĩa mặt
+EG, EGD, BRZ, BRZD = rgb("#ECD28E"), rgb("#C7A05C"), rgb("#A98348"), rgb("#6E5030")            # mắt vàng, đồng
+STAR, STAR_HI = rgb("#B9BACB"), rgb("#E2E0E8")
+
+
+class Sprite:
+    def __init__(self):
+        self.a = np.zeros((H, W, 4), np.uint8)
+
+    def mask(self, fn):
+        m = Image.new("L", (W, H), 0)
+        fn(ImageDraw.Draw(m))
+        return np.array(m) > 0
+
+    def fill(self, m, c):
+        self.a[m, :3] = c
+        self.a[m, 3] = 255
+
+    def put(self, x, y, c):
+        if 0 <= x < W and 0 <= y < H:
+            self.a[y, x, :3] = c
+            self.a[y, x, 3] = 255
+
+    def shade_x(self, m, tones, x0, x1):
+        """Tô theo vị trí ngang: trái tối, phải sáng (ánh nến bên phải)."""
+        for y, x in zip(*np.nonzero(m)):
+            t = (x - x0) / max(1, x1 - x0)
+            self.put(x, y, tones[min(len(tones) - 1, max(0, int(t * len(tones))))])
+
+
+def draw(blink=False, hx=0, hy=0):
+    s = Sprite()
+    # --- thân bầu dục nghiêng nhẹ như đang đậu, đuôi rủ xuống quá vai ---
+    # ngực đầy ở trên, thon dần xuống đuôi
+    body = s.mask(lambda d: (d.ellipse((5, 22, 41, 66), fill=1), d.polygon([(9, 50), (39, 48), (35, 74), (14, 70)], fill=1)))
+    tail = s.mask(lambda d: d.polygon([(16, 66), (36, 62), (33, 86), (25, 87)], fill=1))
+    s.shade_x(body | tail, [B1, B1, B2, B2, B3], 7, 41)
+    # cánh phải (phía người xem) là một mảng dài phủ hông tới đuôi, mép trước sáng ánh nến
+    wing = s.mask(lambda d: d.polygon([(28, 29), (36, 33), (40, 42), (41, 56), (37, 74), (31, 86), (27, 70), (25, 52), (26, 38)], fill=1))
+    s.shade_x(wing, [B2, B3, B3, B4], 27, 41)
+    for y in range(32, 84):  # mép trước của cánh: một nét tối tách cánh khỏi ngực
+        xs = np.nonzero(wing[y])[0]
+        if len(xs):
+            s.put(xs.min(), y, B0)
+    # ngực: vài vằn chữ V thưa, so le, nhạt dần xuống dưới
+    for (x, y) in ((14, 35), (21, 37), (11, 42), (18, 44), (15, 51), (21, 55), (12, 58)):
+        if body[y, x] and not wing[y, x]:
+            c = B3 if y < 50 else B2
+            s.put(x, y, c)
+            s.put(x - 1, y - 1, c)
+            s.put(x + 1, y - 1, c)
+    # --- móng bám vai dưới ngực ---
+    for fx in (FEET[0] - 4, FEET[0] + 4):
+        for k in range(3):
+            s.put(fx, FEET[1] - 4 + k, B3)       # ống chân lông
+        for dx in (-2, -1, 0, 1, 2):
+            s.put(fx + dx, FEET[1] - 1, BRZ)
+        for dx in (-2, 0, 2):                     # ba móng quặp, đầu móng tối
+            s.put(fx + dx, FEET[1], BRZD)
+            s.put(fx + dx, FEET[1] + 1, B0)
+    # --- đầu tròn, hai túm lông tai nhọn ---
+    head = s.mask(lambda d: d.ellipse((6 + hx, 4 + hy, 38 + hx, 31 + hy), fill=1))
+    s.shade_x(head, [B1, B2, B2, B2, B3], 6 + hx, 38 + hx)
+    for (poly, tip) in (([(8, 12), (5, 0), (16, 7)], (5, 0)), ([(36, 12), (39, 0), (28, 7)], (39, 0))):
+        m = s.mask(lambda d, poly=poly: d.polygon([(x + hx, y + hy) for x, y in poly], fill=1))
+        s.fill(m, B1)
+        s.put(tip[0] + hx, tip[1] + hy, B3 if tip[0] > 20 else B2)
+    for x, y in ((37, 2), (38, 4), (36, 6)):  # mép túm tai phải bắt sáng
+        s.put(x + hx, y + hy, B3)
+    # đĩa mặt hình tim: hai nửa tròn sáng, rìa ngoài tông trung gian, khe giữa trán tối
+    disc = s.mask(lambda d: (d.ellipse((9 + hx, 11 + hy, 23 + hx, 27 + hy), fill=1), d.ellipse((21 + hx, 11 + hy, 35 + hx, 27 + hy), fill=1)))
+    s.shade_x(disc, [F0, F1, F1, F2, F2, F1], 9 + hx, 35 + hx)
+    rim = disc & ~nd.binary_erosion(disc)
+    s.fill(rim, F0)
+    for y in range(9 + hy, 14 + hy):  # khe trán giữa hai nửa đĩa
+        s.put(22 + hx, y, B1)
+    # mày chữ V tối kéo từ góc ngoài xuống gốc mỏ
+    for (x0, y0, x1, y1) in ((9, 12, 20, 17), (35, 12, 24, 17)):
+        n = abs(x1 - x0)
+        for k in range(n + 1):
+            x = x0 + (k if x1 > x0 else -k)
+            y = y0 + round(k * (y1 - y0) / n)
+            s.put(x + hx, y + hy, B0)
+            if k < n - 2:
+                s.put(x + hx, y - 1 + hy, B1)
+    # mắt vàng hạnh nhân: tròng vàng, con ngươi tối, một điểm sáng; khép mắt là một nét mí cong
+    for cx in (15 + hx, 29 + hx):
+        cy = 18 + hy
+        if blink:
+            for dx in range(-3, 4):
+                s.put(cx + dx, cy + (1 if abs(dx) == 3 else 0), B0)
+                s.put(cx + dx, cy - 1, F1)
+            continue
+        rows = ("  EeeeE ", " EeeeeeE", " Eee@@eE", "  EeeeE ", "   EEE  ")
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                if ch != " ":
+                    s.put(cx - 4 + i, cy - 1 + j, {"e": EG, "E": EGD, "@": B0}[ch])
+        s.put(cx - 1, cy, STAR_HI)
+    # mỏ móc đồng giữa hai mắt
+    for (x, y, c) in ((22, 19, BRZ), (23, 19, BRZD), (22, 20, BRZ), (23, 20, BRZD), (22, 21, BRZD), (22, 22, B0)):
+        s.put(x + hx, y + hy, c)
+    # --- đốm sao bạc thưa trên cánh (concept), hai sao chữ thập ---
+    inner = nd.binary_erosion(wing, iterations=2)
+    for (x, y) in ((33, 40), (36, 47), (31, 52), (35, 58), (32, 66), (34, 72), (30, 44)):
+        if inner[y, x]:
+            s.put(x, y, STAR)
+    for (x, y) in ((35, 50), (32, 61)):
+        if inner[y, x]:
+            s.put(x, y, STAR_HI)
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                s.put(x + dx, y + dy, STAR)
+    return s.a
+
+
+def breathe(a):
+    """Thở: đầu và ngực hạ 1 px, chân và đuôi giữ nguyên."""
+    b = a.copy()
+    b[1:FEET[1] - 4] = a[0:FEET[1] - 5]
+    b[0] = 0
+    return b
+
+
+def glow(a):
+    m = np.zeros_like(a)
+    sel = ((a[..., :3] == EG).all(-1) | (a[..., :3] == EGD).all(-1)) & (np.arange(H)[:, None] < 26)
+    m[sel] = (255, 255, 255, 255)
+    return m
+
+
+def main():
+    f0 = draw()
+    frames = [f0, breathe(f0), draw(blink=True), draw(hx=1, hy=1)]
+    for i, fr in enumerate(frames):
+        Image.fromarray(fr).save(os.path.join(OUT, f"owl_idle_{i}.png"))
+    Image.fromarray(glow(f0)).save(os.path.join(OUT, "owl_glow.png"))
+    Image.fromarray(glow(frames[3])).save(os.path.join(OUT, "owl_glow_tilt.png"))
+    # .aseprite: 4 khung Bấc + lớp tham chiếu sprite giao kèm (ẩn, mờ 50%)
+    os.makedirs(TMP, exist_ok=True)
+    os.makedirs(ASE, exist_ok=True)
+    ref = os.path.join(SRC, "owl_idle_0.png").replace(chr(92), "/")
+    lua = [f"local spr = Sprite({W}, {H}, ColorMode.RGB)", "local bac = spr.layers[1]", "bac.name = 'Bấc'",
+           "local ref = spr:newLayer(); ref.name = '0 tham chiếu (sprite giao kèm)'; ref.isVisible = false; ref.opacity = 128"]
+    for i, fr in enumerate(frames):
+        p = os.path.join(TMP, f"owl2_{i}.png")
+        Image.fromarray(fr).save(p)
+        if i > 0:
+            lua.append("spr:newEmptyFrame()")
+        lua.append(f'spr:newCel(bac, {i + 1}, Image{{ fromFile = "{p.replace(chr(92), "/")}" }}, Point(0, 0))')
+        lua.append(f'spr:newCel(ref, {i + 1}, Image{{ fromFile = "{ref}" }}, Point(0, 0))')
+    lua.append(f'spr:saveAs("{os.path.join(ASE, "bac_owl.aseprite").replace(chr(92), "/")}")')
+    lp = os.path.join(TMP, "owl2.lua")
+    open(lp, "w", encoding="utf-8").write("\n".join(lua))
+    subprocess.run([r"E:/Aseprite-v1.3.18.6-Windows/aseprite.exe", "-b", "--script", lp], check=True)
+    sheet = Image.new("RGBA", (4 * (W * 6 + 10), H * 6), (59, 34, 54, 255))
+    for i, fr in enumerate(frames):
+        sheet.alpha_composite(Image.fromarray(fr).resize((W * 6, H * 6), Image.NEAREST), (i * (W * 6 + 10), 0))
+    sheet.save(os.path.join(TMP, "owl2_sheet.png"))
+    print("màu:", len({tuple(p) for p in f0[f0[..., 3] > 0][:, :3].tolist()}), "chân:", FEET)
+
+
+if __name__ == "__main__":
+    main()

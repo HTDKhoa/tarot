@@ -4,16 +4,16 @@
     176
   ],
   "owl_frame": [
-    26,
-    30
+    48,
+    88
   ],
   "owl_feet_in_keeper": [
-    128,
-    73
+    132,
+    74
   ],
   "owl_feet_in_owl_sprite": [
-    13,
-    29
+    21,
+    68
   ],
   "glowing_eye_center": [
     97.5,
@@ -72,8 +72,8 @@
     }
   },
   "notes": [
-    "Sinh bởi art/nguyet_v2/build_web.py và art/nguyet_v2/owl.py từ bộ visual mới (docs/visual/nguyet-character-concept).",
     "upper_dy: mũ, vai, mặt nhích lên 1px ở idle 1-2; Bấc nhích theo.",
-    "Nửa dưới sprite (dưới thắt lưng) khuất sau mép xa của bàn."
+    "Nửa dưới sprite (dưới thắt lưng) khuất sau mép xa của bàn.",
+    "Bấc 48×88 (art/nguyet_v2/owl_v2.py, theo docs/visual/nguyet-character-concept/owl): điểm chân (21,68) đặt lên vai (132,74) của khung keeper; thân và đuôi rủ xuống dưới điểm bám."
   ]
 }

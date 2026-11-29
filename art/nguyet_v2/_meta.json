@@ -27,8 +27,12 @@
   ]
  ],
  "owl_feet": [
-  128,
-  73
+  132,
+  74
+ ],
+ "owl_feet_sprite": [
+  21,
+  68
  ],
  "room_bottom": 340
 }
