@@ -132,7 +132,23 @@ function planFor(root: HTMLElement, s: number, w: number, h: number): Plan | nul
 
   const maxDx = Math.min(130, Math.max(42, spreadWidth * 0.27));
   const cardCenterX = (cr.left + cr.right) / 2;
-  const tipX = clamp(anchorX + clamp(cardCenterX - anchorX, -maxDx, maxDx), marginX, rightLimit);
+  let tipX = clamp(anchorX + clamp(cardCenterX - anchorX, -maxDx, maxDx), marginX, rightLimit);
+
+  // Lá đích nằm dưới một lá khác cùng cột (ví dụ lá 1 của Celtic Cross dưới lá 5): nếu để nguyên, đầu ngón dừng ngay trên
+  // lá chặn và trông như đang chỉ lá đó. Dời tay sang làn trống gần nhất (khe giữa các cột, không lá nào nằm trên đích),
+  // rồi để luồng bụi sáng dẫn tới lá đích.
+  const crBox = toBox(cr);
+  const isTarget = (b: Box) => Math.abs(b.l - crBox.l) < 1 && Math.abs(b.t - crBox.t) < 1;
+  const blocked = (x: number) =>
+    allCards.some((b) => !isTarget(b) && b.t < crBox.t && x + handHalfW > b.l - nearGap && x - handHalfW < b.r + nearGap);
+  if (blocked(tipX)) {
+    const lanes = [crBox.l, crBox.r, ...allCards.flatMap((b) => [b.l, b.r])]
+      .flatMap((edge) => [edge - handHalfW - nearGap * 2, edge + handHalfW + nearGap * 2])
+      .map((x) => clamp(x, marginX, rightLimit))
+      .filter((x) => !blocked(x))
+      .sort((a, b) => Math.abs(a - cardCenterX) - Math.abs(b - cardCenterX));
+    if (lanes.length) tipX = lanes[0];
+  }
 
   // Vùng cử chỉ dọc gọn phía trên bàn, luôn đứng phía trên mọi lá trong dải ngang của bàn tay (không che lá)
   let safeCeiling = h * 0.32;
@@ -261,8 +277,8 @@ function drawMagic(
       const p = bez(u);
       const env = Math.sin(u * Math.PI);
       const shimmer = reduce ? 0.65 : 0.55 + 0.45 * Math.sin(now / 950 - i * 0.7);
-      const alpha = 0.11 * env * shimmer * tipLight;
-      if (alpha < 0.022) continue;
+      const alpha = 0.22 * env * shimmer * tipLight;
+      if (alpha < 0.03) continue;
       dot(Math.round(p.x), Math.round(p.y), `rgba(243, 214, 139, ${alpha.toFixed(3)})`);
     }
 
@@ -276,7 +292,7 @@ function drawMagic(
       const mx = Math.round(p.x + (-dy / len) * drift);
       const my = Math.round(p.y + (dx / len) * drift);
       const bright = i % 3 === 0;
-      const a = (bright ? 0.64 : 0.4) * env * tipLight;
+      const a = (bright ? 0.82 : 0.56) * env * tipLight;
       if (a < 0.04) continue;
       dot(mx, my, bright ? `rgba(255, 246, 214, ${a.toFixed(3)})` : `rgba(246, 216, 140, ${a.toFixed(3)})`);
       if (bright && a > 0.34) {

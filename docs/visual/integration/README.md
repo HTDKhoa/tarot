@@ -36,7 +36,7 @@ python -X utf8 art/nguyet_v2/preview.py <dir> # ghép thử theo toạ độ c�
 
 ## Còn lại (không thuộc phần ghép hình)
 
-- `Arm.tsx`: ở trải 10 lá, tay giữ trong vùng cử chỉ gần mép trên. Khi đọc lá ở giữa, đầu ngón nằm ngay trên lá 5, và luồng bụi sáng dẫn tới lá đích khá mờ. Đây là logic có sẵn từ trước.
+- ~~`Arm.tsx`: ở trải 10 lá tay đứng trên lá 5 khi đọc lá 1~~ đã sửa: tay dời sang làn trống khi có lá khác nằm giữa đầu ngón và lá đích, luồng bụi sáng rõ hơn; trên điện thoại tay áo mờ dần dưới thanh tiêu đề (ảnh ở `tay-chi/`).
 - `nguyet_portrait_3_4`: bàn tay đưa lên cằm cần vẽ tay. Ảnh này không dùng trên web.
 
 Ảnh chụp vòng cuối nằm ở `vong3/`: desktop 1440×810 và điện thoại 390×844 DPR3, gồm bìa rừng, lúc máy tiến vào cửa, trong nhà, mặt bàn, chân dung và tay chỉ.

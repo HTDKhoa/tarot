@@ -1717,6 +1717,13 @@ img {
   pointer-events: none;
   overflow: hidden;
 }
+/* màn hẹp: tay áo nối lên mép trên màn đi ngay sau thanh tiêu đề trong suốt; mờ dần ở đó để không chồng lên chữ */
+@media (max-width: 640px) {
+  .arm-layer {
+    mask-image: linear-gradient(to bottom, transparent 0, transparent 3.2rem, #000 5.2rem);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 3.2rem, #000 5.2rem);
+  }
+}
 .table-arm {
   position: absolute;
   left: 0;
