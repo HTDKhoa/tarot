@@ -176,12 +176,130 @@ def feet_point(a):
     return int(round(xs.mean())), int(ys.max())
 
 
+def hx(h):
+    return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.uint8)
+
+
+def recolor(a, src, dst):
+    m = (a[..., :3] == hx(src)).all(-1) & (a[..., 3] > 0)
+    a[m, :3] = hx(dst)
+
+
+def setp(a, pts, color=None):
+    for (x, y) in pts:
+        if color is None:
+            a[y, x] = 0
+        else:
+            a[y, x, :3] = hx(color)
+            a[y, x, 3] = 255
+
+
+CLAW_COLS = {"#4a3133", "#533b3b", "#5a4644", "#645149", "#86746a"}
+CAPE_COLS = {"#2b1d31", "#281c30", "#261a2e"}
+
+
+def artist_fixes(a):
+    """Sửa theo duyệt của họa sĩ pixel (docs/visual/integration/README.md): sót nền, móng và mỏ, đốm cánh, bảng màu, rìa nến."""
+    a = a.copy()
+    hexof = lambda x, y: "#%02x%02x%02x" % tuple(a[y, x, :3])
+    # 3. sót tóc / viền mũ trùm / vải áo bên trái; mảng áo choàng nướng sẵn dưới chân (móng phải bám vào vải thật của cảnh)
+    setp(a, [(3, 41), (4, 42), (3, 43), (4, 43), (5, 43), (3, 44), (4, 44), (5, 44), (5, 52), (5, 53), (5, 54), (6, 54), (7, 54), (5, 55), (6, 55)])
+    setp(a, [(8, 54), (9, 54), (10, 54)], "#211527")
+    for y in range(59, 69):
+        for x in range(4, 13):
+            if a[y, x, 3] and hexof(x, y) not in CLAW_COLS:
+                a[y, x] = 0
+    for y in (67, 68):
+        for x in range(8, 20):
+            if a[y, x, 3] and hexof(x, y) in CAPE_COLS:
+                a[y, x] = 0
+    setp(a, [(16, 69)])
+    # 5. chấm trời sót ở mép phải và núm đuôi
+    setp(a, [(32, 24), (33, 26), (35, 30), (37, 35), (37, 36), (37, 37), (38, 38)], "#1e1124")
+    setp(a, [(37, 73), (35, 74), (36, 74), (37, 74), (35, 75), (36, 75), (37, 75), (28, 80)])
+    setp(a, [(30, 7)], "#22182b")
+    setp(a, [(22, 0)], "#2b2236")
+    # 6. đốm cánh 1 px như tham chiếu, không thành khối
+    setp(a, [(24, 37), (25, 37), (26, 37), (25, 38), (26, 38)], "#2b1f34")
+    setp(a, [(28, 46), (27, 47), (28, 47)], "#261a2e")
+    # 4. móng và mỏ về ramp đồng (bước gom màu đã kéo về xám bùn)
+    for src, dst in (("#86746a", "#d1a25a"), ("#645149", "#a8743e"), ("#5a4644", "#7d5232"), ("#533b3b", "#5e3a2a"), ("#4a3133", "#3f2620")):
+        recolor(a, src, dst)
+    # 9. gộp các tông gần trùng nhau; thêm một tông giữa cho đĩa mặt ở má dưới-phải (phía nến)
+    for src in ("#281c30", "#291d31", "#2b1d31", "#2b1f34", "#2b2236"):
+        recolor(a, src, "#2a1e33")
+    for src in ("#211527", "#22182b"):
+        recolor(a, src, "#22172a")
+    # má sáng phía nến: một dải chéo sát mép đĩa (không thành ô chữ nhật)
+    for (x, y) in ((26, 17), (27, 17), (25, 18), (26, 18), (24, 19), (25, 19), (23, 20), (24, 20), (22, 21), (23, 21)):
+        if a[y, x, 3] and hexof(x, y) == "#848195":
+            a[y, x, :3] = hx("#9894a8")
+    # vòng 2: tách hai ngón móng trái, lấp lỗ cạnh móng phải; pixel xám sót; mũi đuôi một pixel
+    setp(a, [(8, 56), (8, 57)], "#22172a")
+    setp(a, [(12, 59)], "#15091a")
+    setp(a, [(10, 53), (11, 54)], "#22172a")
+    setp(a, [(34, 36)], "#2a1e33")
+    setp(a, [(6, 53), (30, 82), (32, 82)])
+    # 10. rìa ấm ánh nến: chỉ ở mép chéo dưới đuôi (phía cụm nến), không thành một cột thẳng dọc cánh
+    setp(a, [(38, y) for y in range(40, 63)])
+    setp(a, [(36, y) for y in range(63, 73)], "#2a1e33")
+    for y in range(73, 82):
+        xs = np.nonzero(a[y, :, 3])[0]
+        if len(xs):
+            a[y, xs.max(), :3] = hx("#4a3133")
+    return a
+
+
+def blink_fixed(a):
+    b = blink(a)
+    setp(b, [(8, 13), (11, 11), (12, 12), (13, 13), (21, 12), (22, 11), (24, 13), (25, 13), (18, 9), (18, 14), (19, 14)], "#848195")
+    setp(b, [(x, 14) for x in range(8, 14)] + [(x, 14) for x in range(20, 26)], "#22172a")
+    return b
+
+
+def breathe_fixed(a):
+    """Thở: chỉ đầu và ngực trên (hàng 0–32) hạ 1 px, đè lên hàng 33 (hai hàng gần như giống nhau nên không lộ mối)."""
+    b = a.copy()
+    b[1:34] = a[0:33]
+    b[0] = 0
+    return b
+
+
+def tilt_fixed(a):
+    """Nghiêng đầu: đầu và đĩa mặt (hàng 0–23) sang phải 1 px, túm tai trái hạ 1 px, túm phải giữ nguyên."""
+    b = a.copy()
+    b[:24, 1:] = a[:24, :-1]
+    b[:24, 0] = 0
+    tuft = b[0:6, 1:10].copy()
+    b[0:6, 1:10] = 0
+    b[1:7, 1:10] = np.where(tuft[..., 3:] > 0, tuft, b[1:7, 1:10])
+    return b
+
+
+def glow_pts(pts):
+    m = np.zeros((83, 39, 4), np.uint8)
+    for (x, y) in pts:
+        m[y, x] = (255, 255, 255, 255)
+    return m
+
+
+def pad(a):
+    """Chừa lề 1 px phía trên và bên phải (tai chạm y=0, cánh chạm x=38): 39×83 -> 40×84."""
+    out = np.zeros((a.shape[0] + 1, a.shape[1] + 1, 4), np.uint8)
+    out[1:, :-1] = a
+    return out
+
+
 def save_all(owl):
-    frames = [owl, breathe(owl), blink(owl), tilt(owl)]
+    owl = artist_fixes(owl)
+    frames = [pad(f) for f in (owl, breathe_fixed(owl), blink_fixed(owl), tilt_fixed(owl))]
     for i, fr in enumerate(frames):
         Image.fromarray(fr).save(os.path.join(OUT, f"owl_idle_{i}.png"))
-    Image.fromarray(glow(owl)).save(os.path.join(OUT, "owl_glow.png"))
-    Image.fromarray(tilt(glow(owl))).save(os.path.join(OUT, "owl_glow_tilt.png"))
+    eyes = [(10, 11), (11, 12), (23, 11), (22, 12)]
+    glows = {"owl_glow": eyes, "owl_glow_breath": [(x, y + 1) for x, y in eyes], "owl_glow_tilt": [(x + 1, y) for x, y in eyes]}
+    for name, pts in glows.items():
+        Image.fromarray(pad(glow_pts(pts))).save(os.path.join(OUT, f"{name}.png"))
+    owl = frames[0]
     h, w = owl.shape[:2]
     ref = os.path.join(REF, "owl_concept_640.png")
     crop = np.array(Image.open(ref).convert("RGBA"))[CROP[1]:CROP[3], CROP[0]:CROP[2]]
@@ -201,10 +319,10 @@ def save_all(owl):
     open(lp, "w", encoding="utf-8").write("\n".join(lua))
     subprocess.run([r"E:/Aseprite-v1.3.18.6-Windows/aseprite.exe", "-b", "--script", lp], check=True)
     sheet = Image.new("RGBA", (5 * (w * 6 + 10), h * 6), (59, 34, 54, 255))
-    for i, fr in enumerate(frames + [glow(owl)]):
+    for i, fr in enumerate(frames + [pad(glow_pts([(10, 11), (11, 12), (23, 11), (22, 12)]))]):
         sheet.alpha_composite(Image.fromarray(fr).resize((w * 6, h * 6), Image.NEAREST), (i * (w * 6 + 10), 0))
     sheet.save(os.path.join(TMP, "owlc_sheet.png"))
-    return w, h, feet_point(owl)
+    return w, h, (13, 66)
 
 
 def main():

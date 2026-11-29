@@ -111,12 +111,13 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   const t = useRef(0);
   useFrame((_, dt) => {
     t.current += dt;
-    if (t.current > 0.45) {
+    // nhịp thở chậm: nghỉ (0) giữ 1,2 s, hít (1) 0,6 s; chớp mắt (2) thoáng 0,15 s; nghiêng đầu (3) khi có điều bất ngờ
+    const hold = f === 0 ? 1.2 : f === 2 ? 0.15 : 0.6;
+    if (t.current > hold) {
       t.current = 0;
-      // thở 0-1, thỉnh thoảng chớp (2); nghiêng đầu (3) khi có điều bất ngờ
       setF((prev) => {
         if (tag === "surprise" || tag === "reveal") return 3;
-        if (Math.random() < 0.08) return 2;
+        if (prev === 0 && Math.random() < 0.18) return 2;
         return prev === 0 ? 1 : 0;
       });
     }
@@ -124,16 +125,17 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
   // điểm chân của sprite (sx, sy) đặt đúng lên điểm vai (fx, fy) trong khung keeper; `at` neo theo tâm ngang và cạnh dưới
   const [fx, fy] = anchors.owl_feet ?? [116, 72];
-  const [sx, sy] = anchors.owl_feet_sprite ?? [13, 65];
-  const [ow, oh] = anchors.owl_frame ?? [39, 83];
+  const [sx, sy] = anchors.owl_feet_sprite ?? [13, 66];
+  const [ow, oh] = anchors.owl_frame ?? [40, 84];
   const left = KEEPER_AT.x - KEEPER_W / 2 + fx - sx;
   const top = KEEPER_AT.bottom - KEEPER_H + fy - sy - (up ? 1 : 0);
   const at = { x: left + ow / 2, bottom: top + oh };
-  const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_tilt.png`], []);
+  // ánh mắt theo từng khung: nghỉ, hít (mắt hạ 1 px), nghiêng đầu (mắt sang phải 1 px); khung chớp mắt không có ánh
+  const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_breath.png`, `${C}/owl_glow_tilt.png`], []);
   return (
     <>
       <PixelSprite src={frames} frame={f} position={[0, 0, -0.004]} at={at} overscan={OVERSCAN} />
-      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 1 : 0} position={[0, 0, -0.002]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
+      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 2 : f} position={[0, 0, -0.002]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
     </>
   );
 }

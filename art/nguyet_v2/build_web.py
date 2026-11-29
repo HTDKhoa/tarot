@@ -585,7 +585,7 @@ def main():
     k = build_keeper()
     build_portrait()
     build_arms()
-    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [116, 72], "owl_feet_sprite": [13, 65], "room_bottom": 360 - ROOM_SHIFT}
+    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [116, 72], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
     json.dump(meta, open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json"), "w"), indent=1)
     build_fallback_and_manifest(meta)
     print(json.dumps(meta))

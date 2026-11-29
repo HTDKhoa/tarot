@@ -4,8 +4,8 @@
     176
   ],
   "owl_frame": [
-    39,
-    83
+    40,
+    84
   ],
   "owl_feet_in_keeper": [
     116,
@@ -13,7 +13,7 @@
   ],
   "owl_feet_in_owl_sprite": [
     13,
-    65
+    66
   ],
   "glowing_eye_center": [
     97.5,
@@ -62,7 +62,7 @@
       "glow": "owl_glow.png"
     },
     "owl_idle_1": {
-      "glow": "owl_glow.png"
+      "glow": "owl_glow_breath.png"
     },
     "owl_idle_2": {
       "glow": null
@@ -73,6 +73,6 @@
   },
   "notes": [
     "Nửa dưới sprite (dưới thắt lưng) khuất sau mép xa của bàn.",
-    "Bấc 39×83 chép từng pixel từ ảnh tham chiếu (art/nguyet_v2/owl_copy.py): điểm bám (13,65) đặt lên vai (116, 72) của khung keeper; thân và đuôi rủ xuống dưới điểm bám."
+    "Bấc 40×84 chép từng pixel từ ảnh tham chiếu (art/nguyet_v2/owl_copy.py): điểm bám (13,66) đặt lên vai (116, 72) của khung keeper; thân và đuôi rủ xuống dưới điểm bám."
   ]
 }
