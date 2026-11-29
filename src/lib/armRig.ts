@@ -9,4 +9,7 @@ export const armRig = {
   px: 1,
   left: { x: 0, y: 0 },
   right: { x: 0, y: 0 },
+  /** Đầu ngón tay chỉ bài theo toạ độ khung 640×360 (Arm.tsx tính ở góc mặt bàn), cảnh 3D đọc để vẽ cánh tay Nguyệt
+   * cùng thang với thân nàng. Giữ giá trị cuối khi rời góc mặt bàn để ngẩng lên vẫn thấy tay ở đúng chỗ. */
+  tip: null as null | { x: number; y: number; dir: "left" | "center" | "right" },
 };

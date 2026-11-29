@@ -7,6 +7,8 @@ import { PixelSprite, framePos, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
 import { tableRig } from "@/lib/tableRig";
+import { armRig } from "@/lib/armRig";
+import { ARM_SPRITES } from "@/lib/armSprites";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW } from "@/lib/tarot/emotion";
 
@@ -60,13 +62,11 @@ const IDLE_ORDER = [0, 1, 2, 3, 2, 1];
 const idleUp = (i: number) => i === 1 || i === 2;
 
 const GLOW = EYE_GLOW;
-const HAND_DIRS = ["left", "center", "right"] as const;
 
 function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
   const tag = useScene((s) => s.tag);
   const pointing = useScene((s) => s.pointing);
-  const pointDir = useScene((s) => s.pointDir);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
   const idle = useMemo(() => IDLE_ORDER.map((i) => `${C}/keeper_idle_${i}.png`), []);
@@ -99,21 +99,40 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const up = !speaking && !blinking && idleUp(IDLE_ORDER[frame % IDLE_ORDER.length]);
   const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`], [idle, speak]);
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
-  const hands = useMemo(() => [`${C}/keeper_hand_rest.png`, ...HAND_DIRS.map((d) => `${C}/keeper_hand_point_${d}.png`)], []);
-  const handGlows = useMemo(() => HAND_DIRS.map((d) => `${C}/keeper_hand_point_${d}_glow.png`), []);
   return (
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
       <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
-      {/* bàn tay đặt trên khăn: đan nghỉ, hoặc duỗi ngón trỏ chỉ lá đang đọc (cùng hướng với tay ở góc mặt bàn) */}
-      <PixelSprite src={hands} frame={pointing ? HAND_DIRS.indexOf(pointDir) + 1 : 0} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />
-      {pointing && (
-        <PixelSprite src={handGlows} frame={HAND_DIRS.indexOf(pointDir)} position={[0, 0, 0.0058]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor="#ffd280" glowStrength={1.4} />
-      )}
+      {/* bàn tay đan đặt trên khăn; khi đang chỉ lá thì tay này vươn ra thành cánh tay chỉ bài (PointArm) */}
+      {!pointing && <PixelSprite src={`${C}/keeper_hand_rest.png`} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />}
+      {pointing && <PointArm />}
     </>
   );
+}
+
+/**
+ * Cánh tay Nguyệt chỉ lá đang đọc ở góc mặt nàng, cùng thang pixel với thân (bộ tay ARM_SPRITES, 1 px sprite = 1 px khung,
+ * như lớp tay ở góc mặt bàn). Lệch ngang và hướng chỉ lấy theo armRig.tip (Arm.tsx tính ở góc mặt bàn) nên hai góc nhìn
+ * chỉ cùng một phía; đầu ngón chạm mép khăn ngay trên hộp thoại (góc này không thấy phần khăn xa hơn).
+ */
+const ARM_DEFAULT = { x: 318, y: 300, dir: "center" as const };
+const ARM_FACE_Y = 262;
+function PointArm() {
+  const [shown, setShown] = useState<{ x: number; y: number; dir: "left" | "center" | "right" }>(() => armRig.tip ?? ARM_DEFAULT);
+  const cur = useRef({ x: shown.x, y: ARM_FACE_Y });
+  useFrame((_, dt) => {
+    const t = armRig.tip ?? ARM_DEFAULT;
+    cur.current.x = THREE.MathUtils.damp(cur.current.x, THREE.MathUtils.clamp(t.x, 284, 352), 9, dt);
+    cur.current.y = THREE.MathUtils.damp(cur.current.y, ARM_FACE_Y, 9, dt);
+    const x = Math.round(cur.current.x);
+    const y = Math.round(cur.current.y);
+    if (x !== shown.x || y !== shown.y || t.dir !== shown.dir) setShown({ x, y, dir: t.dir });
+  });
+  const sp = ARM_SPRITES[shown.dir];
+  const at = { x: shown.x - sp.ax + sp.w / 2, bottom: shown.y - sp.ay + sp.h };
+  return <PixelSprite src={sp.src} position={[0, 0, 0.0056]} at={at} overscan={OVERSCAN} />;
 }
 
 function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {

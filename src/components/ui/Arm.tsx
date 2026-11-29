@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import { armRig } from "@/lib/armRig";
-import { sceneStore } from "@/lib/store";
+import { ELBOWS } from "@/components/scene/CameraRig";
 import { assetUrl } from "@/lib/assets";
 import { ARM_SPRITES, type ArmOrientation } from "@/lib/armSprites";
 
@@ -22,7 +22,11 @@ import { ARM_SPRITES, type ArmOrientation } from "@/lib/armSprites";
  */
 
 /** Tỉ lệ quy đổi từ 1 pixel khung sang 1 pixel sprite tay: đồng nhất mật độ pixel với Nguyệt và để ống tay vòm luôn rõ. */
-const HAND_SPRITE = 1.65;
+const HAND_SPRITE = 1;
+/** Chỗ tay Nguyệt vươn tới trên khăn, theo toạ độ khung 640×360: ngay trước hai bàn tay nàng (mép xa của bàn ở y 250).
+ * Cùng một điểm cho cả góc mặt bàn (lớp DOM) và góc mặt Nguyệt (cảnh 3D, InteriorScene PointArm), nên ngẩng lên hay
+ * nhìn xuống vẫn là một cánh tay; lá ở xa thì luồng bụi sáng dẫn từ đầu ngón tới lá. dx: lệch theo hướng chỉ. */
+const REACH = { x: 318, y: 300, dx: { left: -18, center: 0, right: 18, idle: 0 } } as const;
 /** Kích thước một ô điểm ảnh của lớp canvas ánh sáng phép (khớp phong cách Mist.tsx). */
 const MAGIC_PIXEL = 3;
 
@@ -76,54 +80,23 @@ function chooseOrientation(aimDeg: number): ArmOrientation {
   return "center";
 }
 
-/** Tính vị trí tay gọn trong vùng cử chỉ phía trên bàn (không đè lên bất kỳ lá nào) và đích ánh sáng trên lá chọn. */
-function planFor(root: HTMLElement, s: number, w: number, h: number): Plan | null {
+/** Vị trí tay Nguyệt (cố định trước người nàng, xem REACH) và đích ánh sáng trên lá đang đọc. */
+function planFor(root: HTMLElement, s: number): Plan | null {
   const mainCards = [...root.querySelectorAll<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card")]
     .map((el) => toBox(el.getBoundingClientRect()))
     .filter((b) => b.r - b.l > 4 && b.b - b.t > 4);
   if (!mainCards.length) return null;
-
-  const allCards = [...root.querySelectorAll<HTMLElement>(".table-spread .table-slot .tarot-card")]
-    .map((el) => toBox(el.getBoundingClientRect()))
-    .filter((b) => b.r - b.l > 4 && b.b - b.t > 4);
-
-  const spreadLeft = Math.min(...allCards.map((b) => b.l));
-  const spreadRight = Math.max(...allCards.map((b) => b.r));
-  const spreadWidth = Math.max(80, spreadRight - spreadLeft);
-  const spreadCenterX = (spreadLeft + spreadRight) / 2;
-  const minCardTop = Math.min(...allCards.map((b) => b.t));
-
   const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect();
   const topbarBottom = topbar ? topbar.bottom : 48;
-  const nb = root.querySelector<HTMLElement>(".notebook.is-docked")?.getBoundingClientRect();
-  const nbLeft = nb && nb.width > 4 ? nb.left : w;
-
-  // Vùng cử chỉ ngang gọn quanh tâm bàn (phía Nguyệt ngồi), tránh sát mép màn và tránh sổ ghim
-  const marginX = Math.max(48, Math.round(34 * s));
-  const rightLimit = Math.max(marginX + 20, Math.min(w - marginX, nbLeft - Math.round(32 * s)));
-  const anchorX = clamp(spreadCenterX, marginX, rightLimit);
-  const nearGap = Math.max(2, Math.round(1.5 * s));
-  const handHalfW = Math.round(16 * s);
 
   const slot = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active");
   const card = slot?.querySelector<HTMLElement>(".tarot-card");
   if (!slot || !card) {
-    // Trạng thái nghỉ (idle): bàn vẫn đang bày lá (ví dụ bước quyết định/tổng kết), tay thả lỏng ở mép trên bàn
-    let safeCeiling = h * 0.28;
-    for (const b of allCards) {
-      if (anchorX + handHalfW > b.l && anchorX - handHalfW < b.r) {
-        safeCeiling = Math.min(safeCeiling, b.t - nearGap - Math.round(6 * s));
-      }
-    }
-    const idleMaxY = Math.round((ARM_SPRITES.idle.ay - 4) * s);
-    const preferredIdleY = Math.max(topbarBottom + Math.round(34 * s), Math.round(h * 0.12));
-    const idleY = Math.max(
-      Math.min(safeCeiling, topbarBottom + Math.round(20 * s)),
-      Math.min(safeCeiling, idleMaxY, Math.max(preferredIdleY, minCardTop - nearGap - Math.round(10 * s))),
-    );
+    // Trạng thái nghỉ (idle): bàn vẫn đang bày lá (bước quyết định/tổng kết), tay thả lỏng ở chỗ vươn tới
+    const rest = reachPoint(topbarBottom, s);
     return {
       key: "idle",
-      pose: { x: anchorX, y: idleY, dir: "idle", aimDeg: 0 },
+      pose: { x: rest.x, y: rest.y, dir: "idle", aimDeg: 0 },
       target: null,
     };
   }
@@ -131,67 +104,39 @@ function planFor(root: HTMLElement, s: number, w: number, h: number): Plan | nul
   const cr = card.getBoundingClientRect();
   if (cr.width < 4) return null;
 
-  const maxDx = Math.min(130, Math.max(42, spreadWidth * 0.27));
   const cardCenterX = (cr.left + cr.right) / 2;
-  let tipX = clamp(anchorX + clamp(cardCenterX - anchorX, -maxDx, maxDx), marginX, rightLimit);
-
-  // Lá đích nằm dưới một lá khác cùng cột (ví dụ lá 1 của Celtic Cross dưới lá 5): nếu để nguyên, đầu ngón dừng ngay trên
-  // lá chặn và trông như đang chỉ lá đó. Dời tay sang làn trống gần nhất (khe giữa các cột, không lá nào nằm trên đích),
-  // rồi để luồng bụi sáng dẫn tới lá đích.
-  const crBox = toBox(cr);
-  const isTarget = (b: Box) => Math.abs(b.l - crBox.l) < 1 && Math.abs(b.t - crBox.t) < 1;
-  const blocked = (x: number) =>
-    allCards.some((b) => !isTarget(b) && b.t < crBox.t && x + handHalfW > b.l - nearGap && x - handHalfW < b.r + nearGap);
-  if (blocked(tipX)) {
-    const lanes = [crBox.l, crBox.r, ...allCards.flatMap((b) => [b.l, b.r])]
-      .flatMap((edge) => [edge - handHalfW - nearGap * 2, edge + handHalfW + nearGap * 2])
-      .map((x) => clamp(x, marginX, rightLimit))
-      .filter((x) => !blocked(x))
-      .sort((a, b) => Math.abs(a - cardCenterX) - Math.abs(b - cardCenterX));
-    if (lanes.length) tipX = lanes[0];
-  }
-
-  // Vùng cử chỉ dọc gọn phía trên bàn, luôn đứng phía trên mọi lá trong dải ngang của bàn tay (không che lá)
-  let safeCeiling = h * 0.32;
-  for (const b of allCards) {
-    if (tipX + handHalfW > b.l && tipX - handHalfW < b.r) {
-      safeCeiling = Math.min(safeCeiling, b.t - nearGap);
-    }
-  }
-  // Đảm bảo ống tay áo rộng phía trên đầu ngón luôn nối liền vào mép trên màn (không bao giờ hở mép trên ảnh)
-  const minPointAy = Math.min(ARM_SPRITES.left.ay, ARM_SPRITES.center.ay, ARM_SPRITES.right.ay);
-  const spriteMaxTipY = Math.round((minPointAy - 2) * s);
-  const preferredMinY = Math.max(topbarBottom + Math.round(40 * s), Math.round(h * 0.135));
-  const maxTipY = Math.min(spriteMaxTipY, Math.round(h * 0.27), Math.round(topbarBottom + 90 * s));
-  const isNearHoriz = Math.abs(cardCenterX - tipX) <= Math.max(48, 28 * s);
-  const isNearVert = cr.top - nearGap <= maxTipY;
-
-  let tipY: number;
-  if (isNearHoriz && isNearVert) {
-    tipY = Math.min(cr.top - nearGap, safeCeiling, spriteMaxTipY);
-  } else {
-    const calmY = Math.min(maxTipY, Math.max(preferredMinY, minCardTop - nearGap));
-    tipY = Math.min(calmY, safeCeiling, spriteMaxTipY);
-  }
-  tipY = Math.max(Math.min(safeCeiling, topbarBottom + Math.round(24 * s)), tipY);
-
   const targetX = cardCenterX;
   const targetY = cr.top + Math.min(24, cr.height * 0.14);
-
-  // Góc hướng về lá (dương = lá ở bên trái, âm = lá ở bên phải)
-  const dx = targetX - tipX;
-  const dy = Math.max(24, targetY - tipY);
-  const aimDeg = (-Math.atan2(dx, dy) * 180) / Math.PI;
+  const base = reachPoint(topbarBottom, s);
+  // Góc hướng về lá (dương = lá ở bên trái, âm = lá ở bên phải), tính từ chỗ tay vươn tới
+  const aimDeg = (-Math.atan2(targetX - base.x, Math.max(24, targetY - base.y)) * 180) / Math.PI;
   const dir = chooseOrientation(aimDeg);
-
-  const dist = Math.hypot(cardCenterX - tipX, cr.top + 8 - tipY);
-  const distant = dist > Math.max(76, 36 * s);
+  // không để đầu ngón dừng trên một lá khác nằm giữa tay và lá đích (vd lá 5 trên lá 1 của Thập tự Celtic): lệch tay sang
+  // bên trong tầm với của Nguyệt (tối đa 40 px khung), về phía lá đích trước
+  const handHalfW = 10 * armRig.px;
+  const gap = 2 * armRig.px;
+  const crBox = toBox(cr);
+  const others = mainCards.filter((b) => Math.abs(b.l - crBox.l) > 1 || Math.abs(b.t - crBox.t) > 1);
+  const blocked = (x: number) => others.some((b) => b.t < crBox.t && x + handHalfW > b.l - gap && x - handHalfW < b.r + gap);
+  const side = targetX >= base.x ? 1 : -1;
+  const offsets = [REACH.dx[dir], ...[14, 22, 30, 40].flatMap((d) => [side * d, -side * d])];
+  const dx = offsets.find((d) => !blocked(base.x + d * armRig.px)) ?? REACH.dx[dir];
+  const tipX = base.x + dx * armRig.px;
+  const tipY = base.y;
+  const distant = Math.hypot(cardCenterX - tipX, cr.top + 8 - tipY) > Math.max(76, 36 * s);
 
   return {
     key: `${slot.dataset.pos}`,
     pose: { x: tipX, y: tipY, dir, aimDeg },
     target: { x: targetX, y: targetY, left: cr.left, top: cr.top, width: cr.width, height: cr.height, distant },
   };
+}
+
+/** Điểm REACH đổi sang px màn ở góc mặt bàn (qua mốc khuỷu tay CameraRig chiếu sẵn), không để lọt dưới thanh tiêu đề. */
+function reachPoint(topbarBottom: number, s: number) {
+  const x = armRig.left.x + (REACH.x - ELBOWS.left[0]) * armRig.px;
+  const y = armRig.left.y + (REACH.y - ELBOWS.left[1]) * armRig.px;
+  return { x, y: Math.max(y, topbarBottom + Math.round(10 * s)) };
 }
 
 /** Vẽ đốm sáng đầu ngón, luồng bụi sáng pixel mảnh (khi lá xa), phản xạ ấm trên khăn nhung và hạt sáng quanh viền lá. */
@@ -503,15 +448,13 @@ export function Arms() {
         seen = { key: activeKey, s, w, h };
         stir(2400);
       }
-      if (now < fresh) plan = planFor(root, s, w, h);
+      if (now < fresh) plan = planFor(root, s);
 
       if ((plan?.key ?? null) !== key) {
         const prevPose = currentPose(now, s);
         const prevTarget = cardTarget;
         key = plan?.key ?? null;
         target = plan?.pose ?? null;
-        // báo hướng tay cho cảnh 3D (ngẩng lên nhìn Nguyệt vẫn thấy nàng chỉ cùng hướng); chỉ set khi đổi để không vẽ lại thừa
-        if (target && target.dir !== "idle" && sceneStore.get().pointDir !== target.dir) sceneStore.set({ pointDir: target.dir });
         cardTarget = plan?.target ?? null;
         seqStart = now;
         if (prevPose && prevTarget && !cardTarget && !reduce) {
@@ -542,6 +485,14 @@ export function Arms() {
         return hide();
       }
 
+      // cùng đầu ngón đó theo toạ độ khung cho cảnh 3D: ngẩng lên nhìn Nguyệt vẫn thấy tay ở đúng chỗ, cùng thang với thân nàng
+      if (pose.dir !== "idle") {
+        armRig.tip = {
+          x: ELBOWS.left[0] + (pose.x - armRig.left.x) / armRig.px,
+          y: ELBOWS.left[1] + (pose.y - armRig.left.y) / armRig.px,
+          dir: pose.dir,
+        };
+      }
       place(armRef.current, pose, s);
       place(shadowRef.current, pose, s, SHADOW.x * s, SHADOW.y * s);
 

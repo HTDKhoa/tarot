@@ -18,13 +18,11 @@ export interface SceneState {
   fade: number;
   /** cảnh bàn: lệch camera sang phải, tính theo phần bề ngang màn (sổ mở bên phải thì bàn lùi sang trái) */
   shiftX: number;
-  /** đang đọc một lá: Nguyệt trong cảnh duỗi ngón trỏ ra khăn (đồng bộ với cánh tay chỉ bài ở góc mặt bàn) */
+  /** đang đọc một lá: cánh tay Nguyệt vươn ra khăn chỉ lá (vẽ trong cảnh 3D, thấy được ở cả góc mặt nàng và góc mặt bàn) */
   pointing: boolean;
-  /** hướng tay chỉ gần nhất ở góc mặt bàn (Arm.tsx), để tay trong cảnh chỉ cùng hướng khi ngẩng lên nhìn Nguyệt */
-  pointDir: "left" | "center" | "right";
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false, pointDir: "center" };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {
