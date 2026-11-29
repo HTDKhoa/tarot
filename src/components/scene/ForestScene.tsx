@@ -11,8 +11,8 @@ const OVERSCAN = 1.12;
 
 type Mode = "lit" | "flat" | "glow";
 /** Lớp nền rộng bằng khung, neo đáy ở y = 360 (đáy khung) trừ khi chỉ định khác. */
-export function FrameLayer({ src, z, mode = "lit", glowStrength, bottom = 360 }: { src: string; z: number; mode?: Mode; glowStrength?: number; bottom?: number }) {
-  return <PixelSprite src={src} position={[0, 0, z]} at={{ x: 320, bottom }} overscan={OVERSCAN} mode={mode} glowStrength={glowStrength} />;
+export function FrameLayer({ src, z, mode = "lit", glowStrength, glowColor, bottom = 360 }: { src: string; z: number; mode?: Mode; glowStrength?: number; glowColor?: string; bottom?: number }) {
+  return <PixelSprite src={src} position={[0, 0, z]} at={{ x: 320, bottom }} overscan={OVERSCAN} mode={mode} glowStrength={glowStrength} glowColor={glowColor} />;
 }
 
 function Mist() {
@@ -33,7 +33,7 @@ function Mist() {
       {items.map((it, i) => (
         <mesh key={i} ref={(m) => { if (m) refs.current[i] = m; }} position={[0, it.y, it.z]} scale={[it.w, it.h, 1]}>
           <planeGeometry />
-          <meshBasicMaterial map={tex} transparent opacity={0.35} depthWrite={false} />
+          <meshBasicMaterial map={tex} transparent opacity={0.22} depthWrite={false} />
         </mesh>
       ))}
     </>
@@ -83,25 +83,28 @@ export function ForestScene() {
   const houseZ = -1.4;
   return (
     <group>
-      <color attach="background" args={["#0a0b1c"]} />
+      {/* màn dọc lùi máy xa hơn khung 640×360: phần thừa phía dưới (sau khối chữ) là bóng tối của đất */}
+      <color attach="background" args={["#0c0e1a"]} />
       <ambientLight color="#7d86c9" intensity={1.6} />
       <directionalLight color="#a9b8ff" intensity={0.9} position={[3, 3, 2]} />
       <DoorLight />
 
+      {/* trời, trăng và dãy núi sương là một lớp liền (kéo thêm 60 hàng màu đỉnh trời phía trên khung);
+          nhà và cây liễu là lớp khung đầy đủ, cửa chính ở x 320 */}
       <FrameLayer src={`${A}/sky.png`} z={-4} mode="flat" />
       <FrameLayer src={`${A}/sky_glow.png`} z={-3.99} mode="glow" glowStrength={1.8} />
-      <FrameLayer src={`${A}/far.png`} z={-3} />
-      <FrameLayer src={`${A}/mid.png`} z={-2} />
-      <PixelSprite src={`${A}/house.png`} position={[0, 0, houseZ]} at={{ x: 320, bottom: 258 }} overscan={OVERSCAN} />
-      <PixelSprite src={`${A}/house_glow.png`} position={[0, 0, houseZ + 0.01]} at={{ x: 320, bottom: 258 }} overscan={OVERSCAN} mode="glow" glowStrength={2.4} glowColor="#ff7a52" />
+      <FrameLayer src={`${A}/house.png`} z={houseZ} />
+      <PixelSprite src={`${A}/house_glow.png`} position={[0, 0, houseZ + 0.01]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} mode="glow" glowStrength={0.55} glowColor="#ffd2a0" />
       <Mist />
       {/* vũng sáng sau chân nhà (trên sương xa), rồi vệt sáng nhạt hơn trên mặt đất trước cửa (trên lớp đất, dưới cây gần) */}
-      <WarmSpill py={262} z={houseZ + 0.08} w={3.4} h={1.1} alpha={0.62} />
-      <FrameLayer src={`${A}/ground.png`} z={-0.6} />
-      <WarmSpill py={288} z={-0.45} w={4.4} h={0.75} alpha={0.2} />
+      <WarmSpill py={262} z={houseZ + 0.08} w={3.4} h={1.1} alpha={0.2} />
+      {/* đất có thêm 60 hàng chuyển bậc về bóng tối phía dưới khung (màn dọc thấy tới đó) */}
+      <FrameLayer src={`${A}/ground.png`} z={-0.6} bottom={420} />
+      {/* đèn đá dọc lối mòn: ánh lửa trong bốn chiếc đèn */}
+      <FrameLayer src={`${A}/ground_glow.png`} z={-0.59} mode="glow" glowStrength={0.8} glowColor="#ffb85c" />
+      <WarmSpill py={288} z={-0.45} w={4.4} h={0.75} alpha={0.1} />
       <Fireflies count={46} />
       <FrameLayer src={`${A}/near.png`} z={0.6} />
-      <FrameLayer src={`${A}/near_glow.png`} z={0.61} mode="glow" glowStrength={2.2} />
     </group>
   );
 }

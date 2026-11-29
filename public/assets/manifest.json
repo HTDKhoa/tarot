@@ -478,108 +478,89 @@
       "h": 16
     },
     {
-      "path": "characters\\anchors.json"
-    },
-    {
       "path": "characters\\keeper_blink.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_glow.png",
-      "w": 160,
-      "h": 176,
-      "kind": "glow"
+      "w": 182,
+      "h": 176
     },
     {
       "path": "characters\\keeper_glow_blink.png",
-      "w": 160,
-      "h": 176,
-      "kind": "glow"
+      "w": 182,
+      "h": 176
     },
     {
       "path": "characters\\keeper_glow_up.png",
-      "w": 160,
-      "h": 176,
-      "kind": "glow"
+      "w": 182,
+      "h": 176
     },
     {
       "path": "characters\\keeper_idle_0.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_1.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_2.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_idle_3.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
-      "path": "characters\\keeper_point_arm.png",
-      "w": 160,
-      "h": 206
-    },
-    {
-      "path": "characters\\keeper_point_glow.png",
-      "w": 160,
-      "h": 206,
-      "kind": "glow"
-    },
-    {
       "path": "characters\\keeper_speak_0.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_speak_1.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\keeper_speak_2.png",
-      "w": 160,
+      "w": 182,
       "h": 176
     },
     {
       "path": "characters\\owl_glow.png",
-      "w": 40,
-      "h": 44,
-      "kind": "glow"
+      "w": 26,
+      "h": 30
     },
     {
       "path": "characters\\owl_glow_tilt.png",
-      "w": 40,
-      "h": 44,
-      "kind": "glow"
+      "w": 26,
+      "h": 30
     },
     {
       "path": "characters\\owl_idle_0.png",
-      "w": 40,
-      "h": 44
+      "w": 26,
+      "h": 30
     },
     {
       "path": "characters\\owl_idle_1.png",
-      "w": 40,
-      "h": 44
+      "w": 26,
+      "h": 30
     },
     {
       "path": "characters\\owl_idle_2.png",
-      "w": 40,
-      "h": 44
+      "w": 26,
+      "h": 30
     },
     {
       "path": "characters\\owl_idle_3.png",
-      "w": 40,
-      "h": 44
+      "w": 26,
+      "h": 30
     },
     {
       "path": "fallback\\rung-doc.png",
@@ -602,28 +583,22 @@
       "h": 360
     },
     {
-      "path": "forest\\far.png",
+      "path": "forest\\ground.png",
       "w": 640,
-      "h": 360
+      "h": 420
     },
     {
-      "path": "forest\\ground.png",
+      "path": "forest\\ground_glow.png",
       "w": 640,
       "h": 360
     },
     {
       "path": "forest\\house.png",
-      "w": 160,
-      "h": 140
+      "w": 640,
+      "h": 360
     },
     {
       "path": "forest\\house_glow.png",
-      "w": 160,
-      "h": 140,
-      "kind": "glow"
-    },
-    {
-      "path": "forest\\mid.png",
       "w": 640,
       "h": 360
     },
@@ -633,37 +608,19 @@
       "h": 360
     },
     {
-      "path": "forest\\near_glow.png",
-      "w": 640,
-      "h": 360,
-      "kind": "glow"
-    },
-    {
       "path": "forest\\sky.png",
       "w": 640,
-      "h": 360
+      "h": 420
     },
     {
       "path": "forest\\sky_glow.png",
       "w": 640,
-      "h": 360,
-      "kind": "glow"
+      "h": 360
     },
     {
       "path": "interior\\candle.png",
       "w": 20,
       "h": 40
-    },
-    {
-      "path": "interior\\crystal.png",
-      "w": 28,
-      "h": 28
-    },
-    {
-      "path": "interior\\crystal_glow.png",
-      "w": 28,
-      "h": 28,
-      "kind": "glow"
     },
     {
       "path": "interior\\flame_0.png",
@@ -686,6 +643,11 @@
       "h": 16
     },
     {
+      "path": "interior\\props_front.png",
+      "w": 640,
+      "h": 360
+    },
+    {
       "path": "interior\\room.png",
       "w": 640,
       "h": 360
@@ -693,8 +655,7 @@
     {
       "path": "interior\\room_glow.png",
       "w": 640,
-      "h": 360,
-      "kind": "glow"
+      "h": 360
     },
     {
       "path": "interior\\table.png",
@@ -703,34 +664,33 @@
     },
     {
       "path": "portrait\\nguyet_blink.png",
-      "w": 48,
-      "h": 48
+      "w": 96,
+      "h": 96
     },
     {
       "path": "portrait\\nguyet_glow.png",
-      "w": 48,
-      "h": 48,
-      "kind": "glow"
+      "w": 96,
+      "h": 96
     },
     {
       "path": "portrait\\nguyet_idle.png",
-      "w": 48,
-      "h": 48
+      "w": 96,
+      "h": 96
     },
     {
       "path": "portrait\\nguyet_speak_0.png",
-      "w": 48,
-      "h": 48
+      "w": 96,
+      "h": 96
     },
     {
       "path": "portrait\\nguyet_speak_1.png",
-      "w": 48,
-      "h": 48
+      "w": 96,
+      "h": 96
     },
     {
       "path": "portrait\\nguyet_speak_2.png",
-      "w": 48,
-      "h": 48
+      "w": 96,
+      "h": 96
     },
     {
       "path": "table\\arm_center.png",
@@ -770,12 +730,12 @@
     {
       "path": "table\\tabletop.png",
       "w": 800,
-      "h": 420
+      "h": 450
     },
     {
       "path": "table\\tabletop_doc.png",
       "w": 800,
-      "h": 480
+      "h": 510
     }
   ],
   "layout": {
@@ -786,19 +746,19 @@
       ],
       "order": [
         "sky",
-        "far",
-        "mid",
+        "sky_glow",
         "house",
+        "house_glow",
         "ground",
         "near"
-      ],
-      "house_pos": [
-        240,
-        118
       ],
       "full_frame_layers_at": [
         0,
         0
+      ],
+      "door_center": [
+        320,
+        240
       ]
     },
     "interior": {
@@ -806,25 +766,30 @@
         640,
         360
       ],
-      "table_pos": [
-        0,
-        250
+      "room_bottom": 340,
+      "table_far_edge": 250,
+      "tabletop_lip": 30,
+      "keeper_frame": [
+        182,
+        176
       ],
-      "keeper_pos": [
-        240,
-        75
+      "keeper_top_left": [
+        229,
+        78.5
       ],
-      "candle_pos": [
-        478,
-        254
+      "flames_bottom_center": [
+        [
+          440,
+          229
+        ],
+        [
+          418,
+          239
+        ]
       ],
-      "flame_offset_in_candle": [
-        5,
-        -9
-      ],
-      "crystal_pos": [
-        142,
-        266
+      "owl_feet_in_keeper": [
+        128,
+        73
       ]
     },
     "card_frame": {

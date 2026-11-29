@@ -1,35 +1,27 @@
 {
   "keeper_frame": [
-    160,
+    182,
     176
   ],
   "owl_frame": [
-    40,
-    44
+    26,
+    30
   ],
-  "owl_feet_on_left_shoulder": [
-    36,
-    108
+  "owl_feet_in_keeper": [
+    128,
+    73
   ],
   "owl_feet_in_owl_sprite": [
-    20,
-    43
-  ],
-  "owl_sprite_offset_in_keeper": [
-    16,
-    65
+    13,
+    29
   ],
   "glowing_eye_center": [
-    88,
-    60
-  ],
-  "pendant_center": [
-    80,
-    112
+    97.5,
+    37
   ],
   "mouth_center": [
-    80,
-    80
+    90,
+    50
   ],
   "per_frame": {
     "keeper_idle_0": {
@@ -80,8 +72,8 @@
     }
   },
   "notes": [
-    "upper_dy: hood, shoulders, face and pendant rise 1px on idle 1-2; add upper_dy to the owl position and to eye/pendant coords on those frames.",
-    "Speak frames share frame 0 geometry, so keeper_glow.png fits them (no keeper_glow_speak needed).",
-    "Keeper hands sit on the bottom edge of the frame: place the sprite so its bottom row touches the far edge of table.png."
+    "Sinh bởi art/nguyet_v2/build_web.py và art/nguyet_v2/owl.py từ bộ visual mới (docs/visual/nguyet-character-concept).",
+    "upper_dy: mũ, vai, mặt nhích lên 1px ở idle 1-2; Bấc nhích theo.",
+    "Nửa dưới sprite (dưới thắt lưng) khuất sau mép xa của bàn."
   ]
 }

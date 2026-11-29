@@ -63,3 +63,7 @@ art/aseprite/cards/_sheets/
 
 # ảnh tham chiếu (nặng, có bản quyền): không commit
 /reference/
+
+# ảnh lớp trung gian khi dựng .aseprite (tạo lại bằng script)
+art/nguyet_v2/_layers/
+art/nguyet_fix/_layers/

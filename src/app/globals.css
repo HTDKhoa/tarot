@@ -403,7 +403,8 @@ img {
   position: absolute;
   z-index: 6;
   left: 50%;
-  bottom: max(6vh, 2rem);
+  /* sát đáy: cửa nhà và cửa sổ tròn của cảnh mới nằm ngay phía trên khối chữ */
+  bottom: max(2.5vh, 1rem);
   transform: translateX(-50%);
   width: min(92vw, 640px);
   text-align: center;
@@ -414,7 +415,7 @@ img {
   opacity: 0;
 }
 .forest-hero h1 {
-  font-size: clamp(2.6rem, 7vw, 4.4rem);
+  font-size: clamp(2.6rem, 6vw, 3.6rem);
   line-height: 1;
 }
 /* nút đổi góc máy (mặt Nguyệt ↔ mặt bàn): luôn hiện khi đang trải bài */
@@ -586,9 +587,10 @@ img {
   border: 2px solid var(--gold);
   color: var(--gold-hi);
 }
-/* ô chân dung Nguyệt ở góc mặt bàn: nhô lên trên mép phải khung hộp thoại */
+/* ô chân dung Nguyệt ở góc mặt bàn: nhô lên trên mép phải khung hộp thoại.
+   Ảnh chân dung 96×96: ruột ô (trừ viền 3 px) 96 px ở desktop để hiện ×1, 64 px ở màn hẹp để hiện ×2 trên điện thoại DPR3 */
 .portrait {
-  --pw: 72px;
+  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -615,7 +617,7 @@ img {
 }
 /* ô chân dung làm nút ngẩng lên (góc mặt bàn): thẻ "▲ Nhìn Nguyệt" ngồi trên mép khung như thẻ tên, sát bên trái chân dung */
 .portrait-look {
-  --pw: 72px;
+  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -664,14 +666,14 @@ img {
 }
 .portrait-spacer {
   float: right;
-  width: calc(var(--pw, 72px) + 0.2rem);
-  height: calc(var(--pw, 72px) * 0.55 - 1rem);
+  width: calc(var(--pw, 70px) + 0.2rem);
+  height: calc(var(--pw, 70px) * 0.55 - 1rem);
 }
 @media (min-width: 900px) {
   .portrait,
   .portrait-look,
   .dialogue.has-portrait {
-    --pw: 96px;
+    --pw: 102px;
   }
 }
 /* nút ▼ chỉ nằm cạnh dòng cuối: chừa chỗ cho nó bằng một khoảng trống nối sau chữ, không bớt lề phải của mọi dòng */
@@ -1963,8 +1965,8 @@ img {
 /* Bấc đứng ở đầu trang sổ của mình; tên sổ và đêm hôm nay như dòng ghi đầu trang */
 .nb-owl {
   flex: none;
-  width: 30px;
-  height: 33px;
+  width: 26px;
+  height: 30px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;
@@ -2652,8 +2654,8 @@ img {
   border-bottom: 4px double var(--leather);
 }
 .card-paper-head img {
-  width: 30px;
-  height: 33px;
+  width: 26px;
+  height: 30px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;
@@ -2758,8 +2760,9 @@ img {
 }
 .card-nguyet-face {
   flex: none;
-  width: 72px;
-  height: 72px;
+  /* ảnh 96×96, viền 3 px: ruột 96 hiện ×1 */
+  width: 102px;
+  height: 102px;
   image-rendering: pixelated;
   background: var(--navy);
   border: 3px solid var(--gold);
@@ -3153,8 +3156,8 @@ img {
     grid-template-columns: 1fr;
   }
   .card-nguyet-face {
-    width: 56px;
-    height: 56px;
+    width: 70px;
+    height: 70px;
   }
 }
 

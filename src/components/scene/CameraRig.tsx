@@ -64,6 +64,7 @@ export function CameraRig({
   focus = [0, 0] as [number, number],
   zoom = 1,
   portraitZoom,
+  portraitFocus,
   frame = [FRAME_W, FRAME_H] as [number, number],
   shift = false,
   arrive = false,
@@ -72,6 +73,8 @@ export function CameraRig({
   focus?: [number, number];
   zoom?: number;
   portraitZoom?: number;
+  /** tâm khung riêng cho màn dọc (mặc định dùng `focus`) */
+  portraitFocus?: [number, number];
   /** khung ngắm tính bằng pixel ảnh (1 px = PX đơn vị) */
   frame?: [number, number];
   /** đọc sceneStore.shiftX để lệch khung ngang (cảnh bàn có sổ mở bên phải) */
@@ -100,6 +103,7 @@ export function CameraRig({
     // chiều cao nhìn thấy tại z = 0, chừa 6% lề cho thị sai
     // màn hình dọc có thể lùi camera (zoom < 1) để thấy trọn nhân vật; phần thừa trên/dưới là nền tối
     const z = portrait && portraitZoom ? portraitZoom : zoom;
+    const fc = portrait && portraitFocus ? portraitFocus : focus;
     const visH = (Math.min(frameH, frameW / aspect) * 0.94) / z;
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(visH / 2 / CAM_D));
     const snap = !ready.current || reduce.current;
@@ -192,8 +196,9 @@ export function CameraRig({
     const still = 1 - Math.min(1, Math.max(0, d));
     const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
     const offset = shift ? shiftX * visH * aspect : 0;
-    const tx = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
-    const ty = focus[1] + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0);
+    const tx = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
+    // độ lệch tâm khung mờ dần khi máy tiến vào cửa, để điểm đến vẫn là cánh cửa như cũ
+    const ty = fc[1] * Math.max(0, 1 - d) + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0);
     cam.position.x = snap ? tx : THREE.MathUtils.damp(cam.position.x, tx, 4, dt);
     cam.position.y = snap ? ty : THREE.MathUtils.damp(cam.position.y, ty, 3.2, dt);
     cam.position.z = CAM_D - d * 4.6;

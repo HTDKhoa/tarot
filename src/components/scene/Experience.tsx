@@ -97,7 +97,10 @@ function World({ stage }: { stage: Stage }) {
     return (
       <>
         <ForestScene />
-        <CameraRig focus={[0, 0]} zoom={1} portraitZoom={1} />
+        {/* Nhà và cây liễu rộng gần nửa khung. Desktop hạ tâm khung 0.12 để trăng còn trọn; khối chữ tiêu đề hạ sát đáy (globals.css .forest-hero) nên cửa nhà vẫn nổi.
+            Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
+            cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
+        <CameraRig focus={[0, -0.12]} zoom={1} portraitZoom={0.5} portraitFocus={[0, -1.24]} />
         {/* tải sẵn ảnh trong nhà khi khách còn ở bìa rừng, để lúc bước vào cảnh không bật ra muộn.
             Nhóm ẩn: không vẽ, không chiếu sáng; màu nền của cảnh trong nhà gắn vào nhóm chứ không vào scene. */}
         <Suspense fallback={null}>

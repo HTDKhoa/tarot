@@ -738,13 +738,6 @@ export default function HomeClient() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [docked, hasNotebook, recapping]);
-  // Đồng bộ trạng thái tay chỉ của Nguyệt sang cảnh 3D: khi ngẩng lên nhìn nàng lúc đang đọc lá,
-  // tay phải nàng vẫn vươn tự nhiên ra mặt bàn thay vì thu về nghỉ.
-  const isPointing = active !== null && revealed.has(active) && !cards[active]?.clarifier;
-  useEffect(() => {
-    sceneStore.set({ pointing: isPointing });
-    return () => sceneStore.set({ pointing: false });
-  }, [isPointing]);
   const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
   const gestures = canToggle
     ? {

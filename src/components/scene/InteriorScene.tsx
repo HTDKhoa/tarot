@@ -14,19 +14,22 @@ const C = "/assets/characters";
 const I = "/assets/interior";
 const OVERSCAN = 1.08;
 
-const KEEPER_W = 160;
+/** Nửa thân trên của Nguyệt (art/nguyet_v2/build_web.py, cắt từ toàn thân đứng 182×328): mũ trùm tới thắt lưng. */
+const KEEPER_W = 182;
 const KEEPER_H = 176;
-/** Vị trí theo manifest.json của bộ asset (góc trên trái → tâm ngang + cạnh dưới). Hạ thêm 1.5 px để hàng 174–175 (đệm đen dưới đầu ngón) ẩn sau mép bàn y = 250, đầu ngón hàng 173 tì sát mặt bàn. */
-const KEEPER_AT = { x: 240 + KEEPER_W / 2, bottom: 76.5 + KEEPER_H };
-/** Lớp tay chỉ (160×206) cùng mép trên với KEEPER_AT, vươn thêm 30 px qua mép xa xuống mặt khăn bàn khi đang đọc lá. */
-const KEEPER_POINT_AT = { x: KEEPER_AT.x, bottom: KEEPER_AT.bottom + 30 };
-const CANDLE_AT = { x: 478 + 10, bottom: 254 + 40 };
-const FLAME_AT = { x: 478 + 5 + 5, bottom: 254 - 9 + 16 };
-const CRYSTAL_AT = { x: 142 + 14, bottom: 266 + 28 };
+/** Đỉnh sprite ở y 78.5; 4.5 hàng dưới cùng khuất sau cạnh xa của bàn (y = 250), thắt lưng trở xuống ở sau mặt bàn. */
+const KEEPER_AT = { x: 320, bottom: 78.5 + KEEPER_H };
+/** Hai ngọn nến trên chân nến đồng ở mép xa bên phải bàn (sáp vẽ sẵn trong tabletop.png, đáy ngọn lửa trùm bấc). */
+const FLAMES_AT = [
+  { x: 440, bottom: 229 },
+  { x: 418, bottom: 239 },
+];
+/** Phòng neo đáy ở y 340 để hàng nến sàn và vệt nước hiện ngay trên mép xa của bàn. */
+const ROOM_AT = { x: 320, bottom: 340 };
 
 interface Anchors {
-  /** góc trên trái của sprite cú trong khung keeper */
-  owl_offset?: [number, number];
+  /** điểm chân cú (giữa hai chân) trong khung keeper */
+  owl_feet?: [number, number];
 }
 
 function useAnchors() {
@@ -41,8 +44,8 @@ function useAnchors() {
 }
 
 function normalizeAnchors(j: Record<string, unknown>): Anchors {
-  const v = j["owl_sprite_offset_in_keeper"];
-  return Array.isArray(v) && v.length >= 2 ? { owl_offset: [Number(v[0]), Number(v[1])] } : {};
+  const v = j["owl_feet_in_keeper"];
+  return Array.isArray(v) && v.length >= 2 ? { owl_feet: [Number(v[0]), Number(v[1])] } : {};
 }
 
 /** Frame idle 1–2 nâng phần trên người lên 1px (anchors.json: upper_dy). */
@@ -54,7 +57,6 @@ const GLOW = EYE_GLOW;
 function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
   const tag = useScene((s) => s.tag);
-  const pointing = useScene((s) => s.pointing);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
   const idle = useMemo(() => IDLE_ORDER.map((i) => `${C}/keeper_idle_${i}.png`), []);
@@ -89,14 +91,9 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
   return (
     <>
-      {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt sát sau mép bàn (z = -0.01 vs 0) để mặt bàn che gọn 2 hàng đệm đen dưới đầu ngón mà không sinh thị sai khi lia dọc */}
+      {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt sát sau mép bàn (z = -0.01 vs 0) để cạnh xa của bàn che gọn 4.5 hàng dưới cùng mà không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, -0.01]} at={KEEPER_AT} overscan={OVERSCAN} />
-      <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, -0.008]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength} />
-      {/* Tay phải vươn nhẹ ra bàn khi đang đọc lá: đặt phía trước mặt bàn (z = 0.008) để hiện tự nhiên khi ngẩng lên nhìn Nguyệt */}
-      <group visible={pointing}>
-        <PixelSprite src={`${C}/keeper_point_arm.png`} position={[0, 0, 0.008]} at={KEEPER_POINT_AT} overscan={OVERSCAN} />
-        <PixelSprite src={`${C}/keeper_point_glow.png`} position={[0, 0, 0.009]} at={KEEPER_POINT_AT} overscan={OVERSCAN} mode="glow" glowColor="#ffd280" glowStrength={1.6} />
-      </group>
+      <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, -0.008]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.06} />
     </>
   );
 }
@@ -118,14 +115,14 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
       });
     }
   });
-  // cú đậu trên vai trái của Nguyệt; offset là góc trên trái sprite cú trong khung keeper
-  const [ox, oy] = anchors.owl_offset ?? [16, 65];
-  const at = { x: KEEPER_AT.x - KEEPER_W / 2 + ox + 20, bottom: KEEPER_AT.bottom - KEEPER_H + oy + 44 - (up ? 1 : 0) };
+  // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
+  const [fx, fy] = anchors.owl_feet ?? [128, 73];
+  const at = { x: KEEPER_AT.x - KEEPER_W / 2 + fx, bottom: KEEPER_AT.bottom - KEEPER_H + fy + 1 - (up ? 1 : 0) };
   const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_tilt.png`], []);
   return (
     <>
       <PixelSprite src={frames} frame={f} position={[0, 0, -0.004]} at={at} overscan={OVERSCAN} />
-      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 1 : 0} position={[0, 0, -0.002]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={2.6} glowColor="#ffc46b" />}
+      {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 1 : 0} position={[0, 0, -0.002]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
     </>
   );
 }
@@ -139,8 +136,10 @@ function Candle() {
   const lastTag = useRef<EmotionTag>("neutral");
   const flames = useMemo(() => [0, 1, 2, 3].map((i) => `${I}/flame_${i}.png`), []);
   const tf = useRef(0);
-  const flameAt = FLAME_AT;
-  const [fx0, fy0] = framePos(flameAt.x, flameAt.bottom - 8, 0.03);
+  // một nguồn sáng giữa hai ngọn lửa (ánh nến chung của cụm chân nến)
+  const mx = (FLAMES_AT[0].x + FLAMES_AT[1].x) / 2;
+  const my = (FLAMES_AT[0].bottom + FLAMES_AT[1].bottom) / 2 - 8;
+  const [fx0, fy0] = framePos(mx, my, 0.03);
   const lx = fx0 * OVERSCAN;
   const ly = fy0 * OVERSCAN;
 
@@ -154,8 +153,8 @@ function Candle() {
     const t = clock.elapsedTime;
     const flicker = 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
     const base = tag === "solemn" ? 0.55 : tag === "warm" ? 1.15 : 1;
-    if (light.current) light.current.intensity = 9 * base * flicker * (1 + flash.current * 0.8);
-    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.42 * base * flicker * (1 + flash.current);
+    if (light.current) light.current.intensity = 5.5 * base * flicker * (1 + flash.current * 0.8);
+    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.3 * base * flicker * (1 + flash.current);
     tableRig.setCandle(base * flicker * (1 + flash.current * 0.28));
     tf.current += dt;
     if (tf.current > 0.12) {
@@ -171,13 +170,18 @@ function Candle() {
         <planeGeometry />
         <meshBasicMaterial map={tex} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
-      <PixelSprite src={`${I}/candle.png`} position={[0, 0, 0.03]} at={CANDLE_AT} overscan={OVERSCAN} />
-      <PixelSprite src={flames} frame={flame} position={[0, 0, 0.035]} at={flameAt} overscan={OVERSCAN} mode="glow" glowStrength={2.8} glowColor="#ffd08a" />
+      {/* hai ngọn lửa lệch nhịp nhau nửa vòng để không chập chờn cùng lúc */}
+      {FLAMES_AT.map((at, i) => (
+        <PixelSprite key={i} src={flames} frame={(flame + i * 2) % 4} position={[0, 0, 0.035]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={1.7} glowColor="#ffc47a" />
+      ))}
     </>
   );
 }
 
-/** Ảnh mặt bàn (art/table.py tabletop): mép trên là mép xa của bàn ở y 250 của khung, ngay dưới tay Nguyệt. */
+/**
+ * Ảnh mặt bàn (art/nguyet_v2/build_web.py): 30 hàng đầu là đạo cụ nhô lên trên mép xa (sáp nến, ấm trà),
+ * mép xa của khăn ở y 250 của khung. Neo theo cạnh dưới nên chiều cao phần khăn vẫn là 420 / 480.
+ */
 const T = "/assets/table";
 const TABLE_FAR = 250;
 const TABLE_IMG_H = { landscape: 420, portrait: 480 };
@@ -201,8 +205,8 @@ function TableDust() {
 
 /**
  * Trong nhà là một khung liền từ trên xuống: Nguyệt, rồi ngay dưới tay nàng là mặt bàn nhìn chếch từ trên
- * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt z = -0.01, quả cầu z = 0.02,
- * nến z = 0.03) đặt gần đồng phẳng để không bị lệch thị sai khi máy lia dọc; bức tường phía sau ở z = -0.8 giữ chiều sâu.
+ * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt z = -0.01, Bấc z = -0.004,
+ * lửa nến z = 0.035) đặt gần đồng phẳng để không bị lệch thị sai khi máy lia dọc; rèm ở z = -0.3 và bức tường phía sau ở z = -0.8 giữ chiều sâu.
  */
 export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
   const anchors = useAnchors();
@@ -213,8 +217,10 @@ export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
       <ambientLight color="#5a5f9e" intensity={1.1} />
       <directionalLight color="#8ea2ff" intensity={0.6} position={[-4, 2, 3]} />
 
-      <PixelSprite src={`${I}/room.png`} position={[0, 0, -0.8]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} />
-      <PixelSprite src={`${I}/room_glow.png`} position={[0, 0, -0.79]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} mode="glow" glowStrength={1.6} glowColor="#dfe6ff" />
+      <PixelSprite src={`${I}/room.png`} position={[0, 0, -0.8]} at={ROOM_AT} overscan={OVERSCAN} />
+      <PixelSprite src={`${I}/room_glow.png`} position={[0, 0, -0.79]} at={ROOM_AT} overscan={OVERSCAN} mode="glow" glowStrength={1.6} glowColor="#dfe6ff" />
+      {/* rèm và chùm oải hương khô hai bên: lớp giữa, sau Nguyệt và mặt bàn, lệch thị sai nhẹ với bức tường */}
+      <PixelSprite src={`${I}/props_front.png`} position={[0, 0, -0.3]} at={ROOM_AT} overscan={OVERSCAN} />
       <PixelSprite
         src={portrait ? `${T}/tabletop_doc.png` : `${T}/tabletop.png`}
         position={[0, 0, 0]}
@@ -223,8 +229,6 @@ export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
       />
       <Keeper onFrame={setUp} />
       <Owl anchors={anchors} up={up} />
-      <PixelSprite src={`${I}/crystal.png`} position={[0, 0, 0.02]} at={CRYSTAL_AT} overscan={OVERSCAN} />
-      <PixelSprite src={`${I}/crystal_glow.png`} position={[0, 0, 0.025]} at={CRYSTAL_AT} overscan={OVERSCAN} mode="glow" glowStrength={2} glowColor="#c9b6ff" />
       <Candle />
       <Fireflies count={14} area={[5, 2.6, 1]} center={[0, 0.3, -0.3]} color="#ffd9a0" size={3} />
       <TableDust />

@@ -1,0 +1,125 @@
+# HANDOFF — Tích Hợp Bộ Visual Mới (Nguyệt + Ngôi Nhà Nguyệt Môn) Vào Web App
+
+> **Ngày lập:** 2026-11-29  
+> **Dự án:** `E:\Web\tarot` (Next.js + React Three Fiber pixel-art Tarot web app, sân khấu gốc `640×360` Nearest-Neighbor)  
+> **Trạng thái cây git hiện tại:** Toàn bộ code trong `src/` và asset production trong `public/assets/` **chưa bị chỉnh sửa**. Toàn bộ tài sản hình ảnh đã chốt nằm độc lập trong `docs/visual/nguyet-character-concept/` và `docs/visual/nguyet-house-concept/`.
+
+---
+
+## 1. Đánh Giá Nhanh: Đã Đủ Để Đưa Vào Web Chưa?
+
+- **Về mặt Art Direction & Concept (Nhân vật + Nội thất + Ngoại thất):** **100% ĐÃ CHỐT XONG**, đồng bộ tuyệt đối theo phong cách *TCWS-Native Lineless Painterly Pixel Art* (`640×360` gốc, không viền đen dày, không `#000000`/`#FFFFFF`, không dithering).
+- **Về mặt đưa thẳng vào web chạy production:**
+  - **Pha 1 (Nội thất + Nguyệt + Chân dung hội thoại):** **ĐÃ ĐỦ NGUYÊN LIỆU GỐC — làm được ngay bằng Python + chỉnh code `InteriorScene.tsx` / `Portrait.tsx`, KHÔNG cần gen thêm ảnh ngoài.** Chỉ cần xử lý thêm các frame animation/glow & nối sâu mặt bàn trải bài (`tabletop.png` `800×420`).
+  - **Pha 2 (Ngoại thất `ForestScene.tsx`):** **ĐÃ TÁCH ĐỦ 4 LỚP + 2 GLOW MASKS — sẵn sàng tích hợp ngay, KHÔNG cần gen thêm ảnh ngoài.**
+
+### Ma Trận Mức Độ Sẵn Sàng Từng Hạng Mục
+
+| Hạng mục Web | File Production Đích | Trạng thái | Việc còn thiếu trước khi bật lên web |
+| :--- | :--- | :---: | :--- |
+| **Nền nội thất** | `public/assets/interior/room.png` (`640×360`) | **Sẵn sàng 95%** | Đã có `interior_room_clean_640x360.png`. Chỉ cần tạo thêm `room_glow.png` (mask sáng trăng khuyết, nến sàn, vệt nước) bằng Python. |
+| **Tiền cảnh rèm & ghế** | `public/assets/interior/props_front.png` (`640×360` RGBA) | **Sẵn sàng 100%** | Đã có `interior_props_front_640x360.png` (đã khử viền xanh & ám xanh). Cần bật render mặc định trong `InteriorScene.tsx` (hiện đang bị bọc trong `{PROTO && ...}`). |
+| **Mặt bàn trải bài** | `public/assets/table/tabletop.png` (`800×420`) & `tabletop_doc.png` (`800×480`) | **Đạt 65%** | Đã có phần mép trên (`interior_table_640x360.png` — khăn tím mận viền vàng, chân nến đồng, sổ, bút, ấm trà, giữa trống). **Cần mở rộng bề mặt khăn xuống dưới & sang hai bên** thành `800×420` / `800×480` để khi `CameraRig.tsx` lia xuống góc trải bài (`stage === "table"`) không bị hụt màn hình. |
+| **Nguyệt trong cảnh 3D** | `public/assets/characters/keeper_*.png` (`160×176` & `160×206`) | **Đạt 60%** | Đã có sprite chốt `nguyet_fullbody_standing_1x.png` + 6 biểu cảm. Cần tạo bằng Python: `keeper_idle_0..3.png` (nhịp thở 1px), `keeper_blink.png`, `keeper_speak_0..2.png`, `keeper_glow*.png` (mask **mắt trái trăng khuyết** cho `EYE_GLOW[tag]`), `keeper_point_arm.png` + quyết định giữ/vẽ lại hay ẩn `Owl`. |
+| **Chân dung hội thoại** | `public/assets/portrait/nguyet_*.png` (`Portrait.tsx`) | **Đạt 75%** | Đã có `nguyet_portrait_front_362x360.png` & 6 biểu cảm. Chỉ cần cắt/xuất bộ `nguyet_idle`, `nguyet_blink`, `nguyet_speak_0..2`, `nguyet_glow` (mask mắt trăng khuyết) bằng Python. |
+| **Ngoại thất parallax** | `public/assets/forest/{sky,far,mid,house,ground,near}*.png` | **Sẵn sàng 95%** | Đã tách sạch 4 lớp + 2 glow masks tại `docs/visual/nguyet-house-concept/layers_exterior/` (`sky_far`, `sky_glow`, `house_willow`, `house_glow`, `ground`, `near`). Chỉ cần nối vào `ForestScene.tsx` (dùng `FrameLayer` `640×360` cho `house_willow` & `sky_far`). |
+| **Cánh tay chỉ bài** | `public/assets/table/arm_{idle,left,center,right}.png` (`120×120`) | **Sẵn sàng 100%** | Đã cắt sạch 4 thế tay + khử viền xanh + đo sẵn tọa độ `(ax, ay)` trong `docs/visual/nguyet-character-concept/hands/arm_sprites_config.json`. |
+| **Ảnh Fallback tĩnh** | `public/assets/fallback/*.png` | **Polish (Pha 3)** | Xuất tự động 4 ảnh tĩnh ngang/dọc từ bộ cảnh mới. |
+| **Bộ 78 lá bài Tarot** | `public/assets/cards/*` | **Dùng tiếp 100%** | Không bị ảnh hưởng, giữ nguyên. |
+
+---
+
+## 2. Danh Mục Toàn Bộ Asset & Tài Liệu Đã Chốt (Nguồn Sự Thật Duy Nhất)
+
+### A. Nhân Vật Nguyệt (`docs/visual/nguyet-character-concept/`)
+- **Master Sheet & Benchmark:**
+  - `docs/visual/nguyet-character-concept/nguyet_master_character_sheet.png`
+  - `docs/visual/nguyet-character-concept/nguyet_tcws_native_benchmark.png`
+  - `docs/visual/nguyet-character-concept/pixel_art_style_guide.md`
+- **Final Assets (`docs/visual/nguyet-character-concept/final_assets/`):**
+  - Chân dung chính diện & 3/4: `nguyet_portrait_front_{362x360,1086x1080}.png`, `nguyet_portrait_3_4_{362x360,1086x1080}.png`
+  - Toàn thân đứng & ngồi (RGBA): `nguyet_fullbody_standing_{1x,3x}.png` (`170×316` @1×), `nguyet_fullbody_seated_{1x,3x}.png`
+  - 6 biểu cảm: `nguyet_expr_01_quiet_observer` → `nguyet_expr_06_tender_empathy` (`_1x.png` & `_3x.png`)
+- **Bộ 4 Bàn Tay Chỉ Bài (`docs/visual/nguyet-character-concept/hands/`):**
+  - `arm_idle.png`, `arm_left.png`, `arm_center.png`, `arm_right.png` (`120×120` RGBA, tay áo choàng tím mận viền vàng + tay áo bạc xếp ly + hình xăm sao bạc + nhẫn vàng)
+  - `arm_sprites_config.json` (tọa độ đầu ngón `(ax, ay)` đo sẵn cho `src/lib/armSprites.ts`) & `nguyet_hands_master_sheet.png`
+- **Bảng màu 17 sắc đã khóa của Nguyệt:**
+  - Da: `#BA9791`, `#A67D7A`, `#916363`
+  - Áo choàng mận thẫm: `#3B3040`, `#2C2130`, `#211724`
+  - Tóc bạc oải hương & áo trong: `#C2C3CC`, `#A6A3B5`, `#827D97`, `#625678`
+  - Đai mận: `#522941` | Vàng đồng cổ: `#ECD28E`, `#C7A05C`, `#87643A`
+  - Mắt & điểm nhấn: `#716697`, `#5B4582`, `#3A2859`, `#4B5357` (mắt trái tím hoàng hôn có **vầng trăng khuyết bạc-vàng**).
+
+### B. Ngôi Nhà Nguyệt Môn — Nội Thất & Ngoại Thất (`docs/visual/nguyet-house-concept/`)
+- **Nội thất Hero & Guide:**
+  - `docs/visual/nguyet-house-concept/nguyet_house_hero_{640x360,1920x1080}.png`
+  - `docs/visual/nguyet-house-concept/nguyet_house_master_sheet.png`
+  - `docs/visual/nguyet-house-concept/house_concept_guide.md`
+  - `docs/visual/nguyet-house-concept/house_layer_prompts.md`
+- **Nội thất đã tách lớp (`docs/visual/nguyet-house-concept/layers_interior/`):**
+  - `interior_room_clean_{640x360,1920x1080}.png`
+  - `interior_props_front_{640x360,1920x1080}.png` (RGBA, đã khử viền xanh & ám xanh rèm)
+  - `interior_table_{640x360,1920x1080}.png` (RGBA, trống giữa cho lá Tarot)
+  - `interior_live_assembly_{640x360,1920x1080}.png` (bản ghép sống 4 lớp với Nguyệt bản chốt)
+  - `nguyet_interior_layers_sheet.png`
+- **Ngoại thất Hero & Tách Lớp (`docs/visual/nguyet-house-concept/exterior/` & `layers_exterior/`):**
+  - `nguyet_exterior_hero_{640x360,1920x1080}.png`, `nguyet_exterior_master_sheet.png`
+  - `layers_exterior/exterior_sky_far_{640x360,1920x1080}.png` + `exterior_sky_glow_640x360.png`
+  - `layers_exterior/exterior_house_willow_{640x360,1920x1080}.png` (RGBA) + `exterior_house_glow_640x360.png`
+  - `layers_exterior/exterior_ground_{640x360,1920x1080}.png` (RGBA)
+  - `layers_exterior/exterior_near_{640x360,1920x1080}.png` (RGBA)
+  - `layers_exterior/exterior_live_assembly_{640x360,1920x1080}.png` & `nguyet_exterior_layers_sheet.png`
+
+---
+
+## 3. Lộ Trình Tích Hợp Web Đề Xuất (3 Pha Độc Lập)
+
+> **Mẹo triển khai an toàn:** `src/lib/assets.ts` đã có sẵn cơ chế `?proto=` (hoặc có thể tạo nhánh git riêng) để test live trên trình duyệt trước khi ghi đè vĩnh viễn `public/assets/`.
+
+### Pha 1 — Tích Hợp Nội Thất + Nguyệt + Chân Dung *(Làm được ngay, không cần gen thêm ảnh)*
+1. **Tạo `room_glow.png` (`640×360`):** Dùng Python trích vùng phát sáng từ `interior_room_clean_640x360.png` (vầng trăng khuyết trong Nguyệt Môn, 5 ngọn nến sàn, vệt phản chiếu trên rãnh hồ gương).
+2. **Mở rộng mặt bàn `tabletop.png` (`800×420`) & `tabletop_doc.png` (`800×480`):**
+   - Neo mép xa bàn đúng `TABLE_FAR = 250` trong `InteriorScene.tsx`.
+   - Ghép phần mép bàn & đạo cụ từ `interior_table_640x360.png` lên đỉnh canvas `800×420` / `800×480`, kéo dài liền mạch phần khăn tím mận & viền chỉ vàng đồng xuống dưới để góc `stage === "table"` (`CameraRig.tsx`) trải 3–5 lá bài thoải mái không hụt viền.
+3. **Sinh bộ sprite nhân vật `public/assets/characters/keeper_*.png`:**
+   - Nguồn: `nguyet_fullbody_standing_1x.png` (cắt phần thân trên từ đỉnh mũ xuống quá mép bàn, khớp `KEEPER_W/H` hoặc cập nhật hằng số `KEEPER_W/H` & `KEEPER_AT` trong `InteriorScene.tsx`).
+   - Xuất đủ: `keeper_idle_0..3.png` (dịch phần thân trên lên `1px` ở frame 1–2 theo `IDLE_ORDER`), `keeper_blink.png` (nhắm mắt), `keeper_speak_0..2.png` (3 mức mở miệng), `keeper_glow{,_up,_blink}.png` (chấm sáng đúng trăng khuyết ở mắt trái để đổi màu theo `EYE_GLOW[tag]`), và `keeper_point_arm.png` + `keeper_point_glow.png`.
+   - **Quyết định cần hỏi user khi làm Pha 1:** Có giữ nhân vật phụ `Owl` (con cú đậu vai) trong `InteriorScene.tsx` không, hay tắt/dời sang đậu trên kệ/thành ghế để không che bím tóc hoa oải hương của Nguyệt mới?
+4. **Sinh bộ chân dung `public/assets/portrait/nguyet_*.png`:**
+   - Cắt sát mặt từ `nguyet_portrait_front_362x360.png` (có thể giữ `48×48` hoặc nâng lên `96×96`/`128×128` sắc nét bằng Nearest-Neighbor trong `Portrait.tsx`), tạo `nguyet_idle.png`, `nguyet_blink.png`, `nguyet_speak_0..2.png` và `nguyet_glow.png` (mask mắt trăng khuyết).
+5. **Cập nhật `src/components/scene/InteriorScene.tsx`:**
+   - Bật `<PixelSprite src={`${I}/props_front.png`} position={[0, 0, 0.04]} ... />` luôn hiển thị (bỏ điều kiện `{PROTO && ...}`).
+   - Chỉnh `CANDLE_AT` & `FLAME_AT` khớp chính xác 2 chân nến đồng bên **trái** mặt bàn mới (hiện đang ở bên phải `x = 488`), và quyết định ẩn hoặc dời `crystal.png` (`x = 156`) vì bố cục bàn mới đã có ấm trà & sổ tay rất cân đối.
+   - Kiểm tra trực tiếp trên browser ở cả 2 góc `stage === "inside"` và `stage === "table"` (đặc biệt căn khớp `tableRig` với lá bài DOM).
+
+### Pha 2 — Tích Hợp Ngoại Thất Vào `ForestScene.tsx` *(Đã đủ 100% lớp tách sạch, không cần gen thêm ảnh)*
+1. Copy bộ đã xử lý tại `docs/visual/nguyet-house-concept/layers_exterior/` sang `public/assets/forest/`:
+   - `exterior_sky_far_640x360.png` → `sky.png` (và `exterior_sky_glow_640x360.png` → `sky_glow.png`)
+   - `exterior_house_willow_640x360.png` → `house.png` (và `exterior_house_glow_640x360.png` → `house_glow.png`)
+   - `exterior_ground_640x360.png` → `ground.png`
+   - `exterior_near_640x360.png` → `near.png`
+2. Cập nhật `src/components/scene/ForestScene.tsx`:
+   - Đổi `house.png` và `house_glow.png` sang `FrameLayer` (`640×360`, `z = -1.4` / `-1.39`) vì Lầu Trăng + cây liễu cổ thụ mới nằm trên full-frame `640×360` (thay cho sprite `160×140` cũ); bỏ hoặc để trong suốt `far.png` / `mid.png` / `near_glow.png` (hoặc tách thêm `far.png` nếu muốn parallax riêng núi/trời).
+   - Giữ `DoorLight` và `WarmSpill` căn đúng cửa chính `x = 320`, `Mist` trôi giữa `house` (`-1.4`) và `ground` (`-0.6`), và `Fireflies` bay giữa `ground` (`-0.6`) và `near` (`+0.6`) để nhịp dolly `forest → gate → door` trong `CameraRig.tsx` hoạt động mượt tuyệt đối.
+
+### Pha 3 — Polish & Đồng Bộ Toàn Cục
+1. Copy bộ 4 bàn tay `docs/visual/nguyet-character-concept/hands/arm_{idle,left,center,right}.png` sang `public/assets/table/` và cập nhật tọa độ `(ax, ay)` từ `arm_sprites_config.json` vào `src/lib/armSprites.ts`.
+2. Xuất lại 4 ảnh tĩnh `public/assets/fallback/{rung,trong-nha}-{ngang,doc}.png` từ bộ cảnh mới.
+3. Cập nhật `public/assets/manifest.json`, dọn bỏ cờ tạm `?proto=` trong `src/lib/assets.ts` khi đã chốt production, chạy `npm run build` và kiểm tra hiển thị trên desktop (`16:9`) + mobile dọc.
+
+---
+
+## 4. Điểm Chạm Code & Kinh Nghiệm Kỹ Thuật Cần Nhớ
+
+### File Code Liên Quan Trực Tiếp
+- `src/components/scene/InteriorScene.tsx` — Sân khấu trong nhà (`room.png`, `props_front.png`, `Keeper`, `Owl`, `Candle`, `Crystal`, `tabletop.png`).
+- `src/components/scene/ForestScene.tsx` — Sân khấu ngoài trời 6 lớp parallax (`sky`, `far`, `mid`, `house`, `ground`, `near` + `DoorLight` + `WarmSpill`).
+- `src/components/scene/CameraRig.tsx` — Chuyển động dolly `forest → gate → door` và chuyển góc `inside ↔ table` (`TABLE_Z`, `ELBOWS`).
+- `src/components/ui/Portrait.tsx` — Ô chân dung hội thoại và mask phát sáng mắt trăng khuyết `portrait-eye`.
+- `src/lib/assets.ts` & `public/assets/manifest.json` — Đường dẫn asset & metadata kích thước.
+
+### Quy Tắc & Lỗi Cần Tránh (Đúc Kết Từ Phiên Này)
+1. **Tuyệt đối không mở hay tham chiếu bộ nhân vật cũ** (`public/assets/characters/*`, `public/assets/portrait/*`, `art/portrait_proto/*`) làm mẫu mỹ thuật — chỉ dùng bộ đã chốt trong `docs/visual/nguyet-character-concept/`.
+2. **Quy tắc Pixel Art TCWS-Native:** Khóa lưới `640×360` (scale `Nearest-Neighbor`), `FASTOCTREE` không dithering (`Image.Dither.NONE`), không dùng `#000000` hay `#FFFFFF`, không thêm viền đen dày quanh vật thể. Nếu lượng tử hóa ảnh có gương mặt nhỏ, luôn bảo vệ ROI khuôn mặt bằng pass `MEDIANCUT` riêng để không bị bẹt mũi/môi.
+3. **Khử ám xanh cho vải tím bán trong suốt trên `#00FF00`:** Không chỉ clamp `G <= max(R, B)` (sẽ biến rèm tím thành màu xanh ô-liu xám); dùng công thức `G = min(G, 0.72 * min(R, B) + 0.12 * max(R, B))` kết hợp nâng nhẹ kênh `B` ở vùng rèm tối.
+4. **Môi trường Windows:** Dùng `;` thay vì `&&` trong PowerShell; dùng `segoeuib.ttf` / `segoeui.ttf` khi vẽ chữ tiếng Việt bằng Pillow (không dùng `georgia.ttf` hay ký tự Unicode `☾`).
