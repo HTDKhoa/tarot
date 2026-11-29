@@ -534,33 +534,33 @@
     },
     {
       "path": "characters\\owl_glow.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "characters\\owl_glow_tilt.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "characters\\owl_idle_0.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "characters\\owl_idle_1.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "characters\\owl_idle_2.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "characters\\owl_idle_3.png",
-      "w": 48,
-      "h": 88
+      "w": 39,
+      "h": 83
     },
     {
       "path": "fallback\\rung-doc.png",
@@ -788,7 +788,7 @@
         ]
       ],
       "owl_feet_in_keeper": [
-        121,
+        116,
         72
       ]
     },
