@@ -240,6 +240,28 @@ def artist_fixes(a):
     setp(a, [(10, 53), (11, 54)], "#22172a")
     setp(a, [(34, 36)], "#2a1e33")
     setp(a, [(6, 53), (30, 82), (32, 82)])
+    # vòng 2 (duyệt tổng thể): giữ màu đồng của móng như tham chiếu; một hàng tối ngay dưới móng tách móng khỏi viền vàng
+    # của áo choàng (hàng này vẽ đè lên vai áo trong cảnh), đầu móng sừng xám
+    claw = ("#d1a25a", "#a8743e", "#7d5232")
+    for x in range(a.shape[1]):
+        ys = [y for y in range(55, 68) if a[y, x, 3] and hexof(x, y) in claw]
+        if ys:
+            y = max(ys)
+            if hexof(x, y) == "#d1a25a":
+                a[y, x, :3] = hx("#9a8a80")
+            if y + 1 < a.shape[0]:
+                a[y + 1, x, :3] = hx("#2a2026")
+                a[y + 1, x, 3] = 255
+    # thân cú tách khỏi áo choàng: viền ấm phía nến (phải), viền trăng lạnh phía mũ trùm (trái), hàng 24–65
+    for y in range(24, 66):
+        xs = np.nonzero(a[y, :, 3])[0]
+        if len(xs) < 4:
+            continue
+        if hexof(xs.max(), y) not in claw + ("#9a8a80",):
+            a[y, xs.max(), :3] = hx("#7a4a32")
+        # viền trăng lạnh phía mũ trùm: chấm cách hàng, chỉ phần đầu và vai trên, để không thành một đường dây
+        if y < 46 and y % 2 == 0 and hexof(xs.min(), y) not in claw + ("#9a8a80",):
+            a[y, xs.min(), :3] = hx("#4e4a6e")
     # 10. rìa ấm ánh nến: chỉ ở mép chéo dưới đuôi (phía cụm nến), không thành một cột thẳng dọc cánh
     setp(a, [(38, y) for y in range(40, 63)])
     setp(a, [(36, y) for y in range(63, 73)], "#2a1e33")
@@ -293,8 +315,15 @@ def pad(a):
 def save_all(owl):
     owl = artist_fixes(owl)
     frames = [pad(f) for f in (owl, breathe_fixed(owl), blink_fixed(owl), tilt_fixed(owl))]
+    # đuôi (dưới hàng móng) rủ ra sau vai Nguyệt: tách thành lớp riêng vẽ sau nàng, các khung chỉ giữ đầu, thân, móng
+    TAIL_FROM = 69
+    tail = frames[0].copy()
+    tail[:TAIL_FROM - 2] = 0  # chồng lên thân 2 hàng (nằm sau, không thấy): hai quad giáp mép ở tỉ lệ lẻ sẽ lọt nền thành vệt
+    Image.fromarray(tail).save(os.path.join(OUT, "owl_tail.png"))
     for i, fr in enumerate(frames):
-        Image.fromarray(fr).save(os.path.join(OUT, f"owl_idle_{i}.png"))
+        f2 = fr.copy()
+        f2[TAIL_FROM:] = 0
+        Image.fromarray(f2).save(os.path.join(OUT, f"owl_idle_{i}.png"))
     eyes = [(10, 11), (11, 12), (23, 11), (22, 12)]
     glows = {"owl_glow": eyes, "owl_glow_breath": [(x, y + 1) for x, y in eyes], "owl_glow_tilt": [(x + 1, y) for x, y in eyes]}
     for name, pts in glows.items():

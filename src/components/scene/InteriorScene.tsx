@@ -126,7 +126,7 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   });
   // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
   // điểm chân của sprite (sx, sy) đặt đúng lên điểm vai (fx, fy) trong khung keeper; `at` neo theo tâm ngang và cạnh dưới
-  const [fx, fy] = anchors.owl_feet ?? [117, 74];
+  const [fx, fy] = anchors.owl_feet ?? [120, 86];
   const [sx, sy] = anchors.owl_feet_sprite ?? [13, 66];
   const [ow, oh] = anchors.owl_frame ?? [40, 84];
   const left = KEEPER_AT.x - KEEPER_W / 2 + fx - sx;
@@ -136,6 +136,8 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   const glows = useMemo(() => [`${C}/owl_glow.png`, `${C}/owl_glow_breath.png`, `${C}/owl_glow_tilt.png`], []);
   return (
     <>
+      {/* đuôi rủ ra sau vai: vẽ sau Nguyệt (z 0.003 < 0.005); đầu, thân và móng ở trước nàng */}
+      <PixelSprite src={`${C}/owl_tail.png`} position={[0, 0, 0.003]} at={at} overscan={OVERSCAN} />
       <PixelSprite src={frames} frame={f} position={[0, 0, 0.007]} at={at} overscan={OVERSCAN} />
       {f !== 2 && <PixelSprite src={glows} frame={f === 3 ? 2 : f} position={[0, 0, 0.009]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />}
     </>
@@ -168,8 +170,8 @@ function Candle() {
     const t = clock.elapsedTime;
     const flicker = 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
     const base = tag === "solemn" ? 0.55 : tag === "warm" ? 1.15 : 1;
-    if (light.current) light.current.intensity = 5.5 * base * flicker * (1 + flash.current * 0.8);
-    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.3 * base * flicker * (1 + flash.current);
+    if (light.current) light.current.intensity = 4.2 * base * flicker * (1 + flash.current * 0.8);
+    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.18 * base * flicker * (1 + flash.current);
     tableRig.setCandle(base * flicker * (1 + flash.current * 0.28));
     tf.current += dt;
     if (tf.current > 0.12) {
@@ -180,7 +182,7 @@ function Candle() {
 
   return (
     <>
-      <pointLight ref={light} position={[lx, ly, 0.9]} color="#ffb061" intensity={9} distance={7} decay={1.2} />
+      <pointLight ref={light} position={[lx, ly, 0.9]} color="#ffb061" intensity={4.2} distance={5} decay={1.2} />
       <mesh ref={halo} position={[lx, ly, 0.04]} scale={[2.6, 2.6, 1]}>
         <planeGeometry />
         <meshBasicMaterial map={tex} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />

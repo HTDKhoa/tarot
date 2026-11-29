@@ -364,13 +364,29 @@ def build_table():
                 Y, X = y0 + yy - SRC_FAR + LIP, x0 + xx + ox
                 if 0 <= Y < canvas.shape[0]:
                     canvas[Y, X] = blk[yy, xx]
-            if blk.shape[1] < 30:  # chân nến
+            if blk.shape[1] < 30:  # chân nến: thân đồng tối tách khỏi khăn, sáng 1 px phía nến (phải), bóng dưới đế
+                bottom = -1
                 for yy in range(m.shape[0]):
                     xs_ = np.nonzero(m[yy])[0]
-                    if len(xs_):
-                        Y, X = y0 + yy - SRC_FAR + LIP, x0 + xs_.max() + ox
-                        if lum(canvas[Y, X, :3][None].astype(float))[0] < 120:
-                            canvas[Y, X, :3] = GOLDS[1]
+                    if not len(xs_):
+                        continue
+                    bottom = yy
+                    Y = y0 + yy - SRC_FAR + LIP
+                    for xx in xs_:
+                        X = x0 + xx + ox
+                        if lum(canvas[Y, X, :3][None].astype(float))[0] < 110:
+                            canvas[Y, X, :3] = rgb("#7a5a32")
+                    canvas[Y, x0 + xs_.min() + ox, :3] = rgb("#3b2a1c")
+                    canvas[Y, x0 + xs_.max() + ox, :3] = rgb("#e0a84a")
+                    if len(xs_) >= 5:  # đoạn rộng (cổ chén, bầu đế): một điểm sáng ở mép phải bên trong
+                        canvas[Y, x0 + xs_.max() + ox - 1, :3] = rgb("#f4d08a")
+                if bottom >= 0:
+                    xs_ = np.nonzero(m[bottom])[0]
+                    Y = y0 + bottom - SRC_FAR + LIP
+                    for dy in (1, 2):
+                        for X in range(x0 + xs_.min() + ox - 1, x0 + xs_.max() + ox + 2):
+                            if 0 <= Y + dy < canvas.shape[0] and tuple(int(v) for v in canvas[Y + dy, X, :3]) in cloth_cols:
+                                canvas[Y + dy, X, :3] = rgb("#1a0d14")
         # mép xa của khăn: một hàng sáng mảnh để đọc ra cạnh bàn phía trước Nguyệt; bóng nàng đổ lên khăn ngay sau mép
         # dải mép cũ (tối, chỉ vàng ở hàng +7) dựng lại thành cạnh bàn đọc rõ: 2 hàng khăn sáng, chỉ vàng, rồi khăn thường
         edge = [CLOTH[5], CLOTH[4], GOLDS[1], GOLDS[0], CLOTH[2], CLOTH[3], CLOTH[3], CLOTH[3]]
@@ -582,6 +598,30 @@ def build_fallback_and_manifest(meta):
     json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 
+def add_hand_shadow(meta):
+    k = load(os.path.join(PUB, "characters", "keeper_idle_0.png"))
+    fr = meta["keeper"]["forearm_row"]
+    left = 320 - k.shape[1] // 2
+    cloth_cols = {tuple(c) for c in CLOTH}
+    for name in ("tabletop", "tabletop_doc"):
+        p = os.path.join(PUB, "table", f"{name}.png")
+        t = load(p)
+        ox = (t.shape[1] - 640) // 2
+        dark = np.array(rgb("#1a0d14"), float)
+        done = set()
+        for y in range(fr - 6, k.shape[0]):
+            for x in range(k.shape[1]):
+                if k[y, x, 3] == 0:
+                    continue
+                X, Y = left + x + ox + 1, (250 + (y - fr)) - 250 + meta["lip"] + 2
+                if (X, Y) in done or not (0 <= Y < t.shape[0] and 0 <= X < t.shape[1]):
+                    continue
+                if tuple(int(v) for v in t[Y, X, :3]) in cloth_cols:
+                    t[Y, X, :3] = (t[Y, X, :3] * 0.4 + dark * 0.6).round().astype(np.uint8)
+                    done.add((X, Y))
+        save(t, p)
+
+
 def build_owl_icon():
     """Icon Bấc cho sổ, trang lá bài, nhật ký: cắt đầu và ngực (40×34) từ khung nghỉ, hiện ×1 (không bóp méo sprite 40×84)."""
     o = load(os.path.join(PUB, "characters", "owl_idle_0.png"))
@@ -598,7 +638,8 @@ def main():
     build_portrait()
     build_arms()
     build_owl_icon()
-    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [117, 74], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
+    add_hand_shadow({"keeper": {"forearm_row": FOREARM_ROW}, "lip": LIP})
+    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [120, 86], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
     json.dump(meta, open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json"), "w"), indent=1)
     build_fallback_and_manifest(meta)
     print(json.dumps(meta))

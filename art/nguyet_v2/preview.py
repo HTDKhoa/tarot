@@ -29,11 +29,13 @@ def interior(meta, owl_feet):
     # Nguyệt ngồi: cẳng tay trùng mép xa của bàn, vẽ sau mặt bàn để hai bàn tay nằm trên khăn
     top = 250 - k["forearm_row"]
     left = 320 - k["w"] / 2
-    put(c, im("characters/keeper_idle_0.png"), 320, top + k["h"])
     owl = im("characters/owl_idle_0.png")
     fx, fy = owl_feet
     sx, sy = meta.get("owl_feet_sprite", [owl.width // 2, owl.height - 1])
-    c.alpha_composite(owl, (int(left + fx - sx), int(top + fy - sy)))
+    pos = (int(left + fx - sx), int(top + fy - sy))
+    c.alpha_composite(im("characters/owl_tail.png"), pos)  # đuôi rủ ra sau vai: vẽ trước Nguyệt nên nằm sau nàng
+    put(c, im("characters/keeper_idle_0.png"), 320, top + k["h"])
+    c.alpha_composite(owl, pos)
     for (x, y) in meta.get("flames", []):
         put(c, im("interior/flame_0.png"), x, y)
     return c

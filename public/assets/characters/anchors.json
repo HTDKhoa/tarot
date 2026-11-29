@@ -8,8 +8,8 @@
     84
   ],
   "owl_feet_in_keeper": [
-    117,
-    74
+    120,
+    86
   ],
   "owl_feet_in_owl_sprite": [
     13,
@@ -73,7 +73,8 @@
   },
   "notes": [
     "Bấc 40×84 chép từng pixel từ ảnh tham chiếu (art/nguyet_v2/owl_copy.py): điểm bám (13,66) đặt lên vai (116, 72) của khung keeper; thân và đuôi rủ xuống dưới điểm bám.",
-    "Nguyệt ngồi (nguyet_seated_keeper_1x.png): hàng 156 (mép dưới cẳng tay) trùng mép xa của bàn; sprite vẽ trước mặt bàn để tay đan nằm trên khăn."
+    "Nguyệt ngồi (nguyet_seated_keeper_1x.png): hàng 156 (mép dưới cẳng tay) trùng mép xa của bàn; sprite vẽ trước mặt bàn để tay đan nằm trên khăn.",
+    "Đuôi Bấc (hàng 69+) ở owl_tail.png, vẽ sau Nguyệt."
   ],
   "keeper_forearm_row": 156
 }
