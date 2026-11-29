@@ -421,6 +421,45 @@ KEEPER_H = 176
 FOREARM_ROW = 156   # hàng dưới cùng của cẳng tay trong sprite ngồi: trùng mép xa của bàn (y 250 của khung)
 
 
+MOUTH_PAL = {".": "#A67D7A", "s": "#916363", "h": "#BA9791", "d": "#603B45", "k": "#522941"}
+PORTRAIT_MOUTH = (           # chân dung, góc trên trái (38, 61)
+    "........................",
+    "....................s...",
+    "....s....ss..ss....s....",
+    ".....sssddddddddsss.....",
+    "........................",
+    "...........hh...........",
+    "........ssssssss........",
+    "..........ssss..........",
+    "........................",
+)
+KEEPER_MOUTH = (             # sprite trong cảnh, góc trên trái (72, 50)
+    "............s.",
+    "..s........s..",
+    "...sskkkkss...",
+    "..............",
+    ".....ssss.....",
+    "..............",
+)
+
+
+def paint_grid(a, grid, x0, y0, pal=MOUTH_PAL):
+    b = a.copy()
+    for j, row in enumerate(grid):
+        for i, ch in enumerate(row):
+            b[y0 + j, x0 + i, :3] = rgb(pal[ch])
+            b[y0 + j, x0 + i, 3] = 255
+    return b
+
+
+def paint_pts(a, pts, color):
+    b = a.copy()
+    for (x, y) in pts:
+        b[y, x, :3] = rgb(color)
+        b[y, x, 3] = 255
+    return b
+
+
 def smile_face(base):
     """Nụ cười M1 (nguyet_master_face_transplant_sheet.png, ô đầu): lấy lại từng pixel từ ô phóng ×7 (art/nguyet_v2/ref/
     smile_m1_face.png, 44×48, khớp sprite ngồi tại (57,16)). Chỉ ghép phần mặt bên trong (mắt cười, mũi, miệng, cằm) trong
@@ -449,7 +488,7 @@ def build_keeper():
     Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn đứng yên); chớp mắt, nói, glow mắt trăng khuyết."""
     C = os.path.join(PUB, "characters")
     base = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
-    base = smile_face(base)
+    base = paint_grid(smile_face(base), KEEPER_MOUTH, 72, 50)
     W = base.shape[1]
     SKIN = [rgb("#916363"), rgb("#A67D7A"), rgb("#BA9791")]
     EYE_L, EYE_R = (62, 75, 34, 41), (83, 97, 34, 41)
@@ -486,8 +525,11 @@ def build_keeper():
         "keeper_idle_3": base,
         "keeper_blink": seated_blink(base),
         "keeper_speak_0": base,
-        "keeper_speak_1": mouth_open(base, 52, 77, 81, 1, SKIN[0]),
-        "keeper_speak_2": mouth_open(base, 52, 76, 82, 2, SKIN[0]),
+        "keeper_speak_1": paint_pts(paint_pts(paint_pts(base, [(78, 53), (79, 53)], "#522941"),
+                                              [(x, 54) for x in range(77, 81)], "#A67D7A"), [(x, 55) for x in range(77, 81)], "#916363"),
+        "keeper_speak_2": paint_pts(paint_pts(paint_pts(paint_pts(paint_pts(base, [(78, 53), (79, 53), (78, 54), (79, 54)], "#522941"), [(77, 53), (80, 53)], "#916363"),
+                                                        [(77, 54), (80, 54)], "#A67D7A"), [(x, 55) for x in range(77, 81)], "#A67D7A"),
+                                    [(x, 56) for x in range(77, 81)], "#916363"),
     }
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
@@ -549,23 +591,58 @@ def iris_mask(a, box):
 
 
 def build_portrait():
-    """Ô chân dung 96×96 cắt từ biểu cảm 01 (quiet observer), hiện ×1 trên desktop (ruột ô 96 px), ×2 trên điện thoại DPR3."""
+    """Ô chân dung 96×96, mỉm cười theo M1 (nguyet_master_face_transplant_sheet.png, hàng 1 ô đầu: mặt gốc ×3, lấy lại
+    từng pixel thành art/nguyet_v2/ref/smile_m1_master.png 106×86). Mặt cười phủ lên biểu cảm 01 tại (40,35) (cùng tỉ lệ
+    và tư thế), cắt khung từ hàng 33: hai hàng trên và tám hàng dưới cùng là của biểu cảm 01 (mũ trùm, cổ áo).
+    Hiện ×1 trên desktop (ruột ô 96 px), ×2 trên điện thoại DPR3."""
     P = os.path.join(PUB, "portrait")
     e = load(os.path.join(CH, "nguyet_expr_01_quiet_observer_1x.png"))
-    X0, Y0 = 42, 26
+    m = load(os.path.join(ROOT, "art", "nguyet_v2", "ref", "smile_m1_master.png"))
+    e[35:35 + m.shape[0], 40:40 + m.shape[1]] = m
+    X0, Y0 = 42, 33
     crop = e[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
     sk = rgb("#916363")
-    eyes = [(58 - X0, 80 - X0, 68 - Y0, 77 - Y0), (95 - X0, 116 - X0, 68 - Y0, 77 - Y0)]
+    crop = paint_grid(crop, PORTRAIT_MOUTH, 38, 61)
+    # mắt cười theo: bỏ hai đầu vệt bóng dưới mắt (còn một nếp cong ngắn), má nâng lên một chút
+    crop = paint_pts(crop, [(28, 43), (29, 43), (30, 43), (39, 43), (40, 43), (41, 43), (62, 43), (71, 43), (72, 43), (73, 43)], "#A67D7A")
+    crop = paint_pts(crop, [(33, 44), (34, 44), (35, 44)], "#BA9791")
     save(crop, os.path.join(P, "nguyet_idle.png"))
-    # mắt nhắm lấy từ biểu cảm 03 (họa sĩ vẽ sẵn mắt nhắm), khớp với 01 khi dịch 1 px ngang (đo bằng sai số mũi-má)
-    e3 = load(os.path.join(CH, "nguyet_expr_03_moonlit_oracle_1x.png"))
-    blink = e.copy()
-    blink[64:80, 56:120] = e3[64:80, 57:121]
-    save(blink[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT], os.path.join(P, "nguyet_blink.png"))
+
+    # chớp mắt: lấp hốc mắt (hàng 37–43) bằng da ngay dưới mắt theo từng cột, nét mí cong tối ở hàng 41, hai đầu nhích lên
+    blink = crop.copy()
+    for (x0, x1) in ((29, 45), (57, 72)):
+        for x in range(x0, x1):
+            under = np.array(rgb("#A67D7A") + (255,), np.uint8)  # mí khép là một mảng da trung tính đồng đều
+            for y in range(37, 44):
+                blink[y, x] = under
+        for x in range(x0 + 1, x1 - 1):
+            end = x in (x0 + 1, x1 - 2)
+            blink[40 if end else 41, x, :3] = (82, 41, 65)
+            blink[40 if end else 41, x, 3] = 255
+            if not end:
+                blink[40, x, :3] = sk
+    save(blink, os.path.join(P, "nguyet_blink.png"))
+
+    # nói: mở miệng ngay dưới khe môi cười (hàng 64), giữ khoé miệng nhếch
     save(crop, os.path.join(P, "nguyet_speak_0.png"))
-    save(mouth_open(crop, 100 - Y0, 86 - X0, 93 - X0, 1, sk), os.path.join(P, "nguyet_speak_1.png"))
-    save(mouth_open(crop, 100 - Y0, 85 - X0, 94 - X0, 2, sk), os.path.join(P, "nguyet_speak_2.png"))
-    save(iris_mask(crop, (100 - X0, 110 - X0, 70 - Y0, 76 - Y0)), os.path.join(P, "nguyet_glow.png"))
+    def lip_down(a, dy):
+        """Dời khối môi dưới (2 px sáng hàng 66, bóng hàng 67–68) xuống dy hàng, hàng cũ trả về da."""
+        b = paint_pts(a, [(x, y) for y in (66, 67, 68) for x in range(46, 54)], "#A67D7A")
+        b = paint_pts(b, [(49, 66 + dy), (50, 66 + dy)], "#BA9791")
+        b = paint_pts(b, [(x, 67 + dy) for x in range(46, 54)], "#916363")
+        return paint_pts(b, [(x, 68 + dy) for x in range(48, 52)], "#916363")
+    save(paint_pts(lip_down(crop, 1), [(x, 65) for x in range(47, 53)], "#522941"), os.path.join(P, "nguyet_speak_1.png"))
+    save(paint_pts(paint_pts(lip_down(crop, 2), [(x, 65) for x in range(47, 53)] + [(x, 66) for x in range(47, 53)], "#522941"), [(46, 65), (53, 65)], "#916363"),
+         os.path.join(P, "nguyet_speak_2.png"))
+
+    # ánh mắt: trăng khuyết sáng trong mắt trái của nàng (cột 64–66, hàng 38–43)
+    L = lum(crop[..., :3].astype(float))
+    g = np.zeros_like(crop)
+    for y in range(38, 44):
+        for x in range(63, 68):
+            if L[y, x] > 170:
+                g[y, x] = (255, 255, 255, 255)
+    save(g, os.path.join(P, "nguyet_glow.png"))
 
 
 # ---------- tay chỉ trên mặt bàn ----------
