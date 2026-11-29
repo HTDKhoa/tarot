@@ -421,11 +421,35 @@ KEEPER_H = 176
 FOREARM_ROW = 156   # hàng dưới cùng của cẳng tay trong sprite ngồi: trùng mép xa của bàn (y 250 của khung)
 
 
+def smile_face(base):
+    """Nụ cười M1 (nguyet_master_face_transplant_sheet.png, ô đầu): lấy lại từng pixel từ ô phóng ×7 (art/nguyet_v2/ref/
+    smile_m1_face.png, 44×48, khớp sprite ngồi tại (57,16)). Chỉ ghép phần mặt bên trong (mắt cười, mũi, miệng, cằm) trong
+    hình bầu dục; tóc mái, khuyên tai, mũ trùm giữ của sprite. Sửa màu: bản M1 mất tông da sáng nên mặt phẳng, trả tông
+    sáng #BA9791 ở những chỗ sprite gốc có (gò má, sống mũi, trán) nếu M1 ở đó là da trung tính."""
+    f = load(os.path.join(ROOT, "art", "nguyet_v2", "ref", "smile_m1_face.png"))
+    out = base.copy()
+    X0, Y0 = 57, 16
+    cx, cy, rx, ry = 79.5, 46, 16.5, 18.5
+    SK_LT, SK_MID = rgb("#BA9791"), rgb("#A67D7A")
+    for j in range(1, f.shape[0]):
+        for i in range(1, f.shape[1] - 1):
+            x, y = X0 + i, Y0 + j
+            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1 or base[y, x, 3] == 0:
+                continue
+            c = tuple(int(v) for v in f[j, i, :3])
+            if c == SK_MID and tuple(int(v) for v in base[y, x, :3]) == SK_LT:
+                c = SK_LT
+            out[y, x, :3] = c
+            out[y, x, 3] = 255
+    return out
+
+
 def build_keeper():
     """Nguồn: nguyet_seated_keeper_1x.png (160×176, nhóm vẽ chốt). Cẳng tay tì mép bàn, bàn tay đan nằm trên khăn.
     Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn đứng yên); chớp mắt, nói, glow mắt trăng khuyết."""
     C = os.path.join(PUB, "characters")
     base = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
+    base = smile_face(base)
     W = base.shape[1]
     SKIN = [rgb("#916363"), rgb("#A67D7A"), rgb("#BA9791")]
     EYE_L, EYE_R = (62, 75, 34, 41), (83, 97, 34, 41)
@@ -462,8 +486,8 @@ def build_keeper():
         "keeper_idle_3": base,
         "keeper_blink": seated_blink(base),
         "keeper_speak_0": base,
-        "keeper_speak_1": mouth_open(base, 53, 78, 82, 1, SKIN[0]),
-        "keeper_speak_2": mouth_open(base, 53, 77, 83, 2, SKIN[0]),
+        "keeper_speak_1": mouth_open(base, 52, 77, 81, 1, SKIN[0]),
+        "keeper_speak_2": mouth_open(base, 52, 76, 82, 2, SKIN[0]),
     }
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
@@ -474,7 +498,7 @@ def build_keeper():
     save(g, os.path.join(C, "keeper_glow.png"))
     save(up1(g), os.path.join(C, "keeper_glow_up.png"))
     save(np.zeros_like(base), os.path.join(C, "keeper_glow_blink.png"))
-    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [80, 53]}
+    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [79, 52]}
 
 
 # ---------- chân dung hội thoại ----------
