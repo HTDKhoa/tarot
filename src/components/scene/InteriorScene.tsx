@@ -123,7 +123,7 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   });
   // Bấc đậu trên vai trái của Nguyệt (bên phải người xem, phía không có bím tóc); neo theo điểm chân trong khung keeper
   // điểm chân của sprite (sx, sy) đặt đúng lên điểm vai (fx, fy) trong khung keeper; `at` neo theo tâm ngang và cạnh dưới
-  const [fx, fy] = anchors.owl_feet ?? [132, 74];
+  const [fx, fy] = anchors.owl_feet ?? [121, 72];
   const [sx, sy] = anchors.owl_feet_sprite ?? [21, 68];
   const [ow, oh] = anchors.owl_frame ?? [48, 88];
   const left = KEEPER_AT.x - KEEPER_W / 2 + fx - sx;

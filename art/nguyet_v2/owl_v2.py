@@ -19,7 +19,7 @@ OUT = os.path.join(ROOT, "public", "assets", "characters")
 ASE = os.path.join(ROOT, "art", "aseprite", "nguyet_house_v2")
 TMP = os.path.join(ROOT, "art", "nguyet_v2", "_layers")
 W, H = 48, 88
-FEET = (21, 68)  # giữa hai bàn chân, toạ độ trong sprite (neo lên vai Nguyệt)
+FEET = (21, 68)  # điểm bám  # giữa hai bàn chân, toạ độ trong sprite (neo lên vai Nguyệt)
 
 
 def rgb(h):
@@ -78,15 +78,18 @@ def draw(blink=False, hx=0, hy=0):
             s.put(x, y, c)
             s.put(x - 1, y - 1, c)
             s.put(x + 1, y - 1, c)
-    # --- móng bám vai dưới ngực ---
-    for fx in (FEET[0] - 4, FEET[0] + 4):
+    # --- hai bàn chân quặp lên vai áo choàng: ngón đồng dài 2 hàng, móng tối cắm xuống vải ---
+    for fx in (FEET[0] - 5, FEET[0] + 4):
         for k in range(3):
             s.put(fx, FEET[1] - 4 + k, B3)       # ống chân lông
-        for dx in (-2, -1, 0, 1, 2):
-            s.put(fx + dx, FEET[1] - 1, BRZ)
-        for dx in (-2, 0, 2):                     # ba móng quặp, đầu móng tối
-            s.put(fx + dx, FEET[1], BRZD)
-            s.put(fx + dx, FEET[1] + 1, B0)
+            s.put(fx + 1, FEET[1] - 4 + k, B2)
+        for dx in range(-3, 4):
+            s.put(fx + dx, FEET[1] - 1, BRZ if abs(dx) < 3 else BRZD)
+        for dx in (-3, -1, 1, 3):                 # bốn ngón quặp xuống
+            s.put(fx + dx, FEET[1], BRZ)
+            s.put(fx + dx, FEET[1] + 1, BRZD)
+        for dx in (-3, 3):                        # hai móng ngoài cắm sâu hơn
+            s.put(fx + dx, FEET[1] + 2, B0)
     # --- đầu tròn, hai túm lông tai nhọn ---
     head = s.mask(lambda d: d.ellipse((6 + hx, 4 + hy, 38 + hx, 31 + hy), fill=1))
     s.shade_x(head, [B1, B2, B2, B2, B3], 6 + hx, 38 + hx)
@@ -112,20 +115,23 @@ def draw(blink=False, hx=0, hy=0):
             s.put(x + hx, y + hy, B0)
             if k < n - 2:
                 s.put(x + hx, y - 1 + hy, B1)
-    # mắt vàng hạnh nhân: tròng vàng, con ngươi tối, một điểm sáng; khép mắt là một nét mí cong
-    for cx in (15 + hx, 29 + hx):
+    # mắt hạnh nhân mí nặng: mí trên tối phủ nửa mắt, chỉ hở một dải vàng hẹp, con ngươi một vạch dọc;
+    # khép mắt là một nét mí cong. Ánh nhìn nửa khép giữ vẻ bí ẩn của concept (không mở tròn)
+    for cx, side in ((15 + hx, "L"), (29 + hx, "R")):
         cy = 18 + hy
         if blink:
             for dx in range(-3, 4):
                 s.put(cx + dx, cy + (1 if abs(dx) == 3 else 0), B0)
                 s.put(cx + dx, cy - 1, F1)
             continue
-        rows = ("  EeeeE ", " EeeeeeE", " Eee@@eE", "  EeeeE ", "   EEE  ")
+        rows = ("  BBBBB ", " BeeE@EB", "  BEEEB ") if side == "L" else (" BBBBB  ", "BE@Eee B", " BEEEB  ")
         for j, row in enumerate(rows):
             for i, ch in enumerate(row):
                 if ch != " ":
-                    s.put(cx - 4 + i, cy - 1 + j, {"e": EG, "E": EGD, "@": B0}[ch])
-        s.put(cx - 1, cy, STAR_HI)
+                    s.put(cx - 4 + i, cy - 1 + j, {"e": EG, "E": EGD, "@": B0, "B": B0}[ch])
+            if j == 0:  # bóng mí đổ lên đĩa mặt ngay trên mắt
+                for i in range(2, 7):
+                    s.put(cx - 4 + i, cy - 2, F0)
     # mỏ móc đồng giữa hai mắt
     for (x, y, c) in ((22, 19, BRZ), (23, 19, BRZD), (22, 20, BRZ), (23, 20, BRZD), (22, 21, BRZD), (22, 22, B0)):
         s.put(x + hx, y + hy, c)
