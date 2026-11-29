@@ -1,15 +1,23 @@
+import type { ArmDir } from "./armSprites";
+
 /**
- * Vị trí hai khuỷu tay Nguyệt trên màn (px CSS) và cỡ một pixel khung (frame) ở mặt bàn, do CameraRig chiếu
- * từ cảnh 3D mỗi khung khi đang ở góc mặt bàn. Lớp DOM (TableView) đọc để vẽ cánh tay vươn đúng từ người nàng,
- * cùng thang với cơ thể nàng, tới lá đang chỉ. Không phải state React: đọc trong vòng rAF, không gây render lại.
+ * Cầu nối cánh tay chỉ bài giữa cảnh 3D và lớp DOM. Cánh tay là sprite trong cảnh (InteriorScene PointArm), một hình
+ * cho cả hai góc máy; lớp DOM (Arm.tsx) chỉ vẽ ánh sáng ở đầu ngón và luồng bụi sáng tới lá.
+ * Không phải state React: đọc trong vòng rAF / useFrame, không gây render lại.
  */
 export const armRig = {
+  /** true khi đang ở góc mặt bàn và mốc chiếu bên dưới dùng được */
   ready: false,
   /** px CSS cho một pixel khung ở mặt bàn */
   px: 1,
+  /** Mốc chiếu (px CSS) của điểm ELBOWS.left / ELBOWS.right trên mặt bàn, CameraRig cập nhật mỗi khung ở góc mặt bàn */
   left: { x: 0, y: 0 },
   right: { x: 0, y: 0 },
-  /** Đầu ngón tay chỉ bài theo toạ độ khung 640×360 (Arm.tsx tính ở góc mặt bàn), cảnh 3D đọc để vẽ cánh tay Nguyệt
-   * cùng thang với thân nàng. Giữ giá trị cuối khi rời góc mặt bàn để ngẩng lên vẫn thấy tay ở đúng chỗ. */
-  tip: null as null | { x: number; y: number; dir: "left" | "center" | "right" },
+  /** Góc mặt Nguyệt lúc máy đứng yên: hàng khung nằm ở mép trên màn và px CSS cho một pixel khung (CameraRig ghi) */
+  face: { top: 0, px: 1 },
+  /** Lớp DOM muốn tay chỉ hướng nào và vươn tới hàng nào (pixel khung 640×360) ở góc mặt bàn; giữ giá trị cuối khi
+   * ngẩng lên nhìn Nguyệt để nàng vẫn chỉ về đúng phía lá đang đọc. */
+  want: null as null | { dir: ArmDir; y: number },
+  /** Đầu ngón trỏ hiện tại theo pixel khung (cảnh 3D ghi mỗi khung khi đang chỉ bài), null khi tay đang đan. */
+  tip: null as null | { x: number; y: number; dir: ArmDir },
 };

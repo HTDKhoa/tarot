@@ -35,6 +35,7 @@ def interior(meta, owl_feet):
     pos = (int(left + fx - sx), int(top + fy - sy))
     c.alpha_composite(im("characters/owl_tail.png"), pos)  # đuôi rủ ra sau vai: vẽ trước Nguyệt nên nằm sau nàng
     put(c, im("characters/keeper_idle_0.png"), 320, top + k["h"])
+    put(c, im("characters/keeper_hand_rest.png"), 320, top + k["h"])  # bàn tay đan + cẳng tay (lớp nghỉ)
     c.alpha_composite(owl, pos)
     for (x, y) in meta.get("flames", []):
         put(c, im("interior/flame_0.png"), x, y)

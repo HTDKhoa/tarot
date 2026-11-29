@@ -12,6 +12,7 @@ import subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+import point_arm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH = os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets_fixed")
@@ -418,6 +419,7 @@ def build_table():
 
 # ---------- Nguyệt trong cảnh: ngồi sau bàn, hai tay đan đặt lên mép bàn ----------
 KEEPER_H = 176
+SHADOW_ALPHA = None  # dáng ngồi nghỉ (build_keeper ghi), add_hand_shadow dùng để đổ bóng lên khăn
 FOREARM_ROW = 156   # hàng dưới cùng của cẳng tay trong sprite ngồi: trùng mép xa của bàn (y 250 của khung)
 
 
@@ -425,9 +427,9 @@ MOUTH_PAL = {".": "#A67D7A", "s": "#916363", "h": "#BA9791", "d": "#603B45", "k"
 PORTRAIT_MOUTH = (           # chân dung, góc trên trái (38, 61)
     "........................",
     "....................s...",
-    "....s....ss..ss....s....",
-    ".....ssssssddssssss.....",
-    "........................",
+    "...s.....ss..ss....s....",
+    "....ssssssssssssssss....",
+    "......ssssssssssss......",
     "...........hh...........",
     "........ssssssss........",
     "..........ssss..........",
@@ -533,15 +535,19 @@ def build_keeper():
         "keeper_speak_2": paint_pts(paint_pts(base, [(x, 56) for x in range(76, 82)] + [(x, 57) for x in range(77, 81)], "#522941"),
                                     [(x, 58) for x in range(77, 81)], "#916363"),
     }
-    # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) giống nhau ở mọi khung: tách ra lớp riêng để đổi tư thế
-    # nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở / nói / chớp
+    # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) và cẳng tay bên phải người xem ("ô tay", point_arm.HOLE)
+    # giống nhau ở mọi khung: tách ra lớp riêng để đổi tư thế nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở / nói / chớp
     hand = np.zeros(base.shape[:2], bool)
     hand[156:, 62:109] = base[156:, 62:109, 3] > 0
+    hole, hole_rest, arm_meta = point_arm.build(base, C, save)
+    build_point_aseprite(base)
+    global SHADOW_ALPHA
+    SHADOW_ALPHA = (base[..., 3] > 0) & ~hand   # bóng đổ lên khăn tính theo dáng ngồi nghỉ (còn cẳng tay, chưa có bàn tay)
     for k in list(frames):
         f = frames[k].copy()
-        f[hand] = 0
+        f[hand | hole] = 0
         frames[k] = f
-    rest = np.zeros_like(base)
+    rest = hole_rest.copy()
     rest[hand] = base[hand]
     save(rest, os.path.join(C, "keeper_hand_rest.png"))
     for k, v in frames.items():
@@ -553,7 +559,25 @@ def build_keeper():
     save(g, os.path.join(C, "keeper_glow.png"))
     save(up1(g), os.path.join(C, "keeper_glow_up.png"))
     save(np.zeros_like(base), os.path.join(C, "keeper_glow_blink.png"))
-    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [79, 52]}
+    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [79, 52]}, arm_meta
+
+
+def build_point_aseprite(base):
+    """Tư thế chỉ bài thành file nhiều lớp cho họa sĩ sửa tay: art/aseprite/nguyet_v2/nguyet_seated_point.aseprite."""
+    os.makedirs(TMP, exist_ok=True)
+    layers = point_arm.aseprite_layers(base)
+    h, w = layers[0][1].shape[:2]
+    lua = [f"local spr = Sprite({w}, {h}, ColorMode.RGB)\nlocal first = spr.layers[1]"]
+    for i, (name, img) in enumerate(layers):
+        lp = os.path.join(TMP, f"point__{i}.png").replace(chr(92), "/")
+        save(img, lp)
+        hide = "; l.isVisible = false" if "ẩn" in name else ""
+        lua.append(f'do local img = Image{{ fromFile = "{lp}" }}\n  local l = spr:newLayer(); l.name = "{name}"; spr:newCel(l, 1, img, Point(0, 0)){hide} end')
+    dst = os.path.join(ROOT, "art", "aseprite", "nguyet_v2", "nguyet_seated_point.aseprite").replace(chr(92), "/")
+    lua.append(f'spr:deleteLayer(first)\nspr:saveAs("{dst}")\nspr:close()')
+    sp = os.path.join(TMP, "point.lua")
+    open(sp, "w", encoding="utf-8").write("\n".join(lua))
+    subprocess.run([ASEPRITE, "-b", "--script", sp], check=True)
 
 
 # ---------- chân dung hội thoại ----------
@@ -658,25 +682,22 @@ def build_portrait():
     save(g, os.path.join(P, "nguyet_glow.png"))
 
 
-# ---------- tay chỉ trên mặt bàn ----------
-HANDS = os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "hands")
-
-
-def build_arms():
-    """Bộ tay của nhóm vẽ (tay áo chuông trắng, vạt áo choàng, hình xăm bạc ở cổ tay): chép nguyên 4 tư thế 120×120
-    sang public/assets/table và sinh lại src/lib/armSprites.ts từ toạ độ đầu ngón trong arm_sprites_config.json."""
-    T = os.path.join(PUB, "table")
-    cfg = json.load(open(os.path.join(HANDS, "arm_sprites_config.json"), encoding="utf-8"))
-    for n in ("idle", "left", "center", "right"):
-        save(load(os.path.join(HANDS, f"arm_{n}.png")), os.path.join(T, f"arm_{n}.png"))
+# ---------- tay chỉ bài ----------
+def build_arms(meta):
+    """Cánh tay chỉ bài là một phần của sprite Nguyệt trong cảnh (art/nguyet_v2/point_arm.py), dùng chung cho góc mặt
+    Nguyệt và góc mặt bàn. Ghi src/lib/armSprites.ts: cỡ sprite, điểm neo đầu ngón, trục trượt của từng hướng."""
     ts = os.path.join(ROOT, "src", "lib", "armSprites.ts")
-    body = json.dumps(cfg, indent=2, ensure_ascii=False)
+    body = json.dumps(meta, indent=2, ensure_ascii=False)
     open(ts, "w", encoding="utf-8", newline="\n").write(
-        "// Sinh bởi art/nguyet_v2/build_web.py từ docs/visual/nguyet-character-concept/hands/ (bộ tay mới của Nguyệt):\n"
-        "// 4 trạng thái (idle, left, center, right). ax, ay: điểm neo đầu ngón trong ảnh, tính bằng pixel sprite.\n"
-        'export type ArmOrientation = "idle" | "left" | "center" | "right";\n'
-        "export const ARM_LEN = 120;\n"
-        f"export const ARM_SPRITES: Record<ArmOrientation, {{ src: string; w: number; h: number; ax: number; ay: number }}> = {body};\n")
+        "// Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.\n"
+        "// ax, ay: đầu ngón trỏ trong ảnh. Cánh tay trượt dọc trục của nó qua miệng ống tay áo: đầu ngón ở hàng y (khung 640×360)\n"
+        "// thì x = pivotX - (y - pivotY) / den (den 0 = thẳng đứng). Chỉ vẽ phần từ clipY trở xuống; y không vượt maxY.\n"
+        'export type ArmDir = "left" | "center" | "right";\n'
+        f"export const POINT_ARM: {{ w: number; h: number; ax: number; ay: number; pivotX: number; pivotY: number; clipY: number; maxY: number; dirs: Record<ArmDir, {{ src: string; den: number }}> }} = {body};\n"
+        "export function armTipX(dir: ArmDir, y: number) {\n"
+        "  const den = POINT_ARM.dirs[dir].den;\n"
+        "  return Math.round(POINT_ARM.pivotX - (den ? (y - POINT_ARM.pivotY) / den : 0));\n"
+        "}\n")
 
 
 # ---------- ảnh tĩnh dự phòng (không có WebGL) và manifest ----------
@@ -714,6 +735,7 @@ def build_fallback_and_manifest(meta):
 
 def add_hand_shadow(meta):
     k = load(os.path.join(PUB, "characters", "keeper_idle_0.png"))
+    k[..., 3] = np.where(SHADOW_ALPHA, 255, 0)
     fr = meta["keeper"]["forearm_row"]
     left = 320 - k.shape[1] // 2
     cloth_cols = {tuple(c) for c in CLOTH}
@@ -748,9 +770,9 @@ def main():
     build_room(house)
     lip = build_table()
     flames = [[639 - cx, 250 + (top - SRC_FAR) - hgt + 3] for (cx, top, hgt) in CANDLES]
-    k = build_keeper()
+    k, arm_meta = build_keeper()
     build_portrait()
-    build_arms()
+    build_arms(arm_meta)
     build_owl_icon()
     add_hand_shadow({"keeper": {"forearm_row": FOREARM_ROW}, "lip": LIP})
     meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [120, 86], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}

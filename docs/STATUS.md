@@ -17,7 +17,7 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Cảnh HD-2D: bìa rừng parallax (sương, đom đóm, trăng) → đi tới cửa → trong nhà (ánh nến chập chờn, bloom, vignette). Nguyệt thở, chớp mắt, nói; mắt và mặt dây chuyền đổi màu theo tag; Bấc chớp mắt, nghiêng đầu; tự hạ đồ họa khi FPS < 38. Không có WebGL thì hiện ảnh tĩnh (`public/assets/fallback/`).
 - Áo và tay Nguyệt vẽ lại theo ảnh mẫu (vai đổ thon, ống tay loe như chuông, nếp áo chép từng pixel ở `art/keeper_folds.png`).
 - Trước thềm nhà: khách lạ dừng trước cửa, "Giọng sau cửa" hỏi tên (ghi tên bằng Google).
-- Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`, gồm cả `art/arm.py` cho tay chỉ).
+- Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`; bộ Nguyệt mới và tay chỉ bài: `python -X utf8 art/nguyet_v2/build_web.py`).
 
 **Lá bài**
 - 78 tranh lá vẽ tay (bộ `art/aseprite/new_cards/`, xuất bằng `python art/cards_clean.py publish-new`, xem `docs/CARD_ART.md`), cỡ 97×181, khung mực–vàng–kem; ảnh phóng sẵn ×4 rồi thu nhỏ mượt.

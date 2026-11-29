@@ -3,12 +3,13 @@ import { useFrame } from "@react-three/fiber";
 import { assetUrl } from "@/lib/assets";
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { PixelSprite, framePos, useRadialTexture } from "./pixel";
+import { useTexture } from "@react-three/drei";
+import { PX, PixelSprite, depthScale, framePos, prepPixelTexture, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
 import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
-import { ARM_SPRITES } from "@/lib/armSprites";
+import { POINT_ARM, armTipX, type ArmDir } from "@/lib/armSprites";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW } from "@/lib/tarot/emotion";
 
@@ -17,7 +18,9 @@ const I = "/assets/interior";
 const OVERSCAN = 1.08;
 
 /** Nguyệt ngồi sau bàn (art/nguyet_v2/build_web.py, từ nguyet_seated_keeper_1x.png 160×176): ghế tay vịn thấp,
- * hai cẳng tay tì mép xa của bàn, bàn tay đan đặt lên khăn. Hàng 156 (mép dưới cẳng tay) trùng mép xa y = 250. */
+ * hai cẳng tay tì mép xa của bàn, bàn tay đan đặt lên khăn. Hàng 156 (mép dưới cẳng tay) trùng mép xa y = 250.
+ * Mọi khung keeper_* khoét sẵn "ô tay" (cẳng tay bên phải người xem); lớp keeper_hand_rest lấp lại khi nàng ngồi đan tay,
+ * còn khi chỉ bài thì cánh tay chỉ (PointArm) thò ra qua chính ô đó, từ dưới ống tay áo của nàng. */
 const KEEPER_W = 160;
 const KEEPER_H = 176;
 const KEEPER_FOREARM = 156;
@@ -105,34 +108,118 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
       <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
-      {/* bàn tay đan đặt trên khăn; khi đang chỉ lá thì tay này vươn ra thành cánh tay chỉ bài (PointArm) */}
-      {!pointing && <PixelSprite src={`${C}/keeper_hand_rest.png`} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />}
-      {pointing && <PointArm />}
+      {/* nghỉ: bàn tay đan và cẳng tay bên phải người xem. Chỉ bài: nền ô tay (bóng lòng áo) rồi cánh tay chỉ, cả hai nằm
+          SAU sprite Nguyệt nên phần trên của cánh tay tự khuất dưới ống tay áo. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không
+          phải chờ nạp ảnh đúng lúc nàng đưa tay. */}
+      <group visible={!pointing}>
+        <PixelSprite src={`${C}/keeper_hand_rest.png`} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />
+      </group>
+      <group visible={pointing}>
+        <PixelSprite src={`${C}/keeper_point_fill.png`} position={[0, 0, ARM_Z - 0.001]} at={KEEPER_AT} overscan={OVERSCAN} />
+      </group>
+      <PointArm active={pointing} />
     </>
   );
 }
 
 /**
- * Cánh tay Nguyệt chỉ lá đang đọc ở góc mặt nàng, cùng thang pixel với thân (bộ tay ARM_SPRITES, 1 px sprite = 1 px khung,
- * như lớp tay ở góc mặt bàn). Lệch ngang và hướng chỉ lấy theo armRig.tip (Arm.tsx tính ở góc mặt bàn) nên hai góc nhìn
- * chỉ cùng một phía; đầu ngón chạm mép khăn ngay trên hộp thoại (góc này không thấy phần khăn xa hơn).
+ * Cánh tay Nguyệt chỉ lá đang đọc: MỘT sprite trong cảnh cho cả hai góc máy (art/nguyet_v2/point_arm.py), cùng thang
+ * pixel với thân nàng. Cánh tay trượt dọc trục của nó ra khỏi ống tay áo: ở góc mặt Nguyệt đầu ngón dừng ngay trên mép
+ * hộp thoại; máy hạ xuống mặt bàn tới đâu thì tay vươn theo tới đó (tableRig.progress), nên đổi góc máy không có cánh tay
+ * nào "bật ra" hay đổi cỡ. Hướng (trái / giữa / phải) và tầm vươn ở góc mặt bàn do lớp DOM chọn theo lá (armRig.want);
+ * đầu ngón hiện tại ghi lại vào armRig.tip để lớp DOM thắp sáng đúng chỗ.
  */
-const ARM_DEFAULT = { x: 318, y: 300, dir: "center" as const };
-const ARM_FACE_Y = 262;
-function PointArm() {
-  const [shown, setShown] = useState<{ x: number; y: number; dir: "left" | "center" | "right" }>(() => armRig.tip ?? ARM_DEFAULT);
-  const cur = useRef({ x: shown.x, y: ARM_FACE_Y });
+const ARM_DIRS: ArmDir[] = ["left", "center", "right"];
+const ARM_Z = 0.004;
+const ARM_WANT = { dir: "center" as ArmDir, y: 324 };
+/** Đầu ngón ở góc mặt Nguyệt khi không đo được hộp thoại, và mức thấp nhất (bàn tay vừa ló khỏi ống tay áo). */
+const ARM_FACE_Y = 261;
+const ARM_FACE_MIN = 257;
+/** Mép xa của bàn (y khung): bóng tay chỉ đổ lên khăn từ đây trở xuống, về dưới-trái vì nến ở góc trên phải. */
+const ARM_SHADOW = { dx: -2, dy: 3, from: 251 };
+/** Ở góc mặt bàn bàn tay nằm xa nến, sát mép màn (vignette) nên chìm vào khăn: cho da tự sáng thêm theo ánh vàng ở đầu
+ * ngón (lớp DOM vẽ). Chỉ lên ở cuối quãng hạ máy (mũ ba): giữa chừng còn thấy cả ống tay áo cạnh thân nàng, phải cùng
+ * độ sáng; ở góc mặt Nguyệt bàn tay chỉ nhận ánh nến như thân nàng. */
+const ARM_GLOW = 0.7;
+
+function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, tipX: number, tipY: number, clipY: number, z: number) {
+  if (!mesh) return;
+  const rows = THREE.MathUtils.clamp(tipY - clipY + 1, 0, POINT_ARM.h);
+  mesh.visible = rows > 0;
+  if (!rows) return;
+  const mat = mesh.material as THREE.MeshBasicMaterial;
+  if (mat.map !== tex) mat.map = tex;
+  // chỉ lấy `rows` hàng dưới cùng của ảnh (đầu ngón ở đáy): phần trên luôn khuất sau ống tay áo
+  tex.repeat.set(1, rows / POINT_ARM.h);
+  const k = depthScale(z) * OVERSCAN;
+  const [wx, wy] = framePos(tipX - POINT_ARM.ax + POINT_ARM.w / 2, tipY + 1 - rows / 2, z);
+  mesh.position.set(wx * OVERSCAN, wy * OVERSCAN, z);
+  mesh.scale.set(POINT_ARM.w * PX * k, rows * PX * k, 1);
+}
+
+function PointArm({ active }: { active: boolean }) {
+  const maps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].src))) as THREE.Texture[];
+  // mỗi lớp (tay, bóng) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng (chung ảnh nguồn)
+  const armTex = useMemo(() => maps.map((t) => prepPixelTexture(t.clone())), [maps]);
+  const shadowTex = useMemo(() => maps.map((t) => prepPixelTexture(t.clone())), [maps]);
+  const arm = useRef<THREE.Mesh>(null);
+  const shadow = useRef<THREE.Mesh>(null);
+  const reach = useRef<number | null>(null);
+  const dir = useRef<ArmDir>("center");
+  const face = useRef({ wait: 0, y: ARM_FACE_Y });
+
   useFrame((_, dt) => {
-    const t = armRig.tip ?? ARM_DEFAULT;
-    cur.current.x = THREE.MathUtils.damp(cur.current.x, THREE.MathUtils.clamp(t.x, 284, 352), 9, dt);
-    cur.current.y = THREE.MathUtils.damp(cur.current.y, ARM_FACE_Y, 9, dt);
-    const x = Math.round(cur.current.x);
-    const y = Math.round(cur.current.y);
-    if (x !== shown.x || y !== shown.y || t.dir !== shown.dir) setShown({ x, y, dir: t.dir });
+    if (!active) {
+      reach.current = null;
+      armRig.tip = null;
+      if (arm.current) arm.current.visible = false;
+      if (shadow.current) shadow.current.visible = false;
+      return;
+    }
+    const want = armRig.want ?? ARM_WANT;
+    // mép trên hộp thoại đổi theo độ dài câu: đo lại thưa (3 lần mỗi giây), đổi sang hàng khung của góc mặt Nguyệt
+    face.current.wait -= dt;
+    if (face.current.wait <= 0) {
+      face.current.wait = 0.33;
+      const box = document.querySelector<HTMLElement>(".dialogue");
+      face.current.y = box ? armRig.face.top + box.getBoundingClientRect().top / armRig.face.px - 3 : ARM_FACE_Y;
+    }
+    const faceY = THREE.MathUtils.clamp(face.current.y, ARM_FACE_MIN, want.y);
+    const t = tableRig.progress;
+    const down = t * t * (3 - 2 * t);
+    const goal = Math.min(THREE.MathUtils.lerp(faceY, want.y, down), POINT_ARM.maxY);
+    // vừa đưa tay: bắt đầu từ trong ống tay áo rồi trượt ra; đổi hướng: rút nhẹ về rồi vươn lại
+    if (reach.current === null) reach.current = Math.min(goal, ARM_FACE_MIN - 6);
+    if (want.dir !== dir.current) {
+      dir.current = want.dir;
+      reach.current = Math.max(ARM_FACE_MIN - 6, reach.current - 10);
+    }
+    reach.current = THREE.MathUtils.damp(reach.current, goal, 9, dt);
+    const y = Math.round(reach.current);
+    const x = armTipX(dir.current, y);
+    const i = ARM_DIRS.indexOf(dir.current);
+    armRig.tip = { x, y, dir: dir.current };
+    placeArm(arm.current, armTex[i], x, y, POINT_ARM.clipY, ARM_Z);
+    if (arm.current) {
+      const mat = arm.current.material as THREE.MeshLambertMaterial;
+      mat.emissiveMap = armTex[i];
+      mat.emissiveIntensity = ARM_GLOW * down * down * down;
+    }
+    placeArm(shadow.current, shadowTex[i], x + ARM_SHADOW.dx, y + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002);
   });
-  const sp = ARM_SPRITES[shown.dir];
-  const at = { x: shown.x - sp.ax + sp.w / 2, bottom: shown.y - sp.ay + sp.h };
-  return <PixelSprite src={sp.src} position={[0, 0, 0.0056]} at={at} overscan={OVERSCAN} />;
+
+  return (
+    <>
+      <mesh ref={shadow} visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshBasicMaterial map={shadowTex[1]} color="#0b0408" transparent opacity={0.4} depthWrite={false} toneMapped={false} />
+      </mesh>
+      <mesh ref={arm} visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshLambertMaterial map={armTex[1]} emissiveMap={armTex[1]} emissive="#ffe6c8" emissiveIntensity={0} transparent alphaTest={0.5} />
+      </mesh>
+    </>
+  );
 }
 
 function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {

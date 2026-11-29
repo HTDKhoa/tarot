@@ -523,6 +523,26 @@
       "h": 176
     },
     {
+      "path": "characters\\keeper_point_center.png",
+      "w": 78,
+      "h": 107
+    },
+    {
+      "path": "characters\\keeper_point_fill.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_point_left.png",
+      "w": 78,
+      "h": 107
+    },
+    {
+      "path": "characters\\keeper_point_right.png",
+      "w": 78,
+      "h": 107
+    },
+    {
       "path": "characters\\keeper_speak_0.png",
       "w": 160,
       "h": 176
@@ -711,26 +731,6 @@
       "path": "portrait\\nguyet_speak_2.png",
       "w": 96,
       "h": 96
-    },
-    {
-      "path": "table\\arm_center.png",
-      "w": 120,
-      "h": 120
-    },
-    {
-      "path": "table\\arm_idle.png",
-      "w": 120,
-      "h": 120
-    },
-    {
-      "path": "table\\arm_left.png",
-      "w": 120,
-      "h": 120
-    },
-    {
-      "path": "table\\arm_right.png",
-      "w": 120,
-      "h": 120
     },
     {
       "path": "table\\book.png",

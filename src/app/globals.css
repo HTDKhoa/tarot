@@ -1709,30 +1709,13 @@ img {
 .table-field.has-notebook > .table-spread:not(.spread-clarifiers) .tarot-name {
   font-size: 1.35rem;
 }
-/* Cánh tay Nguyệt (Arm.tsx): nằm trong vùng cử chỉ gọn ở mép trên bàn + lớp canvas bụi sáng pixel dẫn tới lá chọn. */
+/* Ánh sáng đầu ngón tay Nguyệt (Arm.tsx): canvas bụi sáng pixel dẫn tới lá đang đọc; cánh tay là sprite trong cảnh 3D. */
 .arm-layer {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
-}
-/* màn hẹp: tay áo nối lên mép trên màn đi ngay sau thanh tiêu đề trong suốt; mờ dần ở đó để không chồng lên chữ */
-@media (max-width: 640px) {
-  .arm-layer {
-    mask-image: linear-gradient(to bottom, transparent 0, transparent 3.2rem, #000 5.2rem);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, transparent 3.2rem, #000 5.2rem);
-  }
-}
-.table-arm {
-  position: absolute;
-  left: 0;
-  top: 0;
-  visibility: hidden;
-  max-width: none;
-  pointer-events: none;
-  image-rendering: pixelated;
-  will-change: transform;
 }
 .arm-magic {
   position: absolute;
@@ -1742,19 +1725,9 @@ img {
   pointer-events: none;
   image-rendering: pixelated;
 }
-/* sổ mở trên điện thoại phủ kín bàn: cất cánh tay và ánh sáng phép */
-.table-field:has(> .notebook.is-open) .table-arm,
+/* sổ mở trên điện thoại phủ kín bàn: cất ánh sáng phép */
 .table-field:has(> .notebook.is-open) .arm-magic {
   display: none;
-}
-.table-arm:not(.is-shadow) {
-  /* hạ nhẹ độ chói để da tay và ống tay hòa vào ánh sáng phòng đêm (transform thuần 2D, giữ pixel sắc nét) */
-  filter: brightness(0.92) contrast(1.03);
-}
-/* bóng tay trên khăn: bản tô đen mềm, đổ về dưới-trái trùng hướng nến */
-.table-arm.is-shadow {
-  opacity: 0.34;
-  filter: brightness(0) blur(2.5px);
 }
 .table-spread .table-slot {
   transition: opacity 0.25s ease;

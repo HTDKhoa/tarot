@@ -138,6 +138,10 @@ export function CameraRig({
         transV.current = nv;
       }
       const t = transT.current;
+      // góc mặt Nguyệt lúc máy đứng yên (không tính thị sai chuột): hàng khung ở mép trên màn và cỡ một pixel khung,
+      // để cảnh đổi mép trên hộp thoại (px CSS) sang hàng khung khi đặt đầu ngón tay chỉ bài
+      armRig.face.px = (size.height * PX * OVERSCAN) / visH;
+      armRig.face.top = FRAME_H / 2 - (focus[1] + visH / 2) / (PX * OVERSCAN);
       const still = (1 - t) * (1 - Math.min(1, Math.max(0, d)));
       const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
       const faceX = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12);
