@@ -76,7 +76,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 V2_ARMS = os.path.join(ROOT, "docs", "visual", "nguyet-v2-upgrades", "arms")
 DIRS = ("left", "center", "right")
 TIP = {"left": (18, 90), "center": (51, 103), "right": (83, 93)}       # móng ngón trỏ trong ảnh
-ANCHOR = {"left": (68, 40), "center": (51, 43), "right": (35, 40)}     # tâm ống tay áo ngay dưới vạt áo choàng
+# tâm ống tay áo ngay dưới vạt áo choàng; hướng trái lệch sang phải 6 px để cẳng tay ló ra từ dưới mép tay áo,
+# không dính vào đầu ngón bàn tay kia đang đặt trên bàn (họa sĩ duyệt 2026-11-30)
+ANCHOR = {"left": (62, 40), "center": (51, 43), "right": (35, 40)}
 SLEEVE = (115, 142)   # miệng tay áo trái của Nguyệt (bên phải người xem) trong sprite ngồi 160×176: neo ngay trong
 #                       miệng tay áo để đầu ngón dừng ở y 286–296 của khung, trên mép khăn
 
@@ -95,6 +97,35 @@ def face_tip(name):
 # góc mặt Nguyệt chỉ vẽ cánh tay từ hàng này của sprite ngồi trở xuống (ngay trên điểm neo): vai và vạt áo choàng của
 # ảnh cánh tay khuất sau thân nàng, không thò ra ngoài viền áo
 CLIP_ROW = SLEEVE[1] - 3
+
+
+# Hướng phải: cẳng tay đi qua vạt tay áo đang rủ của nàng, vẽ sau thân thì trông như đâm thủng vải. Phần da phía dưới
+# đường chéo x + y = FRONT_CUT (toạ độ sprite ngồi, vuông góc với cẳng tay) vẽ lên TRƯỚC thân nàng, kèm một mép cổ tay áo
+# 3 px (c, f, e) nằm ngay trên đường cắt: cẳng tay đặt đè lên vạt áo, chui ra từ cổ tay áo.
+FRONT_CUT = {"right": 286}
+SKIN = {rgb(PAL[k]) for k in "nmlio"} | {rgb(PAL["h"])}
+CUFF = ("c", "f", "e")
+
+
+def front_sprite(name):
+    """Lớp vẽ trước thân Nguyệt (cùng khung với ảnh cánh tay), hoặc None nếu hướng này không cần."""
+    if name not in FRONT_CUT:
+        return None
+    arm = arm_sprite(name)
+    (tx, ty), (fx, fy) = TIP[name], face_tip(name)
+    dx, dy = fx - tx, fy - ty  # ảnh cánh tay -> sprite ngồi
+    yy, xx = np.mgrid[0:arm.shape[0], 0:arm.shape[1]]
+    s = (xx + dx) + (yy + dy)
+    skin = np.array([[tuple(int(v) for v in px[:3]) in SKIN for px in row] for row in arm]) & (arm[..., 3] > 0)
+    out = np.zeros_like(arm)
+    sel = skin & (s > FRONT_CUT[name])
+    out[sel] = arm[sel]
+    for k, ch in enumerate(CUFF):
+        for (y, x) in zip(*np.nonzero(s == FRONT_CUT[name] - k)):
+            if arm[y, x, 3] and skin[max(0, y - 2):y + 3, max(0, x - 2):x + 3].any():
+                out[y, x, :3] = rgb(PAL[ch])
+                out[y, x, 3] = 255
+    return out
 
 
 def paste_arm(canvas, arm, anchor, tip_xy, clip_row=0):
@@ -121,6 +152,10 @@ def build(base, out_dir, save):
         save(arm, os.path.join(out_dir, f"keeper_point_{name}.png"))
         (tx, ty), (sx, sy) = TIP[name], ANCHOR[name]
         dirs[name] = {"src": f"/assets/characters/keeper_point_{name}.png", "ax": tx, "ay": ty, "sx": sx, "sy": sy}
+        front = front_sprite(name)
+        if front is not None:
+            save(front, os.path.join(out_dir, f"keeper_point_{name}_front.png"))
+            dirs[name]["front"] = f"/assets/characters/keeper_point_{name}_front.png"
     meta = {
         "w": int(arm.shape[1]), "h": int(arm.shape[0]),
         "sleeveX": kx + SLEEVE[0], "sleeveY": ky + SLEEVE[1], "clipY": ky + CLIP_ROW,
@@ -153,7 +188,11 @@ def aseprite_layers(base):
         paste_arm(c, arm_sprite(name), TIP[name], face_tip(name), CLIP_ROW)
         layers.append((f"2 tay chỉ {label}", c))
     layers.append(("3 Nguyệt (khoét ô tay)", canvas(body)))
-    layers.append(("4 tay đan lúc nghỉ (ẩn)", canvas(rest_full)))
+    for label, name in (("phải (ẩn)", "right"),):
+        c = canvas()
+        paste_arm(c, front_sprite(name), TIP[name], face_tip(name), CLIP_ROW)
+        layers.append((f"4 cẳng tay vẽ trước thân, {label}", c))
+    layers.append(("5 tay đan lúc nghỉ (ẩn)", canvas(rest_full)))
     return layers
 
 
@@ -184,6 +223,9 @@ if __name__ == "__main__":
         body[hr[..., 3] > 0] = 0
         sel = body[..., 3] > 0
         c[:176][sel] = body[sel]
+        fr = front_sprite(name)
+        if fr is not None:
+            paste_arm(c, fr, TIP[name], face_tip(name), CLIP_ROW)
         tiles.append(Image.fromarray(c).crop((20, 60, 160, 230)))
     sheet = Image.new("RGBA", (140 * 3, 170), (0, 0, 0, 255))
     for i, t in enumerate(tiles):

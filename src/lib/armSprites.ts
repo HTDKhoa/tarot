@@ -1,9 +1,10 @@
 // Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.
 // Mỗi hướng là nguyên ảnh cánh tay V2 (không cắt, không nối). ax, ay: đầu ngón trỏ trong ảnh; sx, sy: điểm neo (tâm ống
 // tay áo ngay dưới vạt áo choàng). Góc mặt Nguyệt: điểm neo trùng miệng tay áo của nàng (sleeveX, sleeveY, khung 640×360),
-// chỉ vẽ từ clipY trở xuống. Góc mặt bàn: nguyên cánh tay thò xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.
+// chỉ vẽ từ clipY trở xuống; front (nếu có) là phần cẳng tay vẽ trước thân nàng. Góc mặt bàn: nguyên cánh tay thò
+// xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.
 export type ArmDir = "left" | "center" | "right";
-export const POINT_ARM: { w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, { src: string; ax: number; ay: number; sx: number; sy: number }> } = {
+export const POINT_ARM: { w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, { src: string; ax: number; ay: number; sx: number; sy: number; front?: string }> } = {
   "w": 104,
   "h": 108,
   "sleeveX": 355,
@@ -14,7 +15,7 @@ export const POINT_ARM: { w: number; h: number; sleeveX: number; sleeveY: number
       "src": "/assets/characters/keeper_point_left.png",
       "ax": 18,
       "ay": 90,
-      "sx": 68,
+      "sx": 62,
       "sy": 40
     },
     "center": {
@@ -29,7 +30,8 @@ export const POINT_ARM: { w: number; h: number; sleeveX: number; sleeveY: number
       "ax": 83,
       "ay": 93,
       "sx": 35,
-      "sy": 40
+      "sy": 40,
+      "front": "/assets/characters/keeper_point_right_front.png"
     }
   }
 };

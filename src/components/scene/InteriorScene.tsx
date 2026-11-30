@@ -135,6 +135,8 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
  */
 const ARM_DIRS: ArmDir[] = ["left", "center", "right"];
 const ARM_Z = 0.004;
+/** Phần cẳng tay vẽ trước thân Nguyệt (hướng phải: cẳng tay đặt đè lên vạt tay áo đang rủ), dưới Bấc. */
+const ARM_FRONT_Z = 0.0058;
 const ARM_WANT = { dir: "center" as ArmDir, y: 324 };
 /** Thân Nguyệt (cả hai bàn tay trên mép bàn) hết ở hàng này: mép trên màn qua khỏi đây thì đổi sang lớp tay góc mặt bàn. */
 const KEEPER_BOTTOM = KEEPER_AT.bottom;
@@ -172,6 +174,10 @@ function PointArm({ active }: { active: boolean }) {
   const maps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].src))) as THREE.Texture[];
   // mỗi lớp (tay, bóng; góc mặt / góc bàn) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng (chung ảnh nguồn)
   const tex = useMemo(() => [0, 1, 2, 3].map(() => maps.map((t) => prepPixelTexture(t.clone()))), [maps]);
+  // hướng không có lớp vẽ trước thì nạp tạm ảnh cánh tay (lớp ấy luôn ẩn)
+  const fronts = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].front ?? POINT_ARM.dirs[d].src))) as THREE.Texture[];
+  const frontTex = useMemo(() => fronts.map((t) => prepPixelTexture(t.clone())), [fronts]);
+  const frontArm = useRef<THREE.Mesh>(null);
   const faceArm = useRef<THREE.Mesh>(null);
   const faceShadow = useRef<THREE.Mesh>(null);
   const tableArm = useRef<THREE.Mesh>(null);
@@ -187,7 +193,7 @@ function PointArm({ active }: { active: boolean }) {
       shown.current = false;
       armRig.tip = null;
       armRig.faceShift = 0;
-      for (const m of [faceArm, faceShadow, tableArm, tableShadow]) if (m.current) m.current.visible = false;
+      for (const m of [faceArm, faceShadow, tableArm, tableShadow, frontArm]) if (m.current) m.current.visible = false;
       return;
     }
     const want = armRig.want ?? ARM_WANT;
@@ -222,6 +228,8 @@ function PointArm({ active }: { active: boolean }) {
     const m = mode.current;
     placeArm(faceArm.current, tex[0][i], dir.current, x, faceY, POINT_ARM.clipY, ARM_Z, 1 - m);
     placeArm(faceShadow.current, tex[1][i], dir.current, x + ARM_SHADOW.dx, faceY + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002, 1 - m);
+    if (POINT_ARM.dirs[dir.current].front) placeArm(frontArm.current, frontTex[i], dir.current, x, faceY, POINT_ARM.clipY, ARM_FRONT_Z, 1 - m);
+    else if (frontArm.current) frontArm.current.visible = false;
     placeArm(tableArm.current, tex[2][i], dir.current, x, tableY, -Infinity, ARM_Z, m);
     placeArm(tableShadow.current, tex[3][i], dir.current, x + ARM_SHADOW.dx, tableY + ARM_SHADOW.dy, -Infinity, ARM_Z - 0.002, m);
     if (tableArm.current) {
@@ -245,6 +253,10 @@ function PointArm({ active }: { active: boolean }) {
       <mesh ref={faceArm} visible={false}>
         <planeGeometry args={[1, 1]} />
         <meshLambertMaterial map={tex[0][1]} transparent alphaTest={0.01} />
+      </mesh>
+      <mesh ref={frontArm} visible={false}>
+        <planeGeometry args={[1, 1]} />
+        <meshLambertMaterial map={frontTex[2]} transparent alphaTest={0.01} />
       </mesh>
       <mesh ref={tableArm} visible={false}>
         <planeGeometry args={[1, 1]} />

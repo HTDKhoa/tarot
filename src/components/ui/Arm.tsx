@@ -20,9 +20,10 @@ import { sceneStore } from "@/lib/store";
 /** Kích thước một ô điểm ảnh của lớp canvas ánh sáng phép (khớp phong cách Mist.tsx). */
 const MAGIC_PIXEL = 3;
 const FADE_OUT_MS = 350;
-/** Tầm vươn ở góc mặt bàn: bàn tay ló ít nhất chừng này hàng khung dưới mép trên màn, và đầu ngón nằm dưới thanh tiêu
- * đề chừng này px CSS; luôn dừng trên hàng lá trên cùng `REACH_GAP` hàng khung. */
-const REACH_ROWS = 27;
+/** Tầm vươn ở góc mặt bàn: bàn tay ló ít nhất chừng này hàng khung dưới mép trên màn (đủ để thấy cả chỗ cẳng tay chui ra
+ * từ gấu tay áo, không thành bàn tay cụt cạnh mảnh vải rời), và đầu ngón nằm dưới thanh tiêu đề chừng này px CSS; luôn
+ * dừng trên hàng lá trên cùng `REACH_GAP` hàng khung. */
+const REACH_ROWS = 43;
 const REACH_BELOW_TOPBAR = 36;
 const REACH_GAP = 6;
 

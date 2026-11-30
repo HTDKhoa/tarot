@@ -543,6 +543,11 @@
       "h": 108
     },
     {
+      "path": "characters\\keeper_point_right_front.png",
+      "w": 104,
+      "h": 108
+    },
+    {
       "path": "characters\\keeper_speak_0.png",
       "w": 160,
       "h": 176

@@ -587,9 +587,10 @@ def build_arms(meta):
         "// Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.\n"
         "// Mỗi hướng là nguyên ảnh cánh tay V2 (không cắt, không nối). ax, ay: đầu ngón trỏ trong ảnh; sx, sy: điểm neo (tâm ống\n"
         "// tay áo ngay dưới vạt áo choàng). Góc mặt Nguyệt: điểm neo trùng miệng tay áo của nàng (sleeveX, sleeveY, khung 640×360),\n"
-        "// chỉ vẽ từ clipY trở xuống. Góc mặt bàn: nguyên cánh tay thò xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.\n"
+        "// chỉ vẽ từ clipY trở xuống; front (nếu có) là phần cẳng tay vẽ trước thân nàng. Góc mặt bàn: nguyên cánh tay thò\n"
+        "// xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.\n"
         'export type ArmDir = "left" | "center" | "right";\n'
-        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; ax: number; ay: number; sx: number; sy: number }}> }} = {body};\n"
+        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; ax: number; ay: number; sx: number; sy: number; front?: string }}> }} = {body};\n"
         "/** Cột đầu ngón của một hướng (khung 640×360): ở góc mặt Nguyệt khi neo ở miệng tay áo, góc mặt bàn giữ cùng cột. */\n"
         "export function armTipX(dir: ArmDir) {\n"
         "  const d = POINT_ARM.dirs[dir];\n"
