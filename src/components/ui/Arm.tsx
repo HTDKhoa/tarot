@@ -2,7 +2,7 @@
 import { useEffect, useRef } from "react";
 import { armRig } from "@/lib/armRig";
 import { ELBOWS } from "@/components/scene/CameraRig";
-import { POINT_ARM, armTipX, type ArmDir } from "@/lib/armSprites";
+import { POINT_ARM, type ArmDir } from "@/lib/armSprites";
 import { sceneStore } from "@/lib/store";
 
 /**
@@ -69,24 +69,39 @@ function planFor(root: HTMLElement): Plan | null {
   const targetX = (cr.left + cr.right) / 2;
   const targetY = cr.top + Math.min(24, cr.height * 0.14);
 
-  // hướng: mỗi hướng có một cột đầu ngón cố định (neo ở miệng tay áo Nguyệt); chọn hướng có đầu ngón gần lá nhất
-  const fx = frameX(targetX);
-  const dir = (Object.keys(POINT_ARM.dirs) as ArmDir[]).reduce((best, d) =>
-    Math.abs(armTipX(d) - fx) < Math.abs(armTipX(best) - fx) ? d : best,
-  );
-  // tầm vươn: bàn tay ló trọn dưới thanh tiêu đề, nhưng không chạm hàng lá trên cùng, và vai cùng vạt áo choàng của ảnh
-  // cánh tay luôn nằm ngoài mép trên màn (cánh tay không kéo dài thêm)
-  const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect();
-  const rows = Math.max(REACH_ROWS, ((topbar ? topbar.bottom : 48) + REACH_BELOW_TOPBAR) / armRig.px);
+  // Thu thập vùng bao trải bài (tránh bị lệch khi Sổ của Bấc đẩy trải bài sang trái) để chọn đúng 3 hướng
   let cardsTop = cr.top;
+  let spreadLeft = cr.left;
+  let spreadRight = cr.right;
   root.querySelectorAll<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card").forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.width > 4 && r.height > 4) cardsTop = Math.min(cardsTop, r.top);
+    if (r.width > 4 && r.height > 4) {
+      cardsTop = Math.min(cardsTop, r.top);
+      spreadLeft = Math.min(spreadLeft, r.left);
+      spreadRight = Math.max(spreadRight, r.right);
+    }
   });
-  const y = Math.round(Math.min(frameY(0) + rows, frameY(cardsTop) - REACH_GAP, frameY(0) + POINT_ARM.dirs[dir].ay - 3));
-  armRig.want = { dir, y };
+  const spreadW = spreadRight - spreadLeft;
+  const spreadCenterX = (spreadLeft + spreadRight) / 2;
+  const dir: ArmDir =
+    spreadW > 40 && targetX < spreadCenterX - spreadW * 0.16
+      ? "left"
+      : spreadW > 40 && targetX > spreadCenterX + spreadW * 0.16
+        ? "right"
+        : "center";
 
-  const distant = Math.hypot(targetX - screenX(armTipX(dir)), cr.top + 8 - screenY(y)) > Math.max(76, 36 * armRig.px);
+  // Góc mặt bàn: ngón tay căn thẳng ngay phía trên lá đang đọc, chếch nhẹ theo góc cổ tay cho tự nhiên
+  const fx = frameX(targetX);
+  const angleBias = dir === "left" ? 8 : dir === "right" ? -8 : 0;
+  const txFrame = Math.round(clamp(fx + angleBias, frameX(48), frameX(window.innerWidth - 48)));
+
+  // tầm vươn: bàn tay ló trọn dưới thanh tiêu đề, nhưng không chạm hàng lá trên cùng
+  const topbar = document.querySelector<HTMLElement>(".topbar")?.getBoundingClientRect();
+  const rows = Math.max(REACH_ROWS, ((topbar ? topbar.bottom : 48) + REACH_BELOW_TOPBAR) / armRig.px);
+  const y = Math.round(Math.min(frameY(0) + rows, frameY(cardsTop) - REACH_GAP, frameY(0) + POINT_ARM.dirs[dir].reach));
+  armRig.want = { dir, x: txFrame, y };
+
+  const distant = Math.hypot(targetX - screenX(txFrame), cr.top + 8 - screenY(y)) > Math.max(76, 36 * armRig.px);
   return {
     key: `${slot.dataset.pos}`,
     target: { x: targetX, y: targetY, left: cr.left, top: cr.top, width: cr.width, height: cr.height, distant },
@@ -278,12 +293,32 @@ export function Arms() {
     let fadeOut: { t0: number; pose: Pose; target: CardTarget } | null = null;
     let seqStart = 0;
     let pointedSlot: HTMLElement | null = null;
+    let lastTipX = "";
+    let lastTipY = "";
+
+    let cachedCv: HTMLCanvasElement | null = null;
+    let cachedCtx: CanvasRenderingContext2D | null = null;
+    let canvasDirty = false;
+    const getCtx = (cv: HTMLCanvasElement | null) => {
+      if (!cv) return null;
+      if (cv !== cachedCv) {
+        cachedCv = cv;
+        cachedCtx = cv.getContext("2d");
+      }
+      return cachedCtx;
+    };
 
     let plan: Plan | null = null;
     let fresh = 0;
+    let lastPlanAt = -Infinity;
     let seen: { key: string | null; s: number; w: number; h: number } | null = null;
+    let tickFn: FrameRequestCallback | null = null;
+    const schedule = () => {
+      if (!raf && tickFn) raf = requestAnimationFrame(tickFn);
+    };
     const stir = (ms = 1500) => {
       fresh = Math.max(fresh, performance.now() + ms);
+      if (sceneStore.get().pointing || fadeOut !== null) schedule();
     };
     const onStir = () => stir();
     const stirEvents = ["resize", "pointerup", "keyup", "wheel"] as const;
@@ -297,6 +332,8 @@ export function Arms() {
       delete pointedSlot.dataset.pointDist;
       pointedSlot.style.removeProperty("--tip-x");
       pointedSlot.style.removeProperty("--tip-y");
+      lastTipX = "";
+      lastTipY = "";
       pointedSlot = null;
     };
 
@@ -307,28 +344,39 @@ export function Arms() {
       if (slot.dataset.pointed !== "true") slot.dataset.pointed = "true";
       const distKind = ct.distant ? "far" : "near";
       if (slot.dataset.pointDist !== distKind) slot.dataset.pointDist = distKind;
-      const tipPctX = clamp(((pose.x - ct.left) / Math.max(1, ct.width)) * 100, 15, 85);
-      const tipPctY = ct.distant ? 16 : 10;
-      slot.style.setProperty("--tip-x", `${tipPctX.toFixed(1)}%`);
-      slot.style.setProperty("--tip-y", `${tipPctY}%`);
+      const tipPctX = `${clamp(((pose.x - ct.left) / Math.max(1, ct.width)) * 100, 15, 85).toFixed(1)}%`;
+      const tipPctY = `${ct.distant ? 16 : 10}%`;
+      if (tipPctX !== lastTipX) {
+        lastTipX = tipPctX;
+        slot.style.setProperty("--tip-x", tipPctX);
+      }
+      if (tipPctY !== lastTipY) {
+        lastTipY = tipPctY;
+        slot.style.setProperty("--tip-y", tipPctY);
+      }
     };
 
     const clearCanvas = () => {
+      if (!canvasDirty) return;
       const cv = magicRef.current;
-      const ctx = cv?.getContext("2d");
+      const ctx = getCtx(cv);
       if (cv && ctx) ctx.clearRect(0, 0, cv.width, cv.height);
+      canvasDirty = false;
     };
 
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       const root = layer.current?.parentElement;
+      const pointing = sceneStore.get().pointing;
       if (!root || !armRig.ready) {
         clearPointed();
         clearCanvas();
+        if (pointing) schedule();
         return;
       }
       if (root.querySelector(".notebook.is-open")) {
         clearCanvas();
+        if (pointing) schedule();
         return;
       }
 
@@ -338,11 +386,16 @@ export function Arms() {
 
       const activeSlot = root.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot.is-active");
       const activeKey = activeSlot?.dataset.pos ?? null;
-      if (!seen || seen.key !== activeKey || Math.abs(seen.s - s) > s * 0.005 || seen.w !== w || seen.h !== h) {
+      const keyChanged = !seen || seen.key !== activeKey;
+      if (keyChanged || !seen || Math.abs(seen.s - s) > s * 0.005 || seen.w !== w || seen.h !== h) {
         seen = { key: activeKey, s, w, h };
+        if (keyChanged) lastPlanAt = -Infinity;
         stir(2400);
       }
-      if (now < fresh) plan = planFor(root);
+      if (now < fresh && (keyChanged || now - lastPlanAt >= 80)) {
+        lastPlanAt = now;
+        plan = planFor(root);
+      }
 
       if ((plan?.key ?? null) !== key) {
         const prevTarget = cardTarget;
@@ -363,14 +416,15 @@ export function Arms() {
           cv.width = gw;
           cv.height = gh;
         }
-        const ctx = cv.getContext("2d");
+        const ctx = getCtx(cv);
         if (ctx) {
           drawMagic(ctx, gw, gh, p, ct, now, tipLight, connectProg, cardLit, reduce);
+          canvasDirty = tipLight > 0.01;
         }
       };
 
       // đầu ngón thật của cánh tay trong cảnh (đang trượt ra hay đã yên), đổi sang px màn
-      const tip = sceneStore.get().pointing ? armRig.tip : null;
+      const tip = pointing ? armRig.tip : null;
       if (!cardTarget || !tip) {
         // không còn lá đang đọc: tắt điểm chọn trên lá và cho ánh sáng lắng dần trong 350 ms
         clearPointed();
@@ -379,11 +433,13 @@ export function Arms() {
           const rem = 1 - clamp((now - fadeOut.t0) / FADE_OUT_MS, 0, 1);
           if (rem > 0.01) {
             drawCanvas(fadeOut.pose, fadeOut.target, rem * 0.84, fadeOut.target.distant ? rem : 0, rem * 0.84);
+            schedule();
             return;
           }
           fadeOut = null;
         }
         clearCanvas();
+        if (pointing || (now < fresh && activeSlot !== null)) schedule();
         return;
       }
       const tx = screenX(tip.x + 0.5);
@@ -412,11 +468,26 @@ export function Arms() {
       }
 
       drawCanvas(pose, cardTarget, tipLight, connectProg, cardLit);
+      schedule();
     };
 
-    raf = requestAnimationFrame(tick);
+    tickFn = tick;
+    // vòng lặp chỉ chạy khi đang chỉ bài: lúc thôi chỉ vẫn cần thêm một nhịp để tắt điểm chọn trên lá và xoá ánh sáng
+    let wasPointing = sceneStore.get().pointing;
+    const unsub = sceneStore.subscribe(() => {
+      const pointing = sceneStore.get().pointing;
+      if (pointing) {
+        stir(2400);
+        schedule();
+      } else if (wasPointing || fadeOut !== null) {
+        schedule();
+      }
+      wasPointing = pointing;
+    });
+    if (sceneStore.get().pointing) schedule();
     return () => {
       cancelAnimationFrame(raf);
+      unsub();
       stirEvents.forEach((ev) => window.removeEventListener(ev, onStir));
       watch.disconnect();
       clearPointed();

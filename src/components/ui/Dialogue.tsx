@@ -70,9 +70,12 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   }, [line, idx, typing]);
 
   useEffect(() => {
-    sceneStore.set({ speaking: typing });
+    const prevChar = shown > 0 ? full[shown - 1] : "";
+    const punctPause = /[.,!?…;:]/.test(prevChar);
+    sceneStore.set({ speaking: typing && !punctPause });
     if (!typing) return;
-    const t = setTimeout(() => setShown((s) => Math.min(full.length, s + (full[s] === " " ? 2 : 1))), SPEED_MS);
+    const delay = /[.!?…]/.test(prevChar) ? 210 : /[,;:]/.test(prevChar) ? 110 : SPEED_MS;
+    const t = setTimeout(() => setShown((s) => Math.min(full.length, s + (full[s] === " " ? 2 : 1))), delay);
     return () => clearTimeout(t);
   }, [shown, typing, full]);
 
@@ -161,13 +164,13 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       <p className="sr-only" aria-live="polite" aria-atomic>
         {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
-      {starts.length > 1 && chapter > 0 && !finished && (
+      {starts.length > 1 && chapter > 0 && (
         <div className="dialogue-steps">
           {chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
           <span className="dialogue-step">
             Lá {chapter}/{starts.length}
           </span>
-          {nextStart !== undefined && (
+          {!finished && nextStart !== undefined && (
             <button type="button" className="dialogue-skip" onClick={skipCard} aria-label="Sang lá kế. Phần còn lại của lá này đã ghi vào sổ">
               Sang lá kế <span aria-hidden>▸</span>
             </button>

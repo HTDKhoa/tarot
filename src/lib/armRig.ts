@@ -20,9 +20,9 @@ export const armRig = {
   tableTop: 0,
   /** Số hàng khung máy hạ thêm ở góc mặt Nguyệt để bàn tay chỉ bài lộ trên hộp thoại (PointArm ghi, CameraRig dùng) */
   faceShift: 0,
-  /** Lớp DOM muốn tay chỉ hướng nào và vươn tới hàng nào (pixel khung 640×360) ở góc mặt bàn; giữ giá trị cuối khi
+  /** Lớp DOM muốn tay chỉ hướng nào và vươn tới toạ độ nào (pixel khung 640×360) ở góc mặt bàn; giữ giá trị cuối khi
    * ngẩng lên nhìn Nguyệt để nàng vẫn chỉ về đúng phía lá đang đọc. */
-  want: null as null | { dir: ArmDir; y: number },
+  want: null as null | { dir: ArmDir; x: number; y: number },
   /** Đầu ngón trỏ hiện tại theo pixel khung (cảnh 3D ghi mỗi khung khi đang chỉ bài), null khi tay đang đan. */
   tip: null as null | { x: number; y: number; dir: ArmDir },
 };

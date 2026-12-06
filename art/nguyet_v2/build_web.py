@@ -413,6 +413,17 @@ def build_keeper():
                     b[38, x, :3] = SKIN[0]
         return b
 
+    # Khung nói cho Nguyệt ngồi: khe môi thuôn tròn tự nhiên có sáng môi dưới (#BA9791) thay vì khối chữ nhật cứng.
+    speak_1 = paint_pts(base, [(76, 56), (77, 56), (80, 56), (81, 56), (80, 58), (81, 58)], "#A67D7A")
+    speak_1 = paint_pts(speak_1, [(x, 55) for x in (76, 77, 80, 81)] + [(78, 57), (79, 57)], "#916363")
+    speak_1 = paint_pts(speak_1, [(78, 56), (79, 56)], "#BA9791")
+    speak_1 = paint_pts(speak_1, [(78, 55), (79, 55)], "#522941")
+
+    speak_2 = paint_pts(base, [(76, 56), (81, 56), (77, 57), (80, 57), (77, 58), (80, 58), (81, 58)], "#A67D7A")
+    speak_2 = paint_pts(speak_2, [(76, 55), (81, 55), (77, 56), (80, 56), (78, 58), (79, 58)], "#916363")
+    speak_2 = paint_pts(speak_2, [(78, 57), (79, 57)], "#BA9791")
+    speak_2 = paint_pts(speak_2, [(77, 55), (78, 55), (79, 55), (80, 55), (78, 56), (79, 56)], "#522941")
+
     frames = {
         "keeper_idle_0": base,
         "keeper_idle_1": up1(base),
@@ -420,12 +431,12 @@ def build_keeper():
         "keeper_idle_3": base,
         "keeper_blink": seated_blink(base),
         "keeper_speak_0": base,
-        "keeper_speak_1": paint_pts(paint_pts(base, [(x, 56) for x in range(77, 81)], "#522941"), [(x, 57) for x in range(77, 81)], "#916363"),
-        "keeper_speak_2": paint_pts(paint_pts(base, [(x, 56) for x in range(76, 82)] + [(x, 57) for x in range(77, 81)], "#522941"),
-                                    [(x, 58) for x in range(77, 81)], "#916363"),
+        "keeper_speak_1": speak_1,
+        "keeper_speak_2": speak_2,
     }
-    # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) và cẳng tay bên phải người xem ("ô tay", point_arm.HOLE)
-    # giống nhau ở mọi khung: tách ra lớp riêng để đổi tư thế nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở / nói / chớp
+    # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) và cả vùng tay bên phải người xem (tay áo + cẳng tay dáng
+    # nghỉ, point_arm.zone_mask): tách ra lớp riêng để đổi tư thế nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở /
+    # nói / chớp. Vùng tay vắt qua hàng thở nên lỗ khoét và lớp nghỉ đều có bản nhích 1 px đi cùng khung thở.
     hand = np.zeros(base.shape[:2], bool)
     hand[156:, 62:109] = base[156:, 62:109, 3] > 0
     hole, hole_rest, arm_meta = point_arm.build(base, C, save)
@@ -434,11 +445,12 @@ def build_keeper():
     SHADOW_ALPHA = (base[..., 3] > 0) & ~hand   # bóng đổ lên khăn tính theo dáng ngồi nghỉ (còn cẳng tay, chưa có bàn tay)
     for k in list(frames):
         f = frames[k].copy()
-        f[hand | hole] = 0
+        f[up1(hand | hole) if k in ("keeper_idle_1", "keeper_idle_2") else hand | hole] = 0
         frames[k] = f
     rest = hole_rest.copy()
     rest[hand] = base[hand]
     save(rest, os.path.join(C, "keeper_hand_rest.png"))
+    save(up1(rest), os.path.join(C, "keeper_hand_rest_up.png"))
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
     # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng ở (89,38)–(89,39): glow đúng hai pixel đó
@@ -517,63 +529,63 @@ def iris_mask(a, box):
 
 
 def build_portrait():
-    """Ô chân dung 96×96, mỉm cười theo M1 (nguyet_master_face_transplant_sheet.png, hàng 1 ô đầu: mặt gốc ×3, lấy lại
-    từng pixel thành art/nguyet_v2/ref/smile_m1_master.png 106×86). Mặt cười phủ lên biểu cảm 01 tại (40,35) (cùng tỉ lệ
-    và tư thế), cắt khung từ hàng 33: hai hàng trên và tám hàng dưới cùng là của biểu cảm 01 (mũ trùm, cổ áo).
+    """Ô chân dung 96×96 đồng nhất tỉ lệ khuôn mặt ở mọi biểu cảm (idle, blink, speak_0..2, expr_01..06):
+    - neo chung từ biểu cảm 02 cắt ở (42, 33) 96×96 nên không có đường ghép hay lệch tỉ lệ khi nói ↔ đổi biểu cảm;
+    - chớp mắt lấy hàng mí khép vẽ tay của 03 ghép lên băng mắt của 02;
+    - nói mở miệng bầu dục thuôn tròn ngay dưới nếp cười của 02;
+    - biểu cảm 04–06 vẽ lớn hơn ~10% trong ảnh gốc 180×180 nên cắt 106×106 từ (37, 30) rồi thu Nearest về 96×96
+      để giữ đúng hàng mắt, đỉnh mũ trùm, đáy cằm và khuyên tai trong sai số ≤ 1 px.
     Hiện ×1 trên desktop (ruột ô 96 px), ×2 trên điện thoại DPR3."""
     P = os.path.join(PUB, "portrait")
-    e = load(os.path.join(CH, "nguyet_expr_01_quiet_observer_1x.png"))
-    m = load(os.path.join(ROOT, "art", "nguyet_v2", "ref", "smile_m1_master.png"))
-    e[35:35 + m.shape[0], 40:40 + m.shape[1]] = m
     X0, Y0 = 42, 33
-    crop = e[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
-    sk = rgb("#916363")
-    crop = paint_grid(crop, PORTRAIT_MOUTH, 38, 61)
-    # mắt cười theo: bỏ hai đầu vệt bóng dưới mắt (còn một nếp cong ngắn), má nâng lên một chút
-    crop = paint_pts(crop, [(28, 43), (29, 43), (30, 43), (39, 43), (40, 43), (41, 43), (62, 43), (71, 43), (72, 43), (73, 43)], "#A67D7A")
-    crop = paint_pts(crop, [(33, 44), (34, 44), (35, 44)], "#BA9791")
+    c2 = load(os.path.join(CH, "nguyet_expr_02_knowing_smile_1x.png"))[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+    c3 = load(os.path.join(CH, "nguyet_expr_03_moonlit_oracle_1x.png"))[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+
+    # mặt cười chính (idle): nền biểu cảm 02 + ánh trăng khuyết vàng dịu trong mắt trái của nàng (phía phải người xem)
+    crop = paint_pts(c2.copy(), [(63, 40), (63, 41)], "#FFF4D6")
+    crop = paint_pts(crop, [(64, 39), (64, 42)], "#F3D68B")
     save(crop, os.path.join(P, "nguyet_idle.png"))
 
-    # chớp mắt: lấp hốc mắt (hàng 37–43) bằng da ngay dưới mắt theo từng cột, nét mí cong tối ở hàng 41, hai đầu nhích lên
-    blink = crop.copy()
-    for (x0, x1) in ((29, 45), (57, 72)):
-        for x in range(x0, x1):
-            under = np.array(rgb("#A67D7A") + (255,), np.uint8)  # mí khép là một mảng da trung tính đồng đều
-            for y in range(37, 44):
-                blink[y, x] = under
-        for x in range(x0 + 1, x1 - 1):
-            end = x in (x0 + 1, x1 - 2)
-            blink[40 if end else 41, x, :3] = (82, 41, 65)
-            blink[40 if end else 41, x, 3] = 255
-            if not end:
-                blink[40, x, :3] = sk
-    save(blink, os.path.join(P, "nguyet_blink.png"))
-
-    # nói: mở miệng ngay dưới khe môi cười (hàng 64), giữ khoé miệng nhếch
-    save(crop, os.path.join(P, "nguyet_speak_0.png"))
-    def lip_down(a, dy):
-        """Dời khối môi dưới (2 px sáng hàng 66, bóng hàng 67–68) xuống dy hàng, hàng cũ trả về da."""
-        b = paint_pts(a, [(x, y) for y in (66, 67, 68) for x in range(46, 54)], "#A67D7A")
-        b = paint_pts(b, [(49, 66 + dy), (50, 66 + dy)], "#BA9791")
-        b = paint_pts(b, [(x, 67 + dy) for x in range(46, 54)], "#916363")
-        return paint_pts(b, [(x, 68 + dy) for x in range(48, 52)], "#916363")
-    save(paint_pts(lip_down(crop, 1), [(x, 65) for x in range(47, 53)], "#522941"), os.path.join(P, "nguyet_speak_1.png"))
-    save(paint_pts(paint_pts(lip_down(crop, 2), [(x, 65) for x in range(47, 53)] + [(x, 66) for x in range(47, 53)], "#522941"), [(46, 65), (53, 65)], "#916363"),
-         os.path.join(P, "nguyet_speak_2.png"))
-
-    # ánh mắt: trăng khuyết sáng trong mắt trái của nàng (cột 64–66, hàng 38–43)
-    L = lum(crop[..., :3].astype(float))
+    # ánh mắt: trăng khuyết sáng tại đúng 4 điểm ảnh vừa vẽ để Portrait.tsx nhuộm màu theo tag cảm xúc
     g = np.zeros_like(crop)
-    for y in range(38, 44):
-        for x in range(63, 68):
-            if L[y, x] > 170:
-                g[y, x] = (255, 255, 255, 255)
+    for x, y in [(64, 39), (63, 40), (63, 41), (64, 42)]:
+        g[y, x] = (255, 255, 255, 255)
     save(g, os.path.join(P, "nguyet_glow.png"))
 
-    # biểu cảm 02–06 của nhóm vẽ (và 01 nguyên bản, chưa ghép mặt cười), cùng khung cắt với ô chân dung: Portrait.tsx hiện
-    # khi Nguyệt nói xong một câu mang tag tương ứng. Các mặt này không có trăng khuyết sáng trong mắt nên không có lớp ánh mắt.
+    # chớp mắt: ghép dải mí khép vẽ tay của 03 lên đúng băng mắt của mặt cười chính
+    blink = crop.copy()
+    blink[34:46, 20:77] = c3[34:46, 20:77]
+    save(blink, os.path.join(P, "nguyet_blink.png"))
+
+    # nói: giữ khoé cười tự nhiên của 02 và tách môi theo đúng đường ngậm (hàng 66) thành bầu dục thuôn tròn
+    save(crop, os.path.join(P, "nguyet_speak_0.png"))
+    p_clear = paint_pts(crop, [(x, y) for y in range(67, 71) for x in range(41, 55)], "#A67D7A")
+    p_speak_1 = paint_pts(
+        p_clear,
+        [(43, 66), (44, 66), (51, 66), (52, 66), (44, 67), (45, 67), (50, 67), (51, 67)] + [(x, 68) for x in range(46, 50)],
+        "#916363",
+    )
+    p_speak_1 = paint_pts(p_speak_1, [(x, 67) for x in range(46, 50)], "#BA9791")
+    p_speak_1 = paint_pts(p_speak_1, [(x, 66) for x in range(45, 51)], "#522941")
+    save(p_speak_1, os.path.join(P, "nguyet_speak_1.png"))
+
+    p_speak_2 = paint_pts(
+        p_clear,
+        [(43, 66), (52, 66), (43, 67), (44, 67), (51, 67), (52, 67), (44, 68), (45, 68), (50, 68), (51, 68)] + [(x, 69) for x in range(46, 50)],
+        "#916363",
+    )
+    p_speak_2 = paint_pts(p_speak_2, [(x, 68) for x in range(46, 50)], "#BA9791")
+    p_speak_2 = paint_pts(p_speak_2, [(x, 66) for x in range(44, 52)] + [(x, 67) for x in range(45, 51)], "#522941")
+    save(p_speak_2, os.path.join(P, "nguyet_speak_2.png"))
+
+    # biểu cảm 01–06 của nhóm vẽ: 01–03 cắt nguyên bản 96×96; 04–06 thu Nearest từ 106×106 tại (37, 30) cho đồng đều kích thước mặt
     for name in ("01_quiet_observer", "02_knowing_smile", "03_moonlit_oracle", "04_quiet_wonder", "05_playful_wit", "06_tender_empathy"):
-        ex = load(os.path.join(CH, f"nguyet_expr_{name}_1x.png"))[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+        src = load(os.path.join(CH, f"nguyet_expr_{name}_1x.png"))
+        if name[:2] in ("01", "02", "03"):
+            ex = src[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+        else:
+            sub = src[30:30 + 106, 37:37 + 106]
+            ex = np.array(Image.fromarray(sub).resize((PORTRAIT, PORTRAIT), Image.NEAREST))
         save(ex, os.path.join(P, f"nguyet_expr_{name[:2]}.png"))
 
 
@@ -585,18 +597,18 @@ def build_arms(meta):
     body = json.dumps(meta, indent=2, ensure_ascii=False)
     open(ts, "w", encoding="utf-8", newline="\n").write(
         "// Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.\n"
-        "// Mỗi hướng là nguyên ảnh cánh tay V2 (không cắt, không nối). ax, ay: đầu ngón trỏ trong ảnh; sx, sy: điểm neo (tâm ống\n"
-        "// tay áo ngay dưới vạt áo choàng). Góc mặt Nguyệt: điểm neo trùng miệng tay áo của nàng (sleeveX, sleeveY, khung 640×360),\n"
-        "// chỉ vẽ từ clipY trở xuống; front (nếu có) là phần cẳng tay vẽ trước thân nàng. Góc mặt bàn: nguyên cánh tay thò\n"
-        "// xuống từ mép trên màn, đầu ngón ở cùng cột armTipX.\n"
+        "// Mỗi hướng có hai ảnh cùng cỡ w×h: src cho góc mặt Nguyệt, tableSrc cho góc mặt bàn (ống tay áo kéo thẳng tới mép trên).\n"
+        "// Góc mặt Nguyệt: góc trên trái ảnh đặt tại (sleeveX, sleeveY) của khung 640×360, sau thân nàng nên đầu ống tay áo tự\n"
+        "// khuất dưới áo choàng; ax, ay là đầu ngón trỏ trong ảnh; front (nếu có) là phần tay vẽ trước thân. Góc mặt bàn: tax, tay\n"
+        "// là đầu ngón trong tableSrc, đặt ở cột lớp DOM chọn (armRig.want.x), lộ tối đa reach hàng tính từ mép trên màn.\n"
         'export type ArmDir = "left" | "center" | "right";\n'
-        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; ax: number; ay: number; sx: number; sy: number; front?: string }}> }} = {body};\n"
-        "/** Cột đầu ngón của một hướng (khung 640×360): ở góc mặt Nguyệt khi neo ở miệng tay áo, góc mặt bàn giữ cùng cột. */\n"
+        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; tableSrc: string; ax: number; ay: number; sx: number; sy: number; tax: number; tay: number; reach: number; front?: string }}> }} = {body};\n"
+        "/** Cột đầu ngón của một hướng ở góc mặt Nguyệt (khung 640×360). */\n"
         "export function armTipX(dir: ArmDir) {\n"
         "  const d = POINT_ARM.dirs[dir];\n"
         "  return POINT_ARM.sleeveX + d.ax - d.sx;\n"
         "}\n"
-        "/** Hàng đầu ngón ở góc mặt Nguyệt (neo ở miệng tay áo). */\n"
+        "/** Hàng đầu ngón ở góc mặt Nguyệt. */\n"
         "export function armFaceTipY(dir: ArmDir) {\n"
         "  const d = POINT_ARM.dirs[dir];\n"
         "  return POINT_ARM.sleeveY + d.ay - d.sy;\n"

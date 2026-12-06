@@ -1,7 +1,7 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { assetUrl } from "@/lib/assets";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
 import { PX, PixelSprite, depthScale, framePos, prepPixelTexture, useRadialTexture } from "./pixel";
@@ -19,8 +19,10 @@ const OVERSCAN = 1.08;
 
 /** Nguyệt ngồi sau bàn (art/nguyet_v2/build_web.py, từ nguyet_seated_keeper_1x.png 160×176): ghế tay vịn thấp,
  * hai cẳng tay tì mép xa của bàn, bàn tay đan đặt lên khăn. Hàng 156 (mép dưới cẳng tay) trùng mép xa y = 250.
- * Mọi khung keeper_* khoét sẵn "ô tay" (cẳng tay bên phải người xem); lớp keeper_hand_rest lấp lại khi nàng ngồi đan tay,
- * còn khi chỉ bài thì cánh tay chỉ (PointArm) thò ra qua chính ô đó, từ dưới ống tay áo của nàng. */
+ * Mọi khung keeper_* khoét sẵn "vùng tay trái" của nàng (tay áo và cẳng tay bên phải người xem, tới viền vàng mép áo
+ * choàng); lớp keeper_hand_rest lấp lại khi nàng ngồi đan tay, còn khi chỉ bài thì cả cánh tay chỉ (PointArm, có ống tay
+ * áo riêng) vươn ra qua vùng đó, từ dưới mép áo choàng. Tay áo dáng nghỉ mở sang ngang nên không dùng lại được: gắn một
+ * cẳng tay chĩa xuống vào nó thì cổ tay áo gập 90 độ. */
 const KEEPER_W = 160;
 const KEEPER_H = 176;
 const KEEPER_FOREARM = 156;
@@ -42,13 +44,37 @@ interface Anchors {
   owl_frame?: [number, number];
 }
 
-function useAnchors() {
-  const [a, setA] = useState<Anchors>({});
-  useEffect(() => {
-    fetch(assetUrl(`${C}/anchors.json`))
+let anchorsCache: Anchors | null = null;
+let anchorsPromise: Promise<Anchors> | null = null;
+
+function loadAnchors(): Promise<Anchors> {
+  if (anchorsCache) return Promise.resolve(anchorsCache);
+  if (!anchorsPromise) {
+    anchorsPromise = fetch(assetUrl(`${C}/anchors.json`))
       .then((r) => (r.ok ? r.json() : {}))
-      .then((j) => setA(normalizeAnchors(j)))
-      .catch(() => {});
+      .then((j) => {
+        anchorsCache = normalizeAnchors(j);
+        return anchorsCache;
+      })
+      .catch(() => {
+        anchorsPromise = null;
+        return {};
+      });
+  }
+  return anchorsPromise;
+}
+
+function useAnchors() {
+  const [a, setA] = useState<Anchors>(() => anchorsCache ?? {});
+  useEffect(() => {
+    if (anchorsCache) return;
+    let cancelled = false;
+    void loadAnchors().then((res) => {
+      if (!cancelled) setA(res);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, []);
   return a;
 }
@@ -67,32 +93,51 @@ const idleUp = (i: number) => i === 1 || i === 2;
 
 const GLOW = EYE_GLOW;
 
-function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
+const SPEAK_SEQ = [0, 1, 2, 1, 0, 1, 1, 2, 1];
+
+const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
   const tag = useScene((s) => s.tag);
   const pointing = useScene((s) => s.pointing);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
   const idle = useMemo(() => IDLE_ORDER.map((i) => `${C}/keeper_idle_${i}.png`), []);
-  const speak = useMemo(() => [0, 1, 2, 1].map((i) => `${C}/keeper_speak_${i}.png`), []);
+  const speak = useMemo(() => SPEAK_SEQ.map((i) => `${C}/keeper_speak_${i}.png`), []);
   const acc = useRef(0);
   const frameRef = useRef(0);
   const nextBlink = useRef(3);
+  const lastUp = useRef(false);
+  const blinkTimer = useRef<number | null>(null);
+
+  useEffect(
+    () => () => {
+      if (blinkTimer.current !== null) clearTimeout(blinkTimer.current);
+    },
+    [],
+  );
 
   useFrame((_, dt) => {
     acc.current += dt;
-    const fps = speaking ? 9 : 3;
+    const fps = speaking ? 7.5 : 3;
     if (acc.current > 1 / fps) {
       acc.current = 0;
       const n = (frameRef.current + 1) % (speaking ? speak.length : idle.length);
       frameRef.current = n;
       setFrame(n);
-      onFrame(!speaking && idleUp(IDLE_ORDER[n % IDLE_ORDER.length]));
+      const nextUp = !speaking && idleUp(IDLE_ORDER[n % IDLE_ORDER.length]);
+      if (nextUp !== lastUp.current) {
+        lastUp.current = nextUp;
+        onFrame(nextUp);
+      }
     }
     nextBlink.current -= dt;
     if (nextBlink.current <= 0) {
       setBlink(true);
-      setTimeout(() => setBlink(false), 140);
+      if (blinkTimer.current !== null) clearTimeout(blinkTimer.current);
+      blinkTimer.current = window.setTimeout(() => {
+        blinkTimer.current = null;
+        setBlink(false);
+      }, 140);
       nextBlink.current = 2.5 + Math.random() * 4;
     }
   });
@@ -103,17 +148,19 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const up = !speaking && !blinking && idleUp(IDLE_ORDER[frame % IDLE_ORDER.length]);
   const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`], [idle, speak]);
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
+  const rest = useMemo(() => [`${C}/keeper_hand_rest.png`, `${C}/keeper_hand_rest_up.png`], []);
   return (
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
       <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
-      {/* nghỉ: bàn tay đan và cẳng tay bên phải người xem. Chỉ bài: nền ô tay (bóng lòng áo) rồi cánh tay chỉ, cả hai nằm
-          SAU sprite Nguyệt nên phần trên của cánh tay tự khuất dưới ống tay áo. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không
-          phải chờ nạp ảnh đúng lúc nàng đưa tay. */}
+      {/* nghỉ: bàn tay đan, tay áo và cẳng tay bên phải người xem (tay áo vắt qua hàng thở nên có bản nhích 1 px đi cùng
+          khung thở). Chỉ bài: nền vùng tay (lòng áo choàng) rồi cánh tay chỉ, cả hai nằm SAU sprite Nguyệt nên đầu trên
+          ống tay áo tự khuất dưới mép áo choàng. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không phải chờ nạp ảnh đúng lúc
+          nàng đưa tay. */}
       <group visible={!pointing}>
-        <PixelSprite src={`${C}/keeper_hand_rest.png`} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />
+        <PixelSprite src={rest} frame={up ? 1 : 0} position={[0, 0, 0.0055]} at={KEEPER_AT} overscan={OVERSCAN} />
       </group>
       <group visible={pointing}>
         <PixelSprite src={`${C}/keeper_point_fill.png`} position={[0, 0, ARM_Z - 0.001]} at={KEEPER_AT} overscan={OVERSCAN} />
@@ -121,23 +168,21 @@ function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
       <PointArm active={pointing} />
     </>
   );
-}
+});
 
 /**
- * Cánh tay Nguyệt chỉ lá đang đọc: nguyên ảnh cánh tay V2 của nhóm vẽ (art/nguyet_v2/point_arm.py), cùng thang pixel với
- * thân nàng, không kéo dãn hay nối thêm ống tay áo.
- *  - Góc mặt Nguyệt: cả ba hướng neo cùng một điểm ở miệng tay áo trái của nàng, phần trên khuất sau thân nàng; máy hạ
- *    vừa đủ (armRig.faceShift) để bàn tay lộ trên hộp thoại.
- *  - Góc mặt bàn: khi thân nàng đã trôi khỏi mép trên màn, cánh tay đổi sang lớp thứ hai (mờ dần ~150 ms): nguyên cánh tay
- *    thò xuống từ mép trên màn, vai và vạt áo choàng nằm ngoài màn, đầu ngón ở cùng cột với góc mặt Nguyệt và ở hàng lớp
- *    DOM chọn (armRig.want), bám theo mép trên màn khi máy còn đang hạ.
+ * Cánh tay Nguyệt chỉ lá đang đọc: một cánh tay liền (ống tay áo + cẳng tay + bàn tay trái trên một trục thẳng), chép từ
+ * ảnh tham chiếu của chủ dự án (art/nguyet_v2/arm_copy.py, point_arm.py), cùng thang pixel với thân nàng, không kéo dãn.
+ *  - Góc mặt Nguyệt: mỗi hướng đặt ở một chỗ cố định dưới mép áo choàng (khuỷu đưa ra, duỗi thẳng, khuỷu khép), đầu trên
+ *    ống tay áo khuất sau thân nàng; máy hạ vừa đủ (armRig.faceShift) để bàn tay lộ trên hộp thoại.
+ *  - Góc mặt bàn: khi thân nàng đã trôi khỏi mép trên màn, cánh tay đổi sang lớp thứ hai (mờ dần ~150 ms): cánh tay thò
+ *    xuống từ mép trên màn, đầu ngón ở cùng cột với góc mặt Nguyệt và ở hàng lớp DOM chọn (armRig.want), bám theo mép
+ *    trên màn khi máy còn đang hạ.
  * Đổi hướng hay vừa đưa tay: tay rút lên một chút rồi vươn lại. Đầu ngón hiện tại ghi vào armRig.tip để lớp DOM thắp sáng.
  */
 const ARM_DIRS: ArmDir[] = ["left", "center", "right"];
 const ARM_Z = 0.004;
-/** Phần cẳng tay vẽ trước thân Nguyệt (hướng phải: cẳng tay đặt đè lên vạt tay áo đang rủ), dưới Bấc. */
-const ARM_FRONT_Z = 0.0058;
-const ARM_WANT = { dir: "center" as ArmDir, y: 324 };
+const ARM_WANT = { dir: "center" as ArmDir, x: 320, y: 324 };
 /** Thân Nguyệt (cả hai bàn tay trên mép bàn) hết ở hàng này: mép trên màn qua khỏi đây thì đổi sang lớp tay góc mặt bàn. */
 const KEEPER_BOTTOM = KEEPER_AT.bottom;
 /** Thời gian mờ chuyển giữa hai lớp tay (giây) và quãng rút tay khi đổi hướng (hàng khung). */
@@ -151,11 +196,10 @@ const ARM_SHADOW = { dx: -2, dy: 3, from: 251 };
  * ngón (lớp DOM vẽ). Ở góc mặt Nguyệt bàn tay chỉ nhận ánh nến như thân nàng. */
 const ARM_GLOW = 0.7;
 
-/** Đặt sprite một hướng với đầu ngón tại (tipX, tipY); chỉ vẽ các hàng từ clipY trở xuống. */
-function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, dir: ArmDir, tipX: number, tipY: number, clipY: number, z: number, opacity: number) {
+/** Đặt sprite một hướng với đầu ngón (ax, ay) tại (tipX, tipY); chỉ vẽ các hàng từ clipY trở xuống. */
+function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, ax: number, ay: number, tipX: number, tipY: number, clipY: number, z: number, opacity: number) {
   if (!mesh) return;
-  const d = POINT_ARM.dirs[dir];
-  const top = tipY - d.ay;
+  const top = tipY - ay;
   const rows = THREE.MathUtils.clamp(top + POINT_ARM.h - clipY, 0, POINT_ARM.h);
   mesh.visible = rows > 0 && opacity > 0.01;
   if (!mesh.visible) return;
@@ -165,18 +209,38 @@ function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, dir: ArmDir, tipX
   // chỉ lấy `rows` hàng dưới cùng của ảnh: phần trên khuất sau thân nàng
   tex.repeat.set(1, rows / POINT_ARM.h);
   const k = depthScale(z) * OVERSCAN;
-  const [wx, wy] = framePos(tipX - d.ax + POINT_ARM.w / 2, top + POINT_ARM.h - rows / 2, z);
+  const [wx, wy] = framePos(tipX - ax + POINT_ARM.w / 2, top + POINT_ARM.h - rows / 2, z);
   mesh.position.set(wx * OVERSCAN, wy * OVERSCAN, z);
   mesh.scale.set(POINT_ARM.w * PX * k, rows * PX * k, 1);
 }
 
 function PointArm({ active }: { active: boolean }) {
-  const maps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].src))) as THREE.Texture[];
-  // mỗi lớp (tay, bóng; góc mặt / góc bàn) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng (chung ảnh nguồn)
-  const tex = useMemo(() => [0, 1, 2, 3].map(() => maps.map((t) => prepPixelTexture(t.clone()))), [maps]);
-  // hướng không có lớp vẽ trước thì nạp tạm ảnh cánh tay (lớp ấy luôn ẩn)
+  const faceMaps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].src))) as THREE.Texture[];
+  const tableMaps = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].tableSrc))) as THREE.Texture[];
+  // mỗi lớp (tay, bóng; góc mặt / góc bàn) cắt ảnh ở một hàng khác nhau nên cần bản texture riêng
+  const tex = useMemo(
+    () => [
+      faceMaps.map((t) => prepPixelTexture(t.clone())),
+      faceMaps.map((t) => prepPixelTexture(t.clone())),
+      tableMaps.map((t) => prepPixelTexture(t.clone())),
+      tableMaps.map((t) => prepPixelTexture(t.clone())),
+    ],
+    [faceMaps, tableMaps],
+  );
   const fronts = useTexture(ARM_DIRS.map((d) => assetUrl(POINT_ARM.dirs[d].front ?? POINT_ARM.dirs[d].src))) as THREE.Texture[];
   const frontTex = useMemo(() => fronts.map((t) => prepPixelTexture(t.clone())), [fronts]);
+  useEffect(
+    () => () => {
+      tex.forEach((group) => group.forEach((t) => t.dispose()));
+    },
+    [tex],
+  );
+  useEffect(
+    () => () => {
+      frontTex.forEach((t) => t.dispose());
+    },
+    [frontTex],
+  );
   const frontArm = useRef<THREE.Mesh>(null);
   const faceArm = useRef<THREE.Mesh>(null);
   const faceShadow = useRef<THREE.Mesh>(null);
@@ -184,6 +248,7 @@ function PointArm({ active }: { active: boolean }) {
   const tableShadow = useRef<THREE.Mesh>(null);
   const dir = useRef<ArmDir>("center");
   const slide = useRef(ARM_SLIDE);
+  const tableXRef = useRef(ARM_WANT.x);
   const mode = useRef(0);
   const shown = useRef(false);
   const dialog = useRef({ wait: 0, top: Infinity });
@@ -202,6 +267,7 @@ function PointArm({ active }: { active: boolean }) {
       shown.current = true;
       dir.current = want.dir;
       slide.current = ARM_SLIDE;
+      tableXRef.current = want.x;
       mode.current = toTable;
     }
     if (want.dir !== dir.current) {
@@ -209,35 +275,42 @@ function PointArm({ active }: { active: boolean }) {
       slide.current = ARM_SLIDE;
     }
     slide.current = THREE.MathUtils.damp(slide.current, 0, 10, dt);
+    tableXRef.current = THREE.MathUtils.damp(tableXRef.current, want.x, 10, dt);
     mode.current = THREE.MathUtils.clamp(mode.current + Math.sign(toTable - mode.current) * (dt / ARM_FADE), 0, 1);
     const i = ARM_DIRS.indexOf(dir.current);
-    const x = armTipX(dir.current);
+    const d = POINT_ARM.dirs[dir.current];
+    const faceX = armTipX(dir.current);
+    const tableX = Math.round(tableXRef.current);
     const faceY = Math.round(armFaceTipY(dir.current) - slide.current);
     // bám mép trên màn khi máy còn đang hạ; tới góc mặt bàn thì đúng hàng lớp DOM chọn
     const tableY = Math.round(want.y + Math.min(0, armRig.viewTop - armRig.tableTop) - slide.current);
 
-    // mép trên hộp thoại đổi theo độ dài câu: đo thưa (3 lần mỗi giây), đổi sang hàng khung của góc mặt Nguyệt
-    dialog.current.wait -= dt;
-    if (dialog.current.wait <= 0) {
-      dialog.current.wait = 0.33;
-      const box = document.querySelector<HTMLElement>(".dialogue");
-      dialog.current.top = box ? armRig.face.top + box.getBoundingClientRect().top / armRig.face.px : Infinity;
+    // mép trên hộp thoại đổi theo độ dài câu: đo thưa (3 lần mỗi giây) chỉ khi ở góc mặt Nguyệt
+    if (mode.current < 0.99) {
+      dialog.current.wait -= dt;
+      if (dialog.current.wait <= 0) {
+        dialog.current.wait = 0.33;
+        const box = document.querySelector<HTMLElement>(".dialogue");
+        dialog.current.top = box ? armRig.face.top + box.getBoundingClientRect().top / armRig.face.px : Infinity;
+      }
+      armRig.faceShift = THREE.MathUtils.clamp(armFaceTipY(dir.current) + 3 - dialog.current.top, 0, FACE_SHIFT_MAX);
+    } else {
+      armRig.faceShift = 0;
     }
-    armRig.faceShift = THREE.MathUtils.clamp(armFaceTipY(dir.current) + 3 - dialog.current.top, 0, FACE_SHIFT_MAX);
 
     const m = mode.current;
-    placeArm(faceArm.current, tex[0][i], dir.current, x, faceY, POINT_ARM.clipY, ARM_Z, 1 - m);
-    placeArm(faceShadow.current, tex[1][i], dir.current, x + ARM_SHADOW.dx, faceY + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002, 1 - m);
-    if (POINT_ARM.dirs[dir.current].front) placeArm(frontArm.current, frontTex[i], dir.current, x, faceY, POINT_ARM.clipY, ARM_FRONT_Z, 1 - m);
+    placeArm(faceArm.current, tex[0][i], d.ax, d.ay, faceX, faceY, POINT_ARM.clipY, ARM_Z, 1 - m);
+    placeArm(faceShadow.current, tex[1][i], d.ax, d.ay, faceX + ARM_SHADOW.dx, faceY + ARM_SHADOW.dy, ARM_SHADOW.from, ARM_Z - 0.002, 1 - m);
+    if (d.front) placeArm(frontArm.current, frontTex[i], d.ax, d.ay, faceX, faceY, POINT_ARM.clipY, 0.0058, 1 - m);
     else if (frontArm.current) frontArm.current.visible = false;
-    placeArm(tableArm.current, tex[2][i], dir.current, x, tableY, -Infinity, ARM_Z, m);
-    placeArm(tableShadow.current, tex[3][i], dir.current, x + ARM_SHADOW.dx, tableY + ARM_SHADOW.dy, -Infinity, ARM_Z - 0.002, m);
+    placeArm(tableArm.current, tex[2][i], d.tax, d.tay, tableX, tableY, -Infinity, ARM_Z, m);
+    placeArm(tableShadow.current, tex[3][i], d.tax, d.tay, tableX + ARM_SHADOW.dx, tableY + ARM_SHADOW.dy, -Infinity, ARM_Z - 0.002, m);
     if (tableArm.current) {
       const mat = tableArm.current.material as THREE.MeshLambertMaterial;
       mat.emissiveMap = tex[2][i];
       mat.emissiveIntensity = ARM_GLOW;
     }
-    armRig.tip = { x, y: m > 0.5 ? tableY : faceY, dir: dir.current };
+    armRig.tip = { x: m > 0.5 ? tableX : faceX, y: m > 0.5 ? tableY : faceY, dir: dir.current };
   });
 
   return (
@@ -304,7 +377,7 @@ function Owl({ anchors, up }: { anchors: Anchors; up: boolean }) {
   );
 }
 
-function Candle() {
+const Candle = memo(function Candle() {
   const light = useRef<THREE.PointLight>(null);
   const halo = useRef<THREE.Mesh>(null);
   const tex = useRadialTexture("rgba(255,190,110,0.9)", "rgba(255,150,60,0)");
@@ -330,7 +403,7 @@ function Candle() {
     const t = clock.elapsedTime;
     const flicker = 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
     const base = tag === "solemn" ? 0.55 : tag === "warm" ? 1.15 : 1;
-    if (light.current) light.current.intensity = 4.2 * base * flicker * (1 + flash.current * 0.8);
+    if (light.current) light.current.intensity = 5.4 * base * flicker * (1 + flash.current * 0.8);
     if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.18 * base * flicker * (1 + flash.current);
     tableRig.setCandle(base * flicker * (1 + flash.current * 0.28));
     tf.current += dt;
@@ -342,7 +415,7 @@ function Candle() {
 
   return (
     <>
-      <pointLight ref={light} position={[lx, ly, 0.9]} color="#ffb061" intensity={4.2} distance={5} decay={1.2} />
+      <pointLight ref={light} position={[lx, ly, 0.9]} color="#ffb061" intensity={5.4} distance={10} decay={1.0} />
       <mesh ref={halo} position={[lx, ly, 0.04]} scale={[2.6, 2.6, 1]}>
         <planeGeometry />
         <meshBasicMaterial map={tex} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
@@ -354,7 +427,7 @@ function Candle() {
       ))}
     </>
   );
-}
+});
 
 /**
  * Ảnh mặt bàn (art/nguyet_v2/build_web.py): bàn nhung V2 640×360 đặt 1 px = 1 px khung, đệm gỗ tối ra 800 px bề ngang.
@@ -381,19 +454,51 @@ function TableDust() {
   );
 }
 
-/**
- * Trong nhà là một khung liền từ trên xuống: Nguyệt, rồi ngay dưới tay nàng là mặt bàn nhìn chếch từ trên
- * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt ngồi z = 0.005, Bấc z = 0.007,
- * lửa nến z = 0.035) đặt gần đồng phẳng để không bị lệch thị sai khi máy lia dọc; rèm ở z = -0.3 và bức tường phía sau ở z = -0.8 giữ chiều sâu.
- */
-export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
-  const anchors = useAnchors();
-  const [up, setUp] = useState(false);
+const preloadedUrls = new Set<string>();
+
+/** Nạp trước ảnh và neo của cảnh trong nhà (chỉ tải texture vào cache, không chạy useFrame/setState khi còn ở ngoài rừng). */
+export function preloadInteriorAssets(portrait: boolean) {
+  const candidates = [
+    `${I}/room.png`,
+    `${I}/room_glow.png`,
+    `${I}/props_front.png`,
+    portrait ? `${T}/tabletop_doc.png` : `${T}/tabletop.png`,
+    ...[0, 1, 2, 3].map((i) => `${I}/flame_${i}.png`),
+    ...[0, 1, 2, 3].map((i) => `${C}/keeper_idle_${i}.png`),
+    ...[0, 1, 2].map((i) => `${C}/keeper_speak_${i}.png`),
+    `${C}/keeper_blink.png`,
+    `${C}/keeper_glow.png`,
+    `${C}/keeper_glow_up.png`,
+    `${C}/keeper_glow_blink.png`,
+    `${C}/keeper_hand_rest.png`,
+    `${C}/keeper_hand_rest_up.png`,
+    `${C}/keeper_point_fill.png`,
+    `${C}/owl_tail.png`,
+    ...[0, 1, 2, 3].map((i) => `${C}/owl_idle_${i}.png`),
+    `${C}/owl_glow.png`,
+    `${C}/owl_glow_breath.png`,
+    `${C}/owl_glow_tilt.png`,
+    ...ARM_DIRS.flatMap((d) => {
+      const dir = POINT_ARM.dirs[d];
+      return dir.front ? [dir.src, dir.tableSrc, dir.front] : [dir.src, dir.tableSrc];
+    }),
+  ].map(assetUrl);
+
+  const toLoad = candidates.filter((u) => !preloadedUrls.has(u));
+  if (toLoad.length) {
+    toLoad.forEach((u) => preloadedUrls.add(u));
+    useTexture.preload(toLoad);
+  }
+  void loadAnchors();
+}
+
+const StaticInterior = memo(function StaticInterior({ portrait }: { portrait: boolean }) {
   return (
-    <group>
+    <>
       <color attach="background" args={["#08060d"]} />
-      <ambientLight color="#5a5f9e" intensity={1.1} />
-      <directionalLight color="#8ea2ff" intensity={0.6} position={[-4, 2, 3]} />
+      <ambientLight color="#b8b6d8" intensity={1.75} />
+      <directionalLight color="#dce2ff" intensity={0.85} position={[-2, 2.5, 4]} />
+      <pointLight position={[0, -1.6, 2.4]} color="#ffd5a6" intensity={2.4} distance={10} decay={1.1} />
 
       <PixelSprite src={`${I}/room.png`} position={[0, 0, -0.8]} at={ROOM_AT} overscan={OVERSCAN} />
       <PixelSprite src={`${I}/room_glow.png`} position={[0, 0, -0.79]} at={ROOM_AT} overscan={OVERSCAN} mode="glow" glowStrength={1.6} glowColor="#dfe6ff" />
@@ -405,11 +510,26 @@ export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
         at={{ x: 320, bottom: TABLE_FAR + (portrait ? TABLE_IMG_H.portrait : TABLE_IMG_H.landscape) }}
         overscan={OVERSCAN}
       />
-      <Keeper onFrame={setUp} />
-      <Owl anchors={anchors} up={up} />
       <Candle />
       <Fireflies count={14} area={[5, 2.6, 1]} center={[0, 0.3, -0.3]} color="#ffd9a0" size={3} />
       <TableDust />
+    </>
+  );
+});
+
+/**
+ * Trong nhà là một khung liền từ trên xuống: Nguyệt, rồi ngay dưới tay nàng là mặt bàn nhìn chếch từ trên
+ * (kiểu sàn và bàn trong game HD-2D). Toàn bộ cụm tiền cảnh (mặt bàn z = 0, Nguyệt ngồi z = 0.005, Bấc z = 0.007,
+ * lửa nến z = 0.035) đặt gần đồng phẳng để không bị lệch thị sai khi máy lia dọc; rèm ở z = -0.3 và bức tường phía sau ở z = -0.8 giữ chiều sâu.
+ */
+export function InteriorScene({ portrait = false }: { portrait?: boolean }) {
+  const anchors = useAnchors();
+  const [up, setUp] = useState(false);
+  return (
+    <group>
+      <StaticInterior portrait={portrait} />
+      <Keeper onFrame={setUp} />
+      <Owl anchors={anchors} up={up} />
     </group>
   );
 }

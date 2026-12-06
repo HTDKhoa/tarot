@@ -43,9 +43,8 @@ Cập nhật: 2026-11-30.
 | 0 | mặt bàn nhung V2 (`tabletop.png` 800×450, bản dọc `tabletop_doc.png` 800×510) |
 | 0,003 | `owl_tail.png` (đuôi Bấc rủ sau vai) |
 | 0,005 | Nguyệt ngồi `keeper_*.png` 160×176 |
-| 0,0055 | `keeper_hand_rest.png` (cẳng tay và bàn tay đan, lúc nghỉ) |
+| 0,0055 | `keeper_hand_rest.png` / `keeper_hand_rest_up.png` (tay áo, cẳng tay và bàn tay đan lúc nghỉ; bản `_up` đi cùng khung thở) |
 | 0,002–0,004 | bóng tay (0,002), lớp lấp `keeper_point_fill.png` (0,003), cánh tay chỉ `PointArm` (0,004), đều nằm sau thân Nguyệt |
-| 0,0058 | phần cẳng tay hướng phải vẽ trước thân Nguyệt (`keeper_point_right_front.png`) |
 | 0,006 | glow mắt Nguyệt (×0,18) |
 | 0,007 / 0,009 | Bấc và glow mắt cú |
 | 0,035 | hai ngọn nến |
@@ -55,17 +54,16 @@ Cập nhật: 2026-11-30.
 - Mặt bàn: bản gốc 640×360 của nhóm vẽ đặt 1 px = 1 px khung, phủ đúng bề ngang khung; 6 hàng viền gỗ trên nằm trên y 250 (dưới cẳng tay Nguyệt); hai bên và phía dưới đệm gỗ tối dần. Bản 800×450 nhóm vẽ giao là ảnh resample (pixel không đều) nên không dùng. Hai ngọn lửa động đặt ở (543, 272) và (574, 303).
 - Bấc: điểm bám trong sprite cú `[13, 66]` đặt vào `[120, 86]` của sprite Nguyệt. Số liệu nằm ở `art/nguyet_v2/_meta.json` (`owl_feet`, `owl_feet_sprite`). Khung ngẩng đầu của Nguyệt dịch Bấc lên 1 px.
 
-**Cánh tay chỉ bài** (bộ tay V2 của nhóm vẽ, từ 2026-11-30):
-- `PointArm` (trong InteriorScene) vẽ `keeper_point_{left,center,right}.png`: **nguyên ảnh** `docs/visual/nguyet-v2-upgrades/arms/arm_point_*_1x.png` (104×108), không kéo dãn, không nối ống tay áo.
-- Góc mặt Nguyệt: cả ba hướng neo cùng một điểm, miệng tay áo trái của nàng (sprite ngồi (115, 142), khung (355, 236)). Điểm neo trong từng ảnh là `sx, sy` (`ANCHOR` trong `point_arm.py`). Phần trên điểm neo khuất sau thân nàng (`clipY`). Đầu ngón dừng ở y 286–296. Trên desktop máy hạ thêm tối đa 24 hàng (`armRig.faceShift`) để bàn tay lộ trên hộp thoại.
-- Hai chỉnh sửa theo góp ý họa sĩ (2026-11-30):
-  - Hướng trái neo lệch sang phải 6 px (`sx` 62), để cẳng tay ló ra từ dưới mép tay áo, không dính vào đầu ngón bàn tay kia đang đặt trên bàn.
-  - Hướng phải: phần da dưới đường chéo x + y = 286 (toạ độ sprite ngồi) vẽ lên trước thân nàng, kèm mép cổ tay áo 3 px (`FRONT_CUT`, `front_sprite`), nên cẳng tay đặt đè lên vạt tay áo thay vì xuyên qua.
-- Góc mặt bàn: khi mép trên màn đã qua thân Nguyệt (hàng 270), tay đổi sang lớp thứ hai (mờ chuyển 150 ms): nguyên cánh tay thò từ mép trên màn, vai và vạt áo choàng nằm ngoài màn. Đầu ngón cùng cột với góc mặt, hàng do `Arm.tsx` chọn, không bao giờ thấp tới mức lộ vai.
-- Số liệu nằm ở `src/lib/armSprites.ts` (`POINT_ARM`, `armTipX`, `armFaceTipY`). File này do `build_web.py` sinh, không sửa tay.
-- `src/components/ui/Arm.tsx` không vẽ tay DOM. Nó chọn hướng có đầu ngón gần lá nhất và hàng vươn tới (`REACH_ROWS`, `REACH_GAP`, né thanh tiêu đề), ghi vào `armRig.want`, rồi vẽ đốm sáng đầu ngón và luồng bụi sáng tới lá từ `armRig.tip`.
+**Cánh tay chỉ bài** (cập nhật 2026-12-03 — nối tay áo liền vai từ `arm_v3/`):
+- Vì sao sửa lại bản 2026-12-01: ở bản gốc `arm_v3/`, hướng trái/phải có đoạn ống tay áo trên bẻ gập mạnh và chéo góc lớn (hướng phải thòi khuỷu ra ngoài vai áo choàng & tay vịn ghế, hướng giữa để khoảng tối hở hai bên ống tay).
+- Cách làm hiện tại (`art/nguyet_v2/point_arm.py`): giữ nguyên cẳng tay + gấu tay áo loe + bàn tay trái úp sấp của `arm_v3/` (xoay mịn +6° cho trái và -15° cho phải trên nền 4× rồi lượng tử hóa về đúng 14 màu khoá), may nối ống tay áo xếp ly trên bám khít khe vai áo choàng vàng -> gấu tay áo nên cánh tay đi thẳng liền mạch từ vai, không còn vết bẻ gãy hay khoảng tối hở bên cạnh.
+- Tách hai bộ ảnh cùng kích thước 104×96 để mỗi góc máy đúng tỷ lệ và trục:
+  - Góc mặt Nguyệt (`keeper_point_{left,center,right}.png`): neo tại `ORIGIN_FACE = (74, 118)` (`sleeveX = 314, sleeveY = 212`), đầu ngón dừng ở khung (323, 294), (361, 297), (397, 299). Hướng phải có thêm `keeper_point_right_front.png` vẽ phần da đặt trước mép áo ngoài nếu chạm rìa.
+  - Góc mặt bàn (`keeper_table_{left,center,right}.png`): kéo thẳng ống tay áo dọc trục cẳng tay lên tận y=0 (`reach` 74–76 hàng). Khi ở góc bàn, `Arm.tsx` chọn hướng theo vị trí lá so với tâm trải bài (trái/giữa/phải) kể cả khi sổ của Bấc đẩy trải bài sang trái, và gửi toạ độ ngang `want.x` để `tableArm` di chuyển thẳng lên phía trên lá đang đọc.
+- Số liệu nằm ở `src/lib/armSprites.ts` (`POINT_ARM`, `armTipX`, `armFaceTipY`, `tax`/`tay` cho góc bàn). File này do `build_web.py` sinh, không sửa tay.
+- `src/components/ui/Arm.tsx` không vẽ tay DOM. Nó chọn hướng theo tâm trải bài (`left`/`center`/`right`), tính cột `x` và hàng vươn tới (`REACH_ROWS`, `REACH_GAP`, né thanh tiêu đề), ghi vào `armRig.want`, rồi vẽ đốm sáng đầu ngón và luồng bụi sáng tới lá từ `armRig.tip`.
   - `REACH_ROWS` 43: đủ sâu để thấy chỗ cẳng tay chui ra từ gấu tay áo, không thành bàn tay cụt.
-  - Trên điện thoại, tầm vươn bị thanh tiêu đề và giới hạn "vai phải nằm ngoài màn" chặn trước, nên số này ít tác dụng.
+  - Trên điện thoại, tầm vươn bị thanh tiêu đề chặn trước, nên số này ít tác dụng.
 - Cầu nối 3D ↔ DOM nằm ở `src/lib/armRig.ts`. CameraRig ghi mốc chiếu `ELBOWS`, `face`, `viewTop`, `tableTop`; cảnh 3D ghi `tip` và `faceShift`.
 - `sceneStore.pointing` (`src/lib/store.ts`, `HomeClient.tsx`) bật khi đang đọc một lá. Khi tắt, Nguyệt về thế đan tay.
 
@@ -86,7 +84,8 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 | --- | --- |
 | Dựng toàn bộ asset web (rừng, phòng, mặt bàn, Nguyệt, chân dung, tay, icon cú, fallback, manifest, `armSprites.ts`) | `python -X utf8 art/nguyet_v2/build_web.py` |
 | Chép lại Bấc từ ảnh tham chiếu | `python -X utf8 art/nguyet_v2/owl_copy.py` (nguồn `art/nguyet_v2/ref/owl_concept_1376x768.webp`) |
-| Cánh tay chỉ bài (ô tay khoét, lớp nền, điểm neo của bộ tay V2) | `art/nguyet_v2/point_arm.py` (build_web gọi) |
+| Chép lại cánh tay chỉ bài từ ảnh tham chiếu | `python -X utf8 art/nguyet_v2/arm_copy.py` (ra `art/nguyet_v2/arm_v3/`) |
+| Cánh tay chỉ bài (vùng tay khoét, lớp nền, chỗ đặt từng dáng) | `art/nguyet_v2/point_arm.py` (build_web gọi) |
 | Mặt lưng lá bài (lấy từ bản V2 388×724 = 97×181 ×4) | `art/cards_clean.py` (`back()`), ảnh `public/assets/cards/card_back.png` |
 | Vá lỗi ảnh của nhóm vẽ (lủng lỗ, mất màu…) | `art/nguyet_fix/fix_assets.py` |
 | Ghép thử nhanh không cần trình duyệt | `python -X utf8 art/nguyet_v2/preview.py <thư mục ra>` |
@@ -95,7 +94,7 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
   - `art/aseprite/nguyet_v2/`: 6 biểu cảm, toàn thân đứng/ngồi, chân dung, `nguyet_seated_point.aseprite`;
   - `art/aseprite/nguyet_house_v2/`: nhà, phòng, `bac_owl.aseprite`.
 - Thư mục `_layers/` là lớp trung gian, đã gitignore.
-- Nếu nhóm vẽ giao lại sprite ngồi hay cú: chạy lại `build_web.py`, rồi soát lại hàng 156, điểm bám cú, và vùng khoét cẳng tay cùng điểm neo trong `point_arm.py` (`HOLE`, `SLEEVE`, `ANCHOR`). Ba thứ này dựa trên tọa độ pixel của bản hiện tại.
+- Nếu nhóm vẽ giao lại sprite ngồi hay cú: chạy lại `build_web.py`, rồi soát lại hàng 156, điểm bám cú, và vùng tay khoét cùng chỗ đặt cánh tay trong `point_arm.py` (`zone_mask`, `FOREARM_LEFT`, `ORIGIN_FACE`). Ba thứ này dựa trên tọa độ pixel của bản hiện tại.
 
 ## 4. Cách kiểm tra
 
@@ -147,7 +146,7 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 - Bấc **chép từng pixel** từ ảnh tham chiếu (23 màu), mắt khe sắc, đậu vai trái của nàng. Chủ dự án đã bác mắt tròn.
 - Nụ cười: chỉ ghép **mắt** của mặt M1. Giữ môi của nhóm vẽ, nhếch hai khoé. Ghép cả miệng M1 thì mặt trông móm.
 - Đạo cụ bàn lật gương: chân nến bên phải, khớp hệ bóng đổ của lá bài DOM.
-- Cánh tay chỉ bài giữ đúng tầm vươn của ảnh, không kéo dài ống tay áo (đã thử, ra ống sọc cứng và gãy khớp).
+- Cánh tay chỉ bài giữ đúng tầm vươn của ảnh, không kéo dài ống tay áo (đã thử, ra ống sọc cứng và gãy khớp). Không gắn cẳng tay vào tay áo dáng nghỉ của sprite ngồi (gập 90 độ ở cổ tay áo).
 - Chân dung: lúc đang nói luôn là mặt cười M1 (chỉ mặt này có khung miệng mấp máy); nói xong câu thì đổi sang biểu cảm theo tag (`EXPRESSION` trong `Portrait.tsx`).
 - Bỏ quả cầu pha lê.
 
@@ -160,8 +159,8 @@ Chi tiết và lý do: `docs/visual/integration/README.md`.
    - Phần lá làm rõ và lời gom chỉ được nới độ dài, chưa được chấm.
    - Chưa thử bàn Thập tự Celtic 10 lá với prompt mới; số token và thời gian chờ đã tăng theo số lá nhưng chưa đo thật.
 2. **Tay chỉ bài:**
-   - Đã chụp đủ ba hướng trên desktop sau lần sửa cuối.
-   - Trên điện thoại chưa chụp lại được lúc tay chỉ lá (script chụp lệch nhịp trên SwiftShader).
+   - Bản 2026-12-03 đã chụp lại ngày 2026-12-06 ở desktop 1440×810 và điện thoại 390×844, hai góc máy, đủ ba hướng (`docs/visual/arm-redraw-brief/ket-qua/trong-game/`, chụp từ bản demo một file `npm run build:demo`).
+   - Trên điện thoại, ở góc mặt Nguyệt, bàn tay hướng trái chạm mép trên hộp thoại; cần xem lại trên máy thật.
    - Cần chủ dự án duyệt trên máy thật, nhất là lúc máy lia giữa hai góc (mờ chuyển 150 ms).
 3. **Góc mặt bàn lúc không đọc lá** (bước quyết định / tổng kết): không thấy tay nghỉ nào trên khăn.
 4. **Chưa thử trên GPU và điện thoại thật.**

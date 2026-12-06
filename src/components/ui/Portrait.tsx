@@ -6,7 +6,7 @@ import { EYE_GLOW } from "@/lib/tarot/emotion";
 import type { EmotionTag } from "@/lib/tarot/types";
 
 const P = "/assets/portrait";
-const SPEAK = [0, 1, 2, 1];
+const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
 /**
  * Mặt Nguyệt khi đã nói xong một câu, theo tag của câu (sáu biểu cảm của nhóm vẽ, art/nguyet_v2/build_web.py).
  * null: giữ mặt cười chính (cũng là mặt lúc đang nói, vì chỉ mặt này có khung miệng mấp máy).
@@ -40,14 +40,20 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
 
-  // nạp sẵn các mặt biểu cảm để lúc đổi mặt không bị chớp trống
+  // nạp sẵn các mặt nói, chớp mắt và biểu cảm để lúc đổi mặt không bị chớp trống
   useEffect(() => {
-    for (const e of new Set(Object.values(EXPRESSION))) if (e) new Image().src = assetUrl(`${P}/nguyet_expr_${e}.png`);
+    const urls = [
+      `${P}/nguyet_speak_1.png`,
+      `${P}/nguyet_speak_2.png`,
+      `${P}/nguyet_blink.png`,
+      ...[...new Set(Object.values(EXPRESSION))].filter((e): e is string => !!e).map((e) => `${P}/nguyet_expr_${e}.png`),
+    ];
+    for (const u of urls) new Image().src = assetUrl(u);
   }, []);
 
   useEffect(() => {
     if (!speaking) return;
-    const t = setInterval(() => setFrame((f) => (f + 1) % SPEAK.length), 110);
+    const t = setInterval(() => setFrame((f) => (f + 1) % SPEAK.length), 130);
     return () => clearInterval(t);
   }, [speaking]);
 

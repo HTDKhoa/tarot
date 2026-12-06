@@ -503,6 +503,11 @@
       "h": 176
     },
     {
+      "path": "characters\\keeper_hand_rest_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
       "path": "characters\\keeper_idle_0.png",
       "w": 160,
       "h": 176
@@ -525,7 +530,7 @@
     {
       "path": "characters\\keeper_point_center.png",
       "w": 104,
-      "h": 108
+      "h": 96
     },
     {
       "path": "characters\\keeper_point_fill.png",
@@ -535,17 +540,17 @@
     {
       "path": "characters\\keeper_point_left.png",
       "w": 104,
-      "h": 108
+      "h": 96
     },
     {
       "path": "characters\\keeper_point_right.png",
       "w": 104,
-      "h": 108
+      "h": 96
     },
     {
       "path": "characters\\keeper_point_right_front.png",
       "w": 104,
-      "h": 108
+      "h": 96
     },
     {
       "path": "characters\\keeper_speak_0.png",
@@ -561,6 +566,21 @@
       "path": "characters\\keeper_speak_2.png",
       "w": 160,
       "h": 176
+    },
+    {
+      "path": "characters\\keeper_table_center.png",
+      "w": 104,
+      "h": 96
+    },
+    {
+      "path": "characters\\keeper_table_left.png",
+      "w": 104,
+      "h": 96
+    },
+    {
+      "path": "characters\\keeper_table_right.png",
+      "w": 104,
+      "h": 96
     },
     {
       "path": "characters\\owl_glow.png",
