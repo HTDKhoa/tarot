@@ -6,10 +6,12 @@ import { captureFlight } from "@/lib/cardFlight";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Dialogue } from "./Dialogue";
-import { TableView } from "./TableView";
 import { GoogleSignIn } from "./GoogleSignIn";
-import { Notebook, type LogEntry } from "./Notebook";
+import type { LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
+
+const TableView = dynamic(() => import("./TableView").then((m) => m.TableView), { ssr: false });
+const Notebook = dynamic(() => import("./Notebook").then((m) => m.Notebook), { ssr: false });
 import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { sceneStore, useScene } from "@/lib/store";
@@ -228,6 +230,23 @@ export default function HomeClient() {
   // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng gói của khách (để khoá Thập tự Celtic khi chưa có gói năm)
   // text: lời gợi ý Nguyệt đã nói, để "Quay lại" từ danh sách cách trải nói lại đúng câu ấy mà không hỏi máy chủ lần nữa
   const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string; text: string } | null>(null);
+
+  useEffect(() => {
+    const warm = () => {
+      void import("./TableView");
+      void import("./Notebook");
+    };
+    if (stage !== "forest") {
+      warm();
+      return;
+    }
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(warm, 2000);
+    return () => clearTimeout(timer);
+  }, [stage]);
   const [celticAsked, setCelticAsked] = useState(false);
 
   const loadMe = useCallback(async () => {

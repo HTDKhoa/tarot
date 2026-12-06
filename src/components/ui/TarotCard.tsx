@@ -64,7 +64,7 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
         <span className={`tarot-face tarot-front ${drawn?.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }}>
           {c && (
             <>
-              <span className="tarot-art">{art && <img src={art} alt="" />}</span>
+              <span className="tarot-art">{art && <img src={art} alt="" width={356} height={624} decoding="async" />}</span>
               <span className="tarot-band" lang="en">{c.arcana === "major" ? c.name_en.replace(/^The /, "") : SUIT[c.suit ?? ""]}</span>
             </>
           )}

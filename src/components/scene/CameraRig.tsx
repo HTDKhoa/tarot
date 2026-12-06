@@ -63,6 +63,7 @@ const ARRIVE_FROM = 0.14;
 export function CameraRig({
   focus = [0, 0] as [number, number],
   zoom = 1,
+  tableZoom,
   portraitZoom,
   portraitFocus,
   frame = [FRAME_W, FRAME_H] as [number, number],
@@ -72,6 +73,8 @@ export function CameraRig({
 }: {
   focus?: [number, number];
   zoom?: number;
+  /** độ thu phóng riêng cho góc mặt bàn */
+  tableZoom?: number;
   portraitZoom?: number;
   /** tâm khung riêng cho màn dọc (mặc định dùng `focus`) */
   portraitFocus?: [number, number];
@@ -101,9 +104,10 @@ export function CameraRig({
     const portrait = aspect < 0.8;
     const frameW = frame[0] * PX;
     const frameH = frame[1] * PX;
+    const { stage, shiftX } = sceneStore.get();
     // chiều cao nhìn thấy tại z = 0, chừa 6% lề cho thị sai
     // màn hình dọc có thể lùi camera (zoom < 1) để thấy trọn nhân vật; phần thừa trên/dưới là nền tối
-    const z = portrait && portraitZoom ? portraitZoom : zoom;
+    const z = portrait && portraitZoom ? portraitZoom : stage === "table" && tableZoom ? tableZoom : zoom;
     const fc = portrait && portraitFocus ? portraitFocus : focus;
     const visH = (Math.min(frameH, frameW / aspect) * 0.94) / z;
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(visH / 2 / CAM_D));
@@ -113,7 +117,6 @@ export function CameraRig({
       cam.fov = nextFov;
       cam.updateProjectionMatrix();
     }
-    const { stage, shiftX } = sceneStore.get();
     if (stage === "door") {
       // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc bóng tối phủ (khoảng 1.4–1.9 giây) vẫn đang đi
       doorT.current = Math.min(DOOR_WALK, doorT.current + dt);
@@ -142,14 +145,14 @@ export function CameraRig({
       // góc mặt Nguyệt lúc máy đứng yên (không tính thị sai chuột): hàng khung ở mép trên màn và cỡ một pixel khung,
       // để cảnh đổi mép trên hộp thoại (px CSS) sang hàng khung khi đặt đầu ngón tay chỉ bài
       armRig.face.px = (size.height * PX * OVERSCAN) / visH;
-      armRig.face.top = FRAME_H / 2 - (focus[1] + visH / 2) / (PX * OVERSCAN);
+      armRig.face.top = FRAME_H / 2 - (fc[1] + visH / 2) / (PX * OVERSCAN);
       const still = (1 - t) * (1 - Math.min(1, Math.max(0, d)));
       const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
-      const faceX = THREE.MathUtils.clamp(focus[0] + px, -maxX - 0.12, maxX + 0.12);
+      const faceX = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12);
       // đang chỉ bài ở góc mặt Nguyệt: hạ máy vừa đủ để bàn tay lộ trên hộp thoại (PointArm đo, armRig.faceShift hàng khung)
       faceShift.current = snap ? armRig.faceShift : THREE.MathUtils.damp(faceShift.current, armRig.faceShift, 4, dt);
-      const faceY = focus[1] - faceShift.current * PX * OVERSCAN + pointer.y * 0.05 * still;
-      const tableX = focus[0] + shiftX * visH * aspect;
+      const faceY = fc[1] - faceShift.current * PX * OVERSCAN + pointer.y * 0.05 * still;
+      const tableX = fc[0] + shiftX * visH * aspect;
       const tableY = tableTop - visH / 2;
 
       cam.position.set(THREE.MathUtils.lerp(faceX, tableX, t), THREE.MathUtils.lerp(faceY, tableY, t), CAM_D - d * 4.6);

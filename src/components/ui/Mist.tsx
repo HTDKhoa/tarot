@@ -119,20 +119,50 @@ export function Mist({ gather }: { gather: boolean }) {
     let assigned = false;
     let t0 = 0;
     let raf = 0;
+    let fr: DOMRect | null = null;
+    let zone: DOMRect | null = null;
+    let w = 0;
+    let h = 0;
+    let dirty = true;
+    let observedZone: Element | null = null;
+
+    const markDirty = () => {
+      dirty = true;
+    };
+    const ro = new ResizeObserver(markDirty);
+    ro.observe(field);
+    window.addEventListener("resize", markDirty, { passive: true });
+
+    const measure = () => {
+      fr = field.getBoundingClientRect();
+      const nw = Math.ceil(fr.width / PX);
+      const nh = Math.ceil(fr.height / PX);
+      if (cv.width !== nw || cv.height !== nh) {
+        cv.width = nw;
+        cv.height = nh;
+        cv.style.width = `${nw * PX}px`;
+        cv.style.height = `${nh * PX}px`;
+      }
+      w = nw;
+      h = nh;
+      const zoneEl = field.querySelector<HTMLElement>(".fan-zone");
+      if (zoneEl && zoneEl !== observedZone) {
+        ro.observe(zoneEl);
+        observedZone = zoneEl;
+      }
+      zone = zoneEl?.getBoundingClientRect() ?? null;
+      if (zone && zone.width >= 60 && w >= 2 && h >= 2) {
+        dirty = false;
+      }
+    };
+
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      const fr = field.getBoundingClientRect();
-      const w = Math.ceil(fr.width / PX);
-      const h = Math.ceil(fr.height / PX);
-      if (cv.width !== w || cv.height !== h) {
-        cv.width = w;
-        cv.height = h;
-        cv.style.width = `${w * PX}px`;
-        cv.style.height = `${h * PX}px`;
+      if (dirty || !fr || !zone || zone.width < 60) {
+        measure();
       }
-      const zone = field.querySelector<HTMLElement>(".fan-zone")?.getBoundingClientRect();
       // lúc máy còn đang lia xuống bàn, vùng bàn có thể chưa có cỡ thật: chờ tới khi dải bài có bề ngang
-      if (!zone || zone.width < 60 || w < 2 || h < 2) return;
+      if (!fr || !zone || zone.width < 60 || w < 2 || h < 2) return;
       // tâm dải sương: giữa dải bài, hơi thấp (giữa thân lá chứ không phải mép trên vùng cuộn)
       const cx = zone.left + zone.width / 2 - fr.left;
       const cy = zone.top + zone.height * 0.55 - fr.top;
@@ -157,10 +187,11 @@ export function Mist({ gather }: { gather: boolean }) {
           .map((el) => ({ r: (el.firstElementChild as HTMLElement | null)?.getBoundingClientRect(), order: Number(el.dataset.reveal) }))
           .filter((c): c is { r: DOMRect; order: number } => !!c.r);
         if (cards.length) {
+          const frCur = fr;
           parts.forEach((p) => {
             const c = cards[Math.floor(rnd() * cards.length)];
-            p.tx = c.r.left - fr.left + 6 + rnd() * (c.r.width - 12);
-            p.ty = c.r.top - fr.top + 8 + rnd() * (c.r.height - 16);
+            p.tx = c.r.left - frCur.left + 6 + rnd() * (c.r.width - 12);
+            p.ty = c.r.top - frCur.top + 8 + rnd() * (c.r.height - 16);
             p.delay = (c.order * STAGGER) / 1000;
           });
         }
@@ -197,7 +228,11 @@ export function Mist({ gather }: { gather: boolean }) {
       }
     };
     raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      window.removeEventListener("resize", markDirty);
+    };
   }, []);
 
   return <canvas ref={ref} className="mist-veil" aria-hidden />;

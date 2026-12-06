@@ -15,22 +15,23 @@ export function FrameLayer({ src, z, mode = "lit", glowStrength, glowColor, bott
   return <PixelSprite src={src} position={[0, 0, z]} at={{ x: 320, bottom }} overscan={OVERSCAN} mode={mode} glowStrength={glowStrength} glowColor={glowColor} />;
 }
 
+const MIST_ITEMS = [
+  { y: -0.9, z: -1.0, w: 5, h: 0.9, speed: 0.05, phase: 0 },
+  { y: -1.3, z: -0.2, w: 6, h: 0.8, speed: -0.04, phase: 2 },
+  { y: -0.4, z: -2.4, w: 7, h: 1.2, speed: 0.03, phase: 4 },
+] as const;
+
 function Mist() {
   const tex = useRadialTexture("rgba(170,180,230,0.55)", "rgba(170,180,230,0)");
   const refs = useRef<THREE.Mesh[]>([]);
-  const items = [
-    { y: -0.9, z: -1.0, w: 5, h: 0.9, speed: 0.05, phase: 0 },
-    { y: -1.3, z: -0.2, w: 6, h: 0.8, speed: -0.04, phase: 2 },
-    { y: -0.4, z: -2.4, w: 7, h: 1.2, speed: 0.03, phase: 4 },
-  ];
   useFrame(({ clock }) => {
     refs.current.forEach((m, i) => {
-      if (m) m.position.x = Math.sin(clock.elapsedTime * items[i].speed + items[i].phase) * 1.2;
+      if (m) m.position.x = Math.sin(clock.elapsedTime * MIST_ITEMS[i].speed + MIST_ITEMS[i].phase) * 1.2;
     });
   });
   return (
     <>
-      {items.map((it, i) => (
+      {MIST_ITEMS.map((it, i) => (
         <mesh key={i} ref={(m) => { if (m) refs.current[i] = m; }} position={[0, it.y, it.z]} scale={[it.w, it.h, 1]}>
           <planeGeometry />
           <meshBasicMaterial map={tex} transparent opacity={0.22} depthWrite={false} />

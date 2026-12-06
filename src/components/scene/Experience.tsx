@@ -5,7 +5,7 @@ import { Bloom, EffectComposer, HueSaturation, Vignette } from "@react-three/pos
 import { Suspense, useEffect, useRef, useState } from "react";
 import { CameraRig } from "./CameraRig";
 import { ForestScene } from "./ForestScene";
-import { InteriorScene } from "./InteriorScene";
+import { InteriorScene, preloadInteriorAssets } from "./InteriorScene";
 import { CAM_D } from "./pixel";
 import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 
@@ -67,15 +67,15 @@ function Effects({ quality }: { quality: Quality }) {
   if (quality === "low") {
     return (
       <EffectComposer multisampling={0}>
-        <Vignette offset={0.25} darkness={0.75} />
+        <Vignette offset={0.42} darkness={0.42} />
       </EffectComposer>
     );
   }
   return (
     <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.82} luminanceSmoothing={0.2} radius={0.7} />
+      <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.86} luminanceSmoothing={0.2} radius={0.65} />
       <HueSaturation saturation={0.08} />
-      <Vignette offset={0.22} darkness={0.8} />
+      <Vignette offset={0.42} darkness={0.44} />
     </EffectComposer>
   );
 }
@@ -90,6 +90,22 @@ function Effects({ quality }: { quality: Quality }) {
  */
 const TABLE_VIEW_TOP = -1.26;
 
+function InteriorPreloader({ portrait, eager }: { portrait: boolean; eager: boolean }) {
+  useEffect(() => {
+    if (eager) {
+      preloadInteriorAssets(portrait);
+      return;
+    }
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => preloadInteriorAssets(portrait), { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(() => preloadInteriorAssets(portrait), 1800);
+    return () => clearTimeout(timer);
+  }, [portrait, eager]);
+  return null;
+}
+
 function World({ stage }: { stage: Stage }) {
   const { size } = useThree();
   const portrait = size.width / size.height < 0.8;
@@ -101,13 +117,9 @@ function World({ stage }: { stage: Stage }) {
             Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
             cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
         <CameraRig focus={[0, -0.12]} zoom={1} portraitZoom={0.5} portraitFocus={[0, -1.24]} />
-        {/* tải sẵn ảnh trong nhà khi khách còn ở bìa rừng, để lúc bước vào cảnh không bật ra muộn.
-            Nhóm ẩn: không vẽ, không chiếu sáng; màu nền của cảnh trong nhà gắn vào nhóm chứ không vào scene. */}
-        <Suspense fallback={null}>
-          <group visible={false}>
-            <InteriorScene portrait={portrait} />
-          </group>
-        </Suspense>
+        {/* tải sẵn ảnh trong nhà khi rảnh lúc khách ở bìa rừng (hoặc ngay khi tới cửa) để vào nhà không bị khựng,
+            mà vẫn không cạnh tranh băng thông hay chạy useFrame/setState khi chưa vào nhà. */}
+        <InteriorPreloader portrait={portrait} eager={stage === "gate" || stage === "door"} />
       </>
     );
   }
@@ -117,7 +129,7 @@ function World({ stage }: { stage: Stage }) {
   return (
     <>
       <InteriorScene portrait={portrait} />
-      <CameraRig focus={[0, -0.17]} tableTop={TABLE_VIEW_TOP} zoom={1.25} portraitZoom={0.8} shift={onTable} arrive />
+      <CameraRig focus={[0, -0.34]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
     </>
   );
 }
