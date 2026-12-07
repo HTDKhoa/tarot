@@ -465,6 +465,8 @@ export default function HomeClient() {
         setCrisisLocked(true);
         return say(j.lines, "crisis");
       }
+      // bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, khách được hỏi lại chuyện khác
+      if (j.refused && Array.isArray(j.lines)) return say(j.lines, "message");
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
       // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
@@ -515,6 +517,11 @@ export default function HomeClient() {
         setCrisisLocked(true);
         resetTable();
         return say(j.lines, "crisis");
+      }
+      if (j.refused && Array.isArray(j.lines)) {
+        toFace();
+        resetTable();
+        return say(j.lines, "message");
       }
       if (!r.ok) toFace();
       // nghi thức: sương trôi ít nhất một lúc rồi mới tụ thành dải bài, kể cả khi máy chủ trả rất nhanh

@@ -4,9 +4,9 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
 import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
-import { composeReading, crisisLines, opinionIndex } from "@/lib/tarot/reader";
+import { composeReading, crisisLines, opinionIndex, refusalLines } from "@/lib/tarot/reader";
 import { writeReadingWithAI } from "@/lib/tarot/readAI";
-import { isCrisis, sensitiveKind } from "@/lib/safety";
+import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, quotaMessage, saveLines, toDrawnCards } from "@/lib/readings";
@@ -31,6 +31,11 @@ export async function POST(req: Request) {
   // An toàn trước hết, trước cả AI: không trải bài khi có dấu hiệu khủng hoảng, và không tính vào hạn mức.
   if (isCrisis(question)) {
     return NextResponse.json({ crisis: true, lines: crisisLines() });
+  }
+  // Bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, không tính lượt.
+  const refused = refuseKind(question);
+  if (refused) {
+    return NextResponse.json({ refused: true, lines: refusalLines(refused) });
   }
 
   const { supabase, user } = await getUser();

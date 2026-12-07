@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { crisisLines } from "@/lib/tarot/reader";
-import { isCrisis } from "@/lib/safety";
+import { crisisLines, refusalLines } from "@/lib/tarot/reader";
+import { isCrisis, refuseKind } from "@/lib/safety";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, quotaMessage } from "@/lib/readings";
 
@@ -25,6 +25,11 @@ export async function POST(req: Request) {
   // An toàn trước hết, trước cả AI: không trải bài khi có dấu hiệu khủng hoảng.
   if (isCrisis(question)) {
     return NextResponse.json({ crisis: true, lines: crisisLines() });
+  }
+  // Bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, nói lý do ngay ở bước gợi ý.
+  const refused = refuseKind(question);
+  if (refused) {
+    return NextResponse.json({ refused: true, lines: refusalLines(refused) });
   }
 
   const { supabase, user } = await getUser();

@@ -10,6 +10,7 @@ import type { CardData, EmotionTag, Orientation, ReaderLine, Topic } from "./typ
 import { TOPIC_LABELS } from "./types";
 import type { Spread } from "./spreads";
 import { LEAN_TEXT, yesNoLean } from "./yesNo";
+import type { RefuseKind } from "@/lib/safety";
 import { MAX_CLARIFIERS } from "./spreads";
 import { SOLEMN, WARM } from "./mood";
 
@@ -137,14 +138,28 @@ export function crisisLines(): ReaderLine[] {
   ];
 }
 
-function sensitiveCaveat(kind: "health" | "legal" | "money"): ReaderLine {
+/** Ba chuyện Nguyệt không trải bài (safety.ts, REFUSE_PATTERNS): chưa rút lá, không tính lượt. */
+export function refusalLines(kind: RefuseKind): ReaderLine[] {
+  const first = {
+    medical: "Chuyện bệnh tật và thuốc men thì ta không trải bài. Lá bài nói sai một câu ở đây, người trả giá là cơ thể cậu.",
+    fetal: "Đứa nhỏ là trai hay gái thì ta không xem. Bài không biết chuyện ấy, và ta không muốn cậu chờ con theo lời ta.",
+    death: "Chuyện sống chết và tuổi thọ thì ta không bao giờ đặt lên bàn này.",
+  }[kind];
+  const second = {
+    medical: "Cậu hỏi bác sĩ nhé. Lượt này không tính. Còn chuyện gì khác, ta vẫn ngồi đây.",
+    fetal: "Bác sĩ siêu âm sẽ trả lời cậu đúng hơn ta. Lượt này không tính. Còn chuyện gì khác, ta vẫn ngồi đây.",
+    death: "Lượt này không tính. Nếu cậu đang lo cho ai, ta ngồi nghe cậu kể chuyện khác của người ấy cũng được.",
+  }[kind];
+  return [
+    { tag: "solemn", text: first },
+    { tag: "concern", text: second },
+  ];
+}
+
+function sensitiveCaveat(kind: "legal" | "money"): ReaderLine {
   const text = {
-    health:
-      "Ta nói thật trước nhé: chuyện cơ thể thì lá bài không thay được bác sĩ. Ta chỉ cùng cậu xem nỗi lo này đang đè lên cậu thế nào thôi.",
-    legal:
-      "Giấy tờ và luật lệ thì cần người hiểu luật, cậu nên hỏi một luật sư. Còn điều cậu đang sợ mất trong chuyện này, ta xem được.",
-    money:
-      "Lá bài không biết giá ngày mai, và ta sẽ không bảo cậu mua hay bán gì. Điều ta xem được là cậu đang cầm tiền bằng tâm thế nào.",
+    legal: "Ta sẽ nói thẳng điều lá cho thấy. Còn kiện hay không, ký hay không, cậu hỏi thêm một luật sư nhé.",
+    money: "Ta sẽ nói thẳng điều lá cho thấy, nhưng ta không bảo cậu mua, bán hay vay món nào đâu.",
   }[kind];
   return { tag: "concern", text };
 }
@@ -154,7 +169,7 @@ export interface ComposeInput {
   topic: Topic;
   spread: Spread;
   draws: Draw[];
-  sensitive: "health" | "legal" | "money" | null;
+  sensitive: "legal" | "money" | null;
   /** Cách trải do AI chọn theo đúng câu hỏi (chooseAI.ts): lý do đã nói lúc mời chọn lá, nên câu mở không nhắc chủ đề đoán từ khóa. */
   byAI?: boolean;
   /** Lời Claude viết cho nghĩa từng lá và ý riêng (readAI.ts); không có thì ghép từ dữ liệu. */

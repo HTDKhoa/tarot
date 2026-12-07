@@ -4,8 +4,8 @@
  */
 import { drawCards, dailyDraw, type Draw } from "@/lib/tarot/draw";
 import { SPREADS, MAX_CLARIFIERS, type SpreadId } from "@/lib/tarot/spreads";
-import { composeClarifier, composeClosing, composeDaily, composeReading, crisisLines, greeting } from "@/lib/tarot/reader";
-import { isCrisis, sensitiveKind } from "@/lib/safety";
+import { composeClarifier, composeClosing, composeDaily, composeReading, crisisLines, greeting, refusalLines } from "@/lib/tarot/reader";
+import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseSpread, chooseTopic } from "@/lib/tarot/choose";
 import { toDrawnCards } from "@/lib/readings";
 import { getCard, toPublic } from "@/lib/tarot/cards";
@@ -24,6 +24,8 @@ async function handle(path: string, body: Record<string, unknown> | null): Promi
       const question = String(body?.question ?? "").trim();
       if (question.length < 3) return json({ error: "Câu hỏi hơi ngắn quá" }, 400);
       if (isCrisis(question)) return json({ crisis: true, lines: crisisLines() });
+      const refused = refuseKind(question);
+      if (refused) return json({ refused: true, lines: refusalLines(refused) });
       const spread = chooseSpread(question);
       return json({ spread, reason: SPREADS[spread].reason, by: "rules", plan: "year" });
     }
@@ -36,6 +38,8 @@ async function handle(path: string, body: Record<string, unknown> | null): Promi
       if (question.length < 3) return json({ error: "Câu hỏi hơi ngắn quá" }, 400);
       if (!spread) return json({ error: "Kiểu trải không hợp lệ" }, 400);
       if (isCrisis(question)) return json({ crisis: true, lines: crisisLines() });
+      const refused = refuseKind(question);
+      if (refused) return json({ refused: true, lines: refusalLines(refused) });
       storageSet("nguyet_demo_returning", "1");
       const draws = drawCards(spread.positions.length);
       const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive: sensitiveKind(question) });
