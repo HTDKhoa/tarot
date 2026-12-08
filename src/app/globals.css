@@ -915,7 +915,8 @@ img {
   margin-left: auto;
 }
 
-.question-form textarea {
+.question-form textarea,
+.reply-form input {
   width: 100%;
   background: rgba(8, 6, 13, 0.6);
   border: 2px solid rgba(185, 176, 201, 0.5);
@@ -925,16 +926,19 @@ img {
   font: inherit;
   resize: none;
 }
-.question-form textarea::placeholder {
+.question-form textarea::placeholder,
+.reply-form input::placeholder {
   color: var(--muted);
   opacity: 0.85;
 }
-.question-form textarea:focus {
+.question-form textarea:focus,
+.reply-form input:focus {
   outline: none;
   border-color: var(--gold);
 }
 /* bàn phím: cùng nét đứt vàng với nút và lá, không chỉ đổi màu viền (khó thấy trên nền tối) */
 .question-form textarea:focus-visible,
+.reply-form input:focus-visible,
 .deck-search input:focus-visible {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
@@ -957,6 +961,18 @@ img {
 /* form câu hỏi: lời mời của Nguyệt làm nhãn ô nhập, cùng cỡ chữ với lời thoại */
 .question-form:focus {
   outline: none;
+}
+/* ô gõ đáp Nguyệt giữa buổi: câu nàng vừa nói đứng trên ô, cùng cỡ lời thoại, để khách biết mình đáp câu nào */
+.reply-form:focus {
+  outline: none;
+}
+.reply-prompt {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-dialogue);
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
+  color: var(--cream);
 }
 .question-invite {
   display: block;
@@ -2167,6 +2183,11 @@ img {
   margin-top: 0.6rem;
 }
 /* lời Nguyệt ngoài các lá (mời rút thêm, gom lại): lùi vào, mực nhạt hơn */
+/* câu khách gõ giữa buổi: nhãn "Cậu nói" như nhãn ý riêng của Nguyệt, chữ đậm như câu hỏi đầu sổ */
+:is(.notebook-page, .journal-paper) p.nb-khach {
+  margin-top: 0.9rem;
+  font-weight: 600;
+}
 :is(.notebook-page, .journal-paper) p.nb-aside {
   margin-top: 0.9rem;
   color: var(--ink-soft);

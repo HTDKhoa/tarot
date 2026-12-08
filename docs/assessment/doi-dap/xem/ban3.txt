@@ -1,0 +1,26 @@
+Câu hỏi của cậu: Mình với người ấy quen qua app được 2 tháng, gặp ngoài đời 3 lần rồi. Người ấy có nghiêm túc với mình không?
+Cách trải: Tình yêu, ba lá
+
+--- Lá 1. Nguyệt lật lá và nói: "Cậu: Sức Mạnh (Strength)."
+[L1.K1] Nguyệt: Nhìn người phụ nữ áo trắng kia, cô khép miệng con sư tử.
+[L1.K2] Nguyệt: Lá này nói về một sức mạnh lặng lẽ: giữ được bình tĩnh trước cảm xúc dữ dội và đối xử với nó bằng kiên nhẫn.
+[L1.K3] Nguyệt: Cậu đang mang vào chuyện này cảm xúc thật, nên càng cần kiên nhẫn để nó đi đúng nhịp.
+[L1.K4] Nguyệt: Hai tháng quen qua app, ba lần gặp, mối này lớn lên nhờ thật lòng chứ không nhờ áp lực.
+Nguyệt: Còn ta thì thấy điều đáng để ý nhất là cậu hỏi về người ấy, nhưng thứ cậu đang mang theo lại là cảm xúc của chính cậu. Trước khi đoán lòng họ, cậu nên biết cậu muốn gì ở mối này.
+
+--- Lá 2. Nguyệt lật lá và nói: "Người ấy: Mười Kiếm (Ten of Swords), lá ngược."
+[L2.K1] Nguyệt: Lá này nghe dữ, nhưng nghĩa của nó không dữ đâu.
+[L2.K2] Nguyệt: Cậu nhìn dải vàng nơi chân trời kia: người ấy đang gượng dậy sau một lần tổn thương, lòng dần nguôi, chậm mà thật.
+[L2.K3] Nguyệt: Có điều họ vẫn níu chuyện cũ, nên bài học của chuyện đó chưa học xong.
+[L2.K4] Nguyệt: Mới hai tháng, ba lần gặp, nên họ còn dè dặt với cậu.
+[DỪNG 1] Nguyệt: Mấy lần gặp nhau, người ấy có nhắc tới chuyện cũ của họ không?
+   Nút 0: "Có, có nhắc" · Nút 1: "Không, họ không nhắc" · "Nói tiếp đi" · "Kể thêm…" (gõ chữ)
+   (Nguyệt sẽ đáp theo điều cậu chọn rồi mới đi tiếp.)
+
+--- Lá 3. Nguyệt lật lá và nói: "Mối quan hệ: Vua Gậy (King of Wands)."
+[L3.K1] Nguyệt: Ông vua này nhìn xa như đang tính một kế hoạch lớn.
+[L3.K2] Nguyệt: Lá này cho thấy người ấy nghiêm túc thật, vì họ trung thực với điều mình muốn và dám nghĩ lớn về nó.
+[L3.K3] Nguyệt: Có điều họ còn phải học để cậu cùng cầm lái, chứ không chỉ tự mình quyết.
+[L3.K4] Nguyệt: Lần gặp tới, cậu hỏi thẳng họ muốn mối này đi về đâu.
+
+--- Hết bàn. Các nút: "Gom lại giúp mình" · "Rút thêm một lá" · "Hỏi Nguyệt thêm" (gõ chữ)

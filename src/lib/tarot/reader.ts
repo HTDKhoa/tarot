@@ -7,6 +7,7 @@ import "server-only";
 import { getCard } from "./cards";
 import { randomInt, type Draw } from "./draw";
 import type { CardData, EmotionTag, Orientation, ReaderLine, Topic } from "./types";
+import type { AIStop } from "./readAI";
 import { TOPIC_LABELS } from "./types";
 import type { Spread } from "./spreads";
 import { LEAN_TEXT, yesNoLean } from "./yesNo";
@@ -172,14 +173,16 @@ export interface ComposeInput {
   sensitive: "legal" | "money" | null;
   /** Cách trải do AI chọn theo đúng câu hỏi (chooseAI.ts): lý do đã nói lúc mời chọn lá, nên câu mở không nhắc chủ đề đoán từ khóa. */
   byAI?: boolean;
-  /** Lời Claude viết cho nghĩa từng lá và ý riêng (readAI.ts); không có thì ghép từ dữ liệu. */
-  ai?: { meanings: string[]; opinion: string } | null;
+  /** Lời Claude viết cho nghĩa từng lá, điểm dừng và ý riêng (readAI.ts); không có thì ghép từ dữ liệu. */
+  ai?: { meanings: string[]; stops: (AIStop | null)[]; opinion: string } | null;
 }
 
-/** Lá được Nguyệt nói thêm ý riêng: ưu tiên Major Arcana, nếu không thì lá cuối. */
+/**
+ * Lá được Nguyệt nói thêm ý riêng: lá cuối. Lời riêng nói sau khi đã lật hết, nên không đứng trước lá trả lời câu hỏi
+ * và không cãi lại điều khách đáp ở điểm dừng (docs/assessment/doi-dap/cham.md, đề xuất D).
+ */
 export function opinionIndex(draws: Draw[]): number {
-  const majorIdx = draws.findIndex((d) => getCard(d.cardId).arcana === "major");
-  return majorIdx >= 0 ? majorIdx : draws.length - 1;
+  return draws.length - 1;
 }
 
 export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offerClarifier: boolean } {
@@ -215,14 +218,21 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
     const o = orient(d);
     const label = spread.positions[i];
     const title = `${label}: ${cardTitle(card, d.reversed)}.${lean ? ` ${LEAN_TEXT[lean]}` : ""}`;
+    const forCard = (ls: ReaderLine[]) => ls.map((l) => ({ ...l, card: i }));
     if (ai) {
       // Có lời AI: Nguyệt gọi tên lá rồi nói tiếp ngay trong cùng một lượt (chi tiết tranh nàng tự lồng vào lời),
       // không bắt khách chạm qua một trang chỉ có tên lá, vì tên đã ghi dưới lá và trong sổ.
-      lines.push(...kind(revealWith(title, ai.meanings[i], tagFor(card, d.reversed), i), "meaning"));
+      // Lá có điểm dừng: câu dừng đứng thành lượt riêng (hoi_truoc thì đi liền câu gọi tên), Nguyệt chờ khách sau câu ấy.
+      const tag = tagFor(card, d.reversed);
+      const stop = ai.stops[i];
+      const own = kind(revealWith(title, stop?.kind === "hoi_truoc" ? stop.cau : ai.meanings[i], tag, i), "meaning");
+      if (stop && stop.kind !== "hoi_truoc") own.push(...kind(turns(stop.cau, stop.kind === "im" ? tag : "think"), "meaning"));
+      if (stop) own.push({ ...own.pop()!, stop: { kind: stop.kind, tiep: forCard(kind(turns(stop.tiep, tag), "meaning")) } });
+      lines.push(...forCard(own));
     } else {
       // tên lá dính vào lượt đầu như khi có AI: câu tả tranh dài cũng không đẩy tên thành một trang riêng
-      lines.push(...kind(revealWith(title, card.hinh_anh, "reveal", i), "image"));
-      lines.push(...kind(turns(`${card.y_nghia[o]} ${card.chu_de[topic][o]}`, tagFor(card, d.reversed)), "meaning"));
+      lines.push(...forCard(kind(revealWith(title, card.hinh_anh, "reveal", i), "image")));
+      lines.push(...forCard(kind(turns(`${card.y_nghia[o]} ${card.chu_de[topic][o]}`, tagFor(card, d.reversed)), "meaning")));
     }
     if (i === opinionIdx) lines.push(...kind(turns(ai ? ai.opinion : `Còn đây là ý riêng của ta. ${card.nguyet}`, d.reversed ? "concern" : "tease"), "opinion"));
   });
@@ -251,6 +261,32 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
     lines.push({ tag: "neutral", text: `${COUNT[n] ?? n} lá đã lật cả.` });
   }
   return { lines, offerClarifier };
+}
+
+/** Lời đọc mặc định (khách bấm "Nói tiếp đi" ở mọi điểm dừng): dùng để lưu vào sổ. */
+export const defaultFlow = (lines: ReaderLine[]): ReaderLine[] => lines.flatMap(({ stop, ...l }) => (stop ? [l, ...stop.tiep] : [l]));
+
+/** Lời AI đáp câu khách gõ giữa buổi, tách lượt như lời đọc. */
+export const turnLines = (speech: string): ReaderLine[] => turns(speech, "gentle");
+
+/** Câu dự phòng khi không viết được lời đáp (lỗi, hết giờ, lời không qua kiểm). */
+export function turnFallback(mode: "dung" | "ngat" | "cuoi"): ReaderLine[] {
+  const text = {
+    dung: "Ta nghe rồi. Cậu cứ giữ điều ấy trong đầu, nghe nốt lá này đã.",
+    ngat: "Ta nghe rồi. Cậu cứ giữ câu ấy, nghe nốt lá này đã.",
+    cuoi: "Câu ấy ta chưa đọc ra được từ các lá trên bàn. Những gì chúng cho thấy, ta đã nói cả rồi.",
+  }[mode];
+  return [{ tag: "gentle", text }];
+}
+
+/** Ba chuyện Nguyệt không đọc (safety.ts) khi khách gõ giữa buổi: không gọi AI, không tính vào số câu được hỏi. */
+export function turnRefusal(kind: RefuseKind): ReaderLine[] {
+  const text = {
+    medical: "Chuyện bệnh tật và thuốc men thì ta không đọc qua lá bài. Cậu hỏi bác sĩ nhé.",
+    fetal: "Đứa nhỏ là trai hay gái thì ta không xem. Bác sĩ siêu âm sẽ trả lời cậu đúng hơn ta.",
+    death: "Chuyện sống chết và tuổi thọ thì ta không bao giờ đặt lên bàn này.",
+  }[kind];
+  return [{ tag: "solemn", text }];
 }
 
 /** `ai`: lời Claude viết cho lá làm rõ (readAI.ts); không có thì ghép từ dữ liệu. */

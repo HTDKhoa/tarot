@@ -22,6 +22,14 @@ interface Props {
   waitText?: string;
   /** tên lá đang được nói, ghi cạnh "Lá n/N" (vị trí, tên, chiều), để câu dài cuộn đi vẫn biết đang ở lá nào */
   stepLabel?: (revealPosition: number) => React.ReactNode;
+  /**
+   * Số lá của cả bàn, khi lời đọc chia thành nhiều đoạn (mỗi đoạn tới một điểm dừng): "Lá n/N" đếm theo `card`
+   * của câu thay vì theo các câu lật lá trong đoạn đang đọc.
+   */
+  cardTotal?: number;
+  /** "Khoan đã": khách ngắt lời ở câu này; chỉ hiện ở câu mà `canInterrupt` cho phép */
+  onInterrupt?: (line: ReaderLine, index: number) => void;
+  canInterrupt?: (line: ReaderLine) => boolean;
 }
 
 const SPEED_MS = 22;
@@ -36,7 +44,21 @@ const SPEED_MS = 22;
  * Bộ câu lật nhiều lá (mỗi câu có `revealPosition` mở một lá) thì hiện "Lá 2/3" và lối tắt "Sang lá kế":
  * các câu bị bỏ qua vẫn đi qua `onShown` nên vẫn được ghi vào sổ, không mất chữ nào.
  */
-export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt", waitText = "Nguyệt đang xào bài…", stepLabel }: Props) {
+export function Dialogue({
+  lines,
+  onLine,
+  onShown,
+  onDone,
+  children,
+  busy,
+  portrait,
+  speaker = "Nguyệt",
+  waitText = "Nguyệt đang xào bài…",
+  stepLabel,
+  cardTotal,
+  onInterrupt,
+  canInterrupt,
+}: Props) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
@@ -48,10 +70,17 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   const finished = lines.length === 0 || (idx >= lines.length - 1 && !typing);
   // các câu mở lá: chương của bộ câu
   const starts = lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : []));
-  const chapter = starts.filter((s) => s <= idx).length;
-  const nextStart = starts.find((s) => s > idx);
-  const chapterPos = chapter > 0 ? lines[starts[chapter - 1]].revealPosition : undefined;
+  // lời đọc chia đoạn: lá đang nói là `card` của câu gần nhất có đánh dấu
+  const cardNow = cardTotal ? lines.slice(0, idx + 1).reverse().find((l) => l.card !== undefined)?.card : undefined;
+  const chapter = cardNow !== undefined ? cardNow + 1 : starts.filter((s) => s <= idx).length;
+  const chapterCount = cardNow !== undefined ? cardTotal! : starts.length;
+  // "Sang lá kế" dừng ở câu lật lá kế, hoặc ở câu dừng của lá này (không bỏ qua chỗ Nguyệt chờ khách đáp)
+  const nextStart = lines.findIndex((l, i) => i > idx && (l.revealPosition !== undefined || !!l.stop));
+  const chapterPos = cardNow ?? (chapter > 0 ? lines[starts[chapter - 1]].revealPosition : undefined);
   const chapterLabel = chapterPos !== undefined ? stepLabel?.(chapterPos) : undefined;
+  const interruptible = !finished && !!line && !!onInterrupt && !!canInterrupt?.(line);
+  // bộ nhiều lá: tiến độ "Lá n/N" và "Sang lá kế"; bàn một lá vẫn có hàng này khi được "Khoan đã"
+  const multi = chapterCount > 1 && chapter > 0;
 
   useEffect(() => {
     if (!line) return;
@@ -120,7 +149,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   };
 
   const skipCard = () => {
-    if (nextStart === undefined) return;
+    if (nextStart < 0) return;
     for (let i = idx + 1; i < nextStart; i++) onShown?.(lines[i], i);
     setIdx(nextStart);
     setShown(0);
@@ -164,13 +193,20 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       <p className="sr-only" aria-live="polite" aria-atomic>
         {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
-      {starts.length > 1 && chapter > 0 && (
+      {(multi || interruptible) && (
         <div className="dialogue-steps">
-          {chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
-          <span className="dialogue-step">
-            Lá {chapter}/{starts.length}
-          </span>
-          {!finished && nextStart !== undefined && (
+          {multi && chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
+          {interruptible && (
+            <button type="button" className="dialogue-skip dialogue-interrupt" onClick={() => onInterrupt!(line, idx)} aria-label="Khoan đã: ngắt lời Nguyệt để hỏi">
+              Khoan đã
+            </button>
+          )}
+          {multi && (
+            <span className="dialogue-step">
+              Lá {chapter}/{chapterCount}
+            </span>
+          )}
+          {multi && !finished && nextStart >= 0 && (
             <button type="button" className="dialogue-skip" onClick={skipCard} aria-label="Sang lá kế. Phần còn lại của lá này đã ghi vào sổ">
               Sang lá kế <span aria-hidden>▸</span>
             </button>

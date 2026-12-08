@@ -1,0 +1,1 @@
+- ban1.json: Haiku thiếu dấu } cuối nên opinion nằm lọt vào cards; đã đưa opinion ra ngoài (lỗi khuôn do không có structured output trong vòng thử, không phải lỗi prompt).

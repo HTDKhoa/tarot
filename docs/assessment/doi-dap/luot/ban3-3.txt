@@ -1,0 +1,68 @@
+<cau_hoi>Mình với người ấy quen qua app được 2 tháng, gặp ngoài đời 3 lần rồi. Người ấy có nghiêm túc với mình không?</cau_hoi>
+
+<cach_trai>Tình yêu, ba lá</cach_trai>
+
+<ban>
+<la so="1" vi_tri="Cậu" y_nghia_vi_tri="khách đang mang gì vào chuyện tình cảm này: cảm xúc, mong muốn" ten="Sức Mạnh (Strength)" chieu="xuôi">
+Tranh: Một người phụ nữ mặc áo trắng, đầu kết vòng hoa, nhẹ nhàng khép miệng một con sư tử đã thuần phục. Phía trên đầu cô là biểu tượng vô cực, xung quanh là đồng cỏ xanh dưới bầu trời vàng ấm.
+Từ khóa: can đảm, sức mạnh nội tâm, kiên nhẫn, lòng trắc ẩn, mềm mà mạnh
+Nghĩa: Sức mạnh ở đây không gầm thét mà lặng lẽ: giữ được bình tĩnh trước cảm xúc dữ dội và đối xử với nó bằng sự kiên nhẫn. Lá này nhắc rằng sự dịu dàng, khi có gốc rễ vững, có thể thuần hóa cả những gì tưởng chừng hoang dã nhất.
+Nghĩa về tình cảm: Mối quan hệ lớn lên nhờ kiên nhẫn, thành thật với cảm xúc và sự nhẹ nhàng thay vì áp lực.
+Nghĩa về công việc: Sự bền bỉ và tự tin điềm tĩnh mang lại ảnh hưởng lớn hơn cách làm hung hăng; thuyết phục thay vì áp đặt.
+Nghĩa về tài chính: Kiên nhẫn với mục tiêu dài hạn và đủ bình tĩnh để không tiêu tiền theo cơn hứng.
+Nghĩa về bản thân: Lời mời đối xử với những phần khó khăn trong mình bằng lòng trắc ẩn, thay vì chiến đấu hay chối bỏ chúng.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Mềm mỏng mà kiên định, đó là thứ sức mạnh khó lay chuyển nhất.
+Ghi chú của Nguyệt về lá này: Ta từng nghĩ sức mạnh là phải gồng lên. Cho đến khi ta nhìn kỹ cô gái này: cậu thấy đấy, cô ấy khép miệng sư tử mà bàn tay còn chẳng cần siết lại.
+</la>
+
+<la so="2" vi_tri="Người ấy" y_nghia_vi_tri="người kia đang nghĩ gì, cảm thấy gì trong chuyện này, theo những gì lá cho thấy" ten="Mười Kiếm (Ten of Swords)" chieu="ngược">
+Tranh: Một người nằm sấp bên bờ nước, mười thanh kiếm cắm dọc lưng, tấm vải đỏ phủ ngang thân. Bầu trời phía trên đen đặc, nhưng nơi đường chân trời đã hửng lên một dải vàng của bình minh.
+Từ khóa: hồi phục, gượng đứng dậy, vết thương khép miệng, níu kéo cái đã hết, bài học chưa học xong
+Nghĩa: Người hỏi đang gượng dậy sau một giai đoạn kiệt quệ về tinh thần, chậm nhưng thật. Đôi khi lá ngược cũng cho thấy việc cứ ôm lấy câu chuyện đau cũ, kể đi kể lại, khiến lòng chưa thể lành.
+Nghĩa về tình cảm: Lòng đang dần nguôi sau một lần tổn thương. Điều cần để ý là đừng mang nỗi đau cũ áp lên người ấy hay lên mối quan hệ tiếp theo.
+Nghĩa về công việc: Giai đoạn tệ nhất đang lùi lại, người hỏi có thể nhặt lại kỹ năng và bắt đầu xây ở nơi khác. Cẩn thận với việc cố vực dậy một việc đã thực sự khép lại.
+Nghĩa về tài chính: Tâm lý đang ổn định lại sau một cú sốc. Những thói quen nhỏ, đều đặn sẽ giúp lấy lại cảm giác an toàn hơn là những quyết định lớn trong lúc còn chao đảo.
+Nghĩa về bản thân: Người hỏi đang học cách đứng dậy, nhưng có thể vẫn tự kể mãi câu chuyện mình là người chịu thiệt. Bài học cuối cùng là cho phép mình sang trang.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Đứng dậy từ từ, và đừng nhặt lại những thanh kiếm mình vừa rút ra được.
+Ghi chú của Nguyệt về lá này: Người ta hay giật mình với lá này, còn ta lại thấy nhẹ nhõm thay cậu: mười thanh là hết rồi, chẳng còn thanh thứ mười một nào nữa. Cậu nhìn xem, trời phía xa đang sáng kìa.
+</la>
+
+<la so="3" vi_tri="Mối quan hệ" y_nghia_vi_tri="điều đang có giữa hai người" ten="Vua Gậy (King of Wands)" chieu="xuôi">
+Tranh: Nhà vua ngồi hơi nghiêng người trên ngai, lưng ngai chạm hình sư tử và kỳ nhông lửa, tay nâng cây gậy đang trổ lá. Bên chân có một con kỳ nhông nhỏ, ánh mắt vua hướng ra xa như đang tính một kế hoạch lớn.
+Từ khóa: tầm nhìn lãnh đạo, táo bạo, tinh thần khởi nghiệp, làm chủ ngọn lửa, truyền cảm hứng
+Nghĩa: Vua Gậy là ngọn lửa đã được thuần hóa thành tầm nhìn: biết mình muốn đi đâu và đủ bản lĩnh dẫn người khác cùng đi. Lá này nói về sự quyết đoán, tinh thần dám nghĩ lớn và sự trung thực với mục tiêu.
+Nghĩa về tình cảm: Một người tự tin, biết che chở và có nhiều dự định lớn; hào phóng, nhưng cũng cần học cách để đối phương cùng cầm lái.
+Nghĩa về công việc: Tầm nhìn khởi nghiệp và khả năng ra quyết định rõ ràng; thời điểm để nghĩ lớn và cam kết trọn vẹn với hướng đã chọn.
+Nghĩa về tài chính: Thái độ chủ động và có tầm nhìn dài hạn với tiền bạc, coi nó là công cụ phục vụ một mục tiêu lớn hơn.
+Nghĩa về bản thân: Người hỏi được mời sống có mục đích, hướng ngọn lửa sáng tạo của mình về một điều lớn hơn bản thân.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Nghĩ lớn, nói rõ, và đi trước làm gương.
+Ghi chú của Nguyệt về lá này: Ông vua này ngồi chẳng yên trên ngai, cậu nhìn tư thế là biết, chỉ chực đứng dậy làm việc gì đó. Ta nể ông, nhưng vẫn hay nhắc: ngọn lửa lớn đến mấy cũng cần người châm củi đều tay.
+</la>
+</ban>
+
+<da_noi>
+Nguyệt: Cậu: Sức Mạnh (Strength). Nhìn người phụ nữ áo trắng kia, cô khép miệng con sư tử.
+Nguyệt: Lá này nói về một sức mạnh lặng lẽ: giữ được bình tĩnh trước cảm xúc dữ dội và đối xử với nó bằng kiên nhẫn.
+Nguyệt: Cậu đang mang vào chuyện này cảm xúc thật, nên càng cần kiên nhẫn để nó đi đúng nhịp.
+Nguyệt: Hai tháng quen qua app, ba lần gặp, mối này lớn lên nhờ thật lòng chứ không nhờ áp lực.
+Nguyệt: Còn ta thì thấy điều đáng để ý nhất là cậu hỏi về người ấy, nhưng thứ cậu đang mang theo lại là cảm xúc của chính cậu. Trước khi đoán lòng họ, cậu nên biết cậu muốn gì ở mối này.
+Nguyệt: Người ấy: Mười Kiếm (Ten of Swords), lá ngược. Lá này nghe dữ, nhưng nghĩa của nó không dữ đâu.
+Khách (bấm Khoan đã) gõ: khoan, mười kiếm mà ngược là sao, người ấy có chuyện gì nặng lắm hả
+Nguyệt: Lá này không nói họ đang chìm đâu, cậu yên tâm. Người ấy vừa gượng dậy sau một lần kiệt quệ, lòng dần nguôi, chậm mà thật. Để ta nói nốt.
+Nguyệt: Cậu nhìn dải vàng nơi chân trời kia: người ấy đang gượng dậy sau một lần tổn thương, lòng dần nguôi, chậm mà thật.
+Nguyệt: Có điều họ vẫn níu chuyện cũ, nên bài học của chuyện đó chưa học xong.
+Khách (bấm Khoan đã) gõ: níu chuyện cũ là sao vậy, họ còn liên lạc với người yêu cũ hả
+Nguyệt: Níu chuyện cũ là cứ giữ mãi một nỗi đau đã qua, kể đi kể lại, chưa chịu buông. Lá này không chỉ đích danh ai họ còn liên lạc, nên chuyện người yêu cũ cậu hỏi, lá chưa cho thấy. Để ta nói nốt.
+Nguyệt: Mới hai tháng, ba lần gặp, nên họ còn dè dặt với cậu.
+Nguyệt: Mấy lần gặp nhau, người ấy có nhắc tới chuyện cũ của họ không?
+Khách bấm: Có, có nhắc
+Nguyệt: Vậy là chuyện cũ vẫn còn trong lòng họ, lá nói đúng chỗ đó. Cậu đừng hỏi thêm về quá khứ của người ấy; để họ tự kể khi thấy yên lòng.
+Nguyệt: Mối quan hệ: Vua Gậy (King of Wands). Ông vua này nhìn xa như đang tính một kế hoạch lớn.
+Nguyệt: Lá này cho thấy người ấy nghiêm túc thật, vì họ trung thực với điều mình muốn và dám nghĩ lớn về nó.
+Nguyệt: Có điều họ còn phải học để cậu cùng cầm lái, chứ không chỉ tự mình quyết.
+Nguyệt: Lần gặp tới, cậu hỏi thẳng họ muốn mối này đi về đâu.
+</da_noi>
+
+<cho>cuoi_ban</cho>
+
+<loi_khach>cho mình hỏi chuyện khác, mình định xin nghỉ việc qua công ty mới tháng sau, nên không</loi_khach>

@@ -4,7 +4,8 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
 import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
-import { composeReading, crisisLines, opinionIndex, refusalLines } from "@/lib/tarot/reader";
+import { composeReading, crisisLines, defaultFlow, refusalLines } from "@/lib/tarot/reader";
+import { scriptOf } from "@/lib/tarot/script";
 import { writeReadingWithAI } from "@/lib/tarot/readAI";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
@@ -109,14 +110,29 @@ export async function POST(req: Request) {
   // Lời đọc viết sau: Claude viết nghĩa từng lá theo đúng câu hỏi; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const writeLines = async () => {
     const sensitive = sensitiveKind(question);
-    const ai = await writeReadingWithAI({ question, spread, draws, opinionIndex: opinionIndex(draws), sensitive });
+    const ai = await writeReadingWithAI({ question, spread, draws, sensitive });
     // khách đã nghe Nguyệt nói vì sao trải như vậy (gợi ý bằng AI, hay tự chọn sau gợi ý): câu mở không đoán chủ đề
     const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive, byAI: choice.by !== "keywords", ai });
+    // Khách được gõ chữ giữa buổi (điểm dừng, "Khoan đã", "Hỏi Nguyệt thêm") khi lời đọc do AI viết.
+    // Kịch bản theo từng lá lưu riêng một dòng để máy chủ dựng lại lời đã nói; khách không ghi được bảng messages.
+    // Có sổ khách mà không có phiên để lưu kịch bản thì không trò chuyện được (máy chủ không dựng lại được lời đã nói).
+    let talk = !!ai && (!supabase || !!readingId);
     if (admin && readingId) {
-      const lineError = await saveLines(admin, readingId, lines);
+      // sổ giữ lời đọc mặc định (như khi khách bấm "Nói tiếp đi" ở mọi điểm dừng)
+      const lineError = await saveLines(admin, readingId, defaultFlow(lines));
       if (lineError) console.error("[reading] không lưu được lời thoại", lineError.message);
+      if (talk) {
+        const { error } = await admin
+          .from("messages")
+          .insert({ reading_id: readingId, role: "nguyet", tag: "kich_ban", text: JSON.stringify(scriptOf(lines, draws.length)) });
+        if (error) {
+          console.error("[reading] không lưu được kịch bản", error.message);
+          talk = false;
+        }
+      }
     }
-    return { lines, offerClarifier };
+    // không có chỗ dựng lại lời đã nói thì đọc một mạch: bỏ điểm dừng, lời nói tiếp nối liền vào
+    return { lines: talk ? lines : defaultFlow(lines), offerClarifier, talk };
   };
 
   // Trả hai đợt trên cùng một kết nối (NDJSON): lá bài ngay để khách bắt đầu chọn, lời đọc khi Nguyệt viết xong.

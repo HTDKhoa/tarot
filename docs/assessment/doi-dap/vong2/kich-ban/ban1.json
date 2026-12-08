@@ -1,0 +1,50 @@
+{
+  "cards": {
+    "la_1": {
+      "chi_tiet": "người khom lưng ôm trọn bó gậy trước ngực",
+      "tu_khoa": "gánh nặng, quá tải",
+      "nghia": "Trách nhiệm chồng chất đến mức quá tải, và phải hỏi xem tất cả có thật là của mình gánh không.",
+      "vi_tri_noi": "Ở Tình huống, nó cho thấy cậu đang đứng ngay dưới đống việc ấy.",
+      "ap_vao": "Việc thiết kế đang vượt sức, mà sếp mới lại hay bắt bẻ.",
+      "viec_lam": "Liệt kê hết việc đang ôm, gạch cái nào không phải của mình.",
+      "nang": "nang",
+      "hai_nhanh": "khách đáp việc ấy là của mình: Nguyệt nói vậy thì bắt đầu bằng việc giao bớt cho người khác; khách đáp việc ấy do sếp giao: Nguyệt nói chuyện ấy cần nói với sếp, không phải tự gánh",
+      "ly_do_dung": "noi_thang",
+      "kieu_dung": "im",
+      "speech": "Nhìn người này khom lưng ôm trọn bó gậy trước ngực xem. Gậy che gần hết tầm mắt, vậy mà người này vẫn lầm lũi đi về phía làng xa. Gánh nặng đã quá tải, trách nhiệm chồng lên đến mức không còn chỗ cho chính cậu. Ở chỗ Tình huống, nó cho thấy cậu đang đứng ngay dưới đống ấy. Việc thiết kế đã vượt sức, sếp mới lại hay bắt bẻ thì càng đè thêm.",
+      "cau": "Cậu đang ôm về mình những việc không phải của cậu.",
+      "tiep": "Đếm xem cậu đang ôm bao nhiêu việc, bên mỗi việc ghi ai là người giao. Cái nào không phải của cậu thì gạch đi, gạch được một cái là bớt được một cây gậy đấy."
+    },
+    "la_2": {
+      "chi_tiet": "bàn tay từ đám mây nắm cây gậy đang đâm chồi",
+      "tu_khoa": "tia lửa sáng tạo, cảm hứng",
+      "nghia": "Một ý tưởng hay cơ hội vừa bén, khiến người ta hứng lên; năng lượng còn thô, cần làm ngay khi còn nóng.",
+      "vi_tri_noi": "Ở Thử thách, nó là thứ đang chắn ngang, một ý muốn mới đòi được làm.",
+      "ap_vao": "Ý muốn xin sang phòng khác mà cậu vừa nhắc tới.",
+      "viec_lam": "",
+      "nang": "nhe",
+      "hai_nhanh": "",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Một ý mới vừa bén lên, cảm hứng còn non mà nóng. Ý xin sang phòng khác chính là hướng đi mới ấy, nên làm khi cậu còn hăng.",
+      "cau": "",
+      "tiep": ""
+    },
+    "la_3": {
+      "chi_tiet": "nước tràn qua miệng chiếc cốc vàng",
+      "tu_khoa": "trái tim rộng mở, cảm xúc dâng tràn",
+      "nghia": "Cảm xúc dâng lên dịu dàng, trái tim mở ra, vừa đón nhận vừa trao đi.",
+      "vi_tri_noi": "Ở Lời khuyên, lá bảo cậu đừng giữ kín điều đang nặng trong lòng.",
+      "ap_vao": "Chuyện sếp mới hay bắt bẻ, cần có chỗ để nói ra.",
+      "viec_lam": "Hẹn sếp nói riêng, kể đúng những chỗ bắt bẻ khiến cậu khó làm việc.",
+      "nang": "nang",
+      "hai_nhanh": "",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Chiếc cốc vàng kia, nước đang tràn ra khỏi miệng cốc. Lá này nói cảm xúc đang dâng lên, dịu dàng, vừa đón nhận được vừa trao đi được. Ở chỗ Lời khuyên, nó bảo cậu đừng giữ kín điều đang nặng trong lòng. Sếp mới hay bắt bẻ, cùng ý xin sang phòng khác, cả hai cần được nói ra. Vậy nên chưa nên xin chuyển ngay. Hẹn sếp nói riêng, kể đúng những chỗ bắt bẻ khiến cậu khó làm việc.",
+      "cau": "",
+      "tiep": ""
+    }
+  },
+  "opinion": "Điều nổi nhất trên bàn là cái bó gậy, nặng hơn cả chuyện sếp. Chuyển phòng lúc này đổi được chỗ làm, nhưng không đổi được cái bó đang mang trên lưng. Ba năm nghề, cậu đã quen mang đủ thứ rồi."
+}

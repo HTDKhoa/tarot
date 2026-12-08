@@ -9,6 +9,8 @@ export interface LogEntry {
   key: string;
   line: ReaderLine;
   card: number | null;
+  /** câu khách gõ cho Nguyệt giữa buổi (đáp ở điểm dừng, "Khoan đã", hỏi thêm) */
+  khach?: boolean;
 }
 
 interface Props {
@@ -204,6 +206,14 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                         {/* phần sau tên lá: lời tả tranh (ghép câu) in nghiêng, lời Nguyệt (AI, đã gộp tên) in thường */}
                         {withoutTitle(e.line.text) && <p className={k === "image" ? "nb-image" : undefined}>{withoutTitle(e.line.text)}</p>}
                       </div>
+                    );
+                  }
+                  if (e.khach) {
+                    return (
+                      <p key={e.key} data-entry className="nb-khach">
+                        <span className="nb-opinion-label">Cậu nói</span>
+                        {e.line.text}
+                      </p>
                     );
                   }
                   if (k === "opinion") {

@@ -1,0 +1,59 @@
+{
+  "cards": {
+    "la_1": {
+      "chi_tiet": "nhẹ nhàng khép miệng một con sư tử đã thuần phục",
+      "tu_khoa": "kiên nhẫn, mềm mà mạnh",
+      "nghia": "Sức mạnh lặng lẽ, giữ được bình tĩnh trước cảm xúc dữ dội và đối xử với nó bằng kiên nhẫn; mềm mà vẫn mạnh, không cần gầm thét.",
+      "vi_tri_noi": "Ở chỗ cậu, lá cho thấy cậu đang mang vào chuyện này cảm xúc thật, và cần kiên nhẫn để nó đi đúng nhịp.",
+      "ap_vao": "Hai tháng quen qua app, ba lần gặp: mối này lớn lên nhờ kiên nhẫn và thật lòng, không nhờ áp lực.",
+      "viec_lam": "",
+      "nang": "nang",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Nhìn người phụ nữ áo trắng kia, cô khép miệng con sư tử. Lá này nói về một sức mạnh lặng lẽ: giữ được bình tĩnh trước cảm xúc dữ dội và đối xử với nó bằng kiên nhẫn. Cậu đang mang vào chuyện này cảm xúc thật, nên càng cần kiên nhẫn để nó đi đúng nhịp. Hai tháng quen qua app, ba lần gặp, mối này lớn lên nhờ thật lòng chứ không nhờ áp lực.",
+      "cau": "",
+      "nut": [],
+      "tiep": ""
+    },
+    "la_2": {
+      "chi_tiet": "dải vàng bình minh nơi chân trời",
+      "tu_khoa": "gượng đứng dậy, níu kéo cái đã hết",
+      "nghia": "Người ấy đang gượng dậy sau một lần tổn thương, lòng dần nguôi, nhưng vẫn níu kéo chuyện cũ chưa chịu buông.",
+      "vi_tri_noi": "Trong lòng người ấy vẫn còn vướng chuyện cũ, nên chưa thể nhẹ nhàng bước về phía cậu.",
+      "ap_vao": "Hai tháng quen qua app, ba lần gặp, người ấy còn dè dặt, chưa dám đặt hết tin vào chuyện này.",
+      "viec_lam": "Đừng đem chuyện cũ của người ấy ra hỏi; để họ tự kể khi thấy yên lòng.",
+      "nang": "nang",
+      "ly_do_dung": "dang_so",
+      "kieu_dung": "hoi_sau",
+      "speech": "Lá này nghe dữ, nhưng nghĩa của nó không dữ đâu. Cậu nhìn dải vàng nơi chân trời kia: người ấy đang gượng dậy sau một lần tổn thương, lòng dần nguôi, chậm mà thật. Có điều họ vẫn níu chuyện cũ, nên bài học của chuyện đó chưa học xong. Mới hai tháng, ba lần gặp, nên họ còn dè dặt với cậu.",
+      "cau": "Mấy lần gặp nhau, người ấy có nhắc tới chuyện cũ của họ không?",
+      "nut": [
+        {
+          "nhan": "Có, có nhắc",
+          "dap": "Vậy là chuyện cũ vẫn còn trong lòng họ, lá nói đúng chỗ đó. Cậu đừng hỏi thêm về quá khứ của người ấy; để họ tự kể khi thấy yên lòng."
+        },
+        {
+          "nhan": "Không, họ không nhắc",
+          "dap": "Vậy thì họ giữ chuyện cũ cho riêng mình, không đem ra nói với cậu. Với người giữ kín như thế, lời ít mà việc họ làm mới là chỗ cậu đọc được."
+        }
+      ],
+      "tiep": "Điều lá còn nói là chuyện này phải đi chậm, và đi chậm là đúng với người vừa đứng dậy. Cậu đừng đòi họ nói hết chuyện cũ trong vài buổi gặp."
+    },
+    "la_3": {
+      "chi_tiet": "ông vua nghiêng người, tay nâng cây gậy đang trổ lá",
+      "tu_khoa": "tầm nhìn lãnh đạo, làm chủ ngọn lửa",
+      "nghia": "Biết mình muốn đi đâu và đủ bản lĩnh dẫn người khác cùng đi: đó là tầm nhìn lãnh đạo, biết làm chủ ngọn lửa của mình.",
+      "vi_tri_noi": "Giữa hai người, lá cho thấy có một bên dám nghĩ lớn và sẵn sàng dẫn đường.",
+      "ap_vao": "Người ấy có dự định riêng và biết che chở, nhưng cần học để cậu cùng cầm lái.",
+      "viec_lam": "Lần gặp tới, hỏi thẳng người ấy muốn mối này đi về đâu.",
+      "nang": "nang",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Ông vua này nhìn xa như đang tính một kế hoạch lớn. Lá này cho thấy người ấy nghiêm túc thật, vì họ trung thực với điều mình muốn và dám nghĩ lớn về nó. Có điều họ còn phải học để cậu cùng cầm lái, chứ không chỉ tự mình quyết. Lần gặp tới, cậu hỏi thẳng họ muốn mối này đi về đâu.",
+      "cau": "",
+      "nut": [],
+      "tiep": ""
+    }
+  },
+  "opinion": "Còn ta thì thấy điều đáng để ý nhất là cậu hỏi về người ấy, nhưng thứ cậu đang mang theo lại là cảm xúc của chính cậu. Trước khi đoán lòng họ, cậu nên biết cậu muốn gì ở mối này."
+}

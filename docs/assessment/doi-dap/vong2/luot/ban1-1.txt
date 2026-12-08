@@ -1,0 +1,32 @@
+<cau_hoi>Em làm thiết kế ở công ty quảng cáo được 3 năm. Sếp mới về hay bắt bẻ, em có nên xin chuyển sang phòng khác không?</cau_hoi>
+
+<cach_trai>Tình huống – Thử thách – Lời khuyên</cach_trai>
+
+<ban>
+<la so="1" vi_tri="Tình huống" y_nghia_vi_tri="khách đang đứng ở đâu trong chuyện này" ten="Mười Gậy (Ten of Wands)" chieu="xuôi">
+Tranh: Một người khom lưng ôm trọn bó mười cây gậy nặng trĩu trước ngực, gậy che gần hết tầm mắt. Người ấy vẫn lầm lũi bước về phía một ngôi làng phía xa.
+Từ khóa: gánh nặng, quá tải, trách nhiệm, ôm đồm, nỗ lực cuối
+Nghĩa: Ngọn lửa từng là cảm hứng giờ đã thành một bó trách nhiệm nặng trĩu. Lá cuối của chất Gậy cho thấy cái giá của việc nhận quá nhiều, và đặt ra câu hỏi: tất cả những thứ này có thật là của mình phải gánh.
+Nghĩa về tình cảm: Một người đang gánh phần lớn mối quan hệ, từ cảm xúc tới việc chung; sự cân bằng cần được khôi phục. Người độc thân có thể đang để trách nhiệm chiếm hết chỗ dành cho tình cảm.
+Nghĩa về công việc: Khối lượng công việc vượt quá sức một người; cần sắp xếp ưu tiên và giao bớt trước khi cả hiệu quả lẫn tinh thần cùng đi xuống.
+Nghĩa về tài chính: Cảm giác phải một mình lo cho quá nhiều người hoặc quá nhiều khoản; nên nhìn lại đâu là trách nhiệm thật, đâu là thói quen ôm đồm.
+Nghĩa về bản thân: Người hỏi có thể đang định nghĩa giá trị bản thân bằng số việc mình gánh được.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Đếm lại từng cây gậy và hỏi cây nào thực sự là của mình.
+Ghi chú của Nguyệt về lá này: Người này ôm gậy che kín cả mắt, đến làng đã gần hay còn xa cũng chẳng thấy. Ta không bảo cậu vứt hết đâu, chỉ cần hạ hai cây xuống là đủ nhìn ra đường rồi.
+</la>
+</ban>
+
+<da_noi>
+Nguyệt: Tình huống: Mười Gậy (Ten of Wands). Nhìn người này khom lưng ôm trọn bó gậy trước ngực xem.
+Nguyệt: Gậy che gần hết tầm mắt, vậy mà người này vẫn lầm lũi đi về phía làng xa.
+Nguyệt: Gánh nặng đã quá tải, trách nhiệm chồng lên đến mức không còn chỗ cho chính cậu.
+Nguyệt: Ở chỗ Tình huống, nó cho thấy cậu đang đứng ngay dưới đống ấy.
+Nguyệt: Việc thiết kế đã vượt sức, sếp mới lại hay bắt bẻ thì càng đè thêm.
+Nguyệt: Cậu đang ôm về mình những việc không phải của cậu.
+</da_noi>
+
+<y_dinh>Đếm xem cậu đang ôm bao nhiêu việc, bên mỗi việc ghi ai là người giao. Cái nào không phải của cậu thì gạch đi, gạch được một cái là bớt được một cây gậy đấy.</y_dinh>
+
+<cho>diem_dung</cho>
+
+<loi_khach>Không phải em tự ôm đâu, sếp giao dồn xuống cho em chứ.</loi_khach>

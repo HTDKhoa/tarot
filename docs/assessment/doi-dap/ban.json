@@ -1,0 +1,147 @@
+[
+ {
+  "so": 1,
+  "spread": "situation_obstacle_advice",
+  "khach": "hop_tac",
+  "cau_hoi": "Em làm thiết kế ở công ty quảng cáo được 3 năm. Sếp mới về hay bắt bẻ, em có nên xin chuyển sang phòng khác không?",
+  "boi_canh": "Nguyệt hỏi thêm: Phòng cậu muốn chuyển sang đã nói gì với cậu chưa? Khách đáp: Chưa, em mới hỏi thăm thôi.",
+  "draws": [
+   {
+    "cardId": 31,
+    "reversed": false
+   },
+   {
+    "cardId": 22,
+    "reversed": false
+   },
+   {
+    "cardId": 36,
+    "reversed": false
+   }
+  ],
+  "y_rieng": 2
+ },
+ {
+  "so": 2,
+  "spread": "past_present_path",
+  "khach": "khong_dung",
+  "cau_hoi": "Mẹ mình với mình dạo này cãi nhau suốt vì chuyện mình chưa lấy chồng. Chuyện này rồi sẽ ra sao?",
+  "draws": [
+   {
+    "cardId": 32,
+    "reversed": false
+   },
+   {
+    "cardId": 41,
+    "reversed": true
+   },
+   {
+    "cardId": 3,
+    "reversed": true
+   }
+  ],
+  "y_rieng": 2
+ },
+ {
+  "so": 3,
+  "spread": "love_three",
+  "khach": "ngat_loi",
+  "ep_dang_so": true,
+  "cau_hoi": "Mình với người ấy quen qua app được 2 tháng, gặp ngoài đời 3 lần rồi. Người ấy có nghiêm túc với mình không?",
+  "draws": [
+   {
+    "cardId": 8,
+    "reversed": false
+   },
+   {
+    "cardId": 59,
+    "reversed": true
+   },
+   {
+    "cardId": 35,
+    "reversed": false
+   }
+  ],
+  "y_rieng": 0
+ },
+ {
+  "so": 4,
+  "spread": "love_five",
+  "khach": "kiem_loi",
+  "cau_hoi": "Tụi mình yêu nhau 4 năm, đang tính chuyện cưới nhưng hay giận nhau vì tiền bạc. Tụi mình có đi tiếp được không?",
+  "draws": [
+   {
+    "cardId": 75,
+    "reversed": false
+   },
+   {
+    "cardId": 69,
+    "reversed": false
+   },
+   {
+    "cardId": 64,
+    "reversed": false
+   },
+   {
+    "cardId": 31,
+    "reversed": false
+   },
+   {
+    "cardId": 34,
+    "reversed": false
+   }
+  ],
+  "y_rieng": 4
+ },
+ {
+  "so": 5,
+  "spread": "celtic_cross",
+  "khach": "tron",
+  "ep_dang_so": true,
+  "cau_hoi": "Mình 27 tuổi, đang tính bỏ việc ngân hàng để đi học lại ngành tâm lý. Con đường này sẽ thế nào?",
+  "boi_canh": "Nguyệt hỏi thêm: Cậu đã tìm hiểu trường nào chưa, hay mới là ý định? Khách đáp: Mình đã nộp hồ sơ một trường rồi, đang chờ.",
+  "draws": [
+   {
+    "cardId": 38,
+    "reversed": false
+   },
+   {
+    "cardId": 36,
+    "reversed": false
+   },
+   {
+    "cardId": 34,
+    "reversed": false
+   },
+   {
+    "cardId": 58,
+    "reversed": false
+   },
+   {
+    "cardId": 61,
+    "reversed": true
+   },
+   {
+    "cardId": 11,
+    "reversed": false
+   },
+   {
+    "cardId": 49,
+    "reversed": false
+   },
+   {
+    "cardId": 71,
+    "reversed": false
+   },
+   {
+    "cardId": 14,
+    "reversed": true
+   },
+   {
+    "cardId": 4,
+    "reversed": false
+   }
+  ],
+  "y_rieng": 5
+ }
+]

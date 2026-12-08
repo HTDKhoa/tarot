@@ -43,7 +43,7 @@ async function handle(path: string, body: Record<string, unknown> | null): Promi
       storageSet("nguyet_demo_returning", "1");
       const draws = drawCards(spread.positions.length);
       const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive: sensitiveKind(question) });
-      return json({ readingId: null, demo: true, topic, spread: spreadId, draws, cards: toDrawnCards(draws, spread.positions), lines, offerClarifier, clarifiersLeft: MAX_CLARIFIERS });
+      return json({ readingId: null, demo: true, topic, spread: spreadId, draws, cards: toDrawnCards(draws, spread.positions), lines, offerClarifier, talk: false, clarifiersLeft: MAX_CLARIFIERS });
     }
 
     case "/api/reading/clarify": {
