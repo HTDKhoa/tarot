@@ -12,7 +12,10 @@ import subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+import sys
+sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # art/: png_lossless
 import face_small
+import png_lossless
 import point_arm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -647,6 +650,8 @@ def main():
     meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [120, 86], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
     json.dump(meta, open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json"), "w"), indent=1)
     build_fallback_and_manifest(meta)
+    # cuối cùng nén lại mọi PNG trong public/ (kể cả ảnh point_arm, owl_copy ghi thẳng vào), không đổi điểm ảnh nào
+    png_lossless.shrink_dir(PUB)
     print(json.dumps(meta))
 
 

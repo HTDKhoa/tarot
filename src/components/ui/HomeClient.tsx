@@ -15,13 +15,16 @@ const Notebook = dynamic(() => import("./Notebook").then((m) => m.Notebook), { s
 import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { sceneStore, useScene } from "@/lib/store";
-import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/config";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
 
 // Cảnh 3D (hoặc ảnh tĩnh nếu không có WebGL) chỉ chạy ở trình duyệt.
 const SceneStage = dynamic(() => import("../scene/SceneStage"), { ssr: false });
+// Bắt đầu tải mã cảnh (three.js, ~245 KB gzip) ngay khi file này chạy, song song với hydrate, thay vì đợi hydrate
+// xong next/dynamic mới tải. Ảnh lớp rừng thì page.tsx đã tải trước từ HTML.
+if (typeof window !== "undefined") void import("../scene/SceneStage");
 
 type Phase =
   | "menu"
@@ -411,13 +414,16 @@ export default function HomeClient() {
   };
 
   const login = async () => {
-    const supabase = createClient();
-    if (!supabase) return;
+    if (!isSupabaseConfigured()) return;
     setSigningIn(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
-    });
+    // thư viện Supabase (~67 KB gzip) chỉ tải khi khách bấm ghi tên, không nằm trong JS lúc mở trang
+    const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
+    const { error } = supabase
+      ? await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
+        })
+      : { error: true };
     // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại trước cửa và mời thử lại
     if (error) {
       setSigningIn(false);
