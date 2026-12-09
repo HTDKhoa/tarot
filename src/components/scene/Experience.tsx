@@ -134,6 +134,17 @@ function World({ stage }: { stage: Stage }) {
   );
 }
 
+/** Cùng Suspense với cảnh nên chỉ chạy khi mọi ảnh đã nạp: khung đầu tiên vẽ xong thì báo màn chờ lui đi. */
+function FirstFrame() {
+  const sent = useRef(false);
+  useFrame(() => {
+    if (sent.current) return;
+    sent.current = true;
+    sceneStore.set({ loaded: true });
+  });
+  return null;
+}
+
 export default function Experience() {
   const stage = useScene((s) => s.stage);
   const quality = useScene((s) => s.quality);
@@ -163,6 +174,7 @@ export default function Experience() {
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />
+        <FirstFrame />
       </Suspense>
       <FpsProbe
         onLow={() => {

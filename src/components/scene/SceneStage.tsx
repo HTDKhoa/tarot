@@ -1,7 +1,7 @@
 "use client";
-import { Component, useState, type ReactNode } from "react";
+import { Component, useEffect, useState, type ReactNode } from "react";
 import { assetUrl } from "@/lib/assets";
-import { useScene } from "@/lib/store";
+import { sceneStore, useScene } from "@/lib/store";
 import Experience from "./Experience";
 
 /** Thử tạo context WebGL rồi trả lại ngay, để không chiếm chỗ của canvas thật. */
@@ -22,6 +22,7 @@ function hasWebGL(): boolean {
  */
 export function SceneFallback() {
   const stage = useScene((s) => s.stage);
+  useEffect(() => sceneStore.set({ loaded: true }), []);
   // mặt bàn vốn là một ảnh phẳng nhìn từ trên, dùng thẳng làm ảnh tĩnh
   const [doc, ngang] =
     stage === "table"

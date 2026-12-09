@@ -20,9 +20,11 @@ export interface SceneState {
   shiftX: number;
   /** đang đọc một lá: cánh tay Nguyệt vươn ra khăn chỉ lá (vẽ trong cảnh 3D, thấy được ở cả góc mặt nàng và góc mặt bàn) */
   pointing: boolean;
+  /** cảnh đã vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh): màn chờ lúc mở trang lui đi */
+  loaded: boolean;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false, loaded: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {

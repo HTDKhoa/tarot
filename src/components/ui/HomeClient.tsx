@@ -5,6 +5,7 @@ import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { BootSplash } from "./BootSplash";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
 import type { LogEntry } from "./Notebook";
@@ -964,6 +965,7 @@ export default function HomeClient() {
         <SceneStage />
       </div>
       <div className="stage-fade" style={{ opacity: fade }} />
+      <BootSplash />
       <TopBar me={me} />
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại
           (cánh tay Nguyệt vươn từ mép xa của bàn đi qua đúng chỗ giữa đỉnh) */}
