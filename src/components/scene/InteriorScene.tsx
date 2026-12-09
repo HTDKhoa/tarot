@@ -11,7 +11,7 @@ import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
 import { POINT_ARM, armFaceTipY, armTipX, type ArmDir } from "@/lib/armSprites";
 import type { EmotionTag } from "@/lib/tarot/types";
-import { EYE_GLOW } from "@/lib/tarot/emotion";
+import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
 const C = "/assets/characters";
 const I = "/assets/interior";
@@ -92,6 +92,12 @@ const IDLE_ORDER = [0, 1, 2, 3, 2, 1];
 const idleUp = (i: number) => i === 1 || i === 2;
 
 const GLOW = EYE_GLOW;
+/** Các mặt theo cảm xúc của sprite ngồi (art/nguyet_v2/face_small.py). 03 nhắm mắt: không có bản chớp, không có ánh mắt. */
+const EXPRS = [...new Set(Object.values(FACE_EXPRESSION))].filter((e): e is string => !!e);
+const exprSrc = (e: string, up: boolean, blink: boolean) =>
+  `${C}/keeper_expr_${e}${blink && e !== "03" ? "_blink" : up ? "_up" : ""}.png`;
+const EXPR_FRAMES = EXPRS.flatMap((e) => [exprSrc(e, false, false), exprSrc(e, true, false), ...(e === "03" ? [] : [exprSrc(e, false, true)])]);
+const EXPR_GLOWS = EXPRS.filter((e) => e !== "03").flatMap((e) => [`${C}/keeper_glow_expr_${e}.png`, `${C}/keeper_glow_expr_${e}_up.png`]);
 
 const SPEAK_SEQ = [0, 1, 2, 1, 0, 1, 1, 2, 1];
 
@@ -143,18 +149,32 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   });
 
   const g = GLOW[tag];
+  // nói xong một câu thì mặt đổi theo cảm xúc của câu (như ô chân dung); đang nói giữ mặt chính có khung miệng mấp máy
+  const expr = speaking ? null : FACE_EXPRESSION[tag];
   const blinking = blink && !speaking;
-  const src = blinking ? `${C}/keeper_blink.png` : speaking ? speak[frame % speak.length] : idle[frame % idle.length];
   const up = !speaking && !blinking && idleUp(IDLE_ORDER[frame % IDLE_ORDER.length]);
-  const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`], [idle, speak]);
-  const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`], []);
+  const src = expr
+    ? exprSrc(expr, up, blinking)
+    : blinking
+      ? `${C}/keeper_blink.png`
+      : speaking
+        ? speak[frame % speak.length]
+        : idle[frame % idle.length];
+  const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`, ...EXPR_FRAMES], [idle, speak]);
+  const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`, ...EXPR_GLOWS], []);
+  const glowSrc =
+    blinking || expr === "03"
+      ? `${C}/keeper_glow_blink.png`
+      : expr
+        ? `${C}/keeper_glow_expr_${expr}${up ? "_up" : ""}.png`
+        : `${C}/keeper_glow${up ? "_up" : ""}.png`;
   const rest = useMemo(() => [`${C}/keeper_hand_rest.png`, `${C}/keeper_hand_rest_up.png`], []);
   return (
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
-      <PixelSprite src={glows} frame={blinking ? 2 : up ? 1 : 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+      <PixelSprite src={glows} frame={glows.indexOf(glowSrc)} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
       {/* nghỉ: bàn tay đan, tay áo và cẳng tay bên phải người xem (tay áo vắt qua hàng thở nên có bản nhích 1 px đi cùng
           khung thở). Chỉ bài: nền vùng tay (lòng áo choàng) rồi cánh tay chỉ, cả hai nằm SAU sprite Nguyệt nên đầu trên
           ống tay áo tự khuất dưới mép áo choàng. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không phải chờ nạp ảnh đúng lúc
@@ -467,9 +487,11 @@ export function preloadInteriorAssets(portrait: boolean) {
     ...[0, 1, 2, 3].map((i) => `${C}/keeper_idle_${i}.png`),
     ...[0, 1, 2].map((i) => `${C}/keeper_speak_${i}.png`),
     `${C}/keeper_blink.png`,
+    ...EXPR_FRAMES,
     `${C}/keeper_glow.png`,
     `${C}/keeper_glow_up.png`,
     `${C}/keeper_glow_blink.png`,
+    ...EXPR_GLOWS,
     `${C}/keeper_hand_rest.png`,
     `${C}/keeper_hand_rest_up.png`,
     `${C}/keeper_point_fill.png`,

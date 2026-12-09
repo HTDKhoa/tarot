@@ -483,12 +483,147 @@
       "h": 176
     },
     {
+      "path": "characters\\keeper_expr_01.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_01_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_01_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_02.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_02_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_02_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_03.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_03_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_04.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_04_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_04_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_05.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_05_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_05_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_06.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_06_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_expr_06_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
       "path": "characters\\keeper_glow.png",
       "w": 160,
       "h": 176
     },
     {
       "path": "characters\\keeper_glow_blink.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_01.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_01_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_02.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_02_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_04.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_04_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_05.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_05_up.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_06.png",
+      "w": 160,
+      "h": 176
+    },
+    {
+      "path": "characters\\keeper_glow_expr_06_up.png",
       "w": 160,
       "h": 176
     },

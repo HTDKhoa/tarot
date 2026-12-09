@@ -12,6 +12,7 @@ import subprocess
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
+import face_small
 import point_arm
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -351,42 +352,16 @@ def paint_pts(a, pts, color):
     return b
 
 
-def smile_face(base):
-    """Nụ cười M1 (nguyet_master_face_transplant_sheet.png, ô đầu): lấy lại từng pixel từ ô phóng ×7 (art/nguyet_v2/ref/
-    smile_m1_face.png, 44×48, khớp sprite ngồi tại (57,16)). Chỉ ghép phần mặt bên trong (mắt cười, mũi, miệng, cằm) trong
-    hình bầu dục; tóc mái, khuyên tai, mũ trùm giữ của sprite. Sửa màu: bản M1 mất tông da sáng nên mặt phẳng, trả tông
-    sáng #BA9791 ở những chỗ sprite gốc có (gò má, sống mũi, trán) nếu M1 ở đó là da trung tính."""
-    f = load(os.path.join(ROOT, "art", "nguyet_v2", "ref", "smile_m1_face.png"))
-    out = base.copy()
-    X0, Y0 = 57, 16
-    # chỉ vùng mắt và lông mày (hàng 28–46): mặt M1 đặt mũi, miệng cao hơn sprite ~3 hàng nên cằm dài ra (trông móm);
-    # mũi, miệng, cằm giữ nguyên tỉ lệ của nhóm vẽ, nụ cười làm bằng cách nhếch khoé môi gốc
-    cx, cy, rx, ry = 79.5, 37, 16.5, 9.5
-    SK_LT, SK_MID = rgb("#BA9791"), rgb("#A67D7A")
-    for j in range(1, f.shape[0]):
-        for i in range(1, f.shape[1] - 1):
-            x, y = X0 + i, Y0 + j
-            if ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 > 1 or base[y, x, 3] == 0:
-                continue
-            c = tuple(int(v) for v in f[j, i, :3])
-            if c == SK_MID and tuple(int(v) for v in base[y, x, :3]) == SK_LT:
-                c = SK_LT
-            out[y, x, :3] = c
-            out[y, x, 3] = 255
-    return out
-
-
 def build_keeper():
     """Nguồn: nguyet_seated_keeper_1x.png (160×176, nhóm vẽ chốt). Cẳng tay tì mép bàn, bàn tay đan nằm trên khăn.
-    Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn đứng yên); chớp mắt, nói, glow mắt trăng khuyết."""
+    Mặt thu từ chân dung chính diện và sáu biểu cảm của nhóm vẽ về đúng cỡ sprite (face_small.py): mặt chính, chớp mắt,
+    hai mức nói, mặt theo cảm xúc (kèm bản thở và bản chớp mắt). Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn
+    đứng yên); glow mắt trăng khuyết theo từng mặt."""
     C = os.path.join(PUB, "characters")
-    base = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
-    # môi gốc: cung môi hàng 54 (x76,77,80,81), khe môi hàng 55 (x75–82), môi dưới hàng 56; nhếch hai khoé lên một hàng
-    base = paint_pts(smile_face(base), [(74, 54), (83, 54)], "#916363")
-    base = paint_pts(base, [(73, 53), (84, 53)], "#A67D7A")
+    raw = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
+    face = face_small.frames(raw)
+    base = face["idle"]
     W = base.shape[1]
-    SKIN = [rgb("#916363"), rgb("#A67D7A"), rgb("#BA9791")]
-    EYE_L, EYE_R = (62, 75, 34, 41), (83, 97, 34, 41)
 
     def up1(a):
         b = a.copy()
@@ -394,46 +369,23 @@ def build_keeper():
         b[:cut - 1] = a[1:cut]
         return b
 
-    def seated_blink(a):
-        """Khép mắt: lấp hốc mắt (hàng 36–40) bằng da ngay dưới mắt theo từng cột, rồi một nét mí cong tối,
-        hai đầu nhích lên một hàng; bóng mí nhạt ở hàng trên. Xoá luôn điểm trăng khuyết sáng."""
-        b = a.copy()
-        for (x0, x1) in ((63, 75), (84, 97)):
-            for x in range(x0, x1):
-                if not (int(a[44, x, 0]) > int(a[44, x, 2]) + 15):  # cột không phải da (tóc ở mép) thì để nguyên
-                    continue
-                for y in range(36, 42):
-                    b[y, x, :3] = SKIN[1]
-                    b[y, x, 3] = 255
-            for x in range(x0 + 1, x1 - 1):
-                end = x in (x0 + 1, x1 - 2)
-                b[38 if end else 39, x, :3] = (82, 41, 65)
-                b[38 if end else 39, x, 3] = 255
-                if not end:
-                    b[38, x, :3] = SKIN[0]
-        return b
-
-    # Khung nói cho Nguyệt ngồi: khe môi thuôn tròn tự nhiên có sáng môi dưới (#BA9791) thay vì khối chữ nhật cứng.
-    speak_1 = paint_pts(base, [(76, 56), (77, 56), (80, 56), (81, 56), (80, 58), (81, 58)], "#A67D7A")
-    speak_1 = paint_pts(speak_1, [(x, 55) for x in (76, 77, 80, 81)] + [(78, 57), (79, 57)], "#916363")
-    speak_1 = paint_pts(speak_1, [(78, 56), (79, 56)], "#BA9791")
-    speak_1 = paint_pts(speak_1, [(78, 55), (79, 55)], "#522941")
-
-    speak_2 = paint_pts(base, [(76, 56), (81, 56), (77, 57), (80, 57), (77, 58), (80, 58), (81, 58)], "#A67D7A")
-    speak_2 = paint_pts(speak_2, [(76, 55), (81, 55), (77, 56), (80, 56), (78, 58), (79, 58)], "#916363")
-    speak_2 = paint_pts(speak_2, [(78, 57), (79, 57)], "#BA9791")
-    speak_2 = paint_pts(speak_2, [(77, 55), (78, 55), (79, 55), (80, 55), (78, 56), (79, 56)], "#522941")
-
     frames = {
         "keeper_idle_0": base,
         "keeper_idle_1": up1(base),
         "keeper_idle_2": up1(base),
         "keeper_idle_3": base,
-        "keeper_blink": seated_blink(base),
+        "keeper_blink": face["blink"],
         "keeper_speak_0": base,
-        "keeper_speak_1": speak_1,
-        "keeper_speak_2": speak_2,
+        "keeper_speak_1": face["speak_1"],
+        "keeper_speak_2": face["speak_2"],
     }
+    # mặt theo cảm xúc của câu vừa nói (InteriorScene đổi theo tag như ô chân dung): bản thở nhích 1 px đi cùng khung thở
+    # và bản chớp mắt (03 đã nhắm mắt nên không có)
+    for c in face_small.EXPR:
+        frames[f"keeper_expr_{c}"] = face[c]
+        frames[f"keeper_expr_{c}_up"] = up1(face[c])
+        if f"{c}_blink" in face:
+            frames[f"keeper_expr_{c}_blink"] = face[f"{c}_blink"]
     # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) và cả vùng tay bên phải người xem (tay áo + cẳng tay dáng
     # nghỉ, point_arm.zone_mask): tách ra lớp riêng để đổi tư thế nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở /
     # nói / chớp. Vùng tay vắt qua hàng thở nên lỗ khoét và lớp nghỉ đều có bản nhích 1 px đi cùng khung thở.
@@ -445,7 +397,7 @@ def build_keeper():
     SHADOW_ALPHA = (base[..., 3] > 0) & ~hand   # bóng đổ lên khăn tính theo dáng ngồi nghỉ (còn cẳng tay, chưa có bàn tay)
     for k in list(frames):
         f = frames[k].copy()
-        f[up1(hand | hole) if k in ("keeper_idle_1", "keeper_idle_2") else hand | hole] = 0
+        f[up1(hand | hole) if k in ("keeper_idle_1", "keeper_idle_2") or k.endswith("_up") else hand | hole] = 0
         frames[k] = f
     rest = hole_rest.copy()
     rest[hand] = base[hand]
@@ -453,14 +405,18 @@ def build_keeper():
     save(up1(rest), os.path.join(C, "keeper_hand_rest_up.png"))
     for k, v in frames.items():
         save(v, os.path.join(C, f"{k}.png"))
-    # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng ở (89,38)–(89,39): glow đúng hai pixel đó
-    g = np.zeros_like(base)
-    for (x, y) in ((89, 38), (89, 39)):
-        g[y, x] = (255, 255, 255, 255)
+    # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng hai ô: glow đúng hai pixel đó, theo từng mặt
+    g = face_small.glow(base.shape, "idle")
     save(g, os.path.join(C, "keeper_glow.png"))
     save(up1(g), os.path.join(C, "keeper_glow_up.png"))
     save(np.zeros_like(base), os.path.join(C, "keeper_glow_blink.png"))
-    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": [89, 38.5], "mouth": [79, 52]}, arm_meta
+    for c in face_small.CRESCENT:
+        if c != "idle":
+            g = face_small.glow(base.shape, c)
+            save(g, os.path.join(C, f"keeper_glow_expr_{c}.png"))
+            save(up1(g), os.path.join(C, f"keeper_glow_expr_{c}_up.png"))
+    eye = [face_small.CRESCENT["idle"], sum(face_small.CRESCENT_ROWS) / 2]
+    return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": eye, "mouth": [78, 55]}, arm_meta
 
 
 def build_point_aseprite(base):

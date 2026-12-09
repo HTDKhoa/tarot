@@ -2,30 +2,10 @@
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
 import { useScene } from "@/lib/store";
-import { EYE_GLOW } from "@/lib/tarot/emotion";
-import type { EmotionTag } from "@/lib/tarot/types";
+import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
 const P = "/assets/portrait";
 const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
-/**
- * Mặt Nguyệt khi đã nói xong một câu, theo tag của câu (sáu biểu cảm của nhóm vẽ, art/nguyet_v2/build_web.py).
- * null: giữ mặt cười chính (cũng là mặt lúc đang nói, vì chỉ mặt này có khung miệng mấp máy).
- */
-const EXPRESSION: Record<EmotionTag, string | null> = {
-  greet: null,
-  neutral: null,
-  farewell: null,
-  warm: "02",
-  reveal: "02",
-  think: "03",
-  shuffle: "03",
-  surprise: "04",
-  tease: "05",
-  concern: "06",
-  gentle: "06",
-  solemn: "01",
-};
-
 /**
  * Ô chân dung Nguyệt trong hộp thoại, dùng ở góc mặt bàn (lúc không thấy mặt nàng).
  * Cắt từ chính sprite của Nguyệt: miệng mấp máy khi nói, thỉnh thoảng chớp mắt,
@@ -46,7 +26,7 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
       `${P}/nguyet_speak_1.png`,
       `${P}/nguyet_speak_2.png`,
       `${P}/nguyet_blink.png`,
-      ...[...new Set(Object.values(EXPRESSION))].filter((e): e is string => !!e).map((e) => `${P}/nguyet_expr_${e}.png`),
+      ...[...new Set(Object.values(FACE_EXPRESSION))].filter((e): e is string => !!e).map((e) => `${P}/nguyet_expr_${e}.png`),
     ];
     for (const u of urls) new Image().src = assetUrl(u);
   }, []);
@@ -75,7 +55,7 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
     };
   }, []);
 
-  const expr = speaking ? null : EXPRESSION[tag];
+  const expr = speaking ? null : FACE_EXPRESSION[tag];
   // chớp mắt chỉ có ở mặt cười chính
   const closed = blink && !speaking && !expr;
   const src = speaking
