@@ -6,6 +6,10 @@
 let targetEl: HTMLElement | null = null;
 let candle = 1;
 let lastAppliedCandle = -1;
+let lastMoving: boolean | null = null;
+let lastDx = "";
+let lastDy = "";
+let lastOp = "";
 
 export const tableRig = {
   /** Tiến độ chuyển góc: 0 = mặt Nguyệt, 1 = mặt bàn */
@@ -17,6 +21,10 @@ export const tableRig = {
   bind(el: HTMLElement | null) {
     targetEl = el;
     lastAppliedCandle = -1;
+    lastMoving = null;
+    lastDx = "";
+    lastDy = "";
+    lastOp = "";
     this.apply();
     if (el) {
       el.style.setProperty("--candle-glow", candle.toFixed(3));
@@ -35,15 +43,34 @@ export const tableRig = {
     const el = targetEl;
     if (!el) return;
     const moving = this.progress < 0.996 || Math.abs(this.dx) > 0.4 || Math.abs(this.dy) > 0.4;
-    el.classList.toggle("is-moving", moving);
+    if (!moving && lastMoving === false) return;
+    if (moving !== lastMoving) {
+      el.classList.toggle("is-moving", moving);
+      lastMoving = moving;
+    }
     if (moving) {
-      el.style.setProperty("--table-dx", `${this.dx.toFixed(1)}px`);
-      el.style.setProperty("--table-dy", `${this.dy.toFixed(1)}px`);
-      el.style.setProperty("--table-mood-op", this.progress.toFixed(3));
+      const dxStr = `${this.dx.toFixed(1)}px`;
+      const dyStr = `${this.dy.toFixed(1)}px`;
+      const opStr = this.progress.toFixed(3);
+      if (dxStr !== lastDx) {
+        lastDx = dxStr;
+        el.style.setProperty("--table-dx", dxStr);
+      }
+      if (dyStr !== lastDy) {
+        lastDy = dyStr;
+        el.style.setProperty("--table-dy", dyStr);
+      }
+      if (opStr !== lastOp) {
+        lastOp = opStr;
+        el.style.setProperty("--table-mood-op", opStr);
+      }
     } else {
       el.style.removeProperty("--table-dx");
       el.style.removeProperty("--table-dy");
       el.style.removeProperty("--table-mood-op");
+      lastDx = "";
+      lastDy = "";
+      lastOp = "";
     }
   },
 };

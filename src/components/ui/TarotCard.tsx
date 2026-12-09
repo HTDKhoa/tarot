@@ -1,4 +1,5 @@
 "use client";
+import { memo, useMemo } from "react";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { assetUrl } from "@/lib/assets";
 
@@ -28,12 +29,13 @@ interface Props {
  * Cùng khung, tranh và dải tên với lá trên bàn. `lazy`: trang bộ bài có 78 lá, chỉ tải tranh khi lá sắp cuộn tới,
  * để tranh không giành băng thông với chữ và CSS lúc mở trang (khung lá có cỡ cố định nên không xô bố cục).
  */
-export function CardFace({ card, size = "md", reversed = false, lazy = false }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean; lazy?: boolean }) {
+export const CardFace = memo(function CardFace({ card, size = "md", reversed = false, lazy = false }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean; lazy?: boolean }) {
   const art = assetUrl(`/assets/cards/art/${String(card.id).padStart(2, "0")}.png`);
+  const frameStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }), []);
   return (
     <span className={`tarot-slot tarot-${size}`}>
       <span className="tarot-card is-revealed is-still">
-        <span className={`tarot-face tarot-front ${reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }}>
+        <span className={`tarot-face tarot-front ${reversed ? "is-reversed" : ""}`} style={frameStyle}>
           <span className="tarot-art">
             <img src={art} alt="" width={356} height={624} loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} />
           </span>
@@ -42,13 +44,15 @@ export function CardFace({ card, size = "md", reversed = false, lazy = false }: 
       </span>
     </span>
   );
-}
+});
 
 /** Lá bài DOM: mặt sau / mặt trước pixel, lật bằng CSS 3D. Lá ngược thì xoay 180° mặt trước. */
-export function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex, still = false }: Props) {
+export const TarotCard = memo(function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex, still = false }: Props) {
   const c = drawn?.card;
   // tranh lá do art/cards_clean.py xuất, số La Mã đã vẽ sẵn trong tranh
   const art = c ? assetUrl(`/assets/cards/art/${String(c.id).padStart(2, "0")}.png`) : null;
+  const backStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_back.png")}")` }), []);
+  const frameStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }), []);
   return (
     <div className={`tarot-slot tarot-${size}`}>
       <button
@@ -60,8 +64,8 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
         tabIndex={tabIndex}
         className={`tarot-card ${revealed ? "is-revealed" : ""} ${still ? "is-still" : ""} ${selected ? "is-selected" : ""} ${highlight ? "is-highlight" : ""}`}
       >
-        <span className="tarot-face tarot-back" style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_back.png")}")` }} />
-        <span className={`tarot-face tarot-front ${drawn?.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }}>
+        <span className="tarot-face tarot-back" style={backStyle} />
+        <span className={`tarot-face tarot-front ${drawn?.reversed ? "is-reversed" : ""}`} style={frameStyle}>
           {c && (
             <>
               <span className="tarot-art">{art && <img src={art} alt="" width={356} height={624} decoding="async" />}</span>
@@ -105,4 +109,4 @@ export function TarotCard({ drawn, revealed, onClick, selected, label, size = "m
       )}
     </div>
   );
-}
+});

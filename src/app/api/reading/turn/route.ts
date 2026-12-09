@@ -91,8 +91,12 @@ export async function POST(req: Request) {
       .filter((c) => !c.clarifier)
       .sort((a, b) => a.position - b.position)
       .map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
-    script = ScriptSchema.parse(JSON.parse(saved.text));
-    history = reading.messages.filter((m) => m.tag === "loi_dap").map((m) => ExchangeSchema.parse(JSON.parse(m.text)));
+    try {
+      script = ScriptSchema.parse(JSON.parse(saved.text));
+      history = reading.messages.filter((m) => m.tag === "loi_dap").map((m) => ExchangeSchema.parse(JSON.parse(m.text)));
+    } catch {
+      return fail("Phiên này không trò chuyện được.", 409);
+    }
     typed = reading.messages.filter((m) => m.role === "user" && m.tag === "chu").length;
   } else {
     const demo = parsed.data.demo;

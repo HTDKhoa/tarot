@@ -160,8 +160,10 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
       : speaking
         ? speak[frame % speak.length]
         : idle[frame % idle.length];
-  const all = useMemo(() => [...idle, ...speak, `${C}/keeper_blink.png`, ...EXPR_FRAMES], [idle, speak]);
+  const all = useMemo(() => [...new Set([...idle, ...speak, `${C}/keeper_blink.png`, ...EXPR_FRAMES])], [idle, speak]);
+  const allIndex = useMemo(() => new Map(all.map((u, i) => [u, i])), [all]);
   const glows = useMemo(() => [`${C}/keeper_glow.png`, `${C}/keeper_glow_up.png`, `${C}/keeper_glow_blink.png`, ...EXPR_GLOWS], []);
+  const glowIndex = useMemo(() => new Map(glows.map((u, i) => [u, i])), [glows]);
   const glowSrc =
     blinking || expr === "03"
       ? `${C}/keeper_glow_blink.png`
@@ -173,8 +175,8 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
-      <PixelSprite src={all} frame={all.indexOf(src)} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
-      <PixelSprite src={glows} frame={glows.indexOf(glowSrc)} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+      <PixelSprite src={all} frame={allIndex.get(src) ?? 0} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
+      <PixelSprite src={glows} frame={glowIndex.get(glowSrc) ?? 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
       {/* nghỉ: bàn tay đan, tay áo và cẳng tay bên phải người xem (tay áo vắt qua hàng thở nên có bản nhích 1 px đi cùng
           khung thở). Chỉ bài: nền vùng tay (lòng áo choàng) rồi cánh tay chỉ, cả hai nằm SAU sprite Nguyệt nên đầu trên
           ống tay áo tự khuất dưới mép áo choàng. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không phải chờ nạp ảnh đúng lúc

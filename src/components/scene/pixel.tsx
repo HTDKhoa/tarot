@@ -13,6 +13,14 @@ export const FRAME_H = 360;
 export const CAM_D = 7;
 
 export function prepPixelTexture(t: THREE.Texture) {
+  if (
+    t.magFilter === THREE.NearestFilter &&
+    t.minFilter === THREE.NearestFilter &&
+    t.generateMipmaps === false &&
+    t.colorSpace === THREE.SRGBColorSpace
+  ) {
+    return t;
+  }
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
@@ -64,7 +72,7 @@ export function PixelSprite({
   at,
   overscan = 1,
 }: SpriteProps) {
-  const list = (Array.isArray(src) ? src : [src]).map(assetUrl);
+  const list = useMemo(() => (Array.isArray(src) ? src : [src]).map(assetUrl), [src]);
   const textures = useTexture(list) as THREE.Texture[];
   useLayoutEffect(() => textures.forEach(prepPixelTexture), [textures]);
   const tex = textures[Math.min(frame, textures.length - 1)];

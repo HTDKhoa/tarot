@@ -679,7 +679,7 @@ export default function HomeClient() {
       const last = lines.at(-1);
       // Nguyệt nói xong câu dừng: chờ khách gõ đáp hay bấm "Nói tiếp đi"
       if (last?.stop && last.card !== undefined && talk) {
-        setReply({ mode: "dung", at: last.card, frame: talk.frames.get(last) ?? 0, prompt: last.text, rest: restRef.current, tiep: last.stop.tiep });
+        setReply({ mode: "dung", at: last.card, frame: talk.frames.get(last) ?? 0, prompt: last.text, rest: restRef.current, tiep: last.stop.tiep, back: last });
         return setPhase("replying");
       }
       if (restRef.current.length) return play(restRef.current);
@@ -705,7 +705,7 @@ export default function HomeClient() {
     if (!talk || l.card === undefined) return;
     // câu bị ngắt coi như đã nói: ghi vào sổ, và hiện trọn ngay trên ô gõ
     onShown(l, index);
-    setReply({ mode: "ngat", at: l.card, frame: talk.frames.get(l) ?? 0, prompt: l.text, rest: [...lines.slice(index + 1), ...restRef.current], tiep: [] });
+    setReply({ mode: "ngat", at: l.card, frame: talk.frames.get(l) ?? 0, prompt: l.text, rest: [...lines.slice(index + 1), ...restRef.current], tiep: [], back: l });
     setPhase("replying");
   };
   const askMore = () => {
@@ -718,8 +718,6 @@ export default function HomeClient() {
     const r0 = reply;
     if (!r0 || !ctx || !talk) return;
     setReply(null);
-    // câu khách gõ cũng vào sổ, để đọc lại thấy Nguyệt đang đáp điều gì
-    setLog((l) => [...l, { key: `khach:${l.length}`, line: { tag: "neutral", text }, card: null, khach: true }]);
     setBusy(true);
     setWaitNote("…");
     sceneStore.set({ tag: "think" });
@@ -757,7 +755,11 @@ export default function HomeClient() {
     const said: ReaderLine[] = ok ? j.lines! : [{ tag: "concern", text: status === 429 ? TURN_LINES.done : TURN_LINES.fail }];
     const answered = ok && !j.fallback && !j.refused;
     const at = r0.at === "end" ? -1 : r0.at;
-    if (ctx.demo && answered) exchanges.current.push({ at, frame: r0.frame, mode: r0.mode, khach: text, nguyet: said.map((l) => l.text).join(" ") });
+    if (answered) {
+      // câu khách gõ chỉ vào sổ khi là một lượt đối đáp hợp lệ (không bị từ chối hay lỗi mạng)
+      setLog((l) => [...l, { key: `khach:${l.length}`, line: { tag: "neutral", text }, card: null, khach: true }]);
+      if (ctx.demo) exchanges.current.push({ at, frame: r0.frame, mode: r0.mode, khach: text, nguyet: said.map((l) => l.text).join(" ") });
+    }
     // ở điểm dừng mà không có lời đáp thật: Nguyệt nói tiếp như khi khách bấm "Nói tiếp đi"
     if (r0.mode === "dung" && !answered) return play([...said, ...r0.tiep, ...r0.rest]);
     play([...said, ...r0.rest]);
@@ -779,9 +781,11 @@ export default function HomeClient() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ readingId: ctx.readingId, at: r0.at, mode: "tiep" }),
         }).catch(() => {});
-      return play([...r0.tiep, ...r0.rest]);
+      const next = [...r0.tiep, ...r0.rest];
+      return next.length ? play(next) : say(r0.back ? [r0.back] : [], "deciding");
     }
-    play(r0.rest);
+    if (r0.rest.length) return play(r0.rest);
+    say(r0.back ? [r0.back] : [], "deciding");
   };
 
   const clarify = async () => {
@@ -1419,6 +1423,12 @@ function ReplyForm({
       tabIndex={-1}
       className={`dialogue pixel-frame reply-form ${portrait ? "has-portrait" : ""}`}
       aria-labelledby="dap-loi"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onSkip();
+        }
+      }}
       onSubmit={(e) => {
         e.preventDefault();
         if (t.trim()) onSend(t.trim());
@@ -1437,12 +1447,6 @@ function ReplyForm({
         type="text"
         value={t}
         onChange={(e) => setT(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") {
-            e.preventDefault();
-            onSkip();
-          }
-        }}
         maxLength={300}
         enterKeyHint="send"
         autoComplete="off"

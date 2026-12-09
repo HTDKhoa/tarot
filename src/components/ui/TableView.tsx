@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { cardFlight } from "@/lib/cardFlight";
 import { tableRig } from "@/lib/tableRig";
@@ -12,6 +12,38 @@ import { Arms } from "./Arm";
 
 /** Cả bộ 78 lá úp trải thành một dải dài để khách tự chọn. Chọn ô nào cũng không đổi lá: lá đã rút ở máy chủ. */
 const FAN_SIZE = 78;
+const FAN_VARS: React.CSSProperties[] = Array.from({ length: FAN_SIZE }, (_, i) => ({
+  // gợn nhẹ: lên xuống vài pixel và nghiêng một chút, như bài trải tay
+  "--wave": `${Math.round(Math.sin(i * 0.9) * 4 + Math.sin(i * 0.37) * 3)}px`,
+  "--tilt": `${(Math.sin(i * 1.7) * 2.2).toFixed(1)}deg`,
+}) as React.CSSProperties);
+
+const RibbonCard = memo(function RibbonCard({
+  i,
+  isPicked,
+  isCur,
+  onPickIndex,
+}: {
+  i: number;
+  isPicked: boolean;
+  isCur: boolean;
+  onPickIndex: (i: number) => void;
+}) {
+  const handleClick = useCallback(() => onPickIndex(i), [onPickIndex, i]);
+  return (
+    <div className={`fan-card ${isPicked ? "is-picked" : ""}`} style={FAN_VARS[i]} data-i={i}>
+      <TarotCard
+        revealed={false}
+        size="sm"
+        tabIndex={isCur ? 0 : -1}
+        onClick={isPicked ? undefined : handleClick}
+        selected={isPicked}
+        name={`Lá thứ ${i + 1} trên ${FAN_SIZE}`}
+        pressed={isPicked}
+      />
+    </div>
+  );
+});
 
 /** Hình trải trên khăn: một lá ở giữa, ba lá thành hàng, hay tam giác (Trở ngại ở đỉnh). */
 const SHAPE: Record<SpreadId | "daily", string> = {
@@ -75,15 +107,23 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     setCur(to);
     focusCard(to);
   };
+  const pickedRef = useRef(picked);
+  const onPickRef = useRef(onPick);
+  useEffect(() => {
+    pickedRef.current = picked;
+    onPickRef.current = onPick;
+  }, [picked, onPick]);
+
   // lá vừa chọn bị khoá nên mất focus: chuyển sang lá chưa chọn kế bên, không để rơi về <body>
-  const pick = (i: number) => {
-    onPick(i);
-    const taken = [...picked, i];
+  const pick = useCallback((i: number) => {
+    onPickRef.current(i);
+    const taken = [...pickedRef.current, i];
     const to = nearest(i, 1, taken) ?? nearest(i, -1, taken);
     if (to === null) return;
     setCur(to);
     requestAnimationFrame(() => focusCard(to, true));
-  };
+  }, []);
+  const pickedSet = useMemo(() => new Set(picked), [picked]);
   const shown = useRef(false);
   // vừa hết ẩn: các lá hiện dần trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới hoà tan)
   useLayoutEffect(() => {
@@ -165,35 +205,18 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
       data-scrollable
     >
       <div className="fan-ribbon" onKeyDown={onKeyDown}>
-        {Array.from({ length: FAN_SIZE }, (_, i) => {
-          const order = picked.indexOf(i);
-          const vars = {
-            // gợn nhẹ: lên xuống vài pixel và nghiêng một chút, như bài trải tay
-            "--wave": `${Math.round(Math.sin(i * 0.9) * 4 + Math.sin(i * 0.37) * 3)}px`,
-            "--tilt": `${(Math.sin(i * 1.7) * 2.2).toFixed(1)}deg`,
-          } as React.CSSProperties;
-          return (
-            <div key={i} className={`fan-card ${order >= 0 ? "is-picked" : ""}`} style={vars} data-i={i}>
-              <TarotCard
-                revealed={false}
-                size="sm"
-                tabIndex={i === cur ? 0 : -1}
-                onClick={order >= 0 ? undefined : () => pick(i)}
-                selected={order >= 0}
-                name={`Lá thứ ${i + 1} trên ${FAN_SIZE}`}
-                pressed={order >= 0}
-              />
-            </div>
-          );
-        })}
+        {FAN_VARS.map((_, i) => (
+          <RibbonCard key={i} i={i} isPicked={pickedSet.has(i)} isCur={i === cur} onPickIndex={pick} />
+        ))}
       </div>
     </div>
   );
 }
 
-function Slot({ c, i, revealed, still, active, onZoom }: { c: DrawnCard; i: number; revealed: boolean; still: boolean; active: boolean; onZoom: (i: number) => void }) {
+const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: DrawnCard; i: number; revealed: boolean; still: boolean; active: boolean; onZoom: (i: number) => void }) {
   // quầng sáng trên khăn và quầng viền lá đổi theo tâm trạng của lá khi Nguyệt đang nói tới nó
   const mood = revealed ? cardMood(c.card.slug, c.reversed) : "candle";
+  const handleZoom = useCallback(() => onZoom(i), [onZoom, i]);
   return (
     // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích
     <div className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
@@ -205,12 +228,12 @@ function Slot({ c, i, revealed, still, active, onZoom }: { c: DrawnCard; i: numb
         highlight={active}
         size="table"
         // lá đã lật: chạm để nhấc lên xem to (bàn đông lá thì lá trên khăn nhỏ, tranh khó nhìn)
-        onClick={revealed ? () => onZoom(i) : undefined}
+        onClick={revealed ? handleZoom : undefined}
         name={revealed ? `Xem to: ${c.positionLabel}, ${c.card.name_en}${c.reversed ? " ngược" : ""}` : undefined}
       />
     </div>
   );
-}
+});
 
 /**
  * Lá nhấc lên xem to: tranh cỡ lớn giữa màn trên nền tối, kèm vị trí và tên lá. Chạm ra ngoài, nút "Đặt lá xuống"
@@ -313,8 +336,8 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
     tableRig.bind(fieldRef.current);
     return () => tableRig.bind(null);
   }, [shuffling, picking]);
-  const main = cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier);
-  const extra = cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier);
+  const main = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier), [cards]);
+  const extra = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier), [cards]);
 
   if (shuffling || picking) {
     // Không còn đoạn xào bài: lúc chờ, sương trôi xoáy trên khăn ngay chỗ dải bài sẽ nằm; máy chủ rút xong thì sương

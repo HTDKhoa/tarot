@@ -30,6 +30,14 @@ const listeners = new Set<() => void>();
 export const sceneStore = {
   get: () => state,
   set(patch: Partial<SceneState>) {
+    let changed = false;
+    for (const k of Object.keys(patch) as (keyof SceneState)[]) {
+      if (!Object.is(state[k], patch[k])) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
     state = { ...state, ...patch };
     listeners.forEach((l) => l());
   },

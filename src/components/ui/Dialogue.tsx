@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReaderLine } from "@/lib/tarot/types";
 import { sceneStore } from "@/lib/store";
 import { useMedia } from "@/lib/useMedia";
@@ -69,9 +69,17 @@ export function Dialogue({
   const typing = !reduce && shown < full.length;
   const finished = lines.length === 0 || (idx >= lines.length - 1 && !typing);
   // các câu mở lá: chương của bộ câu
-  const starts = lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : []));
+  const starts = useMemo(() => lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : [])), [lines]);
   // lời đọc chia đoạn: lá đang nói là `card` của câu gần nhất có đánh dấu
-  const cardNow = cardTotal ? lines.slice(0, idx + 1).reverse().find((l) => l.card !== undefined)?.card : undefined;
+  let cardNow: number | undefined;
+  if (cardTotal) {
+    for (let i = idx; i >= 0; i--) {
+      if (lines[i]?.card !== undefined) {
+        cardNow = lines[i].card;
+        break;
+      }
+    }
+  }
   const chapter = cardNow !== undefined ? cardNow + 1 : starts.filter((s) => s <= idx).length;
   const chapterCount = cardNow !== undefined ? cardTotal! : starts.length;
   // "Sang lá kế" dừng ở câu lật lá kế, hoặc ở câu dừng của lá này (không bỏ qua chỗ Nguyệt chờ khách đáp)
@@ -138,7 +146,7 @@ export function Dialogue({
   useEffect(() => {
     if (!finished || document.activeElement !== document.body) return;
     rootRef.current?.querySelector<HTMLElement>(".dialogue-actions button, .dialogue-actions a")?.focus({ preventScroll: true });
-  });
+  }, [finished, idx, children]);
 
   const advance = () => {
     if (typing) setShown(full.length);
@@ -155,26 +163,51 @@ export function Dialogue({
     setShown(0);
   };
 
+  const advanceRef = useRef(advance);
+  useEffect(() => {
+    advanceRef.current = advance;
+  });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        advance();
+        advanceRef.current();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   const visible = reduce ? full : full.slice(0, shown);
   // khung chữ có chiều cao cố định ở góc mặt bàn: câu dài thì giữ dòng đang chạy trong tầm nhìn
   const textRef = useRef<HTMLDivElement>(null);
+  const scrolledRef = useRef(false);
+  const lastScrollHeightRef = useRef(0);
   // đã cuộn thì dòng trên cùng mờ dần, để dòng cũ trôi đi dưới ô chân dung chứ không bị cắt ngang
-  const markScrolled = (el: HTMLElement) => el.classList.toggle("is-scrolled", el.scrollTop > 1);
+  const markScrolled = (el: HTMLElement) => {
+    const next = el.scrollTop > 1;
+    if (next === scrolledRef.current) return;
+    scrolledRef.current = next;
+    el.classList.toggle("is-scrolled", next);
+  };
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
+    const sh = el.scrollHeight;
+    const ch = el.clientHeight;
+    if (sh <= ch + 1) {
+      lastScrollHeightRef.current = sh;
+      if (scrolledRef.current) {
+        scrolledRef.current = false;
+        el.classList.remove("is-scrolled");
+      }
+      return;
+    }
+    if (sh !== lastScrollHeightRef.current || el.scrollTop < sh - ch - 1) {
+      lastScrollHeightRef.current = sh;
+      el.scrollTop = sh;
+    }
     markScrolled(el);
   }, [visible]);
   return (

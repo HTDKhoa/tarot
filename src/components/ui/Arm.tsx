@@ -474,15 +474,17 @@ export function Arms() {
     tickFn = tick;
     // vòng lặp chỉ chạy khi đang chỉ bài: lúc thôi chỉ vẫn cần thêm một nhịp để tắt điểm chọn trên lá và xoá ánh sáng
     let wasPointing = sceneStore.get().pointing;
+    let lastShiftX = sceneStore.get().shiftX;
     const unsub = sceneStore.subscribe(() => {
-      const pointing = sceneStore.get().pointing;
-      if (pointing) {
-        stir(2400);
+      const s = sceneStore.get();
+      if (s.pointing) {
+        if (!wasPointing || s.shiftX !== lastShiftX) stir(2400);
         schedule();
       } else if (wasPointing || fadeOut !== null) {
         schedule();
       }
-      wasPointing = pointing;
+      wasPointing = s.pointing;
+      lastShiftX = s.shiftX;
     });
     if (sceneStore.get().pointing) schedule();
     return () => {
