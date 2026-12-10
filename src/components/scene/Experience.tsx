@@ -12,10 +12,14 @@ import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 /**
  * Render ở độ phân giải thấp rồi phóng lên bằng CSS (image-rendering: pixelated):
  * vừa giữ nét pixel, vừa nhẹ cho điện thoại. Mức "high" có bloom; mức "low" chỉ giữ vignette.
+ * Màn dọc lùi máy nên thấy nhiều hàng khung hơn (~420 hàng ở góc mặt Nguyệt so với ~310 ở màn ngang): mức "high" vẽ cao
+ * 1080 để lớp mặt giữ điểm ảnh concept của Nguyệt (InteriorScene, mỗi ô ~0,5 điểm ảnh khung) vẫn được trọn một điểm ảnh
+ * bộ đệm mỗi ô; ở 720 lớp mặt đó tự tắt, về mặt sprite thường.
  */
 function targetDpr(quality: Quality) {
   if (typeof window === "undefined") return 1;
-  const internalHeight = quality === "high" ? 720 : 420;
+  const portrait = window.innerWidth / window.innerHeight < 0.8;
+  const internalHeight = quality === "high" ? (portrait ? 1080 : 720) : 420;
   return Math.min(window.devicePixelRatio || 1, Math.max(0.35, internalHeight / window.innerHeight));
 }
 

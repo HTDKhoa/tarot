@@ -14,6 +14,7 @@ from PIL import Image
 from scipy import ndimage as nd
 import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # art/: png_lossless
+import face_hd
 import face_small
 import png_lossless
 import point_arm
@@ -643,6 +644,7 @@ def main():
     lip = build_table()
     flames = [[x, 250 - LIP + y] for (x, y) in TABLE_FLAMES]
     k, arm_meta = build_keeper()
+    face_hd.build()  # lớp mặt giữ điểm ảnh concept, chồng lên mặt sprite khi bộ đệm đủ dày (InteriorScene)
     build_portrait()
     build_arms(arm_meta)
     build_owl_icon()

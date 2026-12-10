@@ -12,6 +12,7 @@ import { armRig } from "@/lib/armRig";
 import { POINT_ARM, armFaceTipY, armTipX, type ArmDir } from "@/lib/armSprites";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
+import FACE_HD from "./keeperFaceHd.json";
 
 const C = "/assets/characters";
 const I = "/assets/interior";
@@ -101,6 +102,22 @@ const EXPR_GLOWS = EXPRS.filter((e) => e !== "03").flatMap((e) => [`${C}/keeper_
 
 const SPEAK_SEQ = [0, 1, 2, 1, 0, 1, 1, 2, 1];
 
+/** Lớp mặt giữ nguyên điểm ảnh concept (art/nguyet_v2/face_hd.py), đặt chồng lên mặt sprite. Mỗi ô concept vẽ
+ * bằng k điểm ảnh sprite (0,5–0,58), nên chỉ hiện khi bộ đệm đủ dày để ô nhỏ nhất vẫn phủ trọn một điểm ảnh bộ đệm
+ * (HD_SHOW, chừa chút để khỏi bật tắt liên tục quanh ngưỡng; màn dọc vẽ cao 1080 cho đủ, xem Experience targetDpr); thưa
+ * hơn (đồ họa nhẹ) thì phép lấy mẫu gần nhất rơi mất ô, nên giữ mặt sprite thường. */
+type FaceHdKey = keyof typeof FACE_HD;
+const HD_KEYS = Object.keys(FACE_HD) as FaceHdKey[];
+const HD_SRC = HD_KEYS.map((k) => `${C}/keeper_hd_${k}.png`);
+const HD_INDEX = new Map(HD_KEYS.map((k, i) => [k, i]));
+const HD_GLOW_KEYS = HD_KEYS.filter((k) => "glow" in FACE_HD[k]);
+const HD_GLOW_SRC = HD_GLOW_KEYS.map((k) => `${C}/keeper_hd_glow_${k}.png`);
+const HD_GLOW_INDEX = new Map(HD_GLOW_KEYS.map((k, i) => [k, i]));
+const HD_MIN_K = Math.min(...HD_KEYS.map((k) => FACE_HD[k].k));
+const HD_SHOW = 1.05;
+const HD_HIDE = 1;
+const SPEAK_FACE: FaceHdKey[] = ["idle", "speak_1", "speak_2"];
+
 const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
   const tag = useScene((s) => s.tag);
@@ -114,6 +131,8 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   const nextBlink = useRef(3);
   const lastUp = useRef(false);
   const blinkTimer = useRef<number | null>(null);
+  const [hd, setHd] = useState(false);
+  const hdRef = useRef(false);
 
   useEffect(
     () => () => {
@@ -122,7 +141,16 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     [],
   );
 
-  useFrame((_, dt) => {
+  useFrame(({ camera, size, gl }, dt) => {
+    // số điểm ảnh bộ đệm trên một điểm ảnh khung ở mặt phẳng z = 0 (CameraRig: chiều cao thấy được visH)
+    const cam = camera as THREE.PerspectiveCamera;
+    const visH = 2 * cam.position.z * Math.tan(THREE.MathUtils.degToRad(cam.fov / 2));
+    const texel = ((size.height * gl.getPixelRatio() * PX * OVERSCAN) / visH) * HD_MIN_K;
+    const nextHd = hdRef.current ? texel >= HD_HIDE : texel >= HD_SHOW;
+    if (nextHd !== hdRef.current) {
+      hdRef.current = nextHd;
+      setHd(nextHd);
+    }
     acc.current += dt;
     const fps = speaking ? 7.5 : 3;
     if (acc.current > 1 / fps) {
@@ -171,12 +199,31 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
         ? `${C}/keeper_glow_expr_${expr}${up ? "_up" : ""}.png`
         : `${C}/keeper_glow${up ? "_up" : ""}.png`;
   const rest = useMemo(() => [`${C}/keeper_hand_rest.png`, `${C}/keeper_hand_rest_up.png`], []);
+  const hdKey: FaceHdKey = expr
+    ? ((blinking && expr !== "03" ? `${expr}_blink` : expr) as FaceHdKey)
+    : blinking
+      ? "blink"
+      : speaking
+        ? SPEAK_FACE[SPEAK_SEQ[frame % SPEAK_SEQ.length]]
+        : "idle";
+  const hdFace = FACE_HD[hdKey];
+  // khung thở nhích phần trên người lên 1 px: lớp mặt đi cùng
+  const hdAt = { x: hdFace.x, bottom: hdFace.bottom - (up ? 1 : 0) };
+  const hdGlow = HD_GLOW_INDEX.get(hdKey);
   return (
     <>
       {/* nạp sẵn mọi frame để đổi frame không bị nháy; đặt ngay trước mặt bàn (z = 0.005 vs 0) để hai bàn tay đan nằm trên
           khăn, gần đồng phẳng nên không sinh thị sai khi lia dọc */}
       <PixelSprite src={all} frame={allIndex.get(src) ?? 0} position={[0, 0, 0.005]} at={KEEPER_AT} overscan={OVERSCAN} />
-      <PixelSprite src={glows} frame={glowIndex.get(glowSrc) ?? 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+      <group visible={!hd}>
+        <PixelSprite src={glows} frame={glowIndex.get(glowSrc) ?? 0} position={[0, 0, 0.006]} at={KEEPER_AT} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+      </group>
+      <group visible={hd}>
+        <PixelSprite src={HD_SRC} frame={HD_INDEX.get(hdKey) ?? 0} position={[0, 0, 0.0052]} at={hdAt} scale={hdFace.k} overscan={OVERSCAN} />
+        <group visible={hdGlow !== undefined}>
+          <PixelSprite src={HD_GLOW_SRC} frame={hdGlow ?? 0} position={[0, 0, 0.0062]} at={hdAt} scale={hdFace.k} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+        </group>
+      </group>
       {/* nghỉ: bàn tay đan, tay áo và cẳng tay bên phải người xem (tay áo vắt qua hàng thở nên có bản nhích 1 px đi cùng
           khung thở). Chỉ bài: nền vùng tay (lòng áo choàng) rồi cánh tay chỉ, cả hai nằm SAU sprite Nguyệt nên đầu trên
           ống tay áo tự khuất dưới mép áo choàng. Dựng sẵn cả hai, chỉ đổi ẩn/hiện để không phải chờ nạp ảnh đúng lúc
@@ -494,6 +541,8 @@ export function preloadInteriorAssets(portrait: boolean) {
     `${C}/keeper_glow_up.png`,
     `${C}/keeper_glow_blink.png`,
     ...EXPR_GLOWS,
+    ...HD_SRC,
+    ...HD_GLOW_SRC,
     `${C}/keeper_hand_rest.png`,
     `${C}/keeper_hand_rest_up.png`,
     `${C}/keeper_point_fill.png`,
