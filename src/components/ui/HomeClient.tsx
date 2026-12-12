@@ -4,15 +4,20 @@ import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BootSplash } from "./BootSplash";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
 import type { LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
 
-const TableView = dynamic(() => import("./TableView").then((m) => m.TableView), { ssr: false });
-const Notebook = dynamic(() => import("./Notebook").then((m) => m.Notebook), { ssr: false });
+// Bàn và sổ nạp chậm bằng React.lazy, mỗi phần MỘT lời import dùng chung cho lần làm nóng lúc rảnh (effect bên dưới)
+// và lần dựng thật. next/dynamic tách chunk riêng cho lời import nằm trong nó, nên làm nóng bằng import() rời chỉ tải
+// một bản sao không ai dùng, còn bản thật vẫn phải chờ mạng đúng lúc máy quay lia xuống bàn.
+const loadTableView = () => import("./TableView").then((m) => ({ default: m.TableView }));
+const loadNotebook = () => import("./Notebook").then((m) => ({ default: m.Notebook }));
+const TableView = lazy(loadTableView);
+const Notebook = lazy(loadNotebook);
 import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { sceneStore, useScene } from "@/lib/store";
@@ -273,8 +278,8 @@ export default function HomeClient() {
 
   useEffect(() => {
     const warm = () => {
-      void import("./TableView");
-      void import("./Notebook");
+      void loadTableView();
+      void loadNotebook();
     };
     if (stage !== "forest") {
       warm();
@@ -1039,32 +1044,37 @@ export default function HomeClient() {
       {(stage === "inside" || onTable) && (
         <div className={`play-zone ${showTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
           {showTable && (
-            <TableView
-              spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
-              cards={cards}
-              revealed={revealed}
-              active={active}
-              shuffling={busy && cards.length === 0}
-              picking={phase === "picking"}
-              picked={picked}
-              onPick={pickFromFan}
-              docked={docked && hasNotebook}
-              exiting={!onTable}
-            >
-              {hasNotebook && (
-                <Notebook
-                  question={ctx?.question ?? askedQuestion}
-                  cards={cards}
-                  log={log}
-                  recap={recap}
-                  open={notebookOpen}
-                  docked={docked}
-                  toRecap={phase === "summary"}
-                  onOpenChange={setNotebookOpen}
-                  spread={ctx?.spread}
-                />
-              )}
-            </TableView>
+            // mỗi phần một Suspense riêng: bàn hiện ngay khi mã của nó về, không chờ mã của sổ
+            <Suspense fallback={null}>
+              <TableView
+                spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
+                cards={cards}
+                revealed={revealed}
+                active={active}
+                shuffling={busy && cards.length === 0}
+                picking={phase === "picking"}
+                picked={picked}
+                onPick={pickFromFan}
+                docked={docked && hasNotebook}
+                exiting={!onTable}
+              >
+                {hasNotebook && (
+                  <Suspense fallback={null}>
+                    <Notebook
+                      question={ctx?.question ?? askedQuestion}
+                      cards={cards}
+                      log={log}
+                      recap={recap}
+                      open={notebookOpen}
+                      docked={docked}
+                      toRecap={phase === "summary"}
+                      onOpenChange={setNotebookOpen}
+                      spread={ctx?.spread}
+                    />
+                  </Suspense>
+                )}
+              </TableView>
+            </Suspense>
           )}
 
           {phase === "crisis" && <SupportCard onStay={stay} onLeave={leave} />}

@@ -1285,7 +1285,17 @@ img {
   pointer-events: none;
   mix-blend-mode: screen;
   background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 196, 120, 0.16), rgba(255, 170, 90, 0.04) 55%, transparent 80%);
+  /* --candle-glow không kế thừa (xem @property bên dưới): lớp sáng xin đúng giá trị của lá mang nó */
+  --candle-glow: inherit;
   opacity: clamp(0.45, calc(var(--candle-glow, 1) * 0.85), 1.25);
+}
+/* Ánh nến 3D đổi liên tục. tableRig ghi --candle-glow thẳng lên từng lá đang nằm trên khăn; biến đăng ký "không kế
+   thừa" nên mỗi lần ghi trình duyệt chỉ tính lại style của lá ấy và lớp sáng, không phải cả cây con của vùng bàn.
+   Dải 78 lá úp không được ghi (nhịp chập chờn ở đó dưới 1 mức màu) và giữ mức nền 0.9 này. */
+@property --candle-glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.9;
 }
 .table-slot .tarot-card.is-highlight::after {
   background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 204, 132, 0.2), rgba(255, 176, 98, 0.05) 58%, transparent 82%);
@@ -1668,11 +1678,33 @@ img {
 .table-field.is-synced.is-exiting {
   pointer-events: none;
 }
+/* Ba biến này đổi mỗi khung hình trong lúc máy quay lia giữa mặt Nguyệt và mặt bàn. Đăng ký "không kế thừa" để trình
+   duyệt chỉ tính lại style của vùng bàn và các con trực tiếp (chúng xin kế thừa tường minh bên dưới), không lan xuống
+   78 lá của dải bài: trước đó mỗi khung hình tính lại hơn 700 phần tử. Trình duyệt chưa có @property thì biến kế thừa
+   như cũ, hình ảnh không đổi. */
+@property --table-dx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --table-dy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --table-mood-op {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 .table-field.is-synced.is-moving > :not(.table-mood):not(.arm-layer) {
+  --table-dx: inherit;
+  --table-dy: inherit;
   transform: translate3d(var(--table-dx, 0px), var(--table-dy, 0px), 0);
   will-change: transform;
 }
 .table-field.is-synced.is-moving > .table-mood[data-on="true"] {
+  --table-mood-op: inherit;
   opacity: var(--table-mood-op, 1);
 }
 .table-field {
