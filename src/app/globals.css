@@ -705,7 +705,7 @@ img {
 /* điện thoại đủ cao, hình trải ít lá (không Celtic, chưa có hàng làm rõ): câu lật lá thường 4–5 dòng, khung 6 dòng
    để phần đầu câu (vị trí, tên, chiều) không trôi mất dưới ô chân dung. */
 @media (max-width: 600px) and (min-height: 760px) {
-  .play-zone.is-table:not(:has(.spread-celtic, .table-field.has-extra)) .dialogue-text {
+  .play-zone.is-table:not(:has(.spread-celtic, .table-field.has-extra)) .dialogue:not(.has-actions) .dialogue-text {
     min-height: min(9.6em, 26dvh);
     max-height: min(9.6em, 26dvh);
   }
@@ -716,6 +716,14 @@ img {
     min-height: min(4.8em, 18dvh);
     max-height: min(4.8em, 18dvh);
   }
+}
+/* khi đã hiện nút hành động ở dưới (menu, chốt bàn, gợi ý...): bỏ chiều cao giữ chỗ 3–4 dòng trống để hộp thoại
+   không phình to bất thường và không che tên lá bài phía trên; vẫn chừa đủ chỗ cho ô chân dung ở góc phải */
+.dialogue.has-actions .dialogue-text {
+  min-height: 1.6em;
+}
+.dialogue.has-actions.has-portrait .dialogue-text {
+  min-height: max(2.6em, calc(var(--pw, 70px) * 0.55 - 0.8rem));
 }
 /* bàn cộng hộp thoại cao hơn màn (chữ phóng to, màn thấp): hộp thoại bám đáy vùng chơi, bàn cuộn phía sau nó,
    nên nút của hộp thoại luôn bấm được; không tràn thì quy tắc này không có tác dụng */

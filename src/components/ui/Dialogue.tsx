@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Children, useEffect, useMemo, useRef, useState } from "react";
 import type { ReaderLine } from "@/lib/tarot/types";
 import { sceneStore } from "@/lib/store";
 import { useMedia } from "@/lib/useMedia";
@@ -89,6 +89,11 @@ export function Dialogue({
   const interruptible = !finished && !!line && !!onInterrupt && !!canInterrupt?.(line);
   // bộ nhiều lá: tiến độ "Lá n/N" và "Sang lá kế"; bàn một lá vẫn có hàng này khi được "Khoan đã"
   const multi = chapterCount > 1 && chapter > 0;
+  // children từ JSX điều kiện có thể là mảng toàn `false` (vẫn truthy): lọc bỏ để không dựng .dialogue-actions rỗng
+  const actionItems = Children.toArray(children);
+  const hasActions = finished && actionItems.length > 0;
+  // đã đọc xong và hiện nút chọn ("Gom lại giúp mình"...) thì ẩn hàng "Lá 3/3" thừa để khỏi đội cao hộp thoại
+  const showSteps = (multi || interruptible) && !hasActions;
 
   useEffect(() => {
     if (!line) return;
@@ -211,7 +216,7 @@ export function Dialogue({
     markScrolled(el);
   }, [visible]);
   return (
-    <div ref={rootRef} className={`dialogue pixel-frame ${portrait ? "has-portrait" : ""}`}>
+    <div ref={rootRef} className={`dialogue pixel-frame ${portrait ? "has-portrait" : ""} ${hasActions ? "has-actions" : ""}`}>
       <div className="dialogue-name" aria-hidden>
         {speaker}
       </div>
@@ -226,7 +231,7 @@ export function Dialogue({
       <p className="sr-only" aria-live="polite" aria-atomic>
         {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
-      {(multi || interruptible) && (
+      {showSteps && (
         <div className="dialogue-steps">
           {multi && chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
           {interruptible && (
@@ -251,7 +256,7 @@ export function Dialogue({
           ▼
         </button>
       )}
-      {finished && children && <div className="dialogue-actions">{children}</div>}
+      {hasActions && <div className="dialogue-actions">{actionItems}</div>}
     </div>
   );
 }
