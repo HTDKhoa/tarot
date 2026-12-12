@@ -10,7 +10,7 @@ import type { PlanId } from "@/lib/plans";
 export interface Me {
   configured: boolean;
   user: { id: string; email?: string; name: string | null } | null;
-  status: { plan: PlanId; expiresAt: string | null; used: number; limit: number } | null;
+  status: { plan: PlanId; expiresAt: string | null; used: number; limit: number; dev?: boolean } | null;
   greeting: ReaderLine[];
 }
 

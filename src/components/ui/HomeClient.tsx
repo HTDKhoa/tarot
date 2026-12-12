@@ -960,7 +960,11 @@ export default function HomeClient() {
     : {};
 
   // "còn 2 lượt tháng này" (không "2/3": khách cần biết còn bao nhiêu, không cần phép chia)
-  const quotaText = me?.status ? `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này` : null;
+  const quotaText = me?.status
+    ? me.status.dev
+      ? "không giới hạn (chế độ phát triển)"
+      : `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này`
+    : null;
 
   return (
     <main className="stage-root" {...gestures}>

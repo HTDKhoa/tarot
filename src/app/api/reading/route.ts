@@ -47,7 +47,7 @@ export async function POST(req: Request) {
   // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
   let plan: string = "year";
   if (supabase && user) {
-    const status = await getPlanStatus(supabase, user.id);
+    const status = await getPlanStatus(supabase, user);
     plan = status.plan;
     if (status.used >= status.limit) {
       return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });

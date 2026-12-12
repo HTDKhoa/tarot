@@ -11,21 +11,35 @@ export interface PlanStatus {
   expiresAt: string | null;
   used: number;
   limit: number;
+  /** chế độ phát triển: tài khoản này trải bài không giới hạn (xem devUnlimited) */
+  dev?: boolean;
 }
 
-export async function getPlanStatus(supabase: SupabaseClient, userId: string): Promise<PlanStatus> {
+/**
+ * Chế độ phát triển, tạm thời (chủ dự án bật 2026-12-09): tài khoản có email trong biến server DEV_UNLIMITED_EMAILS
+ * (nhiều email cách nhau bằng dấu phẩy; trên Cloudflare đặt bằng `wrangler secret put`) được tính như gói năm, không giới
+ * hạn lượt trải bài. Khách khác vẫn theo hạn mức. Xóa biến là tắt, không cần sửa code. Lượt vẫn được ghi vào reading_usage.
+ */
+function devUnlimited(email: string | undefined): boolean {
+  if (!email) return false;
+  const list = (process.env.DEV_UNLIMITED_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase());
+  return list.includes(email.toLowerCase());
+}
+
+export async function getPlanStatus(supabase: SupabaseClient, user: { id: string; email?: string }): Promise<PlanStatus> {
   const [{ data: sub }, { count }] = await Promise.all([
-    supabase.from("subscriptions").select("plan, expires_at").eq("user_id", userId).maybeSingle(),
+    supabase.from("subscriptions").select("plan, expires_at").eq("user_id", user.id).maybeSingle(),
     // Đếm ở reading_usage chứ không ở readings: khách xóa phiên thì hạn mức tháng không "hồi" lại.
     supabase
       .from("reading_usage")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", userId)
+      .eq("user_id", user.id)
       .gte("created_at", vnMonthStart().toISOString()),
   ]);
   const active = sub && new Date(sub.expires_at) > new Date();
   const plan: PlanId = active ? (sub.plan as PlanId) : "free";
-  return { plan, expiresAt: active ? sub.expires_at : null, used: count ?? 0, limit: PLANS[plan].readingsPerMonth };
+  const status = { plan, expiresAt: active ? sub.expires_at : null, used: count ?? 0, limit: PLANS[plan].readingsPerMonth };
+  return devUnlimited(user.email) ? { ...status, plan: "year", limit: Number.MAX_SAFE_INTEGER, dev: true } : status;
 }
 
 /** Lời Nguyệt khi khách đã dùng hết lượt tháng này (dùng chung cho gợi ý kiểu trải và rút lá). */

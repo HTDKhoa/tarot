@@ -24,7 +24,7 @@ export async function GET() {
   }
   const [{ data: profile }, status, { count }] = await Promise.all([
     supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
-    getPlanStatus(supabase, user.id),
+    getPlanStatus(supabase, user),
     supabase.from("readings").select("id", { count: "exact", head: true }).eq("user_id", user.id),
   ]);
   const name = profile?.display_name?.split(" ").at(-1) ?? null;
