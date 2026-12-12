@@ -2,7 +2,7 @@
 import { useTexture } from "@react-three/drei";
 import { assetUrl } from "@/lib/assets";
 import { useFrame } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 
 /** 1 pixel của ảnh gốc = 0.01 đơn vị thế giới. Khung chuẩn 640×360 px = 6.4×3.6. */
@@ -13,6 +13,14 @@ export const FRAME_H = 360;
 export const CAM_D = 7;
 
 export function prepPixelTexture(t: THREE.Texture) {
+  if (
+    t.magFilter === THREE.NearestFilter &&
+    t.minFilter === THREE.NearestFilter &&
+    t.generateMipmaps === false &&
+    t.colorSpace === THREE.SRGBColorSpace
+  ) {
+    return t;
+  }
   t.magFilter = THREE.NearestFilter;
   t.minFilter = THREE.NearestFilter;
   t.generateMipmaps = false;
@@ -64,7 +72,7 @@ export function PixelSprite({
   at,
   overscan = 1,
 }: SpriteProps) {
-  const list = (Array.isArray(src) ? src : [src]).map(assetUrl);
+  const list = useMemo(() => (Array.isArray(src) ? src : [src]).map(assetUrl), [src]);
   const textures = useTexture(list) as THREE.Texture[];
   useLayoutEffect(() => textures.forEach(prepPixelTexture), [textures]);
   const tex = textures[Math.min(frame, textures.length - 1)];
@@ -107,7 +115,7 @@ export function PixelSprite({
 
 /** Quầng sáng mềm (texture tạo bằng canvas) cho ánh nến, sương, ánh trăng. */
 export function useRadialTexture(inner = "rgba(255,255,255,1)", outer = "rgba(255,255,255,0)") {
-  return useMemo(() => {
+  const tex = useMemo(() => {
     const c = document.createElement("canvas");
     c.width = c.height = 128;
     const g = c.getContext("2d")!;
@@ -120,6 +128,8 @@ export function useRadialTexture(inner = "rgba(255,255,255,1)", outer = "rgba(25
     t.colorSpace = THREE.SRGBColorSpace;
     return t;
   }, [inner, outer]);
+  useEffect(() => () => tex.dispose(), [tex]);
+  return tex;
 }
 
 /** Đổi frame theo nhịp, trả về chỉ số frame hiện tại qua ref (không render lại mỗi frame). */

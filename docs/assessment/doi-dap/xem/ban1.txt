@@ -1,0 +1,28 @@
+Câu hỏi của cậu: Em làm thiết kế ở công ty quảng cáo được 3 năm. Sếp mới về hay bắt bẻ, em có nên xin chuyển sang phòng khác không?
+Lúc trước cậu đã trả lời thêm: Nguyệt hỏi thêm: Phòng cậu muốn chuyển sang đã nói gì với cậu chưa? Khách đáp: Chưa, em mới hỏi thăm thôi.
+Cách trải: Tình huống – Thử thách – Lời khuyên
+
+--- Lá 1. Nguyệt lật lá và nói: "Tình huống: Mười Gậy (Ten of Wands)."
+[L1.K1] Nguyệt: Người này ôm cả bó gậy, gậy che gần hết mắt.
+[L1.K2] Nguyệt: Lá này nói người ta đang gánh một bó trách nhiệm quá sức, cứ gồng hết rồi bước tiếp.
+[L1.K3] Nguyệt: Dưới một sếp hay bắt bẻ, mỗi việc đều thành nặng hơn.
+[DỪNG 1] Nguyệt: Cậu đang ôm nhiều hơn phần của mình, và chuyện này cậu chưa nói ra với ai.
+   Nút 0: "Ừ, là mình" · Nút 1: "Không, mình ổn" · "Nói tiếp đi" · "Kể thêm…" (gõ chữ)
+   (Nguyệt sẽ đáp theo điều cậu chọn rồi mới đi tiếp.)
+
+--- Lá 2. Nguyệt lật lá và nói: "Thử thách: Át Gậy (Ace of Wands)."
+[L2.K1] Nguyệt: Hứng lên muốn đổi chỗ là chuyện thường.
+[L2.K2] Nguyệt: Lá này nói ý muốn đổi việc của cậu là một cơ hội mới, cần bắt tay vào khi còn hứng.
+[DỪNG 2] Nguyệt: Cậu muốn chuyển là để làm việc mới, hay để tránh người sếp mới?
+   Nút 0: "Vì việc mới" · Nút 1: "Vì sếp" · "Nói tiếp đi" · "Kể thêm…" (gõ chữ)
+   (Nguyệt sẽ đáp theo điều cậu chọn rồi mới đi tiếp.)
+
+--- Lá 3. Nguyệt lật lá và nói: "Lời khuyên: Át Cốc (Ace of Cups)."
+[L3.K1] Nguyệt: Bàn tay từ đám mây nâng chiếc cốc vàng.
+[L3.K2] Nguyệt: Nước tràn qua miệng cốc xuống mặt hồ đầy hoa súng.
+[L3.K3] Nguyệt: Lá này nói về một cảm xúc mới đang chảy vào, và trái tim được mở ra để đón nhận lẫn trao đi.
+[L3.K4] Nguyệt: Với chuyện sếp mới và ý muốn chuyển phòng, việc còn thiếu là cậu nói ra cảm xúc thật của mình về chuyện đó.
+[L3.K5] Nguyệt: Cậu hãy kể cho một người cậu tin nghe đúng điều cậu đang thấy, không cần chờ mọi thứ rõ ràng đã.
+Nguyệt: Còn ta thì thấy chuyện đáng để ý nhất là cậu đang ôm việc một mình. Với câu hỏi chuyển phòng, chưa nên vội đi ngay, nhưng đừng để ngọn lửa kia nguội: hãy nói rõ với bên kia trước.
+
+--- Hết bàn. Các nút: "Gom lại giúp mình" · "Rút thêm một lá" · "Hỏi Nguyệt thêm" (gõ chữ)

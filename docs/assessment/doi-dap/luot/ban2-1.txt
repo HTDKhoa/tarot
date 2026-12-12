@@ -1,0 +1,28 @@
+<cau_hoi>Mẹ mình với mình dạo này cãi nhau suốt vì chuyện mình chưa lấy chồng. Chuyện này rồi sẽ ra sao?</cau_hoi>
+
+<cach_trai>Quá khứ – Hiện tại – Hướng đi</cach_trai>
+
+<ban>
+<la so="1" vi_tri="Quá khứ" y_nghia_vi_tri="điều đã qua mà còn ảnh hưởng tới chuyện bây giờ" ten="Tiểu Đồng Gậy (Page of Wands)" chieu="xuôi">
+Tranh: Một người trẻ mặc áo in hình kỳ nhông lửa đứng giữa vùng đất khô nhiều gò cát, hai tay cầm cây gậy đâm chồi và ngắm nó đầy tò mò. Dáng đứng như sắp cất lời loan báo một tin lạ.
+Từ khóa: háo hức, khám phá, tinh thần tự do, tin vui, tò mò
+Nghĩa: Tiểu Đồng Gậy là ngọn lửa ở dạng người học việc: tò mò, hăng hái, muốn thử mọi thứ dù chưa biết nhiều. Lá này thường báo hiệu một ý tưởng, tin tức hay đam mê mới đáng để khám phá với tâm thế nhẹ nhàng.
+Nghĩa về tình cảm: Những lời tán tỉnh vui vẻ, một người có tinh thần phiêu lưu xuất hiện, hoặc mối quan hệ hiện tại có thêm chút tinh nghịch.
+Nghĩa về công việc: Một ý tưởng hay cơ hội mới đáng thử bằng con mắt mới mẻ, chưa cần cam kết quá lớn; rất hợp để học kỹ năng mới.
+Nghĩa về tài chính: Hào hứng tìm hiểu những cách quản lý tiền mới; đây là giai đoạn học hỏi hơn là hành động lớn.
+Nghĩa về bản thân: Mỗi mối quan tâm mới đều có thể là một lời nhắn từ bên trong, đáng để người hỏi đi theo một đoạn.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Cứ tò mò, cứ thử, và không cần biết trước mình sẽ giỏi.
+Ghi chú của Nguyệt về lá này: Tiểu Đồng này làm ta nhớ Bấc hồi còn non, thấy gì cũng muốn mổ thử. Cậu cứ tò mò thoải mái, chỉ nhớ đừng mổ vào than hồng là được.
+</la>
+</ban>
+
+<da_noi>
+Nguyệt: Quá khứ: Tiểu Đồng Gậy (Page of Wands). Lá đầu này nhẹ thôi, cậu cứ nghe.
+Nguyệt: Nó nói cậu vốn tò mò, háo hức khám phá cái mới, và cái tính ấy vẫn đi theo cậu đến hôm nay.
+</da_noi>
+
+<chua_noi>Chuyện mẹ giục đụng đúng chỗ cậu muốn tự đi tìm đường của mình.</chua_noi>
+
+<cho>ngat_loi</cho>
+
+<loi_khach>Mình đâu có tò mò háo hức gì, mình khá cẩn thận và ngại thay đổi. Nghe không giống mình lắm.</loi_khach>

@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * Ghi tên bằng Google ngay trên trang (Google Identity Services), không chuyển khách sang trang Supabase:
@@ -73,7 +72,8 @@ export function GoogleSignIn({
     if (!CLIENT_ID) return;
     let alive = true;
     (async () => {
-      const [gid, nonce] = await Promise.all([loadGoogle(), makeNonce()]);
+      // thư viện Supabase (~67 KB gzip) tải cùng lúc với nút Google, chỉ khi khách được mời ghi tên
+      const [gid, nonce, sb] = await Promise.all([loadGoogle(), makeNonce(), import("@/lib/supabase/client").catch(() => null)]);
       if (!alive) return;
       if (!gid || !slot.current) return setState("fallback");
       gid.initialize({
@@ -82,7 +82,7 @@ export function GoogleSignIn({
         ux_mode: "popup",
         use_fedcm_for_button: true,
         callback: async ({ credential }) => {
-          const supabase = createClient();
+          const supabase = sb?.createClient();
           if (!credential || !supabase) return onError();
           setState("busy");
           const { error } = await supabase.auth.signInWithIdToken({ provider: "google", token: credential, nonce: nonce.raw });

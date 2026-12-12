@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { Children, useEffect, useMemo, useRef, useState } from "react";
 import type { ReaderLine } from "@/lib/tarot/types";
 import { sceneStore } from "@/lib/store";
 import { useMedia } from "@/lib/useMedia";
@@ -22,6 +22,14 @@ interface Props {
   waitText?: string;
   /** tên lá đang được nói, ghi cạnh "Lá n/N" (vị trí, tên, chiều), để câu dài cuộn đi vẫn biết đang ở lá nào */
   stepLabel?: (revealPosition: number) => React.ReactNode;
+  /**
+   * Số lá của cả bàn, khi lời đọc chia thành nhiều đoạn (mỗi đoạn tới một điểm dừng): "Lá n/N" đếm theo `card`
+   * của câu thay vì theo các câu lật lá trong đoạn đang đọc.
+   */
+  cardTotal?: number;
+  /** "Khoan đã": khách ngắt lời ở câu này; chỉ hiện ở câu mà `canInterrupt` cho phép */
+  onInterrupt?: (line: ReaderLine, index: number) => void;
+  canInterrupt?: (line: ReaderLine) => boolean;
 }
 
 const SPEED_MS = 22;
@@ -36,7 +44,21 @@ const SPEED_MS = 22;
  * Bộ câu lật nhiều lá (mỗi câu có `revealPosition` mở một lá) thì hiện "Lá 2/3" và lối tắt "Sang lá kế":
  * các câu bị bỏ qua vẫn đi qua `onShown` nên vẫn được ghi vào sổ, không mất chữ nào.
  */
-export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portrait, speaker = "Nguyệt", waitText = "Nguyệt đang xào bài…", stepLabel }: Props) {
+export function Dialogue({
+  lines,
+  onLine,
+  onShown,
+  onDone,
+  children,
+  busy,
+  portrait,
+  speaker = "Nguyệt",
+  waitText = "Nguyệt đang xào bài…",
+  stepLabel,
+  cardTotal,
+  onInterrupt,
+  canInterrupt,
+}: Props) {
   const [idx, setIdx] = useState(0);
   const [shown, setShown] = useState(0);
   const doneRef = useRef(false);
@@ -47,11 +69,31 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   const typing = !reduce && shown < full.length;
   const finished = lines.length === 0 || (idx >= lines.length - 1 && !typing);
   // các câu mở lá: chương của bộ câu
-  const starts = lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : []));
-  const chapter = starts.filter((s) => s <= idx).length;
-  const nextStart = starts.find((s) => s > idx);
-  const chapterPos = chapter > 0 ? lines[starts[chapter - 1]].revealPosition : undefined;
+  const starts = useMemo(() => lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : [])), [lines]);
+  // lời đọc chia đoạn: lá đang nói là `card` của câu gần nhất có đánh dấu
+  let cardNow: number | undefined;
+  if (cardTotal) {
+    for (let i = idx; i >= 0; i--) {
+      if (lines[i]?.card !== undefined) {
+        cardNow = lines[i].card;
+        break;
+      }
+    }
+  }
+  const chapter = cardNow !== undefined ? cardNow + 1 : starts.filter((s) => s <= idx).length;
+  const chapterCount = cardNow !== undefined ? cardTotal! : starts.length;
+  // "Sang lá kế" dừng ở câu lật lá kế, hoặc ở câu dừng của lá này (không bỏ qua chỗ Nguyệt chờ khách đáp)
+  const nextStart = lines.findIndex((l, i) => i > idx && (l.revealPosition !== undefined || !!l.stop));
+  const chapterPos = cardNow ?? (chapter > 0 ? lines[starts[chapter - 1]].revealPosition : undefined);
   const chapterLabel = chapterPos !== undefined ? stepLabel?.(chapterPos) : undefined;
+  const interruptible = !finished && !!line && !!onInterrupt && !!canInterrupt?.(line);
+  // bộ nhiều lá: tiến độ "Lá n/N" và "Sang lá kế"; bàn một lá vẫn có hàng này khi được "Khoan đã"
+  const multi = chapterCount > 1 && chapter > 0;
+  // children từ JSX điều kiện có thể là mảng toàn `false` (vẫn truthy): lọc bỏ để không dựng .dialogue-actions rỗng
+  const actionItems = Children.toArray(children);
+  const hasActions = finished && actionItems.length > 0;
+  // đã đọc xong và hiện nút chọn ("Gom lại giúp mình"...) thì ẩn hàng "Lá 3/3" thừa để khỏi đội cao hộp thoại
+  const showSteps = (multi || interruptible) && !hasActions;
 
   useEffect(() => {
     if (!line) return;
@@ -70,9 +112,12 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   }, [line, idx, typing]);
 
   useEffect(() => {
-    sceneStore.set({ speaking: typing });
+    const prevChar = shown > 0 ? full[shown - 1] : "";
+    const punctPause = /[.,!?…;:]/.test(prevChar);
+    sceneStore.set({ speaking: typing && !punctPause });
     if (!typing) return;
-    const t = setTimeout(() => setShown((s) => Math.min(full.length, s + (full[s] === " " ? 2 : 1))), SPEED_MS);
+    const delay = /[.!?…]/.test(prevChar) ? 210 : /[,;:]/.test(prevChar) ? 110 : SPEED_MS;
+    const t = setTimeout(() => setShown((s) => Math.min(full.length, s + (full[s] === " " ? 2 : 1))), delay);
     return () => clearTimeout(t);
   }, [shown, typing, full]);
 
@@ -106,7 +151,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   useEffect(() => {
     if (!finished || document.activeElement !== document.body) return;
     rootRef.current?.querySelector<HTMLElement>(".dialogue-actions button, .dialogue-actions a")?.focus({ preventScroll: true });
-  });
+  }, [finished, idx, children]);
 
   const advance = () => {
     if (typing) setShown(full.length);
@@ -117,36 +162,61 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
   };
 
   const skipCard = () => {
-    if (nextStart === undefined) return;
+    if (nextStart < 0) return;
     for (let i = idx + 1; i < nextStart; i++) onShown?.(lines[i], i);
     setIdx(nextStart);
     setShown(0);
   };
 
+  const advanceRef = useRef(advance);
+  useEffect(() => {
+    advanceRef.current = advance;
+  });
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.key === "Enter" || e.key === " ") && !(e.target instanceof HTMLTextAreaElement) && !(e.target instanceof HTMLInputElement) && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault();
-        advance();
+        advanceRef.current();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, []);
 
   const visible = reduce ? full : full.slice(0, shown);
   // khung chữ có chiều cao cố định ở góc mặt bàn: câu dài thì giữ dòng đang chạy trong tầm nhìn
   const textRef = useRef<HTMLDivElement>(null);
+  const scrolledRef = useRef(false);
+  const lastScrollHeightRef = useRef(0);
   // đã cuộn thì dòng trên cùng mờ dần, để dòng cũ trôi đi dưới ô chân dung chứ không bị cắt ngang
-  const markScrolled = (el: HTMLElement) => el.classList.toggle("is-scrolled", el.scrollTop > 1);
+  const markScrolled = (el: HTMLElement) => {
+    const next = el.scrollTop > 1;
+    if (next === scrolledRef.current) return;
+    scrolledRef.current = next;
+    el.classList.toggle("is-scrolled", next);
+  };
   useEffect(() => {
     const el = textRef.current;
     if (!el) return;
-    el.scrollTop = el.scrollHeight;
+    const sh = el.scrollHeight;
+    const ch = el.clientHeight;
+    if (sh <= ch + 1) {
+      lastScrollHeightRef.current = sh;
+      if (scrolledRef.current) {
+        scrolledRef.current = false;
+        el.classList.remove("is-scrolled");
+      }
+      return;
+    }
+    if (sh !== lastScrollHeightRef.current || el.scrollTop < sh - ch - 1) {
+      lastScrollHeightRef.current = sh;
+      el.scrollTop = sh;
+    }
     markScrolled(el);
   }, [visible]);
   return (
-    <div ref={rootRef} className={`dialogue pixel-frame ${portrait ? "has-portrait" : ""}`}>
+    <div ref={rootRef} className={`dialogue pixel-frame ${portrait ? "has-portrait" : ""} ${hasActions ? "has-actions" : ""}`}>
       <div className="dialogue-name" aria-hidden>
         {speaker}
       </div>
@@ -161,13 +231,20 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
       <p className="sr-only" aria-live="polite" aria-atomic>
         {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
-      {starts.length > 1 && chapter > 0 && !finished && (
+      {showSteps && (
         <div className="dialogue-steps">
-          {chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
-          <span className="dialogue-step">
-            Lá {chapter}/{starts.length}
-          </span>
-          {nextStart !== undefined && (
+          {multi && chapterLabel && <span className="dialogue-step-card">{chapterLabel}</span>}
+          {interruptible && (
+            <button type="button" className="dialogue-skip dialogue-interrupt" onClick={() => onInterrupt!(line, idx)} aria-label="Khoan đã: ngắt lời Nguyệt để hỏi">
+              Khoan đã
+            </button>
+          )}
+          {multi && (
+            <span className="dialogue-step">
+              Lá {chapter}/{chapterCount}
+            </span>
+          )}
+          {multi && !finished && nextStart >= 0 && (
             <button type="button" className="dialogue-skip" onClick={skipCard} aria-label="Sang lá kế. Phần còn lại của lá này đã ghi vào sổ">
               Sang lá kế <span aria-hidden>▸</span>
             </button>
@@ -179,7 +256,7 @@ export function Dialogue({ lines, onLine, onShown, onDone, children, busy, portr
           ▼
         </button>
       )}
-      {finished && children && <div className="dialogue-actions">{children}</div>}
+      {hasActions && <div className="dialogue-actions">{actionItems}</div>}
     </div>
   );
 }

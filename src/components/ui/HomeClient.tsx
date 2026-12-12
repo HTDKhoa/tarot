@@ -4,21 +4,33 @@ import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { BootSplash } from "./BootSplash";
 import { Dialogue } from "./Dialogue";
-import { TableView } from "./TableView";
 import { GoogleSignIn } from "./GoogleSignIn";
-import { Notebook, type LogEntry } from "./Notebook";
+import type { LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
+
+// Bàn và sổ nạp chậm bằng React.lazy, mỗi phần MỘT lời import dùng chung cho lần làm nóng lúc rảnh (effect bên dưới)
+// và lần dựng thật. next/dynamic tách chunk riêng cho lời import nằm trong nó, nên làm nóng bằng import() rời chỉ tải
+// một bản sao không ai dùng, còn bản thật vẫn phải chờ mạng đúng lúc máy quay lia xuống bàn.
+const loadTableView = () => import("./TableView").then((m) => ({ default: m.TableView }));
+const loadNotebook = () => import("./Notebook").then((m) => ({ default: m.Notebook }));
+const TableView = lazy(loadTableView);
+const Notebook = lazy(loadNotebook);
 import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { sceneStore, useScene } from "@/lib/store";
-import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/config";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
+import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
 
 // Cảnh 3D (hoặc ảnh tĩnh nếu không có WebGL) chỉ chạy ở trình duyệt.
 const SceneStage = dynamic(() => import("../scene/SceneStage"), { ssr: false });
+// Bắt đầu tải mã cảnh (three.js, ~245 KB gzip) ngay khi file này chạy, song song với hydrate, thay vì đợi hydrate
+// xong next/dynamic mới tải. Ảnh lớp rừng thì page.tsx đã tải trước từ HTML.
+if (typeof window !== "undefined") void import("../scene/SceneStage");
 
 type Phase =
   | "menu"
@@ -29,6 +41,7 @@ type Phase =
   | "choosing"
   | "picking"
   | "reading"
+  | "replying"
   | "deciding"
   | "closing"
   | "summary"
@@ -75,7 +88,7 @@ const GATE_LINES: Record<Gate, ReaderLine[]> = {
 };
 
 /** Các bước diễn ra trên mặt bàn: máy tự hạ xuống bàn khi bắt đầu, khách đổi góc được bất cứ lúc nào. */
-const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "deciding", "closing", "summary", "daily"];
+const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "replying", "deciding", "closing", "summary", "daily"];
 const toTable = () => sceneStore.set({ stage: "table" });
 const toFace = () => {
   if (sceneStore.get().stage === "table") sceneStore.set({ stage: "inside" });
@@ -110,17 +123,20 @@ interface PendingLines {
   failed: boolean;
   /** Nguyệt có mời rút thêm lá (có lý do) ở cuối lời đọc không */
   offer: boolean;
+  /** khách được gõ chữ giữa buổi (lời đọc do AI viết, có điểm dừng) */
+  talk: boolean;
   wait: Promise<void>;
 }
 
 /** Theo dõi lời đọc đang tới: biết ngay đã có chưa, và chờ được khi cần. */
-function pendingFrom(part: Promise<{ lines?: ReaderLine[]; offerClarifier?: boolean }>): PendingLines {
-  const p: PendingLines = { lines: null, failed: false, offer: false, wait: Promise.resolve() };
+function pendingFrom(part: Promise<{ lines?: ReaderLine[]; offerClarifier?: boolean; talk?: boolean }>): PendingLines {
+  const p: PendingLines = { lines: null, failed: false, offer: false, talk: false, wait: Promise.resolve() };
   p.wait = timeout(part, WAIT.lines).then(
     (x) => {
       if (Array.isArray(x.lines)) p.lines = x.lines;
       else p.failed = true;
       p.offer = x.offerClarifier === true;
+      p.talk = x.talk === true;
     },
     () => {
       p.failed = true;
@@ -166,7 +182,30 @@ const FAIL = {
   linesLost: "Lá đã rút nhưng lời ta chưa tới được đây, đường vừa chập chờn. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
 };
 /** Chờ máy chủ lâu hơn chừng này thì coi như đường đã đứt, Nguyệt báo và cho hỏi lại (không để sương trôi mãi). */
-const WAIT = { suggest: 25000, draw: 30000, lines: 90000 };
+const WAIT = { suggest: 25000, draw: 30000, lines: 90000, turn: 20000 };
+
+/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi (máy chủ giữ cùng con số, api/reading/turn) */
+const MAX_TYPED = 3;
+/**
+ * Khách gõ chữ giữa buổi: đáp ở điểm dừng (dung), ngắt lời (ngat), hay hỏi thêm khi đã đọc xong (cuoi).
+ * `prompt` là câu Nguyệt vừa nói, hiện ngay trên ô gõ; `rest` là lời còn lại sau chỗ ấy.
+ */
+interface Reply {
+  mode: "dung" | "ngat" | "cuoi";
+  at: number | "end";
+  frame: number;
+  prompt: string;
+  rest: ReaderLine[];
+  /** lời nói tiếp khi khách bấm "Nói tiếp đi" ở điểm dừng */
+  tiep: ReaderLine[];
+  /** câu hiện lại khi khách thôi không hỏi thêm */
+  back?: ReaderLine;
+}
+const ASK_MORE = "Cậu muốn hỏi thêm điều gì về các lá trên bàn?";
+const TURN_LINES = {
+  fail: "Đường tới đây vừa chập chờn, ta chưa nghe rõ câu cậu vừa nói.",
+  done: "Hôm nay ta trả lời cậu đủ rồi. Phần còn lại, các lá đã nói cả.",
+};
 /** Hết giờ thì từ chối, để chỗ gọi rơi vào nhánh lỗi mạng sẵn có. */
 const timeout = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("hết giờ")), ms))]);
@@ -195,6 +234,14 @@ export default function HomeClient() {
   const [picked, setPicked] = useState<number[]>([]);
   // lời đọc của bàn đang trải: máy chủ gửi sau lá bài (trong lúc khách chọn lá), nên có thể chưa tới khi chọn xong
   const readingLines = useRef<PendingLines | null>(null);
+  // Đối đáp giữa buổi: kịch bản theo lá (để gửi kèm ở chế độ demo) và chỗ của từng câu trong lá ("Khoan đã")
+  const [talk, setTalk] = useState<{ script: Script; frames: Map<ReaderLine, number> } | null>(null);
+  const [turnsLeft, setTurnsLeft] = useState(MAX_TYPED);
+  const [reply, setReply] = useState<Reply | null>(null);
+  /** lời đọc sau điểm dừng đang chờ */
+  const restRef = useRef<ReaderLine[]>([]);
+  /** các lần trao đổi, chỉ dùng ở chế độ demo (máy chủ không có sổ để ghi) */
+  const exchanges = useRef<Exchange[]>([]);
   // Tổng kết cuối phiên: nằm ở trang cuối cuốn sổ trên bàn.
   const [recap, setRecap] = useState<{ themes: string[]; advice: string } | null>(null);
   // Cuốn sổ của Bấc: mọi câu Nguyệt nói trong phiên, gắn với lá đang được lật lúc đó.
@@ -228,6 +275,23 @@ export default function HomeClient() {
   // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng gói của khách (để khoá Thập tự Celtic khi chưa có gói năm)
   // text: lời gợi ý Nguyệt đã nói, để "Quay lại" từ danh sách cách trải nói lại đúng câu ấy mà không hỏi máy chủ lần nữa
   const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string; text: string } | null>(null);
+
+  useEffect(() => {
+    const warm = () => {
+      void loadTableView();
+      void loadNotebook();
+    };
+    if (stage !== "forest") {
+      warm();
+      return;
+    }
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(warm, { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(warm, 2000);
+    return () => clearTimeout(timer);
+  }, [stage]);
   const [celticAsked, setCelticAsked] = useState(false);
 
   const loadMe = useCallback(async () => {
@@ -343,6 +407,11 @@ export default function HomeClient() {
     setNotebookOpen(false);
     setFarewell(null);
     currentCard.current = null;
+    setTalk(null);
+    setTurnsLeft(MAX_TYPED);
+    setReply(null);
+    restRef.current = [];
+    exchanges.current = [];
   };
 
   const say = (l: ReaderLine[], next: Phase) => {
@@ -351,13 +420,16 @@ export default function HomeClient() {
   };
 
   const login = async () => {
-    const supabase = createClient();
-    if (!supabase) return;
+    if (!isSupabaseConfigured()) return;
     setSigningIn(true);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
-    });
+    // thư viện Supabase (~67 KB gzip) chỉ tải khi khách bấm ghi tên, không nằm trong JS lúc mở trang
+    const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
+    const { error } = supabase
+      ? await supabase.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
+        })
+      : { error: true };
     // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại trước cửa và mời thử lại
     if (error) {
       setSigningIn(false);
@@ -399,14 +471,18 @@ export default function HomeClient() {
     say([{ tag: "think", text: FORM_INVITE }], "form");
   };
 
-  /** Khủng hoảng: ở góc mặt Nguyệt, khóa bài tới hết phiên, thẻ hỗ trợ hiện ngay; lời của Nguyệt lấy từ máy chủ. */
-  const enterCrisis = async (question: string) => {
+  /**
+   * Khủng hoảng: ở góc mặt Nguyệt, khóa bài tới hết phiên, thẻ hỗ trợ hiện ngay; lời của Nguyệt lấy từ máy chủ.
+   * `given`: lời máy chủ đã trả (khách gõ giữa buổi đọc), không hỏi lại.
+   */
+  const enterCrisis = async (question: string, given?: ReaderLine[]) => {
     toFace();
     sessionSet(CRISIS_KEY, "1");
     setCrisisLocked(true);
     resetTable();
     setStayIndex(0);
-    say([], "crisis");
+    say(given ?? [], "crisis");
+    if (given) return;
     try {
       const r = await fetch("/api/reading", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ question }) });
       const j = await r.json();
@@ -446,6 +522,8 @@ export default function HomeClient() {
         setCrisisLocked(true);
         return say(j.lines, "crisis");
       }
+      // bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, khách được hỏi lại chuyện khác
+      if (j.refused && Array.isArray(j.lines)) return say(j.lines, "message");
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
       // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
@@ -497,6 +575,11 @@ export default function HomeClient() {
         resetTable();
         return say(j.lines, "crisis");
       }
+      if (j.refused && Array.isArray(j.lines)) {
+        toFace();
+        resetTable();
+        return say(j.lines, "message");
+      }
       if (!r.ok) toFace();
       // nghi thức: sương trôi ít nhất một lúc rồi mới tụ thành dải bài, kể cả khi máy chủ trả rất nhanh
       if (r.ok) await shuffleTime(startedAt);
@@ -546,7 +629,14 @@ export default function HomeClient() {
       // ghi chỗ các lá đã chọn trong dải ngay trước khi dải nhường chỗ cho hình trải, để lá bay về đúng ô
       captureFlight(pickedOrder);
       setInvited(pending.offer);
-      return say(pending.lines, "reading");
+      if (pending.talk) {
+        // chỗ của từng câu trong lời về lá của nó, đếm đúng như scriptOf (máy chủ dựng lại lời đã nói theo chỗ này)
+        const frames = new Map<ReaderLine, number>();
+        const seen: number[] = [];
+        for (const l of pending.lines) if (l.card !== undefined) frames.set(l, (seen[l.card] = (seen[l.card] ?? -1) + 1));
+        setTalk({ script: scriptOf(pending.lines, cards.length), frames });
+      }
+      return play(pending.lines);
     }
     toFace();
     if (ctx?.readingId) {
@@ -584,17 +674,123 @@ export default function HomeClient() {
     if (ctx && phase !== "daily" && line.tag !== "shuffle") {
       const key = `${script.id}:${index}`;
       const entry: LogEntry = { key, line, card: currentCard.current };
-      setLog((l) => (l.some((e) => e.key === key) ? l : [...l, entry]));
+      // cùng một câu hiện lại (khách thôi không hỏi thêm, câu cuối hiện lại) thì không ghi hai lần
+      setLog((l) => (l.some((e) => e.key === key || e.line === line) ? l : [...l, entry]));
     }
   };
 
   const onDone = () => {
-    if (phase === "reading") setPhase("deciding");
+    if (phase === "reading") {
+      const last = lines.at(-1);
+      // Nguyệt nói xong câu dừng: chờ khách gõ đáp hay bấm "Nói tiếp đi"
+      if (last?.stop && last.card !== undefined && talk) {
+        setReply({ mode: "dung", at: last.card, frame: talk.frames.get(last) ?? 0, prompt: last.text, rest: restRef.current, tiep: last.stop.tiep, back: last });
+        return setPhase("replying");
+      }
+      if (restRef.current.length) return play(restRef.current);
+      setPhase("deciding");
+    }
     if (phase === "closing") {
       // gom xong thì sổ mở tới trang tổng kết; khách đọc xong mới ngẩng lên
       setPhase("summary");
       setNotebookOpen(true);
     }
+  };
+
+  /** Đọc tới điểm dừng kế tiếp; phần sau để dành tới khi khách đáp hay bấm "Nói tiếp đi". */
+  const play = (all: ReaderLine[]) => {
+    const stopAt = all.findIndex((l) => l.stop);
+    restRef.current = stopAt >= 0 ? all.slice(stopAt + 1) : [];
+    say(stopAt >= 0 ? all.slice(0, stopAt + 1) : all, "reading");
+  };
+
+  // "Khoan đã": chỉ ở câu thuộc lời về một lá (không ở câu dừng, lúc ấy ô gõ đã mở), khi còn câu được hỏi
+  const canInterrupt = (l: ReaderLine) => !!talk?.frames.has(l) && !l.stop;
+  const interrupt = (l: ReaderLine, index: number) => {
+    if (!talk || l.card === undefined) return;
+    // câu bị ngắt coi như đã nói: ghi vào sổ, và hiện trọn ngay trên ô gõ
+    onShown(l, index);
+    setReply({ mode: "ngat", at: l.card, frame: talk.frames.get(l) ?? 0, prompt: l.text, rest: [...lines.slice(index + 1), ...restRef.current], tiep: [], back: l });
+    setPhase("replying");
+  };
+  const askMore = () => {
+    setReply({ mode: "cuoi", at: "end", frame: 0, prompt: ASK_MORE, rest: [], tiep: [], back: lines.at(-1) });
+    setPhase("replying");
+  };
+
+  /** Khách gửi câu gõ: Nguyệt nghĩ (hộp thoại "…"), đáp, rồi nói tiếp phần còn lại. */
+  const sendTurn = async (text: string) => {
+    const r0 = reply;
+    if (!r0 || !ctx || !talk) return;
+    setReply(null);
+    setBusy(true);
+    setWaitNote("…");
+    sceneStore.set({ tag: "think" });
+    say([], "reading");
+    let j: { lines?: ReaderLine[]; crisis?: boolean; refused?: boolean; fallback?: boolean; left?: number } = {};
+    let status = 0;
+    try {
+      const r = await timeout(
+        fetch("/api/reading/turn", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            readingId: ctx.readingId,
+            demo: ctx.demo ? { question: ctx.question, spread: ctx.spread, draws: ctx.draws, script: talk.script, history: exchanges.current } : undefined,
+            at: r0.at,
+            mode: r0.mode,
+            frame: r0.frame,
+            text,
+          }),
+        }),
+        WAIT.turn,
+      );
+      status = r.status;
+      j = await r.json().catch(() => ({}));
+    } catch {
+      // mất mạng: Nguyệt báo rồi nói tiếp, không bắt khách gõ lại
+    }
+    setBusy(false);
+    setWaitNote(undefined);
+    // khủng hoảng giữa buổi: máy chủ đã dừng buổi đọc và hoàn lượt; mất mạng thì vẫn dừng ở đây
+    if (j.crisis || isCrisis(text)) return enterCrisis(ctx.question, j.crisis && Array.isArray(j.lines) ? j.lines : CRISIS_RETURN);
+    if (status === 429) setTurnsLeft(0);
+    else if (typeof j.left === "number") setTurnsLeft(j.left);
+    const ok = status === 200 && Array.isArray(j.lines);
+    const said: ReaderLine[] = ok ? j.lines! : [{ tag: "concern", text: status === 429 ? TURN_LINES.done : TURN_LINES.fail }];
+    const answered = ok && !j.fallback && !j.refused;
+    const at = r0.at === "end" ? -1 : r0.at;
+    if (answered) {
+      // câu khách gõ chỉ vào sổ khi là một lượt đối đáp hợp lệ (không bị từ chối hay lỗi mạng)
+      setLog((l) => [...l, { key: `khach:${l.length}`, line: { tag: "neutral", text }, card: null, khach: true }]);
+      if (ctx.demo) exchanges.current.push({ at, frame: r0.frame, mode: r0.mode, khach: text, nguyet: said.map((l) => l.text).join(" ") });
+    }
+    // ở điểm dừng mà không có lời đáp thật: Nguyệt nói tiếp như khi khách bấm "Nói tiếp đi"
+    if (r0.mode === "dung" && !answered) return play([...said, ...r0.tiep, ...r0.rest]);
+    play([...said, ...r0.rest]);
+  };
+
+  /** "Nói tiếp đi" (hay Esc): ở điểm dừng thì Nguyệt nói lời nói tiếp; ngắt lời thì nói nốt; hỏi thêm thì thôi. */
+  const skipTurn = () => {
+    const r0 = reply;
+    if (!r0 || !ctx) return;
+    setReply(null);
+    if (r0.mode === "cuoi") return say(r0.back ? [r0.back] : [], "deciding");
+    if (r0.mode === "dung" && typeof r0.at === "number") {
+      const nguyet = r0.tiep.map((l) => l.text).join(" ");
+      // ghi lại để lời đáp sau dựng đúng những gì khách đã nghe; không chờ
+      if (ctx.demo) exchanges.current.push({ at: r0.at, frame: r0.frame, mode: "tiep", khach: "", nguyet });
+      else
+        void fetch("/api/reading/turn", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ readingId: ctx.readingId, at: r0.at, mode: "tiep" }),
+        }).catch(() => {});
+      const next = [...r0.tiep, ...r0.rest];
+      return next.length ? play(next) : say(r0.back ? [r0.back] : [], "deciding");
+    }
+    if (r0.rest.length) return play(r0.rest);
+    say(r0.back ? [r0.back] : [], "deciding");
   };
 
   const clarify = async () => {
@@ -738,8 +934,7 @@ export default function HomeClient() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [docked, hasNotebook, recapping]);
-  // Đồng bộ trạng thái tay chỉ của Nguyệt sang cảnh 3D: khi ngẩng lên nhìn nàng lúc đang đọc lá,
-  // tay phải nàng vẫn vươn tự nhiên ra mặt bàn thay vì thu về nghỉ.
+  // Đồng bộ tư thế chỉ bài sang cảnh 3D: khi ngẩng lên nhìn Nguyệt lúc đang đọc lá, nàng vẫn duỗi ngón trỏ ra khăn
   const isPointing = active !== null && revealed.has(active) && !cards[active]?.clarifier;
   useEffect(() => {
     sceneStore.set({ pointing: isPointing });
@@ -770,7 +965,11 @@ export default function HomeClient() {
     : {};
 
   // "còn 2 lượt tháng này" (không "2/3": khách cần biết còn bao nhiêu, không cần phép chia)
-  const quotaText = me?.status ? `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này` : null;
+  const quotaText = me?.status
+    ? me.status.dev
+      ? "không giới hạn (chế độ phát triển)"
+      : `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này`
+    : null;
 
   return (
     <main className="stage-root" {...gestures}>
@@ -779,6 +978,7 @@ export default function HomeClient() {
         <SceneStage />
       </div>
       <div className="stage-fade" style={{ opacity: fade }} />
+      <BootSplash />
       <TopBar me={me} />
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại
           (cánh tay Nguyệt vươn từ mép xa của bàn đi qua đúng chỗ giữa đỉnh) */}
@@ -844,32 +1044,37 @@ export default function HomeClient() {
       {(stage === "inside" || onTable) && (
         <div className={`play-zone ${showTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
           {showTable && (
-            <TableView
-              spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
-              cards={cards}
-              revealed={revealed}
-              active={active}
-              shuffling={busy && cards.length === 0}
-              picking={phase === "picking"}
-              picked={picked}
-              onPick={pickFromFan}
-              docked={docked && hasNotebook}
-              exiting={!onTable}
-            >
-              {hasNotebook && (
-                <Notebook
-                  question={ctx?.question ?? askedQuestion}
-                  cards={cards}
-                  log={log}
-                  recap={recap}
-                  open={notebookOpen}
-                  docked={docked}
-                  toRecap={phase === "summary"}
-                  onOpenChange={setNotebookOpen}
-                  spread={ctx?.spread}
-                />
-              )}
-            </TableView>
+            // mỗi phần một Suspense riêng: bàn hiện ngay khi mã của nó về, không chờ mã của sổ
+            <Suspense fallback={null}>
+              <TableView
+                spread={phase === "daily" ? "daily" : (ctx?.spread ?? "one")}
+                cards={cards}
+                revealed={revealed}
+                active={active}
+                shuffling={busy && cards.length === 0}
+                picking={phase === "picking"}
+                picked={picked}
+                onPick={pickFromFan}
+                docked={docked && hasNotebook}
+                exiting={!onTable}
+              >
+                {hasNotebook && (
+                  <Suspense fallback={null}>
+                    <Notebook
+                      question={ctx?.question ?? askedQuestion}
+                      cards={cards}
+                      log={log}
+                      recap={recap}
+                      open={notebookOpen}
+                      docked={docked}
+                      toRecap={phase === "summary"}
+                      onOpenChange={setNotebookOpen}
+                      spread={ctx?.spread}
+                    />
+                  </Suspense>
+                )}
+              </TableView>
+            </Suspense>
           )}
 
           {phase === "crisis" && <SupportCard onStay={stay} onLeave={leave} />}
@@ -877,6 +1082,15 @@ export default function HomeClient() {
           <div className="dialogue-zone">
             {phase === "form" ? (
               <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
+            ) : phase === "replying" && reply ? (
+              <ReplyForm
+                key={`${script.id}:${reply.mode}`}
+                reply={reply}
+                left={turnsLeft}
+                onSend={sendTurn}
+                onSkip={skipTurn}
+                portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
+              />
             ) : (
               <Dialogue
                 key={greetingNow ? "greet" : script.id}
@@ -889,6 +1103,9 @@ export default function HomeClient() {
                 // vị trí và tên lá ở hàng bước chỉ cho Thập tự Celtic (mười lá không có chú thích dưới lá); hình trải khác
                 // đã có tên ở chú thích và ở câu đầu Nguyệt nói, ghi thêm một lần nữa chỉ lặp
                 stepLabel={onTable && ctx?.spread === "celtic_cross" ? cardStepLabel : undefined}
+                cardTotal={talk?.script.cards.length}
+                onInterrupt={phase === "reading" && talk && turnsLeft > 0 ? interrupt : undefined}
+                canInterrupt={canInterrupt}
                 portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
               >
                 {phase === "menu" && (
@@ -974,6 +1191,11 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-gold" onClick={finish} disabled={busy}>
                       {invited && ctx.clarifiersLeft > 0 ? "Thôi, gom lại giúp mình" : "Gom lại giúp mình"}
                     </button>
+                    {talk && turnsLeft > 0 && (
+                      <button className="btn-pixel btn-ghost" onClick={askMore} disabled={busy}>
+                        Hỏi Nguyệt thêm
+                      </button>
+                    )}
                     {ctx.clarifiersLeft > 0 && (
                       <>
                         <button className="btn-pixel btn-ghost" onClick={clarify} disabled={busy} aria-describedby="lam-ro-goi-y">
@@ -1173,6 +1395,90 @@ function QuestionForm({
           {tooShort ? "Viết vài chữ trước đã" : `${q.length}/500`}
         </span>
         {quotaText && <span className="quota-chip">Tốn 1 lượt · {quotaText}</span>}
+      </div>
+    </form>
+  );
+}
+
+const REPLY_PLACEHOLDER: Record<Reply["mode"], string> = {
+  dung: "Gõ vài chữ đáp Nguyệt…",
+  ngat: "Cậu muốn hỏi gì?",
+  cuoi: "Ví dụ: Lá giữa nói gì về người ấy?",
+};
+
+/**
+ * Ô gõ một dòng khi Nguyệt dừng chờ, khi khách bấm "Khoan đã", hay khi hỏi thêm lúc đã đọc xong.
+ * Câu Nguyệt vừa nói hiện ngay trên ô, để khách biết mình đang đáp câu nào. Enter gửi, Esc như "Nói tiếp đi".
+ */
+function ReplyForm({
+  reply,
+  left,
+  onSend,
+  onSkip,
+  portrait,
+}: {
+  reply: Reply;
+  left: number;
+  onSend: (text: string) => void;
+  onSkip: () => void;
+  portrait?: React.ReactNode;
+}) {
+  const [t, setT] = useState("");
+  const formRef = useRef<HTMLFormElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // như form câu hỏi: chuột/bàn phím vào thẳng ô gõ; cảm ứng không tự bật bàn phím ảo (che mất câu Nguyệt vừa nói)
+  useEffect(() => {
+    if (window.matchMedia("(pointer: fine)").matches) inputRef.current?.focus();
+    else formRef.current?.focus({ preventScroll: true });
+  }, []);
+  return (
+    <form
+      ref={formRef}
+      tabIndex={-1}
+      className={`dialogue pixel-frame reply-form ${portrait ? "has-portrait" : ""}`}
+      aria-labelledby="dap-loi"
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          onSkip();
+        }
+      }}
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (t.trim()) onSend(t.trim());
+      }}
+    >
+      <div className="dialogue-name" aria-hidden>
+        Nguyệt
+      </div>
+      {portrait}
+      <p id="dap-loi" className="reply-prompt">
+        {portrait && <span className="portrait-spacer" />}
+        {reply.prompt}
+      </p>
+      <input
+        ref={inputRef}
+        type="text"
+        value={t}
+        onChange={(e) => setT(e.target.value)}
+        maxLength={300}
+        enterKeyHint="send"
+        autoComplete="off"
+        placeholder={REPLY_PLACEHOLDER[reply.mode]}
+        aria-labelledby="dap-loi"
+        aria-describedby="dap-goi-y"
+      />
+      <div className="dialogue-actions">
+        <button className="btn-pixel btn-gold" type="submit" disabled={!t.trim()}>
+          Gửi Nguyệt
+        </button>
+        <button className="btn-pixel btn-ghost" type="button" onClick={onSkip} aria-keyshortcuts="Escape">
+          {reply.mode === "cuoi" ? "Thôi" : "Nói tiếp đi"}
+        </button>
+        {/* câu đáp ở điểm dừng không tính; "Khoan đã" và hỏi thêm thì có hạn */}
+        <span id="dap-goi-y" className="hint">
+          {reply.mode === "dung" ? "Nguyệt đang chờ cậu" : `Còn hỏi được ${left} câu`}
+        </span>
       </div>
     </form>
   );

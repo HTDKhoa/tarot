@@ -1,0 +1,43 @@
+<cau_hoi>Em làm thiết kế ở công ty quảng cáo được 3 năm. Sếp mới về hay bắt bẻ, em có nên xin chuyển sang phòng khác không?</cau_hoi>
+
+<boi_canh>Nguyệt hỏi thêm: Phòng cậu muốn chuyển sang đã nói gì với cậu chưa? Khách đáp: Chưa, em mới hỏi thăm thôi.</boi_canh>
+
+<cach_trai>Tình huống – Thử thách – Lời khuyên</cach_trai>
+
+<tran_dung>2</tran_dung>
+
+<la so="1" vi_tri="Tình huống" y_nghia_vi_tri="khách đang đứng ở đâu trong chuyện này" y_rieng="khong" duoc_dung="co" ten="Mười Gậy (Ten of Wands)" chieu="xuôi">
+Tranh: Một người khom lưng ôm trọn bó mười cây gậy nặng trĩu trước ngực, gậy che gần hết tầm mắt. Người ấy vẫn lầm lũi bước về phía một ngôi làng phía xa.
+Từ khóa: gánh nặng, quá tải, trách nhiệm, ôm đồm, nỗ lực cuối
+Nghĩa: Ngọn lửa từng là cảm hứng giờ đã thành một bó trách nhiệm nặng trĩu. Lá cuối của chất Gậy cho thấy cái giá của việc nhận quá nhiều, và đặt ra câu hỏi: tất cả những thứ này có thật là của mình phải gánh.
+Nghĩa về tình cảm: Một người đang gánh phần lớn mối quan hệ, từ cảm xúc tới việc chung; sự cân bằng cần được khôi phục. Người độc thân có thể đang để trách nhiệm chiếm hết chỗ dành cho tình cảm.
+Nghĩa về công việc: Khối lượng công việc vượt quá sức một người; cần sắp xếp ưu tiên và giao bớt trước khi cả hiệu quả lẫn tinh thần cùng đi xuống.
+Nghĩa về tài chính: Cảm giác phải một mình lo cho quá nhiều người hoặc quá nhiều khoản; nên nhìn lại đâu là trách nhiệm thật, đâu là thói quen ôm đồm.
+Nghĩa về bản thân: Người hỏi có thể đang định nghĩa giá trị bản thân bằng số việc mình gánh được.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Đếm lại từng cây gậy và hỏi cây nào thực sự là của mình.
+Ghi chú của Nguyệt về lá này: Người này ôm gậy che kín cả mắt, đến làng đã gần hay còn xa cũng chẳng thấy. Ta không bảo cậu vứt hết đâu, chỉ cần hạ hai cây xuống là đủ nhìn ra đường rồi.
+</la>
+
+<la so="2" vi_tri="Thử thách" y_nghia_vi_tri="điều đang chắn ngang, làm khó khách" y_rieng="khong" duoc_dung="co" ten="Át Gậy (Ace of Wands)" chieu="xuôi">
+Tranh: Một bàn tay vươn ra từ đám mây, nắm chặt cây gậy gỗ còn đang đâm chồi, vài chiếc lá non rơi lả tả. Phía dưới là đồi xanh, dòng sông và một tòa lâu đài xa xa.
+Từ khóa: tia lửa sáng tạo, cảm hứng, cơ hội mới, nhiệt huyết, tiềm năng
+Nghĩa: Đây là khoảnh khắc ngọn lửa của chất Gậy vừa bén: một ý tưởng, một mong muốn hay một cơ hội bất chợt khiến người hỏi thấy háo hức. Năng lượng còn thô và mạnh, cần được đưa vào hành động trước khi nguội đi.
+Nghĩa về tình cảm: Một sức hút mới chớm, hoặc ngọn lửa cũ giữa hai người bỗng bùng lại. Cảm giác hào hứng, muốn chủ động hơn trong chuyện tình cảm.
+Nghĩa về công việc: Một dự án, ý tưởng hay hướng đi mới có tiềm năng lớn nếu được bắt tay vào làm khi nhiệt huyết còn nóng.
+Nghĩa về tài chính: Hứng khởi với những ý tưởng mới về cách kiếm và dùng tiền; nên ghi lại và cân nhắc kỹ trước khi biến chúng thành hành động.
+Nghĩa về bản thân: Lời nhắc rằng bên trong người hỏi vẫn còn nguồn năng lượng sáng tạo dồi dào, chỉ chờ được cho phép bùng lên.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Làm một việc nhỏ nhưng làm ngay, khi ngọn lửa còn nóng tay.
+Ghi chú của Nguyệt về lá này: Lá Át nào cũng là món quà chìa ra từ đám mây, nhưng Át Gậy là món nóng tay nhất. Ta hay bảo cậu cầm lấy nhanh, kẻo Bấc lại tưởng là cành cây để đậu tạm.
+</la>
+
+<la so="3" vi_tri="Lời khuyên" y_nghia_vi_tri="điều khách nên làm" y_rieng="co" duoc_dung="chi_dang_so" ten="Át Cốc (Ace of Cups)" chieu="xuôi">
+Tranh: Một bàn tay từ đám mây nâng chiếc cốc vàng, những dòng nước tràn qua miệng cốc rơi xuống mặt hồ đầy hoa súng. Một con bồ câu ngậm chiếc bánh nhỏ khắc dấu thập sà xuống phía cốc, giọt nước lấp lánh rơi khắp xung quanh.
+Từ khóa: tình cảm mới, trái tim rộng mở, lòng trắc ẩn, cảm xúc dâng tràn, kết nối sâu
+Nghĩa: Nếu Gậy bắt đầu bằng một tia lửa, thì Cốc bắt đầu bằng dòng nước dâng lên từ trái tim. Lá này nói về cảm xúc mới mẻ, sự dịu dàng và khả năng vừa đón nhận vừa trao đi yêu thương.
+Nghĩa về tình cảm: Một tình cảm mới chớm, hoặc mối quan hệ hiện tại có thêm chiều sâu và sự cởi mở. Hợp để nói ra những điều từ đáy lòng.
+Nghĩa về công việc: Công việc mang lại sự thỏa mãn về tinh thần, dòng sáng tạo trôi chảy hoặc những mối quan hệ đồng nghiệp ấm áp mới.
+Nghĩa về tài chính: Mối quan hệ với tiền nhẹ nhàng hơn, biết dùng nó để chăm sóc mình và người thân mà không lo âu.
+Nghĩa về bản thân: Trái tim được mời mở ra và được rót đầy lại từ một nguồn sâu hơn, như thiên nhiên, nghệ thuật hay sự tĩnh lặng.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Mở lòng, để cảm xúc được chảy và được đón nhận.
+Ghi chú của Nguyệt về lá này: Mỗi khi lá này lật lên, ta thấy mát lành như có ai mở cửa sổ giữa đêm hè. Cậu đừng vội hỏi dòng nước sẽ chảy về đâu, cứ để nó tràn một chút đã.
+</la>

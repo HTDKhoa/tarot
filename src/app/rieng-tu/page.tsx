@@ -10,6 +10,7 @@ export default function Privacy() {
         <ul>
           <li>Tên và email từ tài khoản Google của cậu.</li>
           <li>Câu hỏi, các lá đã rút, lời giải và ghi chú trong nhật ký.</li>
+          <li>Những câu cậu gõ cho Nguyệt giữa buổi đọc, khi cậu đã ghi tên vào sổ khách. Xóa phiên nào thì các câu ấy bị xóa theo.</li>
           <li>Lịch sử thanh toán (mã đơn, số tiền, trạng thái). Không lưu thông tin thẻ hay tài khoản ngân hàng.</li>
         </ul>
         <h2>Dùng để làm gì</h2>

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
-import { crisisLines } from "@/lib/tarot/reader";
-import { isCrisis } from "@/lib/safety";
+import { crisisLines, refusalLines } from "@/lib/tarot/reader";
+import { isCrisis, refuseKind } from "@/lib/safety";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, quotaMessage } from "@/lib/readings";
 
@@ -26,6 +26,11 @@ export async function POST(req: Request) {
   if (isCrisis(question)) {
     return NextResponse.json({ crisis: true, lines: crisisLines() });
   }
+  // Bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, nói lý do ngay ở bước gợi ý.
+  const refused = refuseKind(question);
+  if (refused) {
+    return NextResponse.json({ refused: true, lines: refusalLines(refused) });
+  }
 
   const { supabase, user } = await getUser();
   if (supabase && !user) {
@@ -34,7 +39,7 @@ export async function POST(req: Request) {
   // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
   let plan: string = "year";
   if (supabase && user) {
-    const status = await getPlanStatus(supabase, user.id);
+    const status = await getPlanStatus(supabase, user);
     plan = status.plan;
     if (status.used >= status.limit) {
       return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });

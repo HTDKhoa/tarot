@@ -1,6 +1,6 @@
 import { getCard } from "./cards";
 
-/** Hướng nghiêng của kiểu trải "Có hay không". Không bao giờ là lời phán chắc. */
+/** Câu trả lời của kiểu trải "Có hay không": có, không, hoặc lá chưa nghiêng hẳn bên nào (lúc đó mới mời bốc thêm). */
 export type Lean = "co" | "khong" | "chua_ro";
 
 /**
@@ -15,7 +15,7 @@ export function yesNoLean(cardId: number, reversed: boolean): Lean {
 
 /** Câu nói hướng nghiêng, Nguyệt dùng làm ý đầu của lời đọc. */
 export const LEAN_TEXT: Record<Lean, string> = {
-  co: "Lá này nghiêng về có.",
-  khong: "Lá này nghiêng về không.",
+  co: "Lá này nói có.",
+  khong: "Lá này nói không.",
   chua_ro: "Lá này chưa nghiêng hẳn về bên nào.",
 };

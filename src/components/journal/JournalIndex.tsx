@@ -30,7 +30,7 @@ export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
   return (
     <div className="card-paper journal-index" style={{ borderImageSource: `url("${assetUrl("/assets/table/book_frame.png")}")` }}>
       <header className="card-paper-head">
-        <img src={assetUrl("/assets/characters/owl_idle_0.png")} alt="" />
+        <img src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
         <span>
           Sổ của Bấc
           <b>Mục lục</b>

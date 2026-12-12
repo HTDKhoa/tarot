@@ -1,0 +1,30 @@
+{
+  "idle": {
+    "src": "/assets/table/arm_idle.png",
+    "w": 120,
+    "h": 120,
+    "ax": 76.0,
+    "ay": 93.0
+  },
+  "left": {
+    "src": "/assets/table/arm_left.png",
+    "w": 120,
+    "h": 120,
+    "ax": 32.0,
+    "ay": 91.6
+  },
+  "center": {
+    "src": "/assets/table/arm_center.png",
+    "w": 120,
+    "h": 120,
+    "ax": 66.0,
+    "ay": 99.0
+  },
+  "right": {
+    "src": "/assets/table/arm_right.png",
+    "w": 120,
+    "h": 120,
+    "ax": 91.0,
+    "ay": 93.0
+  }
+}

@@ -5,17 +5,21 @@ import { Bloom, EffectComposer, HueSaturation, Vignette } from "@react-three/pos
 import { Suspense, useEffect, useRef, useState } from "react";
 import { CameraRig } from "./CameraRig";
 import { ForestScene } from "./ForestScene";
-import { InteriorScene } from "./InteriorScene";
+import { InteriorScene, preloadInteriorAssets } from "./InteriorScene";
 import { CAM_D } from "./pixel";
 import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 
 /**
  * Render ở độ phân giải thấp rồi phóng lên bằng CSS (image-rendering: pixelated):
  * vừa giữ nét pixel, vừa nhẹ cho điện thoại. Mức "high" có bloom; mức "low" chỉ giữ vignette.
+ * Màn dọc lùi máy nên thấy nhiều hàng khung hơn (~420 hàng ở góc mặt Nguyệt so với ~310 ở màn ngang): mức "high" vẽ cao
+ * 1080 để lớp mặt giữ điểm ảnh concept của Nguyệt (InteriorScene, mỗi ô ~0,5 điểm ảnh khung) vẫn được trọn một điểm ảnh
+ * bộ đệm mỗi ô; ở 720 lớp mặt đó tự tắt, về mặt sprite thường.
  */
 function targetDpr(quality: Quality) {
   if (typeof window === "undefined") return 1;
-  const internalHeight = quality === "high" ? 720 : 420;
+  const portrait = window.innerWidth / window.innerHeight < 0.8;
+  const internalHeight = quality === "high" ? (portrait ? 1080 : 720) : 420;
   return Math.min(window.devicePixelRatio || 1, Math.max(0.35, internalHeight / window.innerHeight));
 }
 
@@ -67,15 +71,15 @@ function Effects({ quality }: { quality: Quality }) {
   if (quality === "low") {
     return (
       <EffectComposer multisampling={0}>
-        <Vignette offset={0.25} darkness={0.75} />
+        <Vignette offset={0.42} darkness={0.42} />
       </EffectComposer>
     );
   }
   return (
     <EffectComposer multisampling={0}>
-      <Bloom mipmapBlur intensity={1.15} luminanceThreshold={0.82} luminanceSmoothing={0.2} radius={0.7} />
+      <Bloom mipmapBlur intensity={0.95} luminanceThreshold={0.86} luminanceSmoothing={0.2} radius={0.65} />
       <HueSaturation saturation={0.08} />
-      <Vignette offset={0.22} darkness={0.8} />
+      <Vignette offset={0.42} darkness={0.44} />
     </EffectComposer>
   );
 }
@@ -90,6 +94,22 @@ function Effects({ quality }: { quality: Quality }) {
  */
 const TABLE_VIEW_TOP = -1.26;
 
+function InteriorPreloader({ portrait, eager }: { portrait: boolean; eager: boolean }) {
+  useEffect(() => {
+    if (eager) {
+      preloadInteriorAssets(portrait);
+      return;
+    }
+    if (typeof window.requestIdleCallback === "function") {
+      const id = window.requestIdleCallback(() => preloadInteriorAssets(portrait), { timeout: 3000 });
+      return () => window.cancelIdleCallback(id);
+    }
+    const timer = setTimeout(() => preloadInteriorAssets(portrait), 1800);
+    return () => clearTimeout(timer);
+  }, [portrait, eager]);
+  return null;
+}
+
 function World({ stage }: { stage: Stage }) {
   const { size } = useThree();
   const portrait = size.width / size.height < 0.8;
@@ -97,14 +117,13 @@ function World({ stage }: { stage: Stage }) {
     return (
       <>
         <ForestScene />
-        <CameraRig focus={[0, 0]} zoom={1} portraitZoom={1} />
-        {/* tải sẵn ảnh trong nhà khi khách còn ở bìa rừng, để lúc bước vào cảnh không bật ra muộn.
-            Nhóm ẩn: không vẽ, không chiếu sáng; màu nền của cảnh trong nhà gắn vào nhóm chứ không vào scene. */}
-        <Suspense fallback={null}>
-          <group visible={false}>
-            <InteriorScene portrait={portrait} />
-          </group>
-        </Suspense>
+        {/* Nhà và cây liễu rộng gần nửa khung. Desktop hạ tâm khung 0.12 để trăng còn trọn; khối chữ tiêu đề hạ sát đáy (globals.css .forest-hero) nên cửa nhà vẫn nổi.
+            Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
+            cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
+        <CameraRig focus={[0, -0.12]} zoom={1} portraitZoom={0.5} portraitFocus={[0, -1.24]} />
+        {/* tải sẵn ảnh trong nhà khi rảnh lúc khách ở bìa rừng (hoặc ngay khi tới cửa) để vào nhà không bị khựng,
+            mà vẫn không cạnh tranh băng thông hay chạy useFrame/setState khi chưa vào nhà. */}
+        <InteriorPreloader portrait={portrait} eager={stage === "gate" || stage === "door"} />
       </>
     );
   }
@@ -114,9 +133,20 @@ function World({ stage }: { stage: Stage }) {
   return (
     <>
       <InteriorScene portrait={portrait} />
-      <CameraRig focus={[0, -0.17]} tableTop={TABLE_VIEW_TOP} zoom={1.25} portraitZoom={0.8} shift={onTable} arrive />
+      <CameraRig focus={[0, -0.34]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
     </>
   );
+}
+
+/** Cùng Suspense với cảnh nên chỉ chạy khi mọi ảnh đã nạp: khung đầu tiên vẽ xong thì báo màn chờ lui đi. */
+function FirstFrame() {
+  const sent = useRef(false);
+  useFrame(() => {
+    if (sent.current) return;
+    sent.current = true;
+    sceneStore.set({ loaded: true });
+  });
+  return null;
 }
 
 export default function Experience() {
@@ -148,6 +178,7 @@ export default function Experience() {
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />
+        <FirstFrame />
       </Suspense>
       <FpsProbe
         onLow={() => {

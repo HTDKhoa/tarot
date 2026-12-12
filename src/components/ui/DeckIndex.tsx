@@ -46,7 +46,14 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
           {needle ? `${shown.length} lá` : "78 lá"}
         </span>
       </div>
-      {shown.length === 0 && <p className="deck-empty">Không có lá nào mang tên đó. Thử gõ tên khác, có dấu hay không dấu đều được.</p>}
+      {shown.length === 0 && (
+        <div className="deck-empty" role="status">
+          <p>Không có lá nào mang tên đó. Thử gõ tên khác, có dấu hay không dấu đều được.</p>
+          <button type="button" className="btn-pixel btn-ghost" onClick={() => setQ("")}>
+            Xem lại cả 78 lá
+          </button>
+        </div>
+      )}
       {GROUPS.map((g) => {
         const list = shown.filter(g.match);
         if (!list.length) return null;

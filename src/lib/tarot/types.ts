@@ -64,7 +64,14 @@ export interface ReaderLine {
   revealPosition?: number;
   /** Câu thuộc phần nào của lời về một lá: tả tranh, nghĩa lá, hay ý riêng của Nguyệt (sổ của Bấc trình bày khác nhau). */
   kind?: "image" | "meaning" | "opinion";
+  /** Lá đang được nói (thứ tự trong cách trải); không có ở lời không thuộc riêng lá nào. */
+  card?: number;
+  /** Nguyệt dừng sau câu này để khách gõ đáp; khách bấm "Nói tiếp đi" thì nàng nói `tiep`. */
+  stop?: { kind: StopKind; tiep: ReaderLine[] };
 }
+
+/** Kiểu dừng: hỏi khách thấy gì trước trong tranh, hỏi sau khi giải, hay nói thẳng một điều rồi im chờ. */
+export type StopKind = "hoi_truoc" | "hoi_sau" | "im";
 
 export const TOPIC_LABELS: Record<Topic, string> = {
   tinh_cam: "Tình cảm",

@@ -1,0 +1,31 @@
+<cau_hoi>Mình 27 tuổi, đang tính bỏ việc ngân hàng để đi học lại ngành tâm lý. Con đường này sẽ thế nào?</cau_hoi>
+
+<boi_canh>Nguyệt hỏi thêm: Cậu đã tìm hiểu trường nào chưa, hay mới là ý định? Khách đáp: Mình đã nộp hồ sơ một trường rồi, đang chờ.</boi_canh>
+
+<cach_trai>Thập tự Celtic</cach_trai>
+
+<ban>
+<la so="1" vi_tri="Hiện tại" y_nghia_vi_tri="điều đang diễn ra lúc này" ten="Ba Cốc (Three of Cups)" chieu="xuôi">
+Tranh: Ba người đứng giữa khu vườn sum suê hoa trái, cùng nâng cao những chiếc cốc như đang chúc mừng nhau. Họ khoác áo nhiều màu, dáng điệu uyển chuyển như sắp cùng nhảy múa.
+Từ khóa: ăn mừng, tình bạn, cộng đồng, niềm vui sẻ chia, cùng nhau sáng tạo
+Nghĩa: Từ một kết nối đôi, cảm xúc giờ lan ra thành một vòng tròn rộng hơn: bạn bè, cộng đồng, những người cùng chung nhịp. Lá này nói về niềm vui được nhân lên khi được sẻ chia.
+Nghĩa về tình cảm: Không khí vui tươi, được bạn bè ủng hộ; người độc thân có thể gặp ai đó qua những buổi tụ họp.
+Nghĩa về công việc: Làm việc nhóm hiệu quả, thành công chung đáng để cùng ăn mừng; tinh thần tập thể đang mạnh.
+Nghĩa về tài chính: Hợp để tận hưởng những niềm vui chung ở mức vừa phải, nhất là những trải nghiệm cùng người thân yêu.
+Nghĩa về bản thân: Lời mời tìm về với những người cùng tần số, nơi người hỏi được là chính mình.
+Lời khuyên (viết bằng hình ảnh trong tranh; đừng chép, hãy nói ra việc thật tương ứng): Nâng cốc cùng những người khiến mình được là mình.
+Ghi chú của Nguyệt về lá này: Đây là lá ta muốn rút cho chính mình vào những đêm dài nhất. Bấc không biết nâng cốc nhưng biết ngồi cạnh ta đủ lâu, cậu thấy đấy, vòng tròn nhỏ mấy cũng vẫn là vòng tròn.
+</la>
+</ban>
+
+<da_noi>
+Nguyệt: Hiện tại: Ba Cốc (Three of Cups). Niềm vui được chia sẻ thì nhân lên.
+Nguyệt: Lá này nói về cảm xúc lan từ một đôi ra cả vòng bạn bè cùng nhịp.
+Nguyệt: Lúc này bên cậu có người như vậy, ở cạnh họ cậu được là chính mình.
+</da_noi>
+
+<chua_noi>(lá này đã nói hết)</chua_noi>
+
+<cho>ngat_loi</cho>
+
+<loi_khach>Mình thấy không đúng lắm. Dạo này mình khá lẻ loi, bạn ở ngân hàng toàn nói chuyện chỉ tiêu, chẳng ai hiểu chuyện mình muốn học tâm lý.</loi_khach>

@@ -2,11 +2,10 @@
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
 import { useScene } from "@/lib/store";
-import { EYE_GLOW } from "@/lib/tarot/emotion";
+import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
 const P = "/assets/portrait";
-const SPEAK = [0, 1, 2, 1];
-
+const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
 /**
  * Ô chân dung Nguyệt trong hộp thoại, dùng ở góc mặt bàn (lúc không thấy mặt nàng).
  * Cắt từ chính sprite của Nguyệt: miệng mấp máy khi nói, thỉnh thoảng chớp mắt,
@@ -21,9 +20,20 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
 
+  // nạp sẵn các mặt nói, chớp mắt và biểu cảm để lúc đổi mặt không bị chớp trống
+  useEffect(() => {
+    const urls = [
+      `${P}/nguyet_speak_1.png`,
+      `${P}/nguyet_speak_2.png`,
+      `${P}/nguyet_blink.png`,
+      ...[...new Set(Object.values(FACE_EXPRESSION))].filter((e): e is string => !!e).map((e) => `${P}/nguyet_expr_${e}.png`),
+    ];
+    for (const u of urls) new Image().src = assetUrl(u);
+  }, []);
+
   useEffect(() => {
     if (!speaking) return;
-    const t = setInterval(() => setFrame((f) => (f + 1) % SPEAK.length), 110);
+    const t = setInterval(() => setFrame((f) => (f + 1) % SPEAK.length), 130);
     return () => clearInterval(t);
   }, [speaking]);
 
@@ -45,13 +55,21 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
     };
   }, []);
 
-  const closed = blink && !speaking;
-  const src = speaking ? `${P}/nguyet_speak_${SPEAK[frame]}.png` : closed ? `${P}/nguyet_blink.png` : `${P}/nguyet_idle.png`;
+  const expr = speaking ? null : FACE_EXPRESSION[tag];
+  // chớp mắt chỉ có ở mặt cười chính
+  const closed = blink && !speaking && !expr;
+  const src = speaking
+    ? `${P}/nguyet_speak_${SPEAK[frame]}.png`
+    : expr
+      ? `${P}/nguyet_expr_${expr}.png`
+      : closed
+        ? `${P}/nguyet_blink.png`
+        : `${P}/nguyet_idle.png`;
   const glow = assetUrl(`${P}/nguyet_glow.png`);
   const face = (
     <span className="portrait" aria-hidden>
       <img src={assetUrl(src)} alt="" />
-      {!closed && (
+      {!closed && !expr && (
         <span
           className="portrait-eye"
           style={{ maskImage: `url("${glow}")`, WebkitMaskImage: `url("${glow}")`, backgroundColor: EYE_GLOW[tag].color }}

@@ -61,7 +61,8 @@ const fold = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
 export function buildJournal(spread: string, saved: SavedCard[], messages: SavedMessage[], summary: string | null): JournalPage {
   const cards = toJournalCards(spread, saved);
-  const lines = [...messages].sort((a, b) => a.id - b.id).filter((m) => m.role === "nguyet" && m.tag !== "shuffle");
+  // kich_ban, loi_dap: kịch bản và lời trao đổi giữa buổi (api/reading/turn), không phải lời của sổ
+  const lines = [...messages].sort((a, b) => a.id - b.id).filter((m) => m.role === "nguyet" && !["shuffle", "kich_ban", "loi_dap"].includes(m.tag ?? ""));
 
   // lời gom lại: câu khuôn khi ghép từ dữ liệu, hoặc câu trùng phần đầu của summary khi AI viết
   const head = summary ? fold(summary).slice(0, 40) : "";

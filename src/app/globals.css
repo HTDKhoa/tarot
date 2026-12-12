@@ -23,6 +23,20 @@
   --font-pixel: var(--font-vt323, "VT323"), ui-monospace, monospace;
   --font-body: var(--font-be-vietnam, "Be Vietnam Pro"), system-ui, sans-serif;
 
+  /* thang chữ ngữ nghĩa khớp DESIGN.md */
+  --text-display: clamp(2.6rem, 6vw, 3.6rem);
+  --text-headline: clamp(2.2rem, 6vw, 3.2rem);
+  --text-title: 1.7rem;
+  --text-label-lg: 1.45rem;
+  --text-label: 1.35rem;
+  --text-label-md: 1.2rem;
+  --text-label-sm: 1.15rem;
+  --text-label-xs: 1.05rem;
+  --text-dialogue: clamp(1rem, 2.3vw, 1.08rem);
+  --text-body: 1rem;
+  --text-notebook: 0.94rem;
+  --text-sm: 0.86rem;
+
   /* các màu còn lại của DESIGN.md, tên biến theo slug trong DESIGN.md */
   --hood-navy-lit: #2a3463;
   --card-face: #2a2140;
@@ -46,6 +60,17 @@
   --font-body: var(--font-body);
 }
 
+html {
+  color-scheme: dark;
+  scrollbar-color: rgba(217, 174, 85, 0.45) var(--night);
+  scrollbar-width: thin;
+}
+
+::selection {
+  background: rgba(217, 174, 85, 0.34);
+  color: var(--candle-cream);
+}
+
 html,
 body {
   height: 100%;
@@ -57,6 +82,16 @@ body {
 
 a {
   color: var(--gold-hi);
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+  transition: color 0.12s ease;
+}
+a:hover {
+  color: var(--candle-cream);
+}
+a:focus-visible {
+  outline: 2px dashed var(--gold-hi);
+  outline-offset: 3px;
 }
 
 img {
@@ -318,6 +353,10 @@ img {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
 }
+.topnav .nav-sign:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--ink-dark);
+}
 .topnav .nav-sign[aria-current="page"] {
   color: var(--gold-hi);
   border-color: var(--gold);
@@ -398,12 +437,157 @@ img {
   display: contents;
 }
 
+/* ---------- màn chờ lúc mở trang (BootSplash) ----------
+   Có sẵn trong HTML đầu tiên nên hiện ngay, trước khi JS tải xong. Bấc thở theo đúng nhịp trong cảnh (nghỉ 1.2s, hít
+   0.6s, chớp mắt 0.15s), vòng 4.2s: nghỉ, hít, nghỉ, chớp, nghỉ, hít. Cảnh vẽ xong khung đầu thì mờ đi 0.6s. */
+.boot {
+  --boot-px: 3px;
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 6vh;
+  text-align: center;
+  background: radial-gradient(circle at 50% 44%, rgba(217, 174, 85, 0.08), transparent 20rem), var(--night);
+  transition:
+    opacity 0.6s cubic-bezier(0.16, 1, 0.3, 1),
+    visibility 0s linear 0.6s;
+  /* lưới an toàn: cảnh không báo xong (mạng treo, JS lỗi) thì sau 15s vẫn lui đi để khách dùng được trang */
+  animation: boot-give-up 0.6s cubic-bezier(0.16, 1, 0.3, 1) 15s forwards;
+}
+.boot.is-done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+/* khung Bấc 40×84 nhưng 15 hàng dưới trống: cắt ở hàng 69 để chữ nằm ngay dưới chân */
+.boot-owl {
+  position: relative;
+  width: calc(40 * var(--boot-px));
+  height: calc(69 * var(--boot-px));
+  overflow: hidden;
+}
+.boot-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  /* viết tách từng thuộc tính: bộ nén CSS đổi `animation: 4.2s step-end infinite` (chưa có tên) thành `none` */
+  animation-duration: 4.2s;
+  animation-timing-function: step-end;
+  animation-iteration-count: infinite;
+}
+.boot-frame img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(40 * var(--boot-px));
+  height: calc(84 * var(--boot-px));
+  image-rendering: pixelated;
+}
+.boot-frame.f0 {
+  opacity: 1;
+  animation-name: boot-f0;
+}
+.boot-frame.f1 {
+  animation-name: boot-f1;
+}
+.boot-frame.f2 {
+  animation-name: boot-f2;
+}
+/* ánh nến trong mắt Bấc: điểm trắng của lớp glow, quầng vàng nến quanh */
+.boot-glint {
+  filter: drop-shadow(0 0 2px #ffc46b) drop-shadow(0 0 5px rgba(255, 196, 107, 0.55));
+}
+.boot-name {
+  margin: 1.2rem 0 0;
+  font-family: var(--font-pixel);
+  font-size: var(--text-title);
+  line-height: 1;
+  color: var(--gold-hi);
+  text-shadow:
+    0 3px 0 var(--ink-dark),
+    0 0 22px rgba(255, 196, 107, 0.35);
+}
+.boot-line {
+  margin: 0.45rem 0 0;
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-style: italic;
+  color: var(--muted);
+}
+@keyframes boot-f0 {
+  0% {
+    opacity: 1;
+  }
+  28.571% {
+    opacity: 0;
+  }
+  42.857% {
+    opacity: 1;
+  }
+  71.429% {
+    opacity: 0;
+  }
+  75% {
+    opacity: 1;
+  }
+  85.714%, 100% {
+    opacity: 0;
+  }
+}
+@keyframes boot-f1 {
+  0% {
+    opacity: 0;
+  }
+  28.571% {
+    opacity: 1;
+  }
+  42.857% {
+    opacity: 0;
+  }
+  85.714%, 100% {
+    opacity: 1;
+  }
+}
+@keyframes boot-f2 {
+  0% {
+    opacity: 0;
+  }
+  71.429% {
+    opacity: 1;
+  }
+  75%, 100% {
+    opacity: 0;
+  }
+}
+@keyframes boot-give-up {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@media (max-width: 600px) {
+  .boot {
+    --boot-px: 2px;
+  }
+}
+/* giảm chuyển động: Bấc đứng yên ở khung nghỉ, màn chờ tắt ngay khi xong; lưới an toàn vẫn đợi đủ 15s */
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    animation-delay: 15s !important;
+  }
+}
+
 /* ---------- bìa rừng ---------- */
 .forest-hero {
   position: absolute;
   z-index: 6;
   left: 50%;
-  bottom: max(6vh, 2rem);
+  /* sát đáy: cửa nhà và cửa sổ tròn của cảnh mới nằm ngay phía trên khối chữ */
+  bottom: max(2.5vh, 1rem);
   transform: translateX(-50%);
   width: min(92vw, 640px);
   text-align: center;
@@ -414,8 +598,9 @@ img {
   opacity: 0;
 }
 .forest-hero h1 {
-  font-size: clamp(2.6rem, 7vw, 4.4rem);
-  line-height: 1;
+  font-size: var(--text-display);
+  line-height: 1.06;
+  text-wrap: balance;
 }
 /* nút đổi góc máy (mặt Nguyệt ↔ mặt bàn): luôn hiện khi đang trải bài */
 .shot-toggle {
@@ -444,6 +629,9 @@ img {
 .hero-sub {
   margin: 0.8rem auto 1.2rem;
   max-width: 34rem;
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: balance;
   color: var(--cream);
   text-shadow: 0 2px 6px #000;
 }
@@ -464,7 +652,9 @@ img {
 }
 .hero-note {
   margin-top: 1rem;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  text-wrap: balance;
   /* chữ nhỏ trên sương (và vệt ánh nến trước cửa): khói sương sáng (≥4.5:1 ngay cả trên chỗ sương sáng nhất) và quầng tối quanh nét */
   color: #ebe5f2;
   text-shadow: 0 1px 3px #000, 0 0 8px rgba(8, 6, 13, 0.9);
@@ -504,31 +694,36 @@ img {
 }
 
 /* ---------- hộp thoại ---------- */
-/* Góc mặt bàn: hộp thoại giữ một chiều cao (4 dòng, câu dài hơn thì cuộn trong khung) để bàn phía trên không
-   nhảy lên xuống theo từng câu, lá không trôi khỏi vòng chấm vẽ trên khăn */
-/* Khách phóng chữ (200%): ô chữ không cao quá 18% màn, câu dài cuộn trong khung, để hàng "Lá n/N" và ▼ vẫn
-   nằm trong màn (WCAG 1.4.4); cỡ chữ thường thì giới hạn này không chạm tới. */
-.play-zone.is-table .dialogue-text {
+/* Giữ khung chữ luôn ổn định chiều cao (câu dài cuộn êm trong khung) để ô của Nguyệt không co giật lúc chữ chạy
+   hay khi hiện nút, và để bàn phía trên không nhảy lên xuống theo từng câu. */
+.dialogue-text {
   min-height: min(6.4em, 18dvh);
   max-height: min(6.4em, 18dvh);
   overflow-y: auto;
   scrollbar-width: none;
 }
-/* điện thoại đủ cao, hình trải ít lá (không Celtic, chưa có hàng làm rõ): câu lật lá thường 4–5 dòng, khung 4 dòng
-   làm phần đầu câu (vị trí, tên, chiều) trôi mất dưới ô chân dung ngay khi Nguyệt nói xong, trong khi khăn còn trống
-   giữa hình trải và mép sổ. Khung cao 6 dòng; vẫn không quá 26% màn khi khách phóng chữ. */
+/* điện thoại đủ cao, hình trải ít lá (không Celtic, chưa có hàng làm rõ): câu lật lá thường 4–5 dòng, khung 6 dòng
+   để phần đầu câu (vị trí, tên, chiều) không trôi mất dưới ô chân dung. */
 @media (max-width: 600px) and (min-height: 760px) {
-  .play-zone.is-table:not(:has(.spread-celtic, .table-field.has-extra)) .dialogue-text {
+  .play-zone.is-table:not(:has(.spread-celtic, .table-field.has-extra)) .dialogue:not(.has-actions) .dialogue-text {
     min-height: min(9.6em, 26dvh);
     max-height: min(9.6em, 26dvh);
   }
 }
-/* màn rộng: câu Nguyệt ít khi quá ba dòng, nên giữ ba dòng cho khỏi một khoảng trống lớn trong khung */
+/* màn rộng: giữ cố định 3 dòng ở cả góc mặt Nguyệt lẫn góc mặt bàn để ô chat không lúc to lúc nhỏ */
 @media (min-width: 900px) {
-  .play-zone.is-table .dialogue-text {
+  .dialogue-text {
     min-height: min(4.8em, 18dvh);
     max-height: min(4.8em, 18dvh);
   }
+}
+/* khi đã hiện nút hành động ở dưới (menu, chốt bàn, gợi ý...): bỏ chiều cao giữ chỗ 3–4 dòng trống để hộp thoại
+   không phình to bất thường và không che tên lá bài phía trên; vẫn chừa đủ chỗ cho ô chân dung ở góc phải */
+.dialogue.has-actions .dialogue-text {
+  min-height: 1.6em;
+}
+.dialogue.has-actions.has-portrait .dialogue-text {
+  min-height: max(2.6em, calc(var(--pw, 70px) * 0.55 - 0.8rem));
 }
 /* bàn cộng hộp thoại cao hơn màn (chữ phóng to, màn thấp): hộp thoại bám đáy vùng chơi, bàn cuộn phía sau nó,
    nên nút của hộp thoại luôn bấm được; không tràn thì quy tắc này không có tác dụng */
@@ -537,7 +732,7 @@ img {
   bottom: 0;
 }
 /* câu dài đã cuộn: dòng trên cùng mờ dần lên mép khung, nên phần dòng nằm dưới ô chân dung tan đi chứ không bị cắt ngang */
-.play-zone.is-table .dialogue-text.is-scrolled {
+.dialogue-text.is-scrolled {
   mask-image: linear-gradient(to bottom, transparent 0.3em, #000 1.8em);
   -webkit-mask-image: linear-gradient(to bottom, transparent 0.3em, #000 1.8em);
 }
@@ -569,6 +764,10 @@ img {
   position: relative;
   padding: 1.4rem 1.2rem 1rem;
 }
+/* hộp thoại cùng tông tím mận trầm với phòng Nguyệt Môn (khung pixel chung vẫn xanh đêm cho các bảng khác) */
+.dialogue.pixel-frame {
+  background: linear-gradient(180deg, rgba(38, 26, 48, 0.94), rgba(27, 19, 36, 0.96));
+}
 /* thẻ tên và thẻ "▲ Nhìn Nguyệt" cùng cao, cùng tâm nằm trên nét viền khung: hai nhãn đọc thành một hàng */
 .dialogue-name {
   position: absolute;
@@ -586,9 +785,10 @@ img {
   border: 2px solid var(--gold);
   color: var(--gold-hi);
 }
-/* ô chân dung Nguyệt ở góc mặt bàn: nhô lên trên mép phải khung hộp thoại */
+/* ô chân dung Nguyệt ở góc mặt bàn: nhô lên trên mép phải khung hộp thoại.
+   Ảnh chân dung 96×96: ruột ô (trừ viền 3 px) 96 px ở desktop để hiện ×1, 64 px ở màn hẹp để hiện ×2 trên điện thoại DPR3 */
 .portrait {
-  --pw: 72px;
+  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -615,7 +815,7 @@ img {
 }
 /* ô chân dung làm nút ngẩng lên (góc mặt bàn): thẻ "▲ Nhìn Nguyệt" ngồi trên mép khung như thẻ tên, sát bên trái chân dung */
 .portrait-look {
-  --pw: 72px;
+  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -664,14 +864,14 @@ img {
 }
 .portrait-spacer {
   float: right;
-  width: calc(var(--pw, 72px) + 0.2rem);
-  height: calc(var(--pw, 72px) * 0.55 - 1rem);
+  width: calc(var(--pw, 70px) + 0.2rem);
+  height: calc(var(--pw, 70px) * 0.55 - 1rem);
 }
 @media (min-width: 900px) {
   .portrait,
   .portrait-look,
   .dialogue.has-portrait {
-    --pw: 96px;
+    --pw: 102px;
   }
 }
 /* nút ▼ chỉ nằm cạnh dòng cuối: chừa chỗ cho nó bằng một khoảng trống nối sau chữ, không bớt lề phải của mọi dòng */
@@ -683,9 +883,10 @@ img {
   display: block;
   width: 100%;
   text-align: left;
-  min-height: 4.8em;
-  font-size: clamp(1rem, 2.3vw, 1.08rem);
+  font-size: var(--text-dialogue);
   line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
   color: var(--cream);
   cursor: pointer;
 }
@@ -720,6 +921,7 @@ img {
   padding-right: 2.6rem;
   font-family: var(--font-pixel);
   font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 /* vị trí và tên lá đang được nói ("Hiện tại · The Emperor ngược") ở đầu hàng bước, bên trái; "Lá 1/10" và
@@ -772,7 +974,8 @@ img {
   flex-wrap: wrap;
   gap: 0.6rem;
   align-items: center;
-  margin-top: 1rem;
+  min-height: 44px;
+  margin-top: 0.8rem;
 }
 /* "Chọn cách khác": mọi cách trải trong hộp thoại, mỗi cách một hàng (tên trái, số lá phải); màn rộng chia hai cột.
    Tên dài ("Tình huống – Thử thách – Lời khuyên") được xuống dòng trong nút, không tràn khung. */
@@ -816,6 +1019,7 @@ img {
 }
 .spread-choice-count {
   flex: none;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 .spread-choice-desc {
@@ -836,11 +1040,7 @@ img {
 .spread-choice.is-locked .spread-choice-name {
   color: var(--muted);
 }
-/* góc mặt Nguyệt: lời đã nói xong thì ô chữ ôm sát chữ, nút đứng ngay dưới lời chứ không cách một khoảng chết.
-   (góc mặt bàn giữ ô chữ cao cố định để bàn không nhảy) */
-.play-zone:not(.is-table) .dialogue:has(> .dialogue-actions) .dialogue-text {
-  min-height: 0;
-}
+/* giữ nguyên chiều cao ô chữ ngay cả khi hiện nút để hộp thoại không co giật */
 /* điện thoại: mỗi hàng nút phủ kín bề ngang khung, mép trái phải thẳng với chữ; số nút lẻ thì nút chính đứng
    riêng hàng đầu, các nút còn lại chia đôi hàng dưới. Gợi ý và thẻ lượt luôn xuống một hàng riêng. */
 @media (max-width: 600px) {
@@ -860,27 +1060,37 @@ img {
 .hint {
   font-family: var(--font-pixel);
   font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 .quota-chip {
   margin-left: auto;
 }
 
-.question-form textarea {
+.question-form textarea,
+.reply-form input {
   width: 100%;
   background: rgba(8, 6, 13, 0.6);
   border: 2px solid rgba(185, 176, 201, 0.5);
   color: var(--cream);
+  caret-color: var(--gold-hi);
   padding: 0.6rem 0.7rem;
   font: inherit;
   resize: none;
 }
-.question-form textarea:focus {
+.question-form textarea::placeholder,
+.reply-form input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
+}
+.question-form textarea:focus,
+.reply-form input:focus {
   outline: none;
   border-color: var(--gold);
 }
 /* bàn phím: cùng nét đứt vàng với nút và lá, không chỉ đổi màu viền (khó thấy trên nền tối) */
 .question-form textarea:focus-visible,
+.reply-form input:focus-visible,
 .deck-search input:focus-visible {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
@@ -904,6 +1114,18 @@ img {
 .question-form:focus {
   outline: none;
 }
+/* ô gõ đáp Nguyệt giữa buổi: câu nàng vừa nói đứng trên ô, cùng cỡ lời thoại, để khách biết mình đáp câu nào */
+.reply-form:focus {
+  outline: none;
+}
+.reply-prompt {
+  margin: 0 0 0.6rem;
+  font-size: var(--text-dialogue);
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
+  color: var(--cream);
+}
 .question-invite {
   display: block;
   margin-bottom: 0.6rem;
@@ -919,6 +1141,14 @@ img {
   background: rgba(8, 6, 13, 0.4);
   color: var(--cream);
   cursor: pointer;
+  transition: transform 0.06s, border-color 0.15s, background 0.15s;
+}
+.chip:hover:not(.is-on) {
+  border-color: var(--gold);
+  background: rgba(29, 37, 71, 0.72);
+}
+.chip:active {
+  transform: translateY(1px);
 }
 .chip.is-on {
   border-color: var(--gold-hi);
@@ -1063,7 +1293,17 @@ img {
   pointer-events: none;
   mix-blend-mode: screen;
   background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 196, 120, 0.16), rgba(255, 170, 90, 0.04) 55%, transparent 80%);
+  /* --candle-glow không kế thừa (xem @property bên dưới): lớp sáng xin đúng giá trị của lá mang nó */
+  --candle-glow: inherit;
   opacity: clamp(0.45, calc(var(--candle-glow, 1) * 0.85), 1.25);
+}
+/* Ánh nến 3D đổi liên tục. tableRig ghi --candle-glow thẳng lên từng lá đang nằm trên khăn; biến đăng ký "không kế
+   thừa" nên mỗi lần ghi trình duyệt chỉ tính lại style của lá ấy và lớp sáng, không phải cả cây con của vùng bàn.
+   Dải 78 lá úp không được ghi (nhịp chập chờn ở đó dưới 1 mức màu) và giữ mức nền 0.9 này. */
+@property --candle-glow {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0.9;
 }
 .table-slot .tarot-card.is-highlight::after {
   background: radial-gradient(ellipse 95% 85% at 88% 8%, rgba(255, 204, 132, 0.2), rgba(255, 176, 98, 0.05) 58%, transparent 82%);
@@ -1446,11 +1686,33 @@ img {
 .table-field.is-synced.is-exiting {
   pointer-events: none;
 }
+/* Ba biến này đổi mỗi khung hình trong lúc máy quay lia giữa mặt Nguyệt và mặt bàn. Đăng ký "không kế thừa" để trình
+   duyệt chỉ tính lại style của vùng bàn và các con trực tiếp (chúng xin kế thừa tường minh bên dưới), không lan xuống
+   78 lá của dải bài: trước đó mỗi khung hình tính lại hơn 700 phần tử. Trình duyệt chưa có @property thì biến kế thừa
+   như cũ, hình ảnh không đổi. */
+@property --table-dx {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --table-dy {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --table-mood-op {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 1;
+}
 .table-field.is-synced.is-moving > :not(.table-mood):not(.arm-layer) {
+  --table-dx: inherit;
+  --table-dy: inherit;
   transform: translate3d(var(--table-dx, 0px), var(--table-dy, 0px), 0);
   will-change: transform;
 }
 .table-field.is-synced.is-moving > .table-mood[data-on="true"] {
+  --table-mood-op: inherit;
   opacity: var(--table-mood-op, 1);
 }
 .table-field {
@@ -1707,23 +1969,13 @@ img {
 .table-field.has-notebook > .table-spread:not(.spread-clarifiers) .tarot-name {
   font-size: 1.35rem;
 }
-/* Cánh tay Nguyệt (Arm.tsx): nằm trong vùng cử chỉ gọn ở mép trên bàn + lớp canvas bụi sáng pixel dẫn tới lá chọn. */
+/* Ánh sáng đầu ngón tay Nguyệt (Arm.tsx): canvas bụi sáng pixel dẫn tới lá đang đọc; cánh tay là sprite trong cảnh 3D. */
 .arm-layer {
   position: fixed;
   inset: 0;
   z-index: 2;
   pointer-events: none;
   overflow: hidden;
-}
-.table-arm {
-  position: absolute;
-  left: 0;
-  top: 0;
-  visibility: hidden;
-  max-width: none;
-  pointer-events: none;
-  image-rendering: pixelated;
-  will-change: transform;
 }
 .arm-magic {
   position: absolute;
@@ -1733,19 +1985,9 @@ img {
   pointer-events: none;
   image-rendering: pixelated;
 }
-/* sổ mở trên điện thoại phủ kín bàn: cất cánh tay và ánh sáng phép */
-.table-field:has(> .notebook.is-open) .table-arm,
+/* sổ mở trên điện thoại phủ kín bàn: cất ánh sáng phép */
 .table-field:has(> .notebook.is-open) .arm-magic {
   display: none;
-}
-.table-arm:not(.is-shadow) {
-  /* hạ nhẹ độ chói để da tay và ống tay hòa vào ánh sáng phòng đêm (transform thuần 2D, giữ pixel sắc nét) */
-  filter: brightness(0.92) contrast(1.03);
-}
-/* bóng tay trên khăn: bản tô đen mềm, đổ về dưới-trái trùng hướng nến */
-.table-arm.is-shadow {
-  opacity: 0.34;
-  filter: brightness(0) blur(2.5px);
 }
 .table-spread .table-slot {
   transition: opacity 0.25s ease;
@@ -1757,6 +1999,7 @@ img {
   gap: 0.05rem;
   font-family: var(--font-pixel);
   font-size: 1.2rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1.15;
   color: var(--cream);
   background: rgba(8, 6, 13, 0.66);
@@ -1963,8 +2206,9 @@ img {
 /* Bấc đứng ở đầu trang sổ của mình; tên sổ và đêm hôm nay như dòng ghi đầu trang */
 .nb-owl {
   flex: none;
-  width: 30px;
-  height: 33px;
+  /* icon Bấc 40×34 (đầu và ngực), hiện ×1 */
+  width: 40px;
+  height: 34px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;
@@ -1981,6 +2225,7 @@ img {
 }
 .nb-date {
   font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
 .notebook-head h2:focus {
@@ -2122,6 +2367,11 @@ img {
   margin-top: 0.6rem;
 }
 /* lời Nguyệt ngoài các lá (mời rút thêm, gom lại): lùi vào, mực nhạt hơn */
+/* câu khách gõ giữa buổi: nhãn "Cậu nói" như nhãn ý riêng của Nguyệt, chữ đậm như câu hỏi đầu sổ */
+:is(.notebook-page, .journal-paper) p.nb-khach {
+  margin-top: 0.9rem;
+  font-weight: 600;
+}
 :is(.notebook-page, .journal-paper) p.nb-aside {
   margin-top: 0.9rem;
   color: var(--ink-soft);
@@ -2180,6 +2430,7 @@ img {
   margin: 0.2rem 0 0;
   font-size: 1rem;
   font-weight: 600;
+  text-wrap: balance;
 }
 /* hình trải vẽ lại bằng lá nhỏ, đúng hình trên bàn */
 /* hình trải đông lá (Tình yêu năm lá) xuống dòng chứ không tràn hai bên cột sổ */
@@ -2360,34 +2611,52 @@ img {
   padding: 6rem 0 4rem;
 }
 .page-inner h1 {
-  font-size: clamp(2.2rem, 6vw, 3.2rem);
-  line-height: 1;
+  font-size: var(--text-headline);
+  line-height: 1.06;
+  text-wrap: balance;
 }
 .page-lead {
+  max-width: 62ch;
   color: var(--muted);
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
   margin: 0.6rem 0 2rem;
 }
 .prose-dark h2 {
   font-family: var(--font-pixel);
   color: var(--gold-hi);
-  font-size: 1.7rem;
-  margin: 1.8rem 0 0.4rem;
+  font-size: var(--text-title);
+  line-height: 1.15;
+  text-wrap: balance;
+  margin: 2rem 0 0.5rem;
+}
+.prose-dark h2:first-child {
+  margin-top: 0;
 }
 .prose-dark p,
 .prose-dark li {
+  max-width: 65ch;
   color: var(--cream);
   line-height: 1.7;
-  margin-bottom: 0.6rem;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
+  margin-bottom: 0.75rem;
 }
 .prose-dark ul {
   list-style: square;
   padding-left: 1.2rem;
+  margin-bottom: 1rem;
 }
 
 /* ---------- trang Gói ---------- */
 .plan-current {
+  max-width: 65ch;
   padding: 0.8rem 1rem;
   margin-bottom: 1.5rem;
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
 }
 .plan-grid {
   display: grid;
@@ -2404,16 +2673,21 @@ img {
   border-color: var(--gold-hi);
 }
 .plan-name {
-  font-size: 1.7rem;
+  font-size: var(--text-title);
+  line-height: 1.1;
+  text-wrap: balance;
 }
 .plan-price {
   font-family: var(--font-pixel);
   font-size: 2.2rem;
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .plan-note {
   color: var(--muted);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
 }
 .plan-features {
   list-style: square;
@@ -2422,6 +2696,9 @@ img {
 }
 .plan-features li {
   margin: 0.3rem 0;
+  line-height: 1.55;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
 }
 .plan-faq {
   margin-top: 2rem;
@@ -2484,21 +2761,34 @@ img {
   font-size: 1.2rem;
   color: var(--muted);
 }
+.deck-search-count {
+  font-variant-numeric: tabular-nums;
+}
 .deck-search input {
   flex: 1 1 16rem;
   min-height: 44px;
   padding: 0.4rem 0.7rem;
   font: inherit;
   color: var(--cream);
+  caret-color: var(--gold-hi);
   background: rgba(8, 6, 13, 0.6);
   border: 2px solid rgba(185, 176, 201, 0.5);
+}
+.deck-search input::placeholder {
+  color: var(--muted);
+  opacity: 0.85;
 }
 .deck-search input:focus {
   outline: none;
   border-color: var(--gold);
 }
 .deck-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.8rem;
   color: var(--muted);
+  line-height: 1.6;
 }
 /* tấm khăn: dither tím mận lặp, ánh nến góc trên phải, viền thêu một nét vàng, bóng đặc xuống bàn */
 .deck-group,
@@ -2539,6 +2829,7 @@ img {
 }
 .deck-group h2 span {
   font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
 .deck-grid {
@@ -2555,6 +2846,7 @@ img {
   text-align: center;
   text-decoration: none;
   color: inherit;
+  contain: layout style;
 }
 .deck-item .tarot-md {
   --w: clamp(78px, 21vw, 108px);
@@ -2625,9 +2917,11 @@ img {
 }
 .card-sheet-art figcaption {
   padding: 0.5rem 0.7rem;
-  font-size: 0.88rem;
+  font-size: var(--text-sm);
   font-style: italic;
   line-height: 1.55;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
   color: var(--cream);
   background: rgba(8, 6, 13, 0.55);
 }
@@ -2652,8 +2946,8 @@ img {
   border-bottom: 4px double var(--leather);
 }
 .card-paper-head img {
-  width: 30px;
-  height: 33px;
+  width: 40px;
+  height: 34px;
   object-fit: contain;
   object-position: bottom;
   image-rendering: pixelated;
@@ -2676,13 +2970,16 @@ img {
   font-family: var(--font-pixel);
   font-size: 1.45rem;
   font-weight: 400;
+  line-height: 1.15;
+  text-wrap: balance;
   color: var(--ink);
   border-bottom: 2px dashed rgba(58, 36, 16, 0.35);
 }
 .card-paper p,
 .card-paper dd {
-  font-size: 0.95rem;
+  font-size: var(--text-notebook);
   line-height: 1.65;
+  text-wrap: pretty;
   color: var(--ink);
   margin-bottom: 0.5rem;
 }
@@ -2758,8 +3055,9 @@ img {
 }
 .card-nguyet-face {
   flex: none;
-  width: 72px;
-  height: 72px;
+  /* ảnh 96×96, viền 3 px: ruột 96 hiện ×1 */
+  width: 102px;
+  height: 102px;
   image-rendering: pixelated;
   background: var(--navy);
   border: 3px solid var(--gold);
@@ -2767,8 +3065,10 @@ img {
 }
 .card-nguyet p {
   margin: 0;
-  font-size: clamp(1rem, 2.3vw, 1.08rem);
+  font-size: var(--text-dialogue);
   line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: pretty;
   color: var(--cream);
 }
 .card-pager {
@@ -2849,10 +3149,12 @@ img {
 .journal-paper {
   padding: 0.4rem 0.9rem 1.2rem;
 }
-.journal-paper ::selection,
-.journal-index ::selection {
+:is(.notebook-page, .card-paper, .journal-paper, .journal-index) ::selection {
   color: var(--ink);
   background: rgba(116, 80, 29, 0.28);
+}
+:is(.notebook-page, .card-paper, .journal-paper) a:hover {
+  color: var(--ink);
 }
 .journal-paper > section + section,
 .journal-paper > .notebook-advice + section {
@@ -2889,7 +3191,7 @@ img {
   margin-top: 0.3rem;
   padding: 0 0.2rem;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: var(--text-notebook);
   line-height: 1.75rem;
   color: var(--ink);
   caret-color: var(--ink);
@@ -3014,6 +3316,7 @@ img {
   flex-direction: column;
   gap: 0.15rem;
   font-family: var(--font-pixel);
+  font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 .journal-when b {
@@ -3042,7 +3345,7 @@ img {
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
   overflow: hidden;
-  font-size: 0.95rem;
+  font-size: var(--text-notebook);
   font-weight: 600;
   line-height: 1.5;
   text-wrap: pretty;
@@ -3153,8 +3456,8 @@ img {
     grid-template-columns: 1fr;
   }
   .card-nguyet-face {
-    width: 56px;
-    height: 56px;
+    width: 70px;
+    height: 70px;
   }
 }
 
@@ -3213,6 +3516,7 @@ img {
   font-family: var(--font-pixel);
   font-size: 1.2rem;
   font-weight: 400;
+  font-variant-numeric: tabular-nums;
   color: var(--gold-hi);
   letter-spacing: 0.04em;
 }

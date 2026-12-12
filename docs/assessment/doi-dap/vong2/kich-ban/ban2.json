@@ -1,0 +1,50 @@
+{
+  "cards": {
+    "la_1": {
+      "chi_tiet": "Người trẻ cầm cây gậy đâm chồi, ngắm đầy tò mò.",
+      "tu_khoa": "háo hức, khám phá",
+      "nghia": "Người đang háo hức, tò mò, muốn thử cái mới dù chưa biết nhiều.",
+      "vi_tri_noi": "Ở quá khứ, lá này cho thấy thói háo hức thử mới của cậu vẫn còn ảnh hưởng tới bây giờ.",
+      "ap_vao": "Điều bên trong cậu về chuyện chưa lấy chồng đáng để cậu đi theo một đoạn.",
+      "viec_lam": "",
+      "nang": "nhe",
+      "hai_nhanh": "",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Cậu từng hăng hái thử đủ thứ, không sợ chưa biết đủ. Cái tò mò ấy vẫn còn trong cậu, và nó đang vướng vào chuyện chưa lấy chồng khiến cậu với mẹ cãi nhau suốt.",
+      "cau": "",
+      "tiep": ""
+    },
+    "la_2": {
+      "chi_tiet": "Những mái nhà xưa phía sau.",
+      "tu_khoa": "mắc kẹt quá khứ, tô hồng ký ức",
+      "nghia": "Cậu đang mắc kẹt trong quá khứ, tô hồng ký ức nên hiện tại trông nhạt hơn thật.",
+      "vi_tri_noi": "Ở hiện tại, chuyện này đang kéo cậu lùi về điều đã qua, nên hôm nay cậu khó thấy rõ.",
+      "ap_vao": "Chuyện chưa lấy chồng, cậu đang đem so với điều cũ nên hiện tại trông nhạt.",
+      "viec_lam": "",
+      "nang": "nang",
+      "hai_nhanh": "khách đáp đúng là đang so với ngày xưa: Nguyệt nói vậy thì cái cũ đang kéo cậu lùi lại; khách đáp không so, chỉ bực vì mẹ nhắc: Nguyệt nói vậy thì nỗi bực nằm ở lời mẹ hối.",
+      "ly_do_dung": "noi_la",
+      "kieu_dung": "hoi_sau",
+      "speech": "Nhìn những mái nhà xưa phía sau kia xem. Cậu đang mắc kẹt trong quá khứ, tô hồng ký ức nên hiện tại trông nhạt hơn thật. Lá trước nói cậu từng hăng hái thử cái mới, mà lá này lại kéo cậu về chỗ đã qua. Chuyện chưa lấy chồng, cậu đang đem so với điều cũ, nên hôm nay cậu khó thấy rõ.",
+      "cau": "Cậu thấy điều cũ ấy nằm ở đâu trong chuyện mẹ hối cưới?",
+      "tiep": "Nhớ lại thì được, nhưng ở lại đó lâu thì không. Cảm ơn điều cũ rồi nhìn về việc hôm nay."
+    },
+    "la_3": {
+      "chi_tiet": "Cánh đồng lúa mì chín vàng phía xa.",
+      "tu_khoa": "bao bọc quá mức, bỏ bê bản thân",
+      "nghia": "Cậu đang chăm người khác quá tay, bao bọc đến mức họ ngột ngạt, còn bản thân cậu thì bị bỏ quên.",
+      "vi_tri_noi": "Nếu cứ giữ thế này, chuyện sẽ thành nơi chăm nhau đến ngột ngạt, còn cậu cạn dần.",
+      "ap_vao": "Trong chuyện mẹ hối cưới, cậu đang bỏ quên điều cậu muốn cho riêng mình.",
+      "viec_lam": "Dành một buổi làm điều riêng cho cậu, trước khi lo cho ai khác.",
+      "nang": "nang",
+      "hai_nhanh": "",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Phía xa kia, cánh đồng lúa mì đã chín vàng. Cậu đang chăm người khác quá tay, bao bọc đến mức họ ngột ngạt, còn bản thân cậu thì bị bỏ quên. Nếu cứ giữ thế này, chuyện sẽ thành nơi chăm nhau đến ngột ngạt, còn cậu cạn dần. Trong chuyện mẹ hối cưới, cậu đang bỏ quên điều cậu muốn cho riêng mình. Dành một buổi làm điều riêng cho cậu, trước khi lo cho ai khác.",
+      "cau": "",
+      "tiep": ""
+    }
+  },
+  "opinion": "Điều ta thấy đáng để ý nhất là ba lá đều xoay quanh một chuyện: cậu đang đứng giữa ký ức và tự do, mà chưa chọn hẳn bên nào. Chỗ ấy mới là chỗ cuộc cãi nhau kia cứ lặp lại."
+}

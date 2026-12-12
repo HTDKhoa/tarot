@@ -1,0 +1,59 @@
+{
+  "cards": {
+    "la_1": {
+      "chi_tiet": "Hai tay cầm cây gậy đâm chồi",
+      "tu_khoa": "háo hức, khám phá",
+      "nghia": "Tò mò, hăng hái, muốn thử cái mới dù chưa biết nhiều; háo hức khám phá với tinh thần nhẹ nhàng, chưa cần cam kết lớn.",
+      "vi_tri_noi": "Tính tò mò, muốn thử đó từng là của cậu, và nó vẫn còn ảnh hưởng tới cách cậu nghĩ về chuyện này.",
+      "ap_vao": "Chuyện mẹ giục đụng đúng chỗ cậu muốn tự đi tìm đường của mình.",
+      "viec_lam": "",
+      "nang": "nhe",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Lá đầu này nhẹ thôi, cậu cứ nghe. Nó nói cậu vốn tò mò, háo hức khám phá cái mới, và cái tính ấy vẫn đi theo cậu đến hôm nay. Chuyện mẹ giục đụng đúng chỗ cậu muốn tự đi tìm đường của mình.",
+      "cau": "",
+      "nut": [],
+      "tiep": ""
+    },
+    "la_2": {
+      "chi_tiet": "Mái nhà xưa và khu vườn cổ",
+      "tu_khoa": "mắc kẹt quá khứ, tô hồng ký ức",
+      "nghia": "Nhìn quá khứ qua lớp kính hồng nên hiện tại trông nhạt hơn thật; cứ ở mãi trong ký ức thì khó bước tiếp.",
+      "vi_tri_noi": "Cậu đang so chuyện hôm nay với một thời đã qua, nên hôm nay nhìn đâu cũng thấy thiếu.",
+      "ap_vao": "Khuôn cũ cậu đem ra so là nếp sống ngày trước, và nó làm hôm nay trông thiếu.",
+      "viec_lam": "",
+      "nang": "nang",
+      "ly_do_dung": "",
+      "kieu_dung": "",
+      "speech": "Nhìn khu vườn cổ kia xem. Lá này nói cậu đang nhìn quá khứ qua lớp kính hồng, nên hiện tại trông nhạt hơn thật, và cứ ở mãi trong ký ức thì khó bước tiếp. Lúc này cậu đang so cuộc sống của cậu với một thời đã qua, nên chuyện nào cũng thấy thiếu. Với chuyện mẹ giục cưới, cậu đang lấy một khuôn cũ làm thước để so với hôm nay.",
+      "cau": "",
+      "nut": [],
+      "tiep": ""
+    },
+    "la_3": {
+      "chi_tiet": "Cánh đồng lúa mì chín vàng phía trước",
+      "tu_khoa": "bao bọc quá mức, phụ thuộc",
+      "nghia": "Chăm sóc đến mức bao bọc quá mức, người kia ngột ngạt; hoặc phụ thuộc, bỏ quên nhu cầu của chính mình.",
+      "vi_tri_noi": "Nếu giữ cách đối xử này, chuyện cứ lặp lại mỗi lần mẹ nhắc chuyện chồng con.",
+      "ap_vao": "Mỗi lần mẹ giục chuyện chồng con, cậu lo làm mẹ vừa lòng, còn điều cậu muốn thì chưa hỏi tới.",
+      "viec_lam": "Dành một buổi cuối tuần cho việc riêng, và nói với mẹ trước khi đi.",
+      "nang": "nang",
+      "ly_do_dung": "dang_so",
+      "kieu_dung": "hoi_sau",
+      "speech": "Đừng nghe cái tên mà lo, lá này không báo điều xấu. Nó nói dòng chảy nuôi dưỡng của cậu đang nghẽn: hoặc cậu dồn hết cho người khác mà quên mình, hoặc chăm sóc quá tay đến mức người kia ngột ngạt. Nếu cứ giữ như bây giờ, chuyện sẽ còn cãi nhau mãi.",
+      "cau": "Mỗi lần mẹ giục chuyện chồng con, cậu thấy đó là mẹ đang lo cho cậu, hay mẹ đang muốn cậu theo ý mẹ?",
+      "nut": [
+        {
+          "nhan": "Mẹ muốn theo ý mẹ",
+          "dap": "Nếu đúng vậy, sự chăm sóc của mẹ đã thành kiểm soát, còn cậu đang nhường để giữ hòa khí. Tháng này cậu nói rõ với mẹ một việc cậu không nhường nữa, và giữ lời đó."
+        },
+        {
+          "nhan": "Mẹ lo cho mình",
+          "dap": "Lá này nói sự quan tâm của mẹ là thật, nhưng cậu đang gánh phần lo ấy quá nhiều mà quên mất cậu cũng cần được nghỉ."
+        }
+      ],
+      "tiep": "Lá này nói chuyện cứ thế nếu cậu giữ cách cũ. Cái đổi được là cách cậu đứng giữa hai người, và cậu bắt đầu từ việc nhỏ, đừng đợi mẹ hiểu trước."
+    }
+  },
+  "opinion": "Còn ta thì thấy điều đáng nghĩ nhất là cãi nhau suốt đã thành nếp rồi. Thứ cần đổi trước không phải chuyện lấy chồng, mà là cách cậu đáp lại mỗi lần mẹ mở lời."
+}

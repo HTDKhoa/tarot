@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { assetUrl } from "@/lib/assets";
 import type { DrawnCard, ReaderLine } from "@/lib/tarot/types";
 import type { SpreadId } from "@/lib/tarot/spreads";
@@ -9,6 +9,8 @@ export interface LogEntry {
   key: string;
   line: ReaderLine;
   card: number | null;
+  /** câu khách gõ cho Nguyệt giữa buổi (đáp ở điểm dừng, "Khoan đã", hỏi thêm) */
+  khach?: boolean;
 }
 
 interface Props {
@@ -40,7 +42,7 @@ export function MiniCard({ c }: { c: DrawnCard }) {
   const icon = assetUrl(c.card.arcana === "major" ? "/assets/cards/major_star.png" : `/assets/cards/suit_${c.card.suit}.png`);
   return (
     <span className={`nb-card ${c.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_mini.png")}")` }} aria-hidden>
-      <img src={icon} alt="" />
+      <img src={icon} alt="" decoding="async" />
     </span>
   );
 }
@@ -50,7 +52,7 @@ export function Thumb({ c }: { c: DrawnCard }) {
   const art = assetUrl(`/assets/cards/art/${String(c.card.id).padStart(2, "0")}.png`);
   return (
     <span className={`nb-thumb ${c.reversed ? "is-reversed" : ""}`} aria-hidden>
-      <img src={art} alt="" />
+      <img src={art} alt="" width={356} height={624} decoding="async" />
     </span>
   );
 }
@@ -93,7 +95,7 @@ function firstSentence(entries: LogEntry[]) {
 }
 
 /** Cuốn sổ của Bấc trên bàn: câu hỏi, lời Nguyệt theo từng lá, và trang tổng kết. Chữ thật, đọc được bằng trình đọc màn hình. */
-export function Notebook({ question, cards, log, recap, open, docked, toRecap, onOpenChange, spread }: Props) {
+export const Notebook = memo(function Notebook({ question, cards, log, recap, open, docked, toRecap, onOpenChange, spread }: Props) {
   const panel = useRef<HTMLDivElement>(null);
   const recapRef = useRef<HTMLElement>(null);
   const peekRef = useRef<HTMLButtonElement>(null);
@@ -168,7 +170,7 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
           style={{ borderImageSource: `url("${assetUrl("/assets/table/book_frame.png")}")` }}
         >
           <div className="notebook-head">
-            <img className="nb-owl" src={assetUrl("/assets/characters/owl_idle_0.png")} alt="" />
+            <img className="nb-owl" src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
             <h2 tabIndex={-1}>
               Sổ của Bấc
               <span className="nb-date">{tonight()}</span>
@@ -204,6 +206,14 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                         {/* phần sau tên lá: lời tả tranh (ghép câu) in nghiêng, lời Nguyệt (AI, đã gộp tên) in thường */}
                         {withoutTitle(e.line.text) && <p className={k === "image" ? "nb-image" : undefined}>{withoutTitle(e.line.text)}</p>}
                       </div>
+                    );
+                  }
+                  if (e.khach) {
+                    return (
+                      <p key={e.key} data-entry className="nb-khach">
+                        <span className="nb-opinion-label">Cậu nói</span>
+                        {e.line.text}
+                      </p>
                     );
                   }
                   if (k === "opinion") {
@@ -261,15 +271,18 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
                   </div>
                 )}
                 <ul>
-                  {cards.map((c, i) => (
-                    <li key={`${c.card.id}-${i}`}>
-                      <b>
-                        {c.positionLabel} · <span lang="en">{c.card.name_en}</span>
-                        {c.reversed ? " (ngược)" : ""}
-                      </b>
-                      {firstSentence(byCard(i)) && <span> {firstSentence(byCard(i))}</span>}
-                    </li>
-                  ))}
+                  {cards.map((c, i) => {
+                    const summaryLine = firstSentence(byCard(i));
+                    return (
+                      <li key={`${c.card.id}-${i}`}>
+                        <b>
+                          {c.positionLabel} · <span lang="en">{c.card.name_en}</span>
+                          {c.reversed ? " (ngược)" : ""}
+                        </b>
+                        {summaryLine && <span> {summaryLine}</span>}
+                      </li>
+                    );
+                  })}
                 </ul>
                 {recap.themes.length > 0 && (
                   <div className="nb-themes">
@@ -290,4 +303,4 @@ export function Notebook({ question, cards, log, recap, open, docked, toRecap, o
       )}
     </>
   );
-}
+});

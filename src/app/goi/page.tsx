@@ -9,13 +9,14 @@ export const metadata = { title: "Gói · Ngôi Nhà Trong Rừng" };
 
 export default async function PricingPage() {
   const { supabase, user } = await getUser();
-  const status = supabase && user ? await getPlanStatus(supabase, user.id) : null;
+  const status = supabase && user ? await getPlanStatus(supabase, user) : null;
   const perMonth = Math.round(PLANS.year.price / 12 / 1000) * 1000;
   const saving = Math.round((1 - PLANS.year.price / (PLANS.month.price * 12)) * 100);
 
   return (
     <PageShell title="Ghé thường xuyên" lead="Ngọn đèn luôn sáng cho khách ghé chơi. Nếu cậu muốn ngồi lâu hơn, đây là các gói.">
-      {status && status.plan !== "free" && (
+      {status?.dev && <p className="pixel-frame plan-current">Tài khoản này đang ở chế độ phát triển: trải bài không giới hạn, mở mọi cách trải.</p>}
+      {status && !status.dev && status.plan !== "free" && (
         <p className="pixel-frame plan-current">
           Cậu đang dùng <b>{PLANS[status.plan].name}</b>, còn hạn tới {new Date(status.expiresAt!).toLocaleDateString("vi-VN")}. Mua thêm sẽ cộng dồn ngày.
         </p>

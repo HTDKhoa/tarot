@@ -18,16 +18,26 @@ export interface SceneState {
   fade: number;
   /** cảnh bàn: lệch camera sang phải, tính theo phần bề ngang màn (sổ mở bên phải thì bàn lùi sang trái) */
   shiftX: number;
-  /** đang chỉ vào một lá trên bàn: khi ngẩng lên nhìn Nguyệt, tay phải nàng vẫn vươn ra bàn */
+  /** đang đọc một lá: cánh tay Nguyệt vươn ra khăn chỉ lá (vẽ trong cảnh 3D, thấy được ở cả góc mặt nàng và góc mặt bàn) */
   pointing: boolean;
+  /** cảnh đã vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh): màn chờ lúc mở trang lui đi */
+  loaded: boolean;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false, loaded: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {
   get: () => state,
   set(patch: Partial<SceneState>) {
+    let changed = false;
+    for (const k of Object.keys(patch) as (keyof SceneState)[]) {
+      if (!Object.is(state[k], patch[k])) {
+        changed = true;
+        break;
+      }
+    }
+    if (!changed) return;
     state = { ...state, ...patch };
     listeners.forEach((l) => l());
   },

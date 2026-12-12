@@ -1,0 +1,36 @@
+Câu hỏi của cậu: Tụi mình yêu nhau 4 năm, đang tính chuyện cưới nhưng hay giận nhau vì tiền bạc. Tụi mình có đi tiếp được không?
+Cách trải: Tình yêu, năm lá
+
+--- Lá 1
+[L1.K1] Nguyệt: Cậu: Hiệp Sĩ Tiền (Knight of Pentacles). Cậu mang vào đây sự bền bỉ, làm đều tay mỗi ngày.   (nút "Khoan đã" để ngắt lời)
+[L1.K2] Nguyệt: Trong chuyện cưới xin và tiền nong này, đó là thứ cậu đang có sẵn.   (nút "Khoan đã" để ngắt lời)
+
+--- Lá 2
+[L2.K1] Nguyệt: Người ấy: Sáu Tiền (Six of Pentacles). Nhìn ông người buôn đang cầm cân kìa.   (nút "Khoan đã" để ngắt lời)
+[L2.K2] Nguyệt: Đây là chuyện cho và nhận có qua có lại, ai cũng có lúc đứng ở cả hai phía.   (nút "Khoan đã" để ngắt lời)
+[L2.K3] Nguyệt: Người ấy, theo lá, mong hai bên cùng chăm nhau, cho và nhận một cách tự nhiên.   (nút "Khoan đã" để ngắt lời)
+[L2.K4] Nguyệt: Chuyện tiền bạc của hai cậu mà lệch thì người ấy dễ thấy mình chỉ đang cho đi.   (nút "Khoan đã" để ngắt lời)
+
+--- Lá 3
+[L3.K1] Nguyệt: Điều nối hai người: Át Tiền (Ace of Pentacles). Đây là một hạt giống mới, chạm được và cụ thể.   (nút "Khoan đã" để ngắt lời)
+[L3.K2] Nguyệt: Cơ hội này, nếu được chăm, sẽ lớn thành điều bền vững.   (nút "Khoan đã" để ngắt lời)
+[L3.K3] Nguyệt: Với chuyện của hai cậu, nó là thứ giữ hai người lại: một mối có triển vọng lâu dài, thực tế và vững vàng.   (nút "Khoan đã" để ngắt lời)
+
+--- Lá 4
+[L4.K1] Nguyệt: Điều cản trở: Mười Gậy (Ten of Wands). Người khom lưng ôm bó gậy trước ngực, gậy che gần hết mắt.   (nút "Khoan đã" để ngắt lời)
+[L4.K2] Nguyệt: Lá này nói về việc gánh quá nhiều một mình, đến lúc quá tải vẫn cố đi.   (nút "Khoan đã" để ngắt lời)
+[L4.K3] Nguyệt: Chuyện tiền bạc của hai cậu hay gây giận, chỗ cản chính là một bên đang ôm gần hết việc chung.   (nút "Khoan đã" để ngắt lời)
+[L4.K4] Nguyệt: Lá Sáu Tiền lúc nãy nói chuyện cho và nhận đều tay, còn lá này thì một bên gồng hết.   (nút "Khoan đã" để ngắt lời)
+[DỪNG 1] Nguyệt: Cậu thấy chỗ lệch ấy nằm ở chuyện tiền nào giữa hai cậu?
+   (Nguyệt chờ. Cậu gõ vài chữ đáp lại, hoặc bấm "Nói tiếp đi".)
+
+--- Lá 5
+[L5.K1] Nguyệt: Hướng đi: Nữ Hoàng Gậy (Queen of Wands). Bà ngồi trên ngai chạm hình sư tử, tay trái cầm bông hướng dương.   (nút "Khoan đã" để ngắt lời)
+[L5.K2] Nguyệt: Đây là sự tự tin rõ ràng, sống thật với mình và để bản thân được nhìn thấy.   (nút "Khoan đã" để ngắt lời)
+[L5.K3] Nguyệt: Nếu cứ giữ như bây giờ, hai cậu sẽ có một mối nồng nhiệt, thẳng thắn, và cậu được phép có chỗ đứng cho chính mình.   (nút "Khoan đã" để ngắt lời)
+[L5.K4] Nguyệt: Chuyện tiền nong, cậu tự chủ và rộng rãi, biết tận hưởng mà vẫn vững.   (nút "Khoan đã" để ngắt lời)
+[L5.K5] Nguyệt: Lúc bình tĩnh, cậu thử nói thẳng với người ấy cách mình muốn chia chi tiêu cưới xin.   (nút "Khoan đã" để ngắt lời)
+
+Nguyệt: Đi tiếp được, nhưng chưa nên cưới khi chuyện tiền còn dồn về một phía. Hai cậu có nền vững và cùng đi về một hướng, nên lệch ở phần gánh chứ không phải ở đích đến. Thứ đáng để ý nhất là phần việc chung đang đè lên một người, nên chuyện tiền cứ thành chuyện giận.
+
+--- Hết bàn. Các nút: "Gom lại giúp mình" · "Rút thêm một lá" · "Hỏi Nguyệt thêm" (gõ chữ)
