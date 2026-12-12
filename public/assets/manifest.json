@@ -643,6 +643,121 @@
       "h": 176
     },
     {
+      "path": "characters\\keeper_hd_01.png",
+      "w": 67,
+      "h": 74
+    },
+    {
+      "path": "characters\\keeper_hd_01_blink.png",
+      "w": 67,
+      "h": 74
+    },
+    {
+      "path": "characters\\keeper_hd_02.png",
+      "w": 67,
+      "h": 75
+    },
+    {
+      "path": "characters\\keeper_hd_02_blink.png",
+      "w": 67,
+      "h": 75
+    },
+    {
+      "path": "characters\\keeper_hd_03.png",
+      "w": 67,
+      "h": 74
+    },
+    {
+      "path": "characters\\keeper_hd_04.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_04_blink.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_05.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_05_blink.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_06.png",
+      "w": 73,
+      "h": 81
+    },
+    {
+      "path": "characters\\keeper_hd_06_blink.png",
+      "w": 73,
+      "h": 81
+    },
+    {
+      "path": "characters\\keeper_hd_blink.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_glow_01.png",
+      "w": 67,
+      "h": 74
+    },
+    {
+      "path": "characters\\keeper_hd_glow_02.png",
+      "w": 67,
+      "h": 75
+    },
+    {
+      "path": "characters\\keeper_hd_glow_04.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_glow_05.png",
+      "w": 71,
+      "h": 79
+    },
+    {
+      "path": "characters\\keeper_hd_glow_06.png",
+      "w": 73,
+      "h": 81
+    },
+    {
+      "path": "characters\\keeper_hd_glow_idle.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_glow_speak_1.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_glow_speak_2.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_idle.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_speak_1.png",
+      "w": 63,
+      "h": 70
+    },
+    {
+      "path": "characters\\keeper_hd_speak_2.png",
+      "w": 63,
+      "h": 70
+    },
+    {
       "path": "characters\\keeper_idle_0.png",
       "w": 160,
       "h": 176

@@ -165,20 +165,53 @@ def expr_face(base, code):
     return out if code == "03" else eyes_open(out, code)
 
 
+SPEAK_PAL = {
+    ".": (166, 125, 122),  # #A67D7A da / ánh sáng mềm trên môi dưới (đúng chuẩn idle)
+    "b": (145, 99, 99),    # #916363 nét môi hồng & khoé cười
+    "d": (96, 59, 69),     # #603B45 mép khoang miệng dịu (từ expr_04)
+    "k": (84, 49, 61),     # #54313D lòng miệng ấm (từ expr_04)
+}
+
+
+def paint_mouth(img, x0, y0, grid):
+    """Vẽ lưới miệng nói lên bản sao ảnh (dấu cách giữ nguyên điểm ảnh gốc)."""
+    out = img.copy()
+    for dy, row in enumerate(grid):
+        for dx, ch in enumerate(row):
+            if ch == " ":
+                continue
+            out[y0 + dy, x0 + dx, :3] = SPEAK_PAL[ch]
+            out[y0 + dy, x0 + dx, 3] = 255
+    return out
+
+
+# Miệng nói cho sprite ngồi 160×176 (góc trên trái (70, 53), giữ nguyên nét cười mềm từ idle, không cắt khoé)
+SM_SPEAK_ORIGIN = (70, 53)
+SM_SPEAK_1 = (
+    ".b....b...b...bb.",
+    "..bbbbbbbbbbbb...",
+    "....bbdkkkkdb....",
+    ".....bbbb.bbb....",
+    ".......bbbb......",
+)
+SM_SPEAK_2 = (
+    "..b...b...b..bb..",
+    "..bbbbbbbbbbbb...",
+    "...bbdkkkkkkdb...",
+    "....bdkkkkkdb....",
+    ".....bbb..bbb....",
+    " ......bbbb..... ",
+)
+
+
 def frames(base):
     """Mọi khung mặt của sprite ngồi (chưa khoét vùng tay): idle, blink, speak_1, speak_2, 01..06 và XX_blink (trừ 03)."""
     idle = front_face(base)
     ex = {c: expr_face(base, c) for c in EXPR}
     out = {"idle": idle, "blink": band(idle, ex["03"], BLINK_BAND)}
-    # nói: mức 1 là môi hé của 04; mức 2 hé thêm một hàng: môi dưới và bóng dưới môi lùi xuống một hàng, khe môi hàng 57
-    # là khe hàng 56 thu hai đầu (khoé môi khép tròn lại thay vì kéo thẳng hai hàng)
-    s1 = band(idle, ex["04"], MOUTH_BAND)
-    s2 = s1.copy()
-    s2[58:60, 73:83] = s1[57:59, 73:83]
-    s2[57, 74:82] = s1[56, 74:82]
-    s2 = paint(s2, [(74, 57)], "#A67D7A")
-    s2 = paint(s2, [(75, 57), (81, 57)], "#916363")
-    out["speak_1"], out["speak_2"] = s1, s2
+    # nói: mở nhẹ ngay từ nét cười của idle (1 hàng khe ấm cho mức 1, 2 hàng thuôn mềm cho mức 2) để không bị cắt khoé cười
+    out["speak_1"] = paint_mouth(idle, *SM_SPEAK_ORIGIN, SM_SPEAK_1)
+    out["speak_2"] = paint_mouth(idle, *SM_SPEAK_ORIGIN, SM_SPEAK_2)
     for c, f in ex.items():
         out[c] = f
         if c != "03":

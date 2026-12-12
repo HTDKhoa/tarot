@@ -6,8 +6,7 @@ không lấy mẫu lại: mỗi điểm ảnh nguồn vẽ thành một ô cạn
 cảm có hai tâm mắt cách d), neo cùng chỗ với face_small.py. Vùng phủ là đúng vùng face_small thay trên sprite (bầu dục mặt
 và dải mắt–mày): ô nguồn nào có tâm rơi vào một điểm ảnh sprite trong vùng đó thì giữ.
 
-Chỉ chớp mắt và khung nói phải ghép từ ảnh khác tỉ lệ (mi khép của biểu cảm 03, môi hé của 04, như face_small): phần ghép
-lấy điểm ảnh gần nhất qua toạ độ sprite. Nốt ruồi sát đuôi mắt mà face_small bỏ (thu nhỏ thì trông như con ngươi thứ hai)
+Chỉ chớp mắt phải ghép từ ảnh khác tỉ lệ (mi khép của biểu cảm 03, như face_small): phần ghép lấy điểm ảnh gần nhất qua toạ độ sprite; hai khung nói được mở trực tiếp từ nét cười của idle để giữ nguyên khoé miệng tự nhiên. Nốt ruồi sát đuôi mắt mà face_small bỏ (thu nhỏ thì trông như con ngươi thứ hai)
 được giữ, vì ở độ dày này nó tách hẳn khỏi mắt.
 
 InteriorScene chỉ hiện lớp này khi bộ đệm đủ dày để mỗi ô concept phủ trọn một điểm ảnh; thưa hơn (đồ họa nhẹ) thì dùng mặt
@@ -104,18 +103,30 @@ def glow(face, img):
     return g
 
 
-def speak_wider(img, face):
-    """Khung nói mức 2: dưới khe môi (hàng sáng nhất trong khung miệng), môi dưới lùi xuống một ô; khe môi nhân đôi."""
-    x0, x1, y0, y1 = fs.MOUTH_BAND
-    h, w = img.shape[:2]
-    cols = [u for u in range(w) if x0 <= face.sprite_xy(u, 0)[0] < x1]
-    rows = [v for v in range(h) if y0 <= face.sprite_xy(0, v)[1] < y1]
-    lum = {v: img[v, cols, :3].astype(float).sum(axis=1).mean() for v in rows}
-    gap = max(lum, key=lum.get)
-    out = img.copy()
-    for v in range(rows[-1], gap, -1):
-        out[v, cols] = img[v - 1, cols]
-    return out
+# Miệng nói cho lớp mặt HD 63×70 (góc trên trái (17, 40)): giữ khoé cười và viền môi hồng của idle, mở 1 px -> 2 px hình hạnh nhân mềm
+HD_SPEAK_ORIGIN = (17, 40)
+HD_SPEAK_1 = (
+    ".b.......................b.",
+    ".bb.......b....b.bb....bbb.",
+    ".bbbbbbbbbbbbbbbbbbbbbbbbb.",
+    "...bbbbbbdkkkkkkdbbbbbb....",
+    "......bbbbbbbbbbbbbbb......",
+    ".......bbbbbb....bbb.......",
+    "........bbbb......b........",
+    ".........bbbbbbbbb.........",
+    "...........bbbbbb..........",
+)
+HD_SPEAK_2 = (
+    " .b.....................b. ",
+    " .bb......b....b.bb...bbb. ",
+    " .bbbbbbbbbbbbbbbbbbbbbbb. ",
+    " ...bbbbdkkkkkkkkkkdbbbb.. ",
+    " .....bbddkkkkkkkkddbb.... ",
+    " ......bbbbbbbbbbbbbbb.... ",
+    " ........bbbbb...bbbb..... ",
+    " .........bbbbbbbbbb...... ",
+    " ...........bbbbbb........ ",
+)
 
 
 def build():
@@ -125,9 +136,8 @@ def build():
     idle = front.layer()
     layers["idle"], faces["idle"] = idle, front
     layers["blink"], faces["blink"] = paste(front, idle, ex["03"], fs.BLINK_BAND), front
-    s1 = paste(front, idle, ex["04"], fs.MOUTH_BAND)
-    layers["speak_1"], faces["speak_1"] = s1, front
-    layers["speak_2"], faces["speak_2"] = speak_wider(s1, front), front
+    layers["speak_1"], faces["speak_1"] = fs.paint_mouth(idle, *HD_SPEAK_ORIGIN, HD_SPEAK_1), front
+    layers["speak_2"], faces["speak_2"] = fs.paint_mouth(idle, *HD_SPEAK_ORIGIN, HD_SPEAK_2), front
     for c, f in ex.items():
         img = f.layer()
         layers[c], faces[c] = img, f

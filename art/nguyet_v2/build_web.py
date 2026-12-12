@@ -517,26 +517,34 @@ def build_portrait():
     blink[34:46, 20:77] = c3[34:46, 20:77]
     save(blink, os.path.join(P, "nguyet_blink.png"))
 
-    # nói: giữ khoé cười tự nhiên của 02 và tách môi theo đúng đường ngậm (hàng 66) thành bầu dục thuôn tròn
+    # nói: giữ khoé cười và má lúm tự nhiên của 02, mở khe môi ấm 1 px (mức 1) -> 2 px thuôn hình hạnh nhân (mức 2)
     save(crop, os.path.join(P, "nguyet_speak_0.png"))
-    p_clear = paint_pts(crop, [(x, y) for y in range(67, 71) for x in range(41, 55)], "#A67D7A")
-    p_speak_1 = paint_pts(
-        p_clear,
-        [(43, 66), (44, 66), (51, 66), (52, 66), (44, 67), (45, 67), (50, 67), (51, 67)] + [(x, 68) for x in range(46, 50)],
-        "#916363",
+    pt_speak_1 = (
+        "bb........................bb",
+        "bbb.......b....bb........bb.",
+        ".bbbbbbbbbbb...bbbbbbbbbbbb.",
+        "..bbbbbbbbbbbbbbbbbbbbbbb...",
+        ".....bbbbdkkkkkkdbbbbb......",
+        "......bbbbbbbbbbbbbbb.......",
+        ".......bbbbbbbb...bbb.......",
+        "........bbbbb.....bb........",
+        ".........bbbb.bbbbb.........",
+        "..........bbbbbbbb..........",
     )
-    p_speak_1 = paint_pts(p_speak_1, [(x, 67) for x in range(46, 50)], "#BA9791")
-    p_speak_1 = paint_pts(p_speak_1, [(x, 66) for x in range(45, 51)], "#522941")
-    save(p_speak_1, os.path.join(P, "nguyet_speak_1.png"))
-
-    p_speak_2 = paint_pts(
-        p_clear,
-        [(43, 66), (52, 66), (43, 67), (44, 67), (51, 67), (52, 67), (44, 68), (45, 68), (50, 68), (51, 68)] + [(x, 69) for x in range(46, 50)],
-        "#916363",
+    pt_speak_2 = (
+        "bb........................bb",
+        ".bb.......b....bb........b..",
+        "..bbbbbbbbbb...bbbbbbbbbbb..",
+        "...bbbbbbbbbbbbbbbbbbbbb....",
+        "....bbbbdkkkkkkkkkkdbbbb....",
+        "......bbddkkkkkkkkddbb......",
+        ".......bbbbbbbbbbbbbb.......",
+        "........bbbbbb...bbbb.......",
+        ".........bbbbbbbbbbb........",
+        "...........bbbbbbb..........",
     )
-    p_speak_2 = paint_pts(p_speak_2, [(x, 68) for x in range(46, 50)], "#BA9791")
-    p_speak_2 = paint_pts(p_speak_2, [(x, 66) for x in range(44, 52)] + [(x, 67) for x in range(45, 51)], "#522941")
-    save(p_speak_2, os.path.join(P, "nguyet_speak_2.png"))
+    save(face_small.paint_mouth(crop, 34, 63, pt_speak_1), os.path.join(P, "nguyet_speak_1.png"))
+    save(face_small.paint_mouth(crop, 34, 63, pt_speak_2), os.path.join(P, "nguyet_speak_2.png"))
 
     # biểu cảm 01–06 của nhóm vẽ: 01–03 cắt nguyên bản 96×96; 04–06 thu Nearest từ 106×106 tại (37, 30) cho đồng đều kích thước mặt
     for name in ("01_quiet_observer", "02_knowing_smile", "03_moonlit_oracle", "04_quiet_wonder", "05_playful_wit", "06_tender_empathy"):
