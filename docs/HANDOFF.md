@@ -31,8 +31,9 @@ Quy ước làm việc (chủ dự án đã chốt):
   - `cf5e6cc`: nhật ký thành trang sổ của Bấc (mục lục trên giấy; mỗi đêm là khăn bày lại hình trải cạnh trang sổ, lề sổ để khách ghi thêm).
   - `d7d581d`: cảnh 3D vẽ tối đa 60 khung/giây, 30 ở mức đồ họa "nhẹ".
 - **Chưa commit, đang chờ chủ dự án duyệt**: các tệp thử giọng Nguyệt trong `docs/assessment/ai-doc-mu/` và `tools/prompt-lab/` (xem mục 4.1).
-- **Production từ 2026-12-22 chạy commit `7d91da9`** (nhánh `claude/friendly-goodall-4v9g3p`, chưa gộp vào `main`): lời Nguyệt do Claude Sonnet 5.6 viết, tới dần từng phần. Deploy lại từ `main` khi chưa gộp là quay về bản cũ.
-  - Bản này tải lên từ phiên cloud, nơi không gửi được tệp tĩnh mới lên Cloudflare, nên 94 tệp mới (JS, CSS, trang dựng sẵn) nằm ngay trong Worker (gzip 2,71 MiB / 3 MiB). Lần `npm run deploy` kế tiếp từ máy làm việc sẽ trở lại cách thường.
+- **Production từ 2026-12-22 chạy commit `6fcb6d1`** (nhánh `claude/friendly-goodall-4v9g3p`, chưa gộp vào `main`): lời Nguyệt do Claude Sonnet 5.6 viết, tới dần từng phần. Deploy lại từ `main` khi chưa gộp là quay về bản cũ.
+  - Bản này tải lên từ phiên cloud, nơi không gửi được tệp tĩnh mới lên Cloudflare, nên 98 tệp mới (JS, CSS, trang dựng sẵn) nằm ngay trong Worker (gzip 2,90 MiB / 3 MiB, gần hết chỗ; đóng gói thường chỉ 2,04 MiB). Lần `npm run deploy` kế tiếp từ máy làm việc sẽ trở lại cách thường.
+  - Hai phút đầu sau khi đổi bản, vài máy chủ Cloudflare còn chạy bản cũ nên tệp mã mới có lúc trả 404 và trang có thể không mở được; tải lại là hết. Nên deploy lúc vắng khách.
   - `ANTHROPIC_API_KEY` trên Cloudflare đang là biến thường, `npm run deploy` sẽ xóa biến thường: đổi nó sang Secret trước khi deploy lại. Chưa có khóa `PAYOS_*` nào trên Cloudflare.
 
 ## 2. Chạy, kiểm tra, deploy
