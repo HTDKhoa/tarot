@@ -6,6 +6,7 @@ import type { Draw } from "@/lib/tarot/draw";
 import { composeClosing } from "@/lib/tarot/reader";
 import { writeClosingWithAI } from "@/lib/tarot/readAI";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
+import { allSaid, HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
 import { sensitiveKind } from "@/lib/safety";
 import type { Topic } from "@/lib/tarot/types";
 import { saveLines } from "@/lib/readings";
@@ -20,6 +21,8 @@ const Body = z.object({
       topic: z.enum(["tinh_cam", "cong_viec", "tai_chinh", "ban_than"]),
       draws: z.array(DrawSchema).min(1).max(10),
       clarifiers: z.array(DrawSchema).max(3),
+      script: ScriptSchema.optional(),
+      history: HistorySchema.optional(),
     })
     .optional(),
 });
@@ -34,12 +37,14 @@ export async function POST(req: Request) {
   let topic: Topic;
   let draws: Draw[];
   let clarifiers: Draw[];
+  // những lời đã nói, kể cả câu khách gõ: để Nguyệt không nói lại điều khách vừa bác
+  let said: string[];
 
   if (supabase) {
     if (!user || !parsed.data.readingId) return NextResponse.json({ error: "Cần đăng nhập" }, { status: 401 });
     const { data: reading } = await supabase
       .from("readings")
-      .select("id, question, spread, topic, status, reading_cards(position, card_id, reversed, clarifier)")
+      .select("id, question, spread, topic, status, reading_cards(position, card_id, reversed, clarifier), messages(tag, text)")
       .eq("id", parsed.data.readingId)
       .single();
     if (!reading) return NextResponse.json({ error: "Không tìm thấy phiên" }, { status: 404 });
@@ -50,16 +55,19 @@ export async function POST(req: Request) {
     const rc = [...reading.reading_cards].sort((a, b) => a.position - b.position);
     draws = rc.filter((c) => !c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
     clarifiers = rc.filter((c) => c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
+    said = allSaid(savedTalk(reading.messages));
   } else {
     if (!parsed.data.demo) return NextResponse.json({ error: "Thiếu dữ liệu của phiên đọc." }, { status: 400 });
     ({ topic, draws, clarifiers } = parsed.data.demo);
     question = parsed.data.demo.question ?? "";
+    const { script, history } = parsed.data.demo;
+    said = allSaid(script ? { script, history: history ?? [] } : null);
     spreadId = parsed.data.demo.spread;
   }
 
   // Claude gom cả bàn lại thành lời kết và lời dặn; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const spread = spreadId ? SPREADS[spreadId as SpreadId] : undefined;
-  const ai = question && spread ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question) }) : null;
+  const ai = question && spread ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question), said }) : null;
   const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai, saved: !!(supabase && parsed.data.readingId) });
 
   if (supabase && parsed.data.readingId) {

@@ -4,7 +4,8 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
 import { writeTurnWithAI } from "@/lib/tarot/readAI";
-import { crisisLines, turnFallback, turnLines, turnRefusal } from "@/lib/tarot/reader";
+import { crisisLines, soonLine, turnFallback, turnLines, turnRefusal } from "@/lib/tarot/reader";
+import { HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
 import { saidBefore, type Exchange, type Script } from "@/lib/tarot/script";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
@@ -18,18 +19,6 @@ import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 /** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi; câu đáp ở điểm dừng không tính. */
 const MAX_TYPED = 3;
 
-const Stop = z.enum(["", "hoi_truoc", "hoi_sau", "im"]);
-const ScriptSchema = z.object({
-  cards: z.array(z.object({ lines: z.array(z.string().max(600)).max(12), kind: Stop, tiep: z.array(z.string().max(600)).max(8) })).max(10),
-  opinion: z.array(z.string().max(600)).max(6),
-});
-const ExchangeSchema = z.object({
-  at: z.number().int().min(-1).max(9),
-  frame: z.number().int().min(0).max(40),
-  mode: z.enum(["dung", "ngat", "cuoi", "tiep"]),
-  khach: z.string().max(300),
-  nguyet: z.string().max(1500),
-});
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
 
 const Body = z.object({
@@ -41,7 +30,7 @@ const Body = z.object({
       spread: z.enum(Object.keys(SPREADS) as [SpreadId, ...SpreadId[]]),
       draws: z.array(DrawSchema).min(1).max(10),
       script: ScriptSchema,
-      history: z.array(ExchangeSchema).max(20),
+      history: HistorySchema,
     })
     .optional(),
   /** lá đang nói (thứ tự trong cách trải), hay "end" khi đã đọc xong các lá */
@@ -82,7 +71,7 @@ export async function POST(req: Request) {
       .single();
     if (!reading) return fail("Không tìm thấy phiên", 404);
     if (reading.status !== "open") return fail("Phiên này đã khép lại.", 409);
-    const saved = reading.messages.find((m) => m.tag === "kich_ban");
+    const saved = savedTalk(reading.messages);
     if (!saved) return fail("Phiên này không trò chuyện được.", 409);
     question = reading.question;
     spreadId = reading.spread as SpreadId;
@@ -91,12 +80,7 @@ export async function POST(req: Request) {
       .filter((c) => !c.clarifier)
       .sort((a, b) => a.position - b.position)
       .map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
-    try {
-      script = ScriptSchema.parse(JSON.parse(saved.text));
-      history = reading.messages.filter((m) => m.tag === "loi_dap").map((m) => ExchangeSchema.parse(JSON.parse(m.text)));
-    } catch {
-      return fail("Phiên này không trò chuyện được.", 409);
-    }
+    ({ script, history } = saved);
     typed = reading.messages.filter((m) => m.role === "user" && m.tag === "chu").length;
   } else {
     const demo = parsed.data.demo;
@@ -168,6 +152,7 @@ export async function POST(req: Request) {
     mode,
     said: saidBefore(script, history, upto),
     planned: mode === "dung" ? card!.tiep.join(" ") : undefined,
+    branches: mode === "dung" ? card!.nhanh : undefined,
     unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
     text,
   });
@@ -177,6 +162,7 @@ export async function POST(req: Request) {
     if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });
     return NextResponse.json({ lines: turnFallback(mode), fallback: true, left });
   }
-  await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet: ai.speech });
-  return NextResponse.json({ lines: turnLines(ai.speech), left });
+  const speech = ai.speech || soonLine();
+  await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet: speech });
+  return NextResponse.json({ lines: turnLines(speech), left });
 }

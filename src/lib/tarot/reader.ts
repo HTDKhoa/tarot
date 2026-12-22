@@ -227,7 +227,7 @@ export function composeReading(input: ComposeInput): { lines: ReaderLine[]; offe
       const stop = ai.stops[i];
       const own = kind(revealWith(title, stop?.kind === "hoi_truoc" ? stop.cau : ai.meanings[i], tag, i), "meaning");
       if (stop && stop.kind !== "hoi_truoc") own.push(...kind(turns(stop.cau, stop.kind === "im" ? tag : "think"), "meaning"));
-      if (stop) own.push({ ...own.pop()!, stop: { kind: stop.kind, tiep: forCard(kind(turns(stop.tiep, tag), "meaning")) } });
+      if (stop) own.push({ ...own.pop()!, stop: { kind: stop.kind, tiep: forCard(kind(turns(stop.tiep, tag), "meaning")), nhanh: stop.nhanh } });
       lines.push(...forCard(own));
     } else {
       // tên lá dính vào lượt đầu như khi có AI: câu tả tranh dài cũng không đẩy tên thành một trang riêng
@@ -268,6 +268,9 @@ export const defaultFlow = (lines: ReaderLine[]): ReaderLine[] => lines.flatMap(
 
 /** Lời AI đáp câu khách gõ giữa buổi, tách lượt như lời đọc. */
 export const turnLines = (speech: string): ReaderLine[] => turns(speech, "gentle");
+
+/** Khách ngắt lời để hỏi đúng điều Nguyệt sắp nói tới: một câu ngắn rồi nàng nói tiếp. */
+export const soonLine = () => pick(["Điều cậu hỏi, lá này sắp nói tới đây.", "Chỗ ấy nằm ngay ở câu sau đây."]);
 
 /** Câu dự phòng khi không viết được lời đáp (lỗi, hết giờ, lời không qua kiểm). */
 export function turnFallback(mode: "dung" | "ngat" | "cuoi"): ReaderLine[] {
