@@ -11,7 +11,7 @@ const [repo, outDir, casesFile] = process.argv.slice(2);
 const { build } = createRequire(repo + "/package.json")("esbuild");
 const stub = {
   "server-only": "",
-  "@/lib/claude": `export const NGUYET_MODEL="x"; export const claude=()=>({messages:{parse:(p)=>globalThis.__parse(p)}}); export const logClaudeError=(w,e)=>{ if(!e?.pending) console.warn("["+w+"]",e?.message); };`,
+  "@/lib/claude": `export const NGUYET_MODEL="x", CHOOSE_MODEL="y"; export const claude=()=>({messages:{create:(p)=>globalThis.__stream(p)}}); export const logClaudeError=(w,e)=>{ if(!e?.pending) console.warn("["+w+"]",e?.message); };`,
   "@/lib/supabase/server": `export const getUser=async()=>({supabase:null,user:null});`,
   "@/lib/supabase/admin": `export const createAdminClient=()=>null;`,
 };
@@ -46,6 +46,11 @@ await build({
 });
 const { p0: reading, p1: turn, p2: finish, p3: clarify, scriptOf } = await import(pathToFileURL(bundle).href + "?" + Date.now());
 const req = (b) => new Request("http://x/", { method: "POST", body: JSON.stringify(b) });
+/** Mọi phần của một phản hồi (NDJSON hay JSON thường), gộp lời lại. */
+const parts = async (res) => {
+  const all = (await res.text()).trim().split("\n").map((x) => JSON.parse(x));
+  return Object.assign({}, ...all, { lines: all.flatMap((p) => p.lines ?? []), parts: all.length });
+};
 const words = (t) => t.split(/\s+/).filter(Boolean).length;
 
 for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
@@ -54,7 +59,8 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
   let n = 0, pending = null, what = "doc";
   const warns = [];
   console.warn = (...a) => warns.push(a.join(" "));
-  globalThis.__parse = async (p) => {
+  // trả lời như API lúc stream: chữ về từng khúc nhỏ, rồi lý do dừng
+  globalThis.__stream = async (p) => {
     const base = path.join(dir, `${++n}-${what}`);
     fs.writeFileSync(base + ".sys.txt", typeof p.system === "string" ? p.system : p.system.map((s) => s.text).join(""));
     fs.writeFileSync(base + ".user.txt", p.messages[0].content);
@@ -64,7 +70,11 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
     let v; for (const tail of ["", "}", "}}"]) try { v = JSON.parse(raw + tail); break; } catch {}
     if (!v) { warns.push(`JSON hỏng: ${base}`); throw new Error("JSON hỏng"); }
     if (v.cards?.opinion) { v.opinion = v.cards.opinion; delete v.cards.opinion; }
-    return { stop_reason: "end_turn", parsed_output: v };
+    const text = JSON.stringify(v);
+    return (async function* () {
+      for (let i = 0; i < text.length; i += 7) yield { type: "content_block_delta", delta: { type: "text_delta", text: text.slice(i, i + 7) } };
+      yield { type: "message_delta", delta: { stop_reason: "end_turn" } };
+    })();
   };
   const drawsQ = [c.draws, ...(c.clarify ?? []).map((x) => [x])];
   globalThis.__draws = () => drawsQ.shift().map(([cardId, reversed]) => ({ cardId, reversed: !!reversed }));
@@ -73,9 +83,9 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
   await (async () => {
     const res = await reading(req({ question: c.q, spread: c.spread }));
     if (!res.body || !res.headers.get("content-type")?.includes("ndjson")) return log.push("(không trải bài) " + (await res.text()));
-    const parts = (await res.text()).trim().split("\n").map((x) => JSON.parse(x));
+    const body = await parts(res);
+    const head = body;
     if (pending) return;
-    const [head, body] = parts;
     if (body.error) return log.push("LỖI " + JSON.stringify(body));
     if (!body.talk) log.push("(KHÔNG dùng được lời AI, đang đọc bằng câu ghép)");
     const { lines } = body;
@@ -85,7 +95,7 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
     const say = [...(c.guest ?? [])];
     const doTurn = async (mode, at, frame, text) => {
       what = "dap";
-      const r = await (await turn(req({ demo: demo(), at, mode, frame, text }))).json();
+      const r = await parts(await turn(req({ demo: demo(), at, mode, frame, text })));
       if (pending) return false;
       log.push(`Khách${mode === "ngat" ? " (Khoan đã)" : ""}: ${text}`);
       if (r.error) { log.push("LỖI " + JSON.stringify(r)); return true; }
@@ -121,13 +131,13 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
     const clars = [];
     for (let k = 0; k < (c.clarify?.length ?? 0); k++) {
       what = "lamro";
-      const r = await (await clarify(req({ demo: { question: c.q, topic: head.topic, spread: c.spread, draws: head.draws, clarifiers: clars, script, history } }))).json();
+      const r = await parts(await clarify(req({ demo: { question: c.q, topic: head.topic, spread: c.spread, draws: head.draws, clarifiers: clars, script, history } })));
       if (pending) return;
       show(r.lines); clars.push(r.draw);
     }
     if (c.close) {
       what = "gom";
-      const r = await (await finish(req({ demo: { question: c.q, topic: head.topic, spread: c.spread, draws: head.draws, clarifiers: clars, script, history } }))).json();
+      const r = await parts(await finish(req({ demo: { question: c.q, topic: head.topic, spread: c.spread, draws: head.draws, clarifiers: clars, script, history } })));
       if (pending) return;
       log.push("--- gom bàn"); show(r.lines);
       log.push(`Sổ: ${r.advice} | ${r.themes?.join(", ")}`);

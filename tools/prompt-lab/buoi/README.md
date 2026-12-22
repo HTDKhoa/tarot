@@ -1,7 +1,7 @@
 # Chạy thử trọn một buổi (không gọi API)
 
 `build.py` ở thư mục trên chỉ dựng một lượt đọc bài. Bộ này chạy cả buổi: đọc bài, khách đáp ở điểm dừng, khách hỏi thêm, lá làm rõ, lời gom.
-Nó gọi đúng các route của web ở chế độ demo (`/api/reading`, `turn`, `clarify`, `finish`), chỉ thay hai thứ: Claude bằng tệp trả lời, và lá rút bằng lá cho sẵn trong tệp ca. Lời ra vì vậy đã qua `polish`, `checkStops`, `aiGuard` như thật.
+Nó gọi đúng các route của web ở chế độ demo (`/api/reading`, `turn`, `clarify`, `finish`), chỉ thay hai thứ: Claude bằng tệp trả lời, và lá rút bằng lá cho sẵn trong tệp ca. Lời ra vì vậy đã qua phần lọc câu của `readAI.ts` như thật, và về từng khúc như lúc stream.
 
 | Tệp | Việc |
 |---|---|
