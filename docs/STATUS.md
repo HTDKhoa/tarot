@@ -35,6 +35,7 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 
 **Giọng và an toàn**
 - Giọng Nguyệt theo `docs/PERSONA.md`; dữ liệu lá giữ giọng trung tính, `reader.ts` đổi "người hỏi" thành "cậu".
+- Prompt đọc bài, đối đáp và lời gom sửa qua ba vòng thử (2026-12-22, `docs/assessment/doi-dap/vong3/`): trả lời thẳng câu khách hỏi ngay sau lá cuối, không nhắc lại điều khách vừa bác, lời gom và lá làm rõ được đọc lại những gì khách đã nói trong buổi (`src/lib/tarot/talk.ts`).
 - An toàn: lọc từ khóa (`src/lib/safety.ts`); khủng hoảng thì khóa trải bài tới hết phiên, chặn ngay ở trình duyệt (cùng hàm với máy chủ), thẻ hỗ trợ có "Ngồi thêm một lúc" và "Ra về".
 - Form câu hỏi nói rõ câu hỏi được lưu hay không (ghi vào nhật ký khi đã ghi tên, không lưu khi chưa), kèm liên kết sang trang Riêng tư.
 
@@ -55,6 +56,8 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - **Chưa thử trên máy thật**: mọi kiểm tra đợt này chạy trên Chromium (giả lập cỡ màn và cảm ứng). Chưa thử iPhone Safari, Android thật, vuốt cảm ứng thật trên dải bài, bàn phím ảo lúc gõ câu hỏi; hiệu năng mobile chưa đo trên máy thật.
 - **Luồng đăng nhập thật** (Supabase + Google) chưa được kiểm lại sau đợt này: nút "Mở nhật ký" khi lời đọc không tới, Thập tự Celtic bị khóa với gói miễn phí, hạn mức. Kế hoạch sổ lật về trang cũ (`KE_HOACH_DANG_NHAP_VA_SO.md`, giai đoạn 2–4) chưa làm.
 - **Số đường dây hỗ trợ tâm lý VN chưa xác minh** (`SUPPORT_LINES` trong `src/lib/safety.ts` đang rỗng). Cần chủ dự án gọi thử và kiểm giờ hoạt động.
+- **Prompt mới chưa chạy bằng API thật.** Mọi lần thử dùng tác tử đóng thay một lượt gọi; tác tử Haiku có suy nghĩ, còn web gọi Haiku với `thinking: disabled`, nên lời thật có thể kém hơn bản thử.
+- **Bộ lọc nhạy cảm bắt sai** (`SENSITIVE_PATTERNS` trong `src/lib/safety.ts`): "nợ" không bị bắt là chuyện tiền; "điều kiện", "sự kiện" lại bị bắt nhầm thành pháp lý. Chưa sửa, chờ chủ dự án quyết.
 - Chưa có test tự động trong repo. Các script Playwright dùng trong đợt này (chạy luồng đọc bài, đo bố cục nhiều cỡ màn, giả lỗi mạng) chỉ nằm ở máy làm việc, chưa đưa vào repo.
 - Góc mặt Nguyệt khi điện thoại xoay ngang giữ bố cục dọc: form câu hỏi và danh sách cách trải che gần hết người Nguyệt (vẫn dùng được). Danh sách sáu cách trải trên điện thoại dọc cũng che phần lớn mặt nàng lúc đang chọn.
 - Tay chỉ hiện chậm khoảng 2–3 giây sau khi bàn xuất hiện (chờ máy quay lia tới mặt bàn).
