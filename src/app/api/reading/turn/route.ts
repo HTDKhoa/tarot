@@ -4,11 +4,12 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
 import { writeTurnWithAI } from "@/lib/tarot/readAI";
-import { crisisLines, soonLine, turnFallback, turnLines, turnRefusal } from "@/lib/tarot/reader";
+import { crisisLines, soonLine, turnFallback, turnRefusal, turnVoice } from "@/lib/tarot/reader";
 import { HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
 import { saidBefore, type Exchange, type Script } from "@/lib/tarot/script";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
+import { streamParts } from "@/lib/ndjson";
 
 /**
  * Khách gõ chữ giữa buổi đọc: đáp ở điểm dừng (dung), ngắt lời bằng "Khoan đã" (ngat), hỏi thêm khi đã đọc xong (cuoi),
@@ -143,26 +144,36 @@ export async function POST(req: Request) {
   if (counted && typed >= MAX_TYPED) return fail("het", 429);
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
-  const ai = await writeTurnWithAI({
-    question,
-    spread,
-    // chỉ các lá đã lật tới lúc khách gõ
-    draws: k < 0 ? draws : draws.slice(0, k + 1),
-    sensitive: sensitiveKind(question),
-    mode,
-    said: saidBefore(script, history, upto),
-    planned: mode === "dung" ? card!.tiep.join(" ") : undefined,
-    branches: mode === "dung" ? card!.nhanh : undefined,
-    unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
-    text,
+  // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi
+  return streamParts("turn", async (send) => {
+    const voice = turnVoice();
+    const speech = await writeTurnWithAI(
+      {
+        question,
+        spread,
+        // chỉ các lá đã lật tới lúc khách gõ
+        draws: k < 0 ? draws : draws.slice(0, k + 1),
+        sensitive: sensitiveKind(question),
+        mode,
+        said: saidBefore(script, history, upto),
+        planned: mode === "dung" ? card!.tiep.join(" ") : undefined,
+        branches: mode === "dung" ? card!.nhanh : undefined,
+        unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
+        text,
+      },
+      async (sentence) => {
+        const lines = voice.add(sentence);
+        if (lines.length) send({ lines });
+      },
+    );
+    const left = MAX_TYPED - typed - (counted && speech !== null ? 1 : 0);
+    if (speech === null) {
+      // không viết được lời đáp: ở điểm dừng thì Nguyệt nói tiếp như khách bấm "Nói tiếp đi"
+      if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });
+      return { lines: turnFallback(mode), fallback: true, left };
+    }
+    const lines = speech ? voice.end() : [soonLine()];
+    await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet: speech || lines[0].text });
+    return { lines, left };
   });
-  const left = MAX_TYPED - typed - (counted && ai ? 1 : 0);
-  if (!ai) {
-    // không viết được lời đáp: ở điểm dừng thì Nguyệt nói tiếp như khách bấm "Nói tiếp đi"
-    if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });
-    return NextResponse.json({ lines: turnFallback(mode), fallback: true, left });
-  }
-  const speech = ai.speech || soonLine();
-  await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet: speech });
-  return NextResponse.json({ lines: turnLines(speech), left });
 }

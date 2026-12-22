@@ -4,13 +4,15 @@ import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
 import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
-import { composeReading, crisisLines, defaultFlow, refusalLines } from "@/lib/tarot/reader";
+import { cardLines, composeReading, crisisLines, defaultFlow, endingLines, openingLines, refusalLines } from "@/lib/tarot/reader";
 import { scriptOf } from "@/lib/tarot/script";
 import { writeReadingWithAI } from "@/lib/tarot/readAI";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, quotaMessage, saveLines, toDrawnCards } from "@/lib/readings";
+import { streamParts } from "@/lib/ndjson";
+import type { ReaderLine } from "@/lib/tarot/types";
 
 const Body = z.object({
   question: z.string().trim().min(3, "Câu hỏi hơi ngắn quá").max(500, "Câu hỏi dài quá 500 ký tự"),
@@ -107,48 +109,56 @@ export async function POST(req: Request) {
     clarifiersLeft: clarifiersFor(spreadId),
   };
 
-  // Lời đọc viết sau: Claude viết nghĩa từng lá theo đúng câu hỏi; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
-  const writeLines = async () => {
-    const sensitive = sensitiveKind(question);
-    const ai = await writeReadingWithAI({ question, spread, draws, sensitive });
-    // khách đã nghe Nguyệt nói vì sao trải như vậy (gợi ý bằng AI, hay tự chọn sau gợi ý): câu mở không đoán chủ đề
-    const { lines, offerClarifier } = composeReading({ question, topic, spread, draws, sensitive, byAI: choice.by !== "keywords", ai });
-    // Khách được gõ chữ giữa buổi (điểm dừng, "Khoan đã", "Hỏi Nguyệt thêm") khi lời đọc do AI viết.
-    // Kịch bản theo từng lá lưu riêng một dòng để máy chủ dựng lại lời đã nói; khách không ghi được bảng messages.
-    // Có sổ khách mà không có phiên để lưu kịch bản thì không trò chuyện được (máy chủ không dựng lại được lời đã nói).
-    let talk = !!ai && (!supabase || !!readingId);
-    if (admin && readingId) {
-      // sổ giữ lời đọc mặc định (như khi khách bấm "Nói tiếp đi" ở mọi điểm dừng)
-      const lineError = await saveLines(admin, readingId, defaultFlow(lines));
-      if (lineError) console.error("[reading] không lưu được lời thoại", lineError.message);
-      if (talk) {
-        const { error } = await admin
-          .from("messages")
-          .insert({ reading_id: readingId, role: "nguyet", tag: "kich_ban", text: JSON.stringify(scriptOf(lines, draws.length)) });
-        if (error) {
-          console.error("[reading] không lưu được kịch bản", error.message);
-          talk = false;
-        }
-      }
-    }
-    // không có chỗ dựng lại lời đã nói thì đọc một mạch: bỏ điểm dừng, lời nói tiếp nối liền vào
-    return { lines: talk ? lines : defaultFlow(lines), offerClarifier, talk };
+  const sensitive = sensitiveKind(question);
+  // khách đã nghe Nguyệt nói vì sao trải như vậy (gợi ý bằng AI, hay tự chọn sau gợi ý): câu mở không đoán chủ đề
+  const input = { question, topic, spread, draws, sensitive, byAI: choice.by !== "keywords" };
+
+  // Ghi lời vào sổ như khi khách bấm "Nói tiếp đi" ở mọi điểm dừng.
+  const log = async (lines: ReaderLine[]) => {
+    const error = admin && readingId ? await saveLines(admin, readingId, defaultFlow(lines)) : null;
+    if (error) console.error("[reading] không lưu được lời thoại", error.message);
   };
 
-  // Trả hai đợt trên cùng một kết nối (NDJSON): lá bài ngay để khách bắt đầu chọn, lời đọc khi Nguyệt viết xong.
-  // Khách chọn lá trong lúc AI viết, nên gần như không phải chờ thêm.
-  const enc = new TextEncoder();
-  const stream = new ReadableStream<Uint8Array>({
-    async start(ctrl) {
-      ctrl.enqueue(enc.encode(JSON.stringify(head) + "\n"));
-      try {
-        ctrl.enqueue(enc.encode(JSON.stringify(await writeLines()) + "\n"));
-      } catch (err) {
-        console.error("[reading] không viết được lời đọc", err instanceof Error ? err.message : err);
-        ctrl.enqueue(enc.encode(JSON.stringify({ error: "lines" }) + "\n"));
-      }
-      ctrl.close();
-    },
+  // Khách được gõ chữ giữa buổi (điểm dừng, "Khoan đã", "Hỏi Nguyệt thêm") khi lời đọc do AI viết.
+  // Kịch bản theo từng lá lưu riêng một dòng để máy chủ dựng lại lời đã nói; khách không ghi được bảng messages.
+  // Có sổ khách mà không có chỗ lưu kịch bản thì không trò chuyện được (máy chủ không dựng lại được lời đã nói).
+  const said: ReaderLine[] = [];
+  let talk = !supabase || !!readingId;
+  let scriptRow: number | null = null;
+  const saveScript = async () => {
+    if (!admin || !readingId || !talk) return;
+    const text = JSON.stringify(scriptOf(said, draws.length));
+    const { data, error } = scriptRow
+      ? await admin.from("messages").update({ text }).eq("id", scriptRow).select("id").single()
+      : await admin.from("messages").insert({ reading_id: readingId, role: "nguyet", tag: "kich_ban", text }).select("id").single();
+    if (!error) scriptRow = data.id;
+    else {
+      console.error("[reading] không lưu được kịch bản", error.message);
+      // lá sau lưu lại cả kịch bản; chỉ bỏ hẳn khi ngay lần đầu đã không lưu được
+      talk = !!scriptRow;
+    }
+  };
+
+  // Lá bài đi trước để khách bắt đầu chọn; lời đọc theo sau, lá nào Claude viết xong thì gửi ngay lá ấy.
+  // Lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
+  return streamParts("reading", async (send) => {
+    send(head);
+    /** ghi rồi gửi: khách đáp ở lá nào thì kịch bản của lá ấy phải có trong sổ trước */
+    const speak = async (lines: ReaderLine[]) => {
+      said.push(...lines);
+      await Promise.all([saveScript(), log(lines)]);
+      // không có chỗ dựng lại lời đã nói thì đọc một mạch: bỏ điểm dừng, lời nói tiếp nối liền vào
+      return { lines: talk ? lines : defaultFlow(lines), talk };
+    };
+    const ai = await writeReadingWithAI({ question, spread, draws, sensitive }, async (i, card) => {
+      send(await speak([...(i ? [] : openingLines(input, true)), ...cardLines(input, i, card)]));
+    });
+    if (!ai) {
+      const all = composeReading(input);
+      await log(all.lines);
+      return { ...all, talk: false };
+    }
+    const end = endingLines(input, ai.opinion);
+    return { ...(await speak(end.lines)), offerClarifier: end.offerClarifier };
   });
-  return new Response(stream, { headers: { "content-type": "application/x-ndjson; charset=utf-8", "cache-control": "no-store" } });
 }
