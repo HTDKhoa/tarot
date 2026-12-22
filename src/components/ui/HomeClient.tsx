@@ -227,6 +227,8 @@ const CRISIS_STAY: ReaderLine[] = [
 export default function HomeClient() {
   const stage = useScene((s) => s.stage);
   const fade = useScene((s) => s.fade);
+  // như TopBar: cảnh hiện xong mới tải trước các trang khác
+  const prefetch = useScene((s) => s.loaded) ? undefined : false;
   const [leavingTable, setLeavingTable] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [visited, setVisited] = useState(false);
@@ -1088,7 +1090,7 @@ export default function HomeClient() {
             </div>
           )}
           <p className="hero-note">
-            Dành cho giải trí và tự chiêm nghiệm, không thay thế lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai">Bộ bài</Link> · <Link href="/dieu-khoan">Điều khoản</Link> · <Link href="/rieng-tu">Quyền riêng tư</Link>
+            Dành cho giải trí và tự chiêm nghiệm, không thay thế lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai" prefetch={prefetch}>Bộ bài</Link> · <Link href="/dieu-khoan" prefetch={prefetch}>Điều khoản</Link> · <Link href="/rieng-tu" prefetch={prefetch}>Quyền riêng tư</Link>
           </p>
         </section>
       )}

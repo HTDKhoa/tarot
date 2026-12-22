@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { CardFace } from "./TarotCard";
 import { TypeBox } from "./TypeBox";
 import { assetUrl } from "@/lib/assets";
@@ -27,6 +27,23 @@ const fold = (s: string) =>
     .replace(/đ/g, "d")
     .replace(/Đ/g, "D")
     .toLowerCase();
+
+/** Lối sang trang một lá, chỉ tải trước khi khách trỏ, chạm hoặc Tab tới lá đó. Theo mặc định của Next thì mỗi lá lọt vào
+ * màn hình là hai lượt gọi Worker, lướt hết bộ bài tốn hơn trăm lượt trong hạn mức miễn phí. */
+function CardLink({ slug, children }: { slug: string; children: ReactNode }) {
+  const [near, setNear] = useState(false);
+  return (
+    <Link
+      href={`/la-bai/${slug}`}
+      prefetch={near ? undefined : false}
+      onPointerEnter={() => setNear(true)}
+      onFocus={() => setNear(true)}
+      className="deck-item"
+    >
+      {children}
+    </Link>
+  );
+}
 
 /** Lưới cả bộ 78 lá theo nhóm, với ô tìm theo tên Việt hoặc tên Anh. */
 export function DeckIndex({ cards }: { cards: PublicCard[] }) {
@@ -76,13 +93,13 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
             <ul className="deck-grid">
               {list.map((c, i) => (
                 <li key={c.id} style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as React.CSSProperties}>
-                  <Link href={`/la-bai/${c.slug}`} className="deck-item">
+                  <CardLink slug={c.slug}>
                     <CardFace card={c} size="md" lazy />
                     <span className="deck-name">{c.name_vi}</span>
                     <span className="deck-name-en" lang="en">
                       {c.name_en}
                     </span>
-                  </Link>
+                  </CardLink>
                 </li>
               ))}
             </ul>
