@@ -1,0 +1,8 @@
+# Cloudflare đọc tệp này khi trả tệp tĩnh thẳng từ static assets (headers() trong next.config.ts không áp ở đó).
+# Tên tệp trong /_next/static đã kèm mã nội dung nên giữ mãi được.
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Ảnh pixel giữ nguyên tên khi vẽ lại: chỉ giữ một giờ, để sau mỗi lần deploy khách không ghép mã mới với ảnh cũ quá lâu.
+/assets/*
+  Cache-Control: public, max-age=3600
