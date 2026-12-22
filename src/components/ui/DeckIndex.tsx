@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { CardFace } from "./TarotCard";
+import { TypeBox } from "./TypeBox";
 import { assetUrl } from "@/lib/assets";
 import type { PublicCard } from "@/lib/tarot/types";
 
@@ -30,6 +31,7 @@ const fold = (s: string) =>
 /** Lưới cả bộ 78 lá theo nhóm, với ô tìm theo tên Việt hoặc tên Anh. */
 export function DeckIndex({ cards }: { cards: PublicCard[] }) {
   const [q, setQ] = useState("");
+  const boxRef = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const needle = fold(q.trim());
   const shown = useMemo(
     () => (needle ? cards.filter((c) => fold(`${c.name_vi} ${c.name_en}`).includes(needle)) : cards),
@@ -41,7 +43,7 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
         <label htmlFor="tim-la" className="deck-search-label">
           Tìm lá
         </label>
-        <input id="tim-la" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ví dụ: Ẩn Sĩ, The Star, bảy kiếm" autoComplete="off" />
+        <TypeBox ref={boxRef} id="tim-la" type="search" onText={setQ} autoCapitalize="none" placeholder="Ví dụ: Ẩn Sĩ, The Star, bảy kiếm" />
         <span className="deck-search-count" aria-live="polite">
           {needle ? `${shown.length} lá` : "78 lá"}
         </span>
@@ -49,7 +51,14 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
       {shown.length === 0 && (
         <div className="deck-empty" role="status">
           <p>Không có lá nào mang tên đó. Thử gõ tên khác, có dấu hay không dấu đều được.</p>
-          <button type="button" className="btn-pixel btn-ghost" onClick={() => setQ("")}>
+          <button
+            type="button"
+            className="btn-pixel btn-ghost"
+            onClick={() => {
+              if (boxRef.current) boxRef.current.value = "";
+              setQ("");
+            }}
+          >
             Xem lại cả 78 lá
           </button>
         </div>

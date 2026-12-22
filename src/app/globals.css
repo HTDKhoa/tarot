@@ -786,9 +786,14 @@ img {
   color: var(--gold-hi);
 }
 /* ô chân dung Nguyệt ở góc mặt bàn: nhô lên trên mép phải khung hộp thoại.
-   Ảnh chân dung 96×96: ruột ô (trừ viền 3 px) 96 px ở desktop để hiện ×1, 64 px ở màn hẹp để hiện ×2 trên điện thoại DPR3 */
+   Ảnh chân dung 96×96: ruột ô (trừ viền 3 px) 96 px ở desktop để hiện ×1, 64 px ở màn hẹp để hiện ×2 trên điện thoại DPR3;
+   màn có DPR lẻ thì Portrait.tsx đặt --face lệch đi một chút để vẫn phóng tròn số */
+.portrait,
+.portrait-look,
+.dialogue.has-portrait {
+  --pw: calc(var(--face, 64px) + 6px);
+}
 .portrait {
-  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -815,7 +820,6 @@ img {
 }
 /* ô chân dung làm nút ngẩng lên (góc mặt bàn): thẻ "▲ Nhìn Nguyệt" ngồi trên mép khung như thẻ tên, sát bên trái chân dung */
 .portrait-look {
-  --pw: 70px;
   position: absolute;
   z-index: 1;
   top: calc(var(--pw) * -0.45);
@@ -871,7 +875,7 @@ img {
   .portrait,
   .portrait-look,
   .dialogue.has-portrait {
-    --pw: 102px;
+    --pw: calc(var(--face, 96px) + 6px);
   }
 }
 /* nút ▼ chỉ nằm cạnh dòng cuối: chừa chỗ cho nó bằng một khoảng trống nối sau chữ, không bớt lề phải của mọi dòng */

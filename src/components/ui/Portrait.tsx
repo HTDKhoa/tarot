@@ -16,6 +16,7 @@ const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
  */
 export function Portrait({ onLook }: { onLook?: () => void }) {
   const speaking = useScene((s) => s.speaking);
+  const mouthRest = useScene((s) => s.mouthRest);
   const tag = useScene((s) => s.tag);
   const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
@@ -29,6 +30,20 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
       ...[...new Set(Object.values(FACE_EXPRESSION))].filter((e): e is string => !!e).map((e) => `${P}/nguyet_expr_${e}.png`),
     ];
     for (const u of urls) new Image().src = assetUrl(u);
+  }, []);
+
+  // Mỗi điểm ảnh của tranh phải phủ trọn một số nguyên điểm ảnh màn hình, không thì khe miệng lúc dày lúc mỏng khi nàng nói.
+  // Lấy cỡ gần cỡ chuẩn nhất; lệch quá một phần năm thì giữ cỡ chuẩn (globals.css, --face).
+  useEffect(() => {
+    const fit = () => {
+      const base = window.matchMedia("(min-width: 900px)").matches ? 96 : 64;
+      const dpr = window.devicePixelRatio || 1;
+      const size = (Math.max(1, Math.round((base * dpr) / 96)) * 96) / dpr;
+      document.documentElement.style.setProperty("--face", `${Math.abs(size - base) <= base / 5 ? size : base}px`);
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
   }, []);
 
   useEffect(() => {
@@ -59,7 +74,7 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
   // chớp mắt chỉ có ở mặt cười chính
   const closed = blink && !speaking && !expr;
   const src = speaking
-    ? `${P}/nguyet_speak_${SPEAK[frame]}.png`
+    ? `${P}/nguyet_speak_${mouthRest ? 0 : SPEAK[frame]}.png`
     : expr
       ? `${P}/nguyet_expr_${expr}.png`
       : closed

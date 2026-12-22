@@ -12,7 +12,10 @@ export type Quality = "high" | "low";
 export interface SceneState {
   stage: Stage;
   tag: EmotionTag;
+  /** đang nói dở một câu: Nguyệt giữ mặt nói suốt câu */
   speaking: boolean;
+  /** đang nói mà ngừng ở dấu câu: miệng khép lại một nhịp, mặt không đổi */
+  mouthRest: boolean;
   quality: Quality;
   /** 0..1, dùng cho hiệu ứng mờ dần khi chuyển cảnh */
   fade: number;
@@ -20,11 +23,13 @@ export interface SceneState {
   shiftX: number;
   /** đang đọc một lá: cánh tay Nguyệt vươn ra khăn chỉ lá (vẽ trong cảnh 3D, thấy được ở cả góc mặt nàng và góc mặt bàn) */
   pointing: boolean;
+  /** khách đang gõ chữ: trên máy cảm ứng cảnh 3D vẽ thưa đi, nhường máy cho bàn phím ghép dấu */
+  typing: boolean;
   /** cảnh đã vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh): màn chờ lúc mở trang lui đi */
   loaded: boolean;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, quality: "high", fade: 0, shiftX: 0, pointing: false, loaded: false };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouthRest: false, quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {

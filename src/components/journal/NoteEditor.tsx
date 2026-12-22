@@ -1,5 +1,6 @@
 "use client";
 import { useRef, useState } from "react";
+import { TypeBox } from "@/components/ui/TypeBox";
 import { createClient } from "@/lib/supabase/client";
 
 const HAPPENED = [
@@ -7,6 +8,8 @@ const HAPPENED = [
   [false, "Chưa"],
   [null, "Chưa biết"],
 ] as const;
+
+const NOTE_MAX = 2000;
 
 /**
  * Lề sổ của khách: dòng kẻ mực để ghi thêm về đêm ấy, và câu "điều đó đã xảy ra chưa" đánh bằng con dấu.
@@ -30,18 +33,10 @@ export function NoteEditor({ id, note, happened }: { id: string; note: string; h
   };
 
   return (
-    <section className="journal-note" aria-labelledby="ghi-chu">
+    // rời ô viết thì lưu (blur nổi lên từ ô; bấm con dấu cũng nổi lên, nhưng chữ không đổi thì không lưu lại)
+    <section className="journal-note" aria-labelledby="ghi-chu" onBlur={() => text !== last.current && text.length <= NOTE_MAX && save({ note: text })}>
       <h3 id="ghi-chu">Cậu ghi thêm</h3>
-      <textarea
-        className="journal-note-text"
-        aria-labelledby="ghi-chu"
-        value={text}
-        maxLength={2000}
-        placeholder="Điều cậu muốn nhớ về đêm này…"
-        onChange={(e) => setText(e.target.value)}
-        onBlur={() => text !== last.current && save({ note: text })}
-        rows={4}
-      />
+      <TypeBox className="journal-note-text" aria-labelledby="ghi-chu" initial={note} onText={setText} placeholder="Điều cậu muốn nhớ về đêm này…" rows={4} />
       <div className="journal-happened">
         <span id="da-xay-ra">Điều đó đã xảy ra chưa?</span>
         <span role="radiogroup" aria-labelledby="da-xay-ra" className="journal-stamps">
@@ -62,8 +57,8 @@ export function NoteEditor({ id, note, happened }: { id: string; note: string; h
           ))}
         </span>
       </div>
-      <p className={`journal-saved ${saved === "fail" ? "is-fail" : ""}`} role="status">
-        {saved === "ok" ? "Bấc đã chép vào sổ." : saved === "fail" ? "Chưa chép được. Cậu thử lại nhé." : ""}
+      <p className={`journal-saved ${saved === "fail" || text.length > NOTE_MAX ? "is-fail" : ""}`} role="status">
+        {text.length > NOTE_MAX ? `Dài quá ${NOTE_MAX} chữ rồi, cậu bớt lại thì Bấc mới chép được.` : saved === "ok" ? "Bấc đã chép vào sổ." : saved === "fail" ? "Chưa chép được. Cậu thử lại nhé." : ""}
       </p>
     </section>
   );

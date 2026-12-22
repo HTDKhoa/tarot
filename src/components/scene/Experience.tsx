@@ -45,6 +45,9 @@ function FpsProbe({ onLow }: { onLow: () => void }) {
  * màn 120 Hz, và máy yếu (mức "nhẹ") vẽ 30 khung là đủ, đỡ pin và đỡ nóng máy. Tab ẩn thì rAF tự dừng; quay lại
  * thì đồng hồ của cảnh nối tiếp như vừa qua một khung, không nhảy cóc cả quãng đã ẩn.
  */
+/** Lúc khách gõ trên điện thoại: vừa đủ để đèn còn lay, máy rảnh cho bàn phím (TypeBox.tsx). */
+const TYPING_FPS = 5;
+
 function FrameCap({ fps }: { fps: number }) {
   const advance = useThree((s) => s.advance);
   const get = useThree((s) => s.get);
@@ -152,6 +155,7 @@ function FirstFrame() {
 export default function Experience() {
   const stage = useScene((s) => s.stage);
   const quality = useScene((s) => s.quality);
+  const typing = useScene((s) => s.typing);
   const [dpr, setDpr] = useState(1);
 
   useEffect(() => {
@@ -174,7 +178,7 @@ export default function Experience() {
       flat
       frameloop="never"
     >
-      <FrameCap fps={quality === "low" ? 30 : 60} />
+      <FrameCap fps={typing && window.matchMedia("(pointer: coarse)").matches ? TYPING_FPS : quality === "low" ? 30 : 60} />
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />
