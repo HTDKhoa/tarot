@@ -9,9 +9,10 @@ def tpl(name):
     m = re.search(r"const " + name + r" = `(.*?)`;", src, re.S)
     return m.group(1)
 
-voice, craft, reading = tpl("VOICE"), tpl("CARD_CRAFT"), tpl("READING_SYSTEM")
-system = reading.replace("${VOICE}", voice).replace("${CARD_CRAFT}", craft)
-assert "${" not in system
+# ghép các mảnh prompt lồng nhau (VOICE, CARD_CRAFT, READING_TASK…) cho tới khi hết chỗ trống
+system = tpl("READING_SYSTEM").replace("\\n", "\n")
+while m := re.search(r"\$\{(\w+)\}", system):
+    system = system.replace(m.group(0), tpl(m.group(1)))
 os.makedirs(out, exist_ok=True)
 open(os.path.join(out, "system_v0.txt"), "w", encoding="utf-8").write(system)
 

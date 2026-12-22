@@ -1,11 +1,12 @@
 "use client";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { storageGet } from "@/lib/storage";
 import { Bloom, EffectComposer, HueSaturation, Vignette } from "@react-three/postprocessing";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { CameraRig } from "./CameraRig";
 import { ForestScene } from "./ForestScene";
 import { InteriorScene, preloadInteriorAssets } from "./InteriorScene";
+import { SceneCanvas } from "./SceneCanvas";
 import { CAM_D } from "./pixel";
 import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 
@@ -41,10 +42,13 @@ function FpsProbe({ onLow }: { onLow: () => void }) {
 }
 
 /**
- * Giới hạn số khung vẽ mỗi giây (Canvas `frameloop="never"`, tự gọi `advance`): cảnh pixel không cần 120 khung trên
+ * Giới hạn số khung vẽ mỗi giây (SceneCanvas `frameloop="never"`, tự gọi `advance`): cảnh pixel không cần 120 khung trên
  * màn 120 Hz, và máy yếu (mức "nhẹ") vẽ 30 khung là đủ, đỡ pin và đỡ nóng máy. Tab ẩn thì rAF tự dừng; quay lại
  * thì đồng hồ của cảnh nối tiếp như vừa qua một khung, không nhảy cóc cả quãng đã ẩn.
  */
+/** Lúc khách gõ trên điện thoại: vừa đủ để đèn còn lay, máy rảnh cho bàn phím (TypeBox.tsx). */
+const TYPING_FPS = 5;
+
 function FrameCap({ fps }: { fps: number }) {
   const advance = useThree((s) => s.advance);
   const get = useThree((s) => s.get);
@@ -152,6 +156,7 @@ function FirstFrame() {
 export default function Experience() {
   const stage = useScene((s) => s.stage);
   const quality = useScene((s) => s.quality);
+  const typing = useScene((s) => s.typing);
   const [dpr, setDpr] = useState(1);
 
   useEffect(() => {
@@ -166,7 +171,7 @@ export default function Experience() {
   }, [quality]);
 
   return (
-    <Canvas
+    <SceneCanvas
       className="pixel-canvas"
       dpr={dpr}
       gl={{ antialias: false, powerPreference: "high-performance" }}
@@ -174,7 +179,7 @@ export default function Experience() {
       flat
       frameloop="never"
     >
-      <FrameCap fps={quality === "low" ? 30 : 60} />
+      <FrameCap fps={typing && window.matchMedia("(pointer: coarse)").matches ? TYPING_FPS : quality === "low" ? 30 : 60} />
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />
@@ -185,6 +190,6 @@ export default function Experience() {
           if (!storageGet("nguyet_quality")) sceneStore.set({ quality: "low" });
         }}
       />
-    </Canvas>
+    </SceneCanvas>
   );
 }

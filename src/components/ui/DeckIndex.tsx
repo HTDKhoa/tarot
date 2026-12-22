@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState, type ReactNode } from "react";
 import { CardFace } from "./TarotCard";
+import { TypeBox } from "./TypeBox";
 import { assetUrl } from "@/lib/assets";
 import type { PublicCard } from "@/lib/tarot/types";
 
@@ -27,9 +28,27 @@ const fold = (s: string) =>
     .replace(/Đ/g, "D")
     .toLowerCase();
 
+/** Lối sang trang một lá, chỉ tải trước khi khách trỏ, chạm hoặc Tab tới lá đó. Theo mặc định của Next thì mỗi lá lọt vào
+ * màn hình là hai lượt gọi Worker, lướt hết bộ bài tốn hơn trăm lượt trong hạn mức miễn phí. */
+function CardLink({ slug, children }: { slug: string; children: ReactNode }) {
+  const [near, setNear] = useState(false);
+  return (
+    <Link
+      href={`/la-bai/${slug}`}
+      prefetch={near ? undefined : false}
+      onPointerEnter={() => setNear(true)}
+      onFocus={() => setNear(true)}
+      className="deck-item"
+    >
+      {children}
+    </Link>
+  );
+}
+
 /** Lưới cả bộ 78 lá theo nhóm, với ô tìm theo tên Việt hoặc tên Anh. */
 export function DeckIndex({ cards }: { cards: PublicCard[] }) {
   const [q, setQ] = useState("");
+  const boxRef = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
   const needle = fold(q.trim());
   const shown = useMemo(
     () => (needle ? cards.filter((c) => fold(`${c.name_vi} ${c.name_en}`).includes(needle)) : cards),
@@ -41,7 +60,7 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
         <label htmlFor="tim-la" className="deck-search-label">
           Tìm lá
         </label>
-        <input id="tim-la" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Ví dụ: Ẩn Sĩ, The Star, bảy kiếm" autoComplete="off" />
+        <TypeBox ref={boxRef} id="tim-la" type="search" onText={setQ} autoCapitalize="none" placeholder="Ví dụ: Ẩn Sĩ, The Star, bảy kiếm" />
         <span className="deck-search-count" aria-live="polite">
           {needle ? `${shown.length} lá` : "78 lá"}
         </span>
@@ -49,7 +68,14 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
       {shown.length === 0 && (
         <div className="deck-empty" role="status">
           <p>Không có lá nào mang tên đó. Thử gõ tên khác, có dấu hay không dấu đều được.</p>
-          <button type="button" className="btn-pixel btn-ghost" onClick={() => setQ("")}>
+          <button
+            type="button"
+            className="btn-pixel btn-ghost"
+            onClick={() => {
+              if (boxRef.current) boxRef.current.value = "";
+              setQ("");
+            }}
+          >
             Xem lại cả 78 lá
           </button>
         </div>
@@ -67,13 +93,13 @@ export function DeckIndex({ cards }: { cards: PublicCard[] }) {
             <ul className="deck-grid">
               {list.map((c, i) => (
                 <li key={c.id} style={{ "--tilt": `${TILTS[i % TILTS.length]}deg` } as React.CSSProperties}>
-                  <Link href={`/la-bai/${c.slug}`} className="deck-item">
+                  <CardLink slug={c.slug}>
                     <CardFace card={c} size="md" lazy />
                     <span className="deck-name">{c.name_vi}</span>
                     <span className="deck-name-en" lang="en">
                       {c.name_en}
                     </span>
-                  </Link>
+                  </CardLink>
                 </li>
               ))}
             </ul>

@@ -10,6 +10,8 @@ export interface ScriptCard {
   kind: StopKind | "";
   /** lời nói tiếp khi khách bấm "Nói tiếp đi" */
   tiep: string[];
+  /** điều Nguyệt tính nói cho hai kiểu khách đáp ở điểm dừng (phiên cũ không có) */
+  nhanh?: string;
 }
 export interface Script {
   cards: ScriptCard[];
@@ -36,6 +38,7 @@ export function scriptOf(lines: ReaderLine[], n: number): Script {
       if (l.stop) {
         c.kind = l.stop.kind;
         c.tiep = l.stop.tiep.map((t) => t.text);
+        c.nhanh = l.stop.nhanh;
       }
     } else if (l.kind === "opinion") opinion.push(l.text);
   }

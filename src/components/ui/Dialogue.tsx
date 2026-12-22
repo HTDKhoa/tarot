@@ -14,11 +14,13 @@ interface Props {
   onDone?: () => void;
   children?: React.ReactNode;
   busy?: boolean;
+  /** lời còn đang tới (`lines` sẽ dài thêm): đọc hết phần đã có thì chờ, có câu mới thì tự nói tiếp, chưa gọi `onDone` */
+  more?: boolean;
   /** ô chân dung người nói, gài ở góc trên phải khung (dùng khi không thấy mặt Nguyệt trong cảnh) */
   portrait?: React.ReactNode;
   /** tên trên thẻ tên; khách lạ đứng ngoài cửa chưa biết người trong nhà tên gì */
   speaker?: string;
-  /** chữ nghiêng hiện trong khung lúc chờ máy chủ (busy, chưa có câu) */
+  /** chữ nghiêng hiện trong khung lúc chờ máy chủ (busy hay more, chưa có câu) */
   waitText?: string;
   /** tên lá đang được nói, ghi cạnh "Lá n/N" (vị trí, tên, chiều), để câu dài cuộn đi vẫn biết đang ở lá nào */
   stepLabel?: (revealPosition: number) => React.ReactNode;
@@ -33,6 +35,8 @@ interface Props {
 }
 
 const SPEED_MS = 22;
+/** Nói xong câu thì giữ mặt nói thêm chừng này rồi mới đổi sang mặt cảm xúc. */
+const FACE_HOLD_MS = 250;
 
 /**
  * Hộp thoại kiểu game: chữ chạy từng ký tự, chạm để hiện hết câu hoặc sang câu sau.
@@ -51,6 +55,7 @@ export function Dialogue({
   onDone,
   children,
   busy,
+  more = false,
   portrait,
   speaker = "Nguyệt",
   waitText = "Nguyệt đang xào bài…",
@@ -64,10 +69,13 @@ export function Dialogue({
   const doneRef = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const reduce = useMedia("(prefers-reduced-motion: reduce)");
-  const line = lines[idx];
+  // đang chờ câu mới mà lời khép luôn (không còn câu nào): quay lại câu cuối, coi như đã hiện trọn
+  const at = more ? idx : Math.min(idx, lines.length - 1);
+  const line = lines[at];
   const full = line?.text ?? "";
-  const typing = !reduce && shown < full.length;
-  const finished = lines.length === 0 || (idx >= lines.length - 1 && !typing);
+  const typing = !reduce && at === idx && shown < full.length;
+  const finished = !more && (lines.length === 0 || (idx >= lines.length - 1 && !typing));
+  const waiting = (busy || more) && !line;
   // các câu mở lá: chương của bộ câu
   const starts = useMemo(() => lines.flatMap((l, i) => (l.revealPosition !== undefined ? [i] : [])), [lines]);
   // lời đọc chia đoạn: lá đang nói là `card` của câu gần nhất có đánh dấu
@@ -114,8 +122,13 @@ export function Dialogue({
   useEffect(() => {
     const prevChar = shown > 0 ? full[shown - 1] : "";
     const punctPause = /[.,!?…;:]/.test(prevChar);
-    sceneStore.set({ speaking: typing && !punctPause });
-    if (!typing) return;
+    // Mặt nói và các mặt cảm xúc vẽ khác khổ nhau: đổi qua lại ở từng dấu phẩy thì mặt nàng như bị bóp méo. Nên giữ
+    // mặt nói suốt câu (dấu câu chỉ khép miệng), và đợi một nhịp sau câu mới đổi, phòng khách bấm sang câu kế ngay.
+    sceneStore.set(typing ? { speaking: true, mouthRest: punctPause } : { mouthRest: true });
+    if (!typing) {
+      const t = setTimeout(() => sceneStore.set({ speaking: false }), FACE_HOLD_MS);
+      return () => clearTimeout(t);
+    }
     const delay = /[.!?…]/.test(prevChar) ? 210 : /[,;:]/.test(prevChar) ? 110 : SPEED_MS;
     const t = setTimeout(() => setShown((s) => Math.min(full.length, s + (full[s] === " " ? 2 : 1))), delay);
     return () => clearTimeout(t);
@@ -144,7 +157,7 @@ export function Dialogue({
         document.querySelector<HTMLElement>("[data-focus-next] button:not([disabled])"))
       : root.querySelector<HTMLElement>(".dialogue-next");
     target?.focus({ preventScroll: true });
-  }, [finished, idx]);
+  }, [finished, idx, waiting]);
 
   // Nút hành động có thể hiện sau khi câu đã xong (đọc xong lá cuối thì "Gom lại giúp mình" mới hiện): nếu lúc đó
   // focus đang ở <body> thì đưa tới nút đầu tiên. Chỉ nhặt focus bị rơi, không giành focus của chỗ khác.
@@ -155,7 +168,7 @@ export function Dialogue({
 
   const advance = () => {
     if (typing) setShown(full.length);
-    else if (idx < lines.length - 1) {
+    else if (idx < lines.length - (more ? 0 : 1)) {
       setIdx(idx + 1);
       setShown(0);
     }
@@ -184,7 +197,7 @@ export function Dialogue({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const visible = reduce ? full : full.slice(0, shown);
+  const visible = typing ? full.slice(0, shown) : full;
   // khung chữ có chiều cao cố định ở góc mặt bàn: câu dài thì giữ dòng đang chạy trong tầm nhìn
   const textRef = useRef<HTMLDivElement>(null);
   const scrolledRef = useRef(false);
@@ -224,12 +237,12 @@ export function Dialogue({
       {/* chữ chạy chỉ để nhìn; chạm vào đâu trong khung cũng là "tiếp" */}
       <div ref={textRef} className="dialogue-text" onClick={advance} onScroll={(e) => markScrolled(e.currentTarget)} aria-hidden>
         {portrait && <span className="portrait-spacer" />}
-        {busy && !line ? <span className="dialogue-wait">{waitText}</span> : visible}
+        {waiting ? <span className="dialogue-wait">{waitText}</span> : visible}
         {!finished && line && <span className="next-room" />}
       </div>
       {/* trình đọc màn hình nghe trọn câu một lần, kèm tên người nói */}
       <p className="sr-only" aria-live="polite" aria-atomic>
-        {busy && !line ? waitText : line ? `${speaker}: ${full}` : ""}
+        {waiting ? waitText : line ? `${speaker}: ${full}` : ""}
       </p>
       {showSteps && (
         <div className="dialogue-steps">

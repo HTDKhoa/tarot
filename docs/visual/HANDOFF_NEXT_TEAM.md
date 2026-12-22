@@ -115,7 +115,7 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 
 ## 5. Lời đọc AI (prompt của Nguyệt)
 
-**File.** `src/lib/tarot/readAI.ts`. Mẫu là Haiku 5.5 (`src/lib/claude.ts`), do chủ dự án chọn, đừng đổi nếu chưa hỏi.
+**File.** `src/lib/tarot/readAI.ts`. Mẫu là Sonnet 5.6 (`src/lib/claude.ts`), do chủ dự án chọn, đừng đổi nếu chưa hỏi.
 - `VOICE`: giọng và ranh giới.
 - `CARD_CRAFT`: cách nói về một lá.
 - `READING_SYSTEM`, `CLARIFY_SYSTEM`, `CLOSING_SYSTEM`: ba việc (đọc bài, lá làm rõ, lời gom).

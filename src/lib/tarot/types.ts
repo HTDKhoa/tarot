@@ -66,8 +66,8 @@ export interface ReaderLine {
   kind?: "image" | "meaning" | "opinion";
   /** Lá đang được nói (thứ tự trong cách trải); không có ở lời không thuộc riêng lá nào. */
   card?: number;
-  /** Nguyệt dừng sau câu này để khách gõ đáp; khách bấm "Nói tiếp đi" thì nàng nói `tiep`. */
-  stop?: { kind: StopKind; tiep: ReaderLine[] };
+  /** Nguyệt dừng sau câu này để khách gõ đáp; khách bấm "Nói tiếp đi" thì nàng nói `tiep`. `nhanh`: điều nàng tính nói tùy khách đáp. */
+  stop?: { kind: StopKind; tiep: ReaderLine[]; nhanh?: string };
 }
 
 /** Kiểu dừng: hỏi khách thấy gì trước trong tranh, hỏi sau khi giải, hay nói thẳng một điều rồi im chờ. */

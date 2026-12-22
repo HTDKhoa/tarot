@@ -27,19 +27,24 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Khách viết câu hỏi → Nguyệt đọc câu hỏi và gợi ý một cách trải kèm một câu vì sao (Claude Haiku 5.5, `chooseAI.ts`; không có khóa, lỗi hay quá 5 giây thì đoán theo từ khóa ở `choose.ts`, mỗi cách trải có câu lý do viết sẵn) → khách "Trải như vậy", "Chọn cách khác" (danh sách viết sẵn có mô tả, không gọi AI thêm) hoặc "Sửa câu hỏi"; Esc lùi một bước, chưa rút lá nên không mất lượt.
 - Bảy cách trải (`spreads.ts`): Có hay không (1 lá, nghiêng về Có/Không), Quá khứ – Hiện tại – Hướng đi, Tình huống – Thử thách – Lời khuyên, Tình yêu ba lá, Tình yêu năm lá, Thập tự Celtic (10 lá, chỉ gói năm; máy chủ kiểm lại), và một lá (lá của ngày).
 - Không có đoạn xào bài: sương tím pixel trôi trên khăn lúc máy chủ rút lá, rồi tụ thành dải 78 lá úp; khách tự chọn lá (chạm, kéo, hoặc ←/→ và Home/End). Lá vừa chọn bay về đúng ô trên khăn.
-- Đọc bài trên mặt bàn: lá theo đúng hình trải; tay Nguyệt (dài cố định, vào từ mép trên, sprite vẽ sẵn cho 0°, ±15°, ±30°) chỉ vào lá đang được nói, lá bị ống tay đè thì mờ tạm; ánh bàn đổi theo lá (ấm/lạnh); hàng "Lá n/N" ghi vị trí và tên lá; chạm lá đã lật để xem to. Lời đọc từng lá do Haiku viết theo đúng câu hỏi, qua bộ kiểm giọng `aiGuard.ts`, lỗi thì ghép câu từ dữ liệu (`reader.ts`). `/api/reading` trả hai đợt NDJSON: lá trước, lời đọc tới trong lúc khách chọn lá.
+- Đọc bài trên mặt bàn: lá theo đúng hình trải; tay Nguyệt (dài cố định, vào từ mép trên, sprite vẽ sẵn cho 0°, ±15°, ±30°) chỉ vào lá đang được nói, lá bị ống tay đè thì mờ tạm; ánh bàn đổi theo lá (ấm/lạnh); hàng "Lá n/N" ghi vị trí và tên lá; chạm lá đã lật để xem to. Lời đọc từng lá do Sonnet 5.6 viết theo đúng câu hỏi, qua bộ kiểm giọng `aiGuard.ts`, lỗi thì ghép câu từ dữ liệu (`reader.ts`). `/api/reading` trả hai đợt NDJSON: lá trước, lời đọc tới trong lúc khách chọn lá.
 - Bốc thêm tối đa 3 lá làm rõ (Nguyệt chỉ mời khi có lý do); "Gom lại giúp mình" → trang "Bàn hôm nay" trong sổ (lời dặn, hình trải vẽ lại bằng tranh thật thu nhỏ, từ khóa) → nhìn các lá dưới nến một nhịp rồi ngẩng lên chào Nguyệt.
 - Sổ của Bấc: điện thoại gập ở góc bàn (mép sổ luôn ghi câu hỏi), desktop ghim bên phải; ghi lời theo nhịp chữ chạy, ba giọng (tả tranh, nghĩa lá, "Nguyệt nói riêng").
 - Hai góc máy (mặt Nguyệt / mặt bàn), đổi bằng ô chân dung, nút, vuốt, bánh xe hay ↑/↓.
 - Lá bài của ngày cố định theo người/ngày.
 
+- Lời tới dần (NDJSON, `src/lib/ndjson.ts`): Claude viết xong lá nào máy chủ gửi lá ấy, lời đáp, lá làm rõ và lời gom thì gửi từng câu; khách bắt đầu nghe trong lúc phần sau còn đang viết. Đường đứt giữa chừng thì đọc hết phần đã có rồi mới báo.
+- Ô gõ chữ (`TypeBox.tsx`): không ghi ngược giá trị, tắt tự sửa chính tả, không `maxLength`, và cảnh 3D vẽ 5 khung/giây lúc đang gõ trên máy cảm ứng, để bàn phím Telex/VNI ghép dấu không bị loạn.
+
 **Giọng và an toàn**
 - Giọng Nguyệt theo `docs/PERSONA.md`; dữ liệu lá giữ giọng trung tính, `reader.ts` đổi "người hỏi" thành "cậu".
+- Prompt đọc bài, đối đáp và lời gom sửa qua ba vòng thử (2026-12-22, `docs/assessment/doi-dap/vong3/`): trả lời thẳng câu khách hỏi ngay sau lá cuối, không nhắc lại điều khách vừa bác, lời gom và lá làm rõ được đọc lại những gì khách đã nói trong buổi (`src/lib/tarot/talk.ts`).
+- Prompt viết lại theo mục tiêu thay vì công thức (2026-12-22, sau khi chủ dự án chơi thử): lời dài và đủ ý hơn (3 lá: 90–130 chữ lá chính; lời đáp 60–110 chữ), nối câu như văn nói, không câu nào quá 30 chữ. Chấm mù với lời cũ trên ba buổi (một giám khảo máy): bản mới được chọn cả ba, điểm trừ là dài. Khách bác thì Nguyệt nhận là đoán lệch.
 - An toàn: lọc từ khóa (`src/lib/safety.ts`); khủng hoảng thì khóa trải bài tới hết phiên, chặn ngay ở trình duyệt (cùng hàm với máy chủ), thẻ hỗ trợ có "Ngồi thêm một lúc" và "Ra về".
 - Form câu hỏi nói rõ câu hỏi được lưu hay không (ghi vào nhật ký khi đã ghi tên, không lưu khi chưa), kèm liên kết sang trang Riêng tư.
 
 **Chịu lỗi và cỡ màn** (đợt 2026-11-08/09)
-- Bấm "Trải như vậy" hai lần chỉ rút một lần; chờ máy chủ có giới hạn (25s gợi ý, 30s đợt lá, 90s lời đọc); lá đã rút mà lời đọc không tới thì khách có sổ được mời "Mở nhật ký" tới đúng phiên thay vì hỏi lại; kéo dải bài bị ngắt thì dừng.
+- Bấm "Trải như vậy" hai lần chỉ rút một lần; chờ máy chủ có giới hạn (25s gợi ý, 30s đợt lá, 90s mỗi phần lời đọc, 35s mỗi phần lời đáp); lá đã rút mà lời đọc không tới thì khách có sổ được mời "Mở nhật ký" tới đúng phiên thay vì hỏi lại; kéo dải bài bị ngắt thì dừng.
 - Đo bằng Chromium chạy nền ở 320×640, 375×667, 390×844, 667×375, 844×390, 768×1024, 1024×768, 1440×810, 1920×1080, 2560×1440: không tràn ngang, không lá nào nằm dưới hộp thoại hay mép sổ. Điện thoại xoay ngang: bàn bên trái, hộp thoại cột phải. Màn ≥1800×1000: chữ, lá và hộp thoại lớn theo màn. Chữ phóng 200%: nút của hộp thoại vẫn trong màn.
 
 **Trợ năng** (audit 2026-11-08, 15/20, đã sửa cả 7 lỗi tìm được)
@@ -55,6 +60,10 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - **Chưa thử trên máy thật**: mọi kiểm tra đợt này chạy trên Chromium (giả lập cỡ màn và cảm ứng). Chưa thử iPhone Safari, Android thật, vuốt cảm ứng thật trên dải bài, bàn phím ảo lúc gõ câu hỏi; hiệu năng mobile chưa đo trên máy thật.
 - **Luồng đăng nhập thật** (Supabase + Google) chưa được kiểm lại sau đợt này: nút "Mở nhật ký" khi lời đọc không tới, Thập tự Celtic bị khóa với gói miễn phí, hạn mức. Kế hoạch sổ lật về trang cũ (`KE_HOACH_DANG_NHAP_VA_SO.md`, giai đoạn 2–4) chưa làm.
 - **Số đường dây hỗ trợ tâm lý VN chưa xác minh** (`SUPPORT_LINES` trong `src/lib/safety.ts` đang rỗng). Cần chủ dự án gọi thử và kiểm giờ hoạt động.
+- **Lời Nguyệt chuyển sang Claude Sonnet 5.6** (chủ dự án chọn 2026-12-22; gợi ý cách trải vẫn Haiku 5.5). Ước tính 2.500–5.400đ một buổi tùy số lần khách hỏi và phần mẫu suy nghĩ, nên khách gói tháng dùng đủ 30 lượt là lỗ. Đã chạy bằng API thật trên bản xem trước ở Cloudflare (2026-12-22, mỗi loại một lần): bài 3 lá nghe lá đầu sau 10,5 giây, viết xong sau 18 giây; lời đáp bắt đầu sau 6,4 giây; Thập tự Celtic nghe lá đầu sau 19,6 giây, viết xong sau 40 giây. Đã lên production cùng ngày; chưa thử trọn một buổi bằng tài khoản đăng nhập thật.
+- **CPU trên Cloudflare miễn phí** (trần khoảng 10 ms mỗi yêu cầu): gửi lời dần làm một lượt đọc 3 lá tốn khoảng 6 ms CPU thay vì 3 ms (đo trên Node với SDK thật và stream giả, 2026-12-22). Trên Workers thật, một bài 3 lá, một lời đáp và một Thập tự Celtic đều chạy trọn, chưa gặp lỗi 1102; chưa đo số ms thật và chưa thử nhiều khách cùng lúc.
+- **Lỗi Telex loạn chữ trên điện thoại**: đã bỏ các nguyên nhân đã biết nhưng chưa tái hiện được lỗi trên Chromium, cần chủ dự án thử lại trên máy thật.
+- **Bộ lọc nhạy cảm bắt sai** (`SENSITIVE_PATTERNS` trong `src/lib/safety.ts`): "nợ" không bị bắt là chuyện tiền; "điều kiện", "sự kiện" lại bị bắt nhầm thành pháp lý. Chưa sửa, chờ chủ dự án quyết.
 - Chưa có test tự động trong repo. Các script Playwright dùng trong đợt này (chạy luồng đọc bài, đo bố cục nhiều cỡ màn, giả lỗi mạng) chỉ nằm ở máy làm việc, chưa đưa vào repo.
 - Góc mặt Nguyệt khi điện thoại xoay ngang giữ bố cục dọc: form câu hỏi và danh sách cách trải che gần hết người Nguyệt (vẫn dùng được). Danh sách sáu cách trải trên điện thoại dọc cũng che phần lớn mặt nàng lúc đang chọn.
 - Tay chỉ hiện chậm khoảng 2–3 giây sau khi bàn xuất hiện (chờ máy quay lia tới mặt bàn).

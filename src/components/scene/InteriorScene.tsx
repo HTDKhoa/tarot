@@ -120,6 +120,7 @@ const SPEAK_FACE: FaceHdKey[] = ["idle", "speak_1", "speak_2"];
 
 const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
+  const mouthRest = useScene((s) => s.mouthRest);
   const tag = useScene((s) => s.tag);
   const pointing = useScene((s) => s.pointing);
   const [frame, setFrame] = useState(0);
@@ -177,6 +178,8 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   });
 
   const g = GLOW[tag];
+  // ngừng ở dấu câu: khung đầu của SPEAK_SEQ là miệng khép
+  const mouth = mouthRest ? 0 : frame % SPEAK_SEQ.length;
   // nói xong một câu thì mặt đổi theo cảm xúc của câu (như ô chân dung); đang nói giữ mặt chính có khung miệng mấp máy
   const expr = speaking ? null : FACE_EXPRESSION[tag];
   const blinking = blink && !speaking;
@@ -186,7 +189,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     : blinking
       ? `${C}/keeper_blink.png`
       : speaking
-        ? speak[frame % speak.length]
+        ? speak[mouth]
         : idle[frame % idle.length];
   const all = useMemo(() => [...new Set([...idle, ...speak, `${C}/keeper_blink.png`, ...EXPR_FRAMES])], [idle, speak]);
   const allIndex = useMemo(() => new Map(all.map((u, i) => [u, i])), [all]);
@@ -204,7 +207,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     : blinking
       ? "blink"
       : speaking
-        ? SPEAK_FACE[SPEAK_SEQ[frame % SPEAK_SEQ.length]]
+        ? SPEAK_FACE[SPEAK_SEQ[mouth]]
         : "idle";
   const hdFace = FACE_HD[hdKey];
   // khung thở nhích phần trên người lên 1 px: lớp mặt đi cùng
