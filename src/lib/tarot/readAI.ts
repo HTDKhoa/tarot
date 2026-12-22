@@ -16,7 +16,9 @@ import { TOPIC_LABELS, type Orientation, type Topic } from "./types";
  * Giọng theo Persona Bible của chủ dự án (docs/PERSONA.md, bản đầy đủ có hội thoại mẫu).
  */
 
-const TIMEOUT_MS = 15000;
+const TIMEOUT_MS = 40000;
+/** Sonnet 5.6 luôn suy nghĩ trước khi viết, và phần suy nghĩ tính vào max_tokens: chừa thêm chỗ để lời không bị cụt. */
+const THINKING_ROOM = 6000;
 
 type Sensitive = "legal" | "money" | null;
 
@@ -558,8 +560,7 @@ async function ask<S extends z.ZodType>(
     const res = await client.messages.parse(
       {
         model: NGUYET_MODEL,
-        max_tokens: maxTokens,
-        thinking: { type: "disabled" },
+        max_tokens: maxTokens + THINKING_ROOM,
         output_config: { effort: "low", format: zodOutputFormat(schema) },
         system,
         messages: [{ role: "user", content }],
@@ -700,9 +701,9 @@ export async function writeReadingWithAI(input: {
       }),
     ),
   ].join("\n\n");
-  // bàn nhiều lá (Thập tự Celtic) viết dài hơn: thêm token và thời gian theo số lá
+  // bàn nhiều lá (Thập tự Celtic) viết dài hơn: thêm token theo số lá; thời gian chờ ngắn hơn mức trình duyệt chờ (WAIT.lines)
   const n = draws.length;
-  const out = await ask("readAI", readingSchema(n), READING_SYSTEM, content, Math.max(3200, 1000 + n * 900), Math.max(25000, n * 6000));
+  const out = await ask("readAI", readingSchema(n), READING_SYSTEM, content, Math.max(3200, 1000 + n * 900), 85000);
   if (!out) return null;
   const cards = draws.map((_, i) => out.cards[`la_${i + 1}`]);
   if (cards.some((c) => !c)) {
@@ -771,7 +772,7 @@ export async function writeTurnWithAI(input: {
     `<loi_khach>${input.text}</loi_khach>`,
   ].join("\n\n");
   // khách đang chờ giữa buổi: đáp nhanh hay thôi
-  const out = await ask("turnAI", Turn, TURN_SYSTEM, content, 700, 12000);
+  const out = await ask("turnAI", Turn, TURN_SYSTEM, content, 700, 18000);
   if (!out) return null;
   if (input.unsaid && !tidy(out.speech)) return { speech: "", newQuestion: false };
   const [speech] = limitQuestions([polish(out.speech, question, false)], 0);

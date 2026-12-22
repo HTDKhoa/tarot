@@ -1,7 +1,7 @@
 import "server-only";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { claude, logClaudeError, NGUYET_MODEL } from "@/lib/claude";
+import { claude, logClaudeError, CHOOSE_MODEL } from "@/lib/claude";
 import { voiceProblem } from "./aiGuard";
 import { chooseSpread } from "./choose";
 import { SPREADS, SELECTABLE_SPREADS, type SpreadId } from "./spreads";
@@ -80,7 +80,7 @@ export async function chooseSpreadWithAI(question: string, opts: { allowCeltic: 
 
   try {
     const res = await client.messages.parse({
-      model: NGUYET_MODEL,
+      model: CHOOSE_MODEL,
       max_tokens: 300,
       // việc chọn nhanh và đơn giản: tắt suy nghĩ, effort thấp để khách không phải chờ
       thinking: { type: "disabled" },

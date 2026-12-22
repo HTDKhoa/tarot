@@ -1,8 +1,10 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 
-/** Mẫu Claude Nguyệt dùng: Haiku 5.5, nhanh và rẻ, đủ cho chọn cách trải và lời đọc ngắn. */
-export const NGUYET_MODEL = "claude-haiku-5-5";
+/** Mẫu Claude viết lời Nguyệt (đọc bài, đối đáp, lá làm rõ, lời gom): Sonnet 5.6, chủ dự án chọn 2026-12-22. */
+export const NGUYET_MODEL = "claude-sonnet-5-6";
+/** Mẫu Claude gợi ý cách trải: Haiku 5.5, vì khách chỉ chờ bước này vài giây và việc này đơn giản. */
+export const CHOOSE_MODEL = "claude-haiku-5-5";
 
 let client: Anthropic | null = null;
 
