@@ -71,7 +71,8 @@ src/app/                     App Router
   auth/                      callback Google (đường dự phòng), đăng xuất
   la-bai/, nhat-ky/, goi/, thanh-toan/, dieu-khoan/, rieng-tu/
   globals.css                ~3.100 dòng, toàn bộ CSS (Tailwind 4 chỉ dùng phần nhỏ)
-src/components/scene/        three.js qua R3F: Experience (Canvas, FrameCap, hiệu ứng, FpsProbe), ForestScene,
+src/components/scene/        three.js qua R3F: Experience (FrameCap, hiệu ứng, FpsProbe), SceneCanvas (thay <Canvas> của R3F,
+                             thẻ three mới phải thêm vào danh sách ở đây), ForestScene,
                              InteriorScene (Nguyệt, Bấc, nến, phòng, bàn), CameraRig (hai góc máy, ELBOWS), pixel.tsx (PixelSprite)
 src/components/ui/           HomeClient (~1.150 dòng: toàn bộ luồng trong nhà), Dialogue, TableView, TarotCard, Notebook (sổ trên bàn),
                              Arm (tay chỉ), Mist (sương rút lá), Portrait (ô chân dung), GoogleSignIn, TopBar, NavLinks, DeckIndex…
@@ -128,9 +129,17 @@ Lưu ý đã học (cũng có trong bộ nhớ dự án):
 - Bộ bài lazy: lúc mở 238 KB ảnh thay vì 1 MB.
 - Giới hạn khung hình: điện thoại CPU chậm 4 lần, JS mỗi giây giảm khoảng một nửa.
 
+Đã đo và sửa (2026-12-22; Chromium giả lập 4G chậm + CPU chậm 4 lần, trung vị ba lần):
+- Lần đầu vào: màn chờ lui sau 4,4s thay vì 5,1s. `SceneCanvas` chỉ đăng ký các lớp three cảnh dùng (mã cảnh 3D 272 → 223 KB nén),
+  `ScenePreload` gọi mã đó ngay từ HTML, các trang khác chỉ tải trước sau khi cảnh hiện.
+- Khách quay lại (runtime Cloudflare local): 35 → 2 tệp phải hỏi máy chủ, 1,9s → 1,5s. `headers()` trong `next.config.ts` không áp cho
+  static assets của Worker, nên production trước đó chưa từng giữ ảnh và font; nay theo `public/_headers`.
+- Trang phụ không còn tải lây 132 KB ảnh rừng (trang một lá 438 → 306 KB); `/la-bai` không gọi sẵn từng trang lá nữa.
+- `src/app/page.tsx` đọc bảng chunk nội bộ của Next: sau khi nâng Next, kiểm trang chủ còn thẻ preload `/_next/static/chunks/…`.
+
 Còn lại:
 - **Chưa đo trên máy thật** (iPhone Safari, Android tầm trung, màn 120 Hz): đây là chỗ trống lớn nhất.
-- Hai tác vụ dài khoảng 550 ms lúc dựng cảnh (đánh giá chunk three.js khoảng 276 KB và biên dịch shader). Đo trên máy thật trước khi sửa.
+- Hai tác vụ dài khoảng 550 ms lúc dựng cảnh (đánh giá chunk three.js khoảng 220 KB và biên dịch shader). Đo trên máy thật trước khi sửa.
 - Ở bìa rừng, `InteriorScene` được dựng sẵn nhưng ẩn để tải trước ảnh; `useFrame` của nó vẫn chạy mỗi khung.
 - Thời gian chờ server trên production dao động 0,2–1,8s, phần lớn do đường mạng (một tệp tĩnh cũng dao động như vậy).
 
