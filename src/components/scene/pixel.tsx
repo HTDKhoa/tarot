@@ -38,7 +38,7 @@ export function framePos(px: number, py: number, z: number): [number, number, nu
   return [(px - FRAME_W / 2) * PX * k, (FRAME_H / 2 - py) * PX * k, z];
 }
 
-type Mode = "lit" | "flat" | "glow";
+type Mode = "lit" | "flat" | "glow" | "shade";
 
 interface SpriteProps {
   src: string | string[];
@@ -58,7 +58,7 @@ interface SpriteProps {
   overscan?: number;
 }
 
-/** Một sprite pixel art phẳng. "lit" nhận ánh sáng (ánh nến), "flat" không, "glow" cộng sáng để bloom bắt. */
+/** Một sprite pixel art phẳng. "lit" nhận ánh sáng (ánh nến), "flat" không, "glow" cộng sáng để bloom bắt, "shade" là bóng đổ (dáng ảnh, tối đều). */
 export function PixelSprite({
   src,
   frame = 0,
@@ -98,6 +98,8 @@ export function PixelSprite({
         <meshLambertMaterial map={tex} transparent alphaTest={0.5} opacity={opacity} />
       ) : mode === "flat" ? (
         <meshBasicMaterial map={tex} transparent alphaTest={0.5} opacity={opacity} toneMapped={false} />
+      ) : mode === "shade" ? (
+        <meshBasicMaterial map={tex} transparent opacity={opacity} depthWrite={false} toneMapped={false} userData={{ shade: true }} />
       ) : (
         <meshBasicMaterial
           map={tex}

@@ -5,7 +5,9 @@
 import json
 import os
 import sys
+import numpy as np
 from PIL import Image
+import table_objects
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 A = os.path.join(ROOT, "public", "assets")
@@ -21,11 +23,11 @@ def put(canvas, img, cx, bottom):
 
 def interior(meta, owl_feet):
     c = Image.new("RGBA", (640, 600), (8, 6, 13, 255))
-    put(c, im("interior/room.png"), 320, 340)
+    room = im("interior/room.png")
+    put(c, room, 320, 340 + room.height - 360)  # phần sàn nối dài nằm dưới ảnh phòng gốc
     put(c, im("interior/props_front.png"), 320, 340)
     k = meta["keeper"]
-    tt = im("table/tabletop.png")
-    put(c, tt, 320, 250 - meta["lip"] + tt.height)
+    c.alpha_composite(Image.fromarray(table_objects.table_face(np.asarray(im("table/tabletop.png")))))
     # Nguyệt ngồi: cẳng tay trùng mép xa của bàn, vẽ sau mặt bàn để hai bàn tay nằm trên khăn
     top = 250 - k["forearm_row"]
     left = 320 - k["w"] / 2
@@ -34,11 +36,21 @@ def interior(meta, owl_feet):
     sx, sy = meta.get("owl_feet_sprite", [owl.width // 2, owl.height - 1])
     pos = (int(left + fx - sx), int(top + fy - sy))
     c.alpha_composite(im("characters/owl_tail.png"), pos)  # đuôi rủ ra sau vai: vẽ trước Nguyệt nên nằm sau nàng
-    put(c, im("characters/keeper_idle_0.png"), 320, top + k["h"])
+    shadow = im("characters/keeper_hand_shadow.png")
+    shadow.putalpha(shadow.getchannel("A").point(lambda a: a * 11 // 20))
+    put(c, shadow, 320, top + k["h"])
+    c.alpha_composite(im("characters/keeper_head_idle.png"), (int(left), int(top)))
+    put(c, im("characters/keeper_body_0.png"), 320, top + k["h"])
     put(c, im("characters/keeper_hand_rest.png"), 320, top + k["h"])  # bàn tay đan + cẳng tay (lớp nghỉ)
     c.alpha_composite(owl, pos)
-    for (x, y) in meta.get("flames", []):
-        put(c, im("interior/flame_0.png"), x, y)
+    _, _, faces = table_objects.build()
+    for name, (u, v) in table_objects.PLACE.items():
+        img, foot, flame = faces[name]
+        x, y, _ = table_objects.project(u, v)
+        x, y = round(x), round(y)
+        c.alpha_composite(Image.fromarray(img), (x - foot[0], y - foot[1]))
+        if flame:
+            put(c, im("interior/flame_0.png"), x - foot[0] + flame[0], y - foot[1] + flame[1] + 1)
     return c
 
 

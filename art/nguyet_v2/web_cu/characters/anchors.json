@@ -1,0 +1,46 @@
+{
+  "keeper_frame": [
+    160,
+    176
+  ],
+  "owl_frame": [
+    40,
+    84
+  ],
+  "owl_feet_in_keeper": [
+    120,
+    86
+  ],
+  "owl_feet_in_owl_sprite": [
+    13,
+    66
+  ],
+  "glowing_eye_center": [
+    89,
+    38.5
+  ],
+  "mouth_center": [
+    80,
+    53
+  ],
+  "owl_per_frame": {
+    "owl_idle_0": {
+      "glow": "owl_glow.png"
+    },
+    "owl_idle_1": {
+      "glow": "owl_glow_breath.png"
+    },
+    "owl_idle_2": {
+      "glow": null
+    },
+    "owl_idle_3": {
+      "glow": "owl_glow_tilt.png"
+    }
+  },
+  "notes": [
+    "B\u1ea5c 40\u00d784 ch\u00e9p t\u1eebng pixel t\u1eeb \u1ea3nh tham chi\u1ebfu (art/nguyet_v2/owl_copy.py): \u0111i\u1ec3m b\u00e1m (13,66) \u0111\u1eb7t l\u00ean vai (116, 72) c\u1ee7a khung keeper; th\u00e2n v\u00e0 \u0111u\u00f4i r\u1ee7 xu\u1ed1ng d\u01b0\u1edbi \u0111i\u1ec3m b\u00e1m.",
+    "Nguy\u1ec7t ng\u1ed3i (nguyet_seated_keeper_1x.png): h\u00e0ng 156 (m\u00e9p d\u01b0\u1edbi c\u1eb3ng tay) tr\u00f9ng m\u00e9p xa c\u1ee7a b\u00e0n; sprite v\u1ebd tr\u01b0\u1edbc m\u1eb7t b\u00e0n \u0111\u1ec3 tay \u0111an n\u1eb1m tr\u00ean kh\u0103n.",
+    "\u0110u\u00f4i B\u1ea5c (h\u00e0ng 69+) \u1edf owl_tail.png, v\u1ebd sau Nguy\u1ec7t."
+  ],
+  "keeper_forearm_row": 156
+}

@@ -31,12 +31,9 @@ META = os.path.join(ROOT, "src", "components", "scene", "keeperFaceHd.json")
 KEEPER_LEFT, KEEPER_TOP = 320 - 160 // 2, 250 - 156
 # vùng sprite mà face_small thay (bầu dục FACE và dải mắt EYES), x [61, 97), y [30, 70)
 SX0, SX1, SY0, SY1 = 61, 97, 30, 70
-# trăng khuyết trong mắt trái của nàng (bên phải người xem): mặt chính vẽ bằng vàng #ECD28E; sáu biểu cảm vẽ bằng tím
-# nhạt (#C2C3CC, #A6A3B5), màu này cũng có ở lòng trắng mắt nên chỉ lấy trong tròng (khung hẹp quanh tâm tròng (86, 39.5))
-CRESCENT_BOX = (82, 93, 35, 44)
-CRESCENT = {"#ECD28E"}
-IRIS_BOX = (84, 89, 37, 42)
-IRIS_LIGHT = {"#C2C3CC", "#A6A3B5"}
+# trăng khuyết trong mắt trái của nàng (bên phải người xem), vẽ bằng vàng ở mọi mặt (fix_expr)
+CRESCENT_BOX = (82, 93, 35, 42)
+CRESCENT = {"#ECD28E", "#C7A05C"}
 
 
 class Face:
@@ -96,9 +93,7 @@ def glow(face, img):
         for u in range(w):
             sx, sy = face.sprite_xy(u, v)
             c = fs.hx(img[v, u])
-            gold = c in CRESCENT and CRESCENT_BOX[0] <= sx < CRESCENT_BOX[1] and CRESCENT_BOX[2] <= sy < CRESCENT_BOX[3]
-            lilac = c in IRIS_LIGHT and IRIS_BOX[0] <= sx < IRIS_BOX[1] and IRIS_BOX[2] <= sy < IRIS_BOX[3]
-            if img[v, u, 3] and (gold or lilac):
+            if img[v, u, 3] and c in CRESCENT and CRESCENT_BOX[0] <= sx < CRESCENT_BOX[1] and CRESCENT_BOX[2] <= sy < CRESCENT_BOX[3]:
                 g[v, u] = (255, 255, 255, 255)
     return g
 
@@ -129,20 +124,75 @@ HD_SPEAK_2 = (
 )
 
 
+SKIN, SKIN_HI, SKIN_SHADE = "#A67D7A", "#BA9791", "#916363"
+IRIS_INK = {"S": "#5B4582", "d": "#ECD28E", "D": "#C7A05C", "m": "#3A2859"}
+_T, _M = "SSdDmS", "SdSmmS"
+# tròng mắt có trăng khuyết vàng: góc trên trái trong lớp mặt, rồi từng hàng
+IRIS = {
+    "01": (45, 17, (_T, _M, _M, _T)),
+    "02": (45, 17, (_T, _M, _M, _T)),
+    "04": (49, 17, (_T, _M, _M, _M, _T, "SSSSSS")),
+    "05": (50, 18, (_T, _M, _M, _M, _T)),
+    "06": (50, 19, (_T, _M, _M, _M, _T)),
+}
+# trăng xăm trên má (góc trên trái) và nốt ruồi
+CHEEK = {"01": (48, 24, 54, 23), "02": (48, 24, 54, 23), "03": (48, 24, 54, 23), "04": (51, 26, 58, 25), "05": (52, 26, 58, 25), "06": (52, 27, 58, 26)}
+
+
+def put(img, pts, color):
+    for x, y in pts:
+        img[y, x, :3] = fs.rgb(color)
+
+
+def fix_idle(img):
+    """Mặt chính: sáu điểm xanh lá lạc ở chân mày và mí, một đốm má, và môi trên lệch."""
+    put(img, [(16, 7), (40, 8), (22, 9), (23, 9), (50, 15), (51, 15), (38, 18)], "#3B3040")
+    put(img, [(8, 22), (27, 41), (34, 41), (35, 41)], SKIN)
+    put(img, [(28, 41), (29, 41), (32, 41), (33, 41)], SKIN_SHADE)
+    return img
+
+
+def fix_expr(c, img):
+    """Sáu biểu cảm: ảnh gốc vẽ mắt trăng, trăng xăm và nốt ruồi mỗi mặt một kiểu; đưa cả sáu về đúng thiết kế của mặt chính."""
+    if c in IRIS:
+        x0, y0, rows = IRIS[c]
+        for j, row in enumerate(rows):
+            for i, ch in enumerate(row):
+                put(img, [(x0 + i, y0 + j)], IRIS_INK[ch])
+    x, y, mx, my = CHEEK[c]
+    put(img, [(u, v) for v in range(y, y + 5) for u in range(x - 1, x + 5) if fs.hx(img[v, u]) == SKIN_HI], SKIN)
+    put(img, [(x + 1, y), (x + 3, y), (x, y + 1), (x + 1, y + 1), (x, y + 2), (x + 1, y + 2), *((x + i, y + 3) for i in range(4))], SKIN_HI)
+    put(img, [(x + 2, y)], "#C7A05C")
+    if c in ("01", "02", "03"):
+        put(img, [(mx - 1, my)], SKIN)
+    if c == "02":
+        put(img, [(55, 23)], SKIN)
+    if c == "03":
+        put(img, [(30, 31), (30, 32)], SKIN)
+        put(img, [(30, 35), (30, 36)], SKIN_SHADE)
+    put(img, [(mx, my)], "#211724")
+    return img
+
+
+def lids(key, img):
+    rows = {"idle": (10, 12), "01": (10, 13), "06": (12, 14)}.get(key, (11, 13))
+    return fs.bare_lids(img, rows, ((6, 26), (38, 64 if key in ("04", "05", "06") else 57)))
+
+
 def build():
     front = Face(fs.FRONT, fs.FRONT_ANCHOR, fs.K, fs.KEEPER_ANCHOR)
     ex = {c: Face(os.path.join(fs.CH, f"nguyet_expr_{n}_1x.png"), mid, fs.KEEPER_D / d, fs.KEEPER_MID) for c, (n, mid, d) in fs.EXPR.items()}
     layers, faces = {}, {}
-    idle = front.layer()
+    idle = fix_idle(front.layer())
     layers["idle"], faces["idle"] = idle, front
-    layers["blink"], faces["blink"] = paste(front, idle, ex["03"], fs.BLINK_BAND), front
+    layers["blink"], faces["blink"] = lids("idle", paste(front, idle, ex["03"], fs.BLINK_BAND)), front
     layers["speak_1"], faces["speak_1"] = fs.paint_mouth(idle, *HD_SPEAK_ORIGIN, HD_SPEAK_1), front
     layers["speak_2"], faces["speak_2"] = fs.paint_mouth(idle, *HD_SPEAK_ORIGIN, HD_SPEAK_2), front
     for c, f in ex.items():
-        img = f.layer()
+        img = fix_expr(c, f.layer())
         layers[c], faces[c] = img, f
         if c != "03":
-            layers[f"{c}_blink"], faces[f"{c}_blink"] = paste(f, img, ex["03"], fs.BLINK_BAND), f
+            layers[f"{c}_blink"], faces[f"{c}_blink"] = lids(c, paste(f, img, ex["03"], fs.BLINK_BAND)), f
     meta = {}
     for key, img in layers.items():
         Image.fromarray(img).save(os.path.join(OUT, f"keeper_hd_{key}.png"))
@@ -161,7 +211,7 @@ def build():
 def preview(dst, layers, faces):
     """Ảnh soi: sprite hiện tại với lớp mặt đặt đúng chỗ, phóng ×12 (mỗi điểm ảnh sprite = 12 điểm ảnh soi)."""
     s = 12
-    base = fs.load(os.path.join(OUT, "keeper_idle_0.png"))
+    base = fs.load(os.path.join(OUT, "keeper_head_idle.png"))
     box = (56, 22, 102, 74)
     W, H = (box[2] - box[0]) * s, (box[3] - box[1]) * s
     keys = ["idle", "blink", "speak_1", "speak_2", "01", "02", "03", "04", "05", "06"]

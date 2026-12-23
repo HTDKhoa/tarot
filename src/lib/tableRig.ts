@@ -28,6 +28,10 @@ function paintCandle() {
 export const tableRig = {
   /** Tiến độ chuyển góc: 0 = mặt Nguyệt, 1 = mặt bàn */
   progress: 0,
+  /** Cường độ ánh nến lúc này (Candle ghi mỗi khung), khăn và viền sáng trên người Nguyệt lay cùng nhịp */
+  get candle() {
+    return candle;
+  },
   /** Độ lệch px CSS của mặt bàn so với vị trí nghỉ ở góc bàn */
   dx: 0,
   dy: 0,

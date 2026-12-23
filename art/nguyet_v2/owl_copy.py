@@ -320,14 +320,26 @@ def rim(a):
     (#827D97, phía cửa sổ) và ánh nến ở mép phải (#87643A, phía chân nến). Chỉ đổi màu, không thêm pixel ra ngoài
     nên dáng và điểm bám vai giữ nguyên."""
     out = a.copy()
+    # mép cánh phải của bản gốc bị cắt thẳng đứng theo khung ảnh: vát dần vào cho ra dáng cánh khép
+    for y in range(44, a.shape[0]):
+        x = np.nonzero(a[y, :, 3])[0].max()
+        cut = max(0, x - (37 - (y - 38) // 6))
+        out[y, x - cut + 1:] = 0
+    a = out.copy()
     L = lum(a[..., :3].astype(float))
     for y in range(*RIM_ROWS):
         xs = np.nonzero(a[y, :, 3])[0]
         if len(xs) < 4:
             continue
         for x, c in ((xs.min(), "#827D97"), (xs.max(), "#87643A")):
+            if y > 40 and x > 20 and y % 6 > 3:
+                continue            # ánh nến bắt theo từng lớp lông, không thành một vạch liền
             if L[y, x] < 70:
                 out[y, x, :3] = hx(c)
+    # mép trái sát mũ trùm: một sắc lạnh liền, không xen kẽ hai màu thành chuỗi chấm
+    for y in range(24, 42):
+        x = np.nonzero(a[y, :, 3])[0].min()
+        out[y, x, :3] = hx("#4E4A6E")
     return out
 
 

@@ -234,6 +234,29 @@ def _fill_pleated_sleeve(canvas, row_bounds, y_top, y_bot, cloak_rim_x_fn=None, 
 
 
 REFINED = os.path.join(HERE, "arm_refined")
+FLAT = os.path.join(HERE, "arm_flat")          # bàn tay vẽ phẳng, sinh bởi art/aseprite/nguyet_shuffle/point.lua
+FACE_TIP = {"left": (10, 82), "center": (46, 85), "right": (82, 83)}
+TABLE_TIP = {"left": (34, 135), "center": (78, 140), "right": (124, 135)}
+
+
+def _swap_hand(refined, name):
+    """Giữ ống tay áo của bản tinh chỉnh, thay cẳng tay và bàn tay bằng bản vẽ phẳng (cùng nét với hai cảnh cận xào bài và
+    đặt bài). Da nằm trong lòng tay áo: vải sáng vẽ đè lên trước, lòng tay áo tối nằm sau."""
+    flat = np.array(Image.open(os.path.join(FLAT, f"face_{name}.png")).convert("RGBA"))
+    light = (refined[..., 3] > 0) & np.isin(_key(refined), [_key(np.array([*rgb(c), 255])) for c in ("#A6A3B5", "#827D97", "#716697", "#625678", "#3A2859")])
+    lab, n = nd.label(light, np.ones((3, 3)))
+    cloth = lab == 1 + int(np.argmax(nd.sum(light, lab, range(1, n + 1))))      # hình xăm và móng cũng tím: chỉ giữ mảng vải lớn nhất
+    hole = nd.binary_closing(np.pad(cloth, 12), np.ones((3, 3)), iterations=9)[12:-12, 12:-12] & ~cloth & (refined[..., 3] > 0)
+    out = np.zeros_like(refined)
+    out[hole] = [*rgb("#2C2130"), 255]
+    out[flat[..., 3] > 0] = flat[flat[..., 3] > 0]
+    out[cloth] = refined[cloth]
+    return out
+
+
+def _key(a):
+    a = np.asarray(a).astype(np.uint32)
+    return (a[..., 0] << 16) | (a[..., 1] << 8) | a[..., 2]
 
 
 def _build_face_arm(name, base):
@@ -241,10 +264,7 @@ def _build_face_arm(name, base):
     refined_path = os.path.join(REFINED, f"face_{name}.png")
     if os.path.exists(refined_path):
         canvas = np.array(Image.open(refined_path).convert("RGBA"))
-        ys, xs = np.where(canvas[..., 3] > 0)
-        ax = int(round(float(xs[ys == ys.max()].mean())))
-        ay = int(ys.max())
-        return canvas, ax, ay
+        return _swap_hand(canvas, name), *FACE_TIP[name]
 
     rot = {"left": 6.0, "center": 0.0, "right": -15.0}[name]
     lower, cuff_cx, (c_x0, c_x1), (ltip_x, ltip_y) = _load_lower_arm(name, rot)
@@ -341,65 +361,15 @@ def _build_face_arm(name, base):
 
 
 def _build_table_arm(name):
-    """Tạo tay chỉ góc mặt bàn (104×96): dùng phần cẳng tay đã tinh chỉnh từ Aseprite + nối ống tay áo xếp ly lên y=0."""
-    refined_path = os.path.join(REFINED, f"face_{name}.png")
-    if os.path.exists(refined_path):
-        sub = np.array(Image.open(refined_path).convert("RGBA"))
-        cut_ky = {"left": 143, "center": 144, "right": 138}[name]
-        sub[:cut_ky - ORIGIN_FACE[1]] = 0
-        ry, rx = np.where(sub[..., 3] > 0)
-        lower = sub[ry.min():ry.max() + 1, rx.min():rx.max() + 1]
-        ys, xs = np.where(lower[..., 3] > 0)
-        cuff_cx = float(xs[ys <= 6].mean())
-        row_ref = 3 if (ys == 3).any() else int(ys.min())
-        c_x0, c_x1 = int(xs[ys == row_ref].min()), int(xs[ys == row_ref].max())
-        ltip_y = int(ys.max())
-        ltip_x = int(round(float(xs[ys == ltip_y].mean())))
-    else:
-        rot = {"left": 6.0, "center": 0.0, "right": -15.0}[name]
-        lower, cuff_cx, (c_x0, c_x1), (ltip_x, ltip_y) = _load_lower_arm(name, rot)
-        ys, xs = np.where(lower[..., 3] > 0)
-
-    ty = 93 if name == "center" else 90
-    tx = 22 if name == "left" else 82 if name == "right" else 52
-    lx = tx - ltip_x
-    ly = ty - ltip_y
-    # Tìm trục cẳng tay từ gấu tay tới đầu ngón để kéo ống tay áo thẳng tắp lên y=0
-    top_x_local = float(xs[ys <= 6].mean())
-    bot_x_local = float(ltip_x)
-    dx_per_y = (top_x_local - bot_x_local) / max(1.0, float(ltip_y - 3))
-
-    canvas = np.zeros((CH, CW, 4), np.uint8)
-    cuff_k_x0 = lx + c_x0
-    cuff_k_x1 = lx + c_x1
-    cuff_y = ly + 6
-
-    def t_bounds(y):
-        dy = cuff_y - y
-        shift = dy * dx_per_y
-        # Thon nhẹ 1.5px lên phía trên vai cho tự nhiên
-        shrink = min(2.0, dy * 0.04)
-        return int(round(cuff_k_x0 + shift + shrink)), int(round(cuff_k_x1 + shift - shrink))
-
-    creases = {
-        "left":   (0.21, 0.56, 0.79),
-        "center": (0.19, 0.45, 0.72),
-        "right":  (0.25, 0.52, 0.82),
-    }[name]
-    _fill_pleated_sleeve(canvas, t_bounds, 0, cuff_y, creases=creases)
-    for j in range(lower.shape[0]):
-        for i in range(lower.shape[1]):
-            if lower[j, i, 3] and 0 <= ly + j < CH and 0 <= lx + i < CW:
-                canvas[ly + j, lx + i] = lower[j, i]
-
-    return canvas, tx, ty
+    """Tay chỉ góc mặt bàn (156×144, lớn gấp 1,5 lần góc mặt theo phép chiếu của bàn): bản vẽ phẳng trong Aseprite."""
+    return np.array(Image.open(os.path.join(FLAT, f"table_{name}.png")).convert("RGBA")), *TABLE_TIP[name]
 
 
 def _face_front_arm(name, base, face_arm):
     """Chỉ cho hướng `right` nếu có phần da/móng vượt sang phải viền vàng áo choàng (x >= 138, y >= 145) thì vẽ trước thân."""
     if name != "right":
         return None
-    skin_set = {rgb("#BA9791"), rgb("#A67D7A"), rgb("#916363"), rgb("#482F2C"), rgb("#522941"), rgb("#C7A05C"), rgb("#87643A")}
+    cloth_set = {rgb(c) for c in ("#A6A3B5", "#827D97", "#716697", "#625678", "#3A2859", "#2C2130")}
     out = np.zeros_like(face_arm)
     for j in range(face_arm.shape[0]):
         ky = ORIGIN_FACE[1] + j
@@ -408,7 +378,7 @@ def _face_front_arm(name, base, face_arm):
         tx = trim_x(base, min(TABLE_ROW - 1, ky)) or 139
         for i in range(face_arm.shape[1]):
             kx = ORIGIN_FACE[0] + i
-            if face_arm[j, i, 3] and kx >= tx and tuple(int(v) for v in face_arm[j, i, :3]) in skin_set:
+            if face_arm[j, i, 3] and kx >= tx and tuple(int(v) for v in face_arm[j, i, :3]) not in cloth_set:
                 out[j, i] = face_arm[j, i]
     if not (out[..., 3] > 0).any():
         return None
@@ -455,14 +425,14 @@ def build(base, out_dir, save):
             "src": f"/assets/characters/keeper_point_{name}.png",
             "tableSrc": f"/assets/characters/keeper_table_{name}.png",
             "ax": int(ax), "ay": int(ay), "sx": 0, "sy": 0,
-            "tax": int(tax), "tay": int(tay), "reach": REACH[name],
+            "tax": int(tax), "tay": int(tay), "reach": REACH[name] * 3 // 2,
         }
         fr = _face_front_arm(name, base, f_arm)
         if fr is not None:
             save(fr, os.path.join(out_dir, f"keeper_point_{name}_front.png"))
             entry["front"] = f"/assets/characters/keeper_point_{name}_front.png"
         dirs[name] = entry
-    meta = {"w": CW, "h": CH, "sleeveX": kx + ORIGIN_FACE[0], "sleeveY": ky + ORIGIN_FACE[1], "clipY": ky, "dirs": dirs}
+    meta = {"w": CW, "h": CH, "tw": CW * 3 // 2, "th": CH * 3 // 2, "sleeveX": kx + ORIGIN_FACE[0], "sleeveY": ky + ORIGIN_FACE[1], "clipY": ky, "dirs": dirs}
     return m, rest, meta
 
 
@@ -499,7 +469,10 @@ if __name__ == "__main__":
     out = sys.argv[1]
     ROOT = os.path.dirname(os.path.dirname(HERE))
     A = os.path.join(ROOT, "public", "assets")
-    k0 = np.array(Image.open(os.path.join(A, "characters", "keeper_idle_0.png")).convert("RGBA"))
+    k0 = Image.open(os.path.join(A, "characters", "keeper_body_0.png")).convert("RGBA")
+    head = Image.open(os.path.join(A, "characters", "keeper_head_idle.png")).convert("RGBA")
+    k0.paste(head, (0, 0), head)
+    k0 = np.array(k0)
     hr = np.array(Image.open(os.path.join(A, "characters", "keeper_hand_rest.png")).convert("RGBA"))
     full = k0.copy()
     full[hr[..., 3] > 0] = hr[hr[..., 3] > 0]

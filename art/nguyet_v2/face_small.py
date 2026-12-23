@@ -18,6 +18,7 @@ import os
 import sys
 import numpy as np
 from PIL import Image
+from scipy import ndimage as nd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH = os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets_fixed")
@@ -204,18 +205,44 @@ SM_SPEAK_2 = (
 )
 
 
+def bare_lids(img, rows, cols):
+    """Mí khép lấy từ biểu cảm 03 thay dải mắt, còn dải phấn tím ngay trên đó vẫn của mắt mở: thành một vạch tím lơ lửng trên mí
+    trần, kèm vài đốm mi lẻ. Trong các hàng `rows` (tính cả hai đầu), mảng tím nằm gọn trong một khoảng cột `cols` và đốm đơn độc
+    giữa da thì về màu bóng da; tóc cùng màu tím tràn ra ngoài khoảng cột nên không dính."""
+    out = img.copy()
+    y0, y1 = rows
+    skin = [rgb("#916363"), rgb("#A67D7A")]
+    lilac = (img[..., :3] == rgb("#625678")).all(-1) & (img[..., 3] > 0)
+    lilac[:y0] = lilac[y1 + 1:] = False
+    lab, n = nd.label(lilac)
+    for i in range(1, n + 1):
+        ys, xs = np.nonzero(lab == i)
+        if any(xs.min() >= a and xs.max() <= b for a, b in cols):
+            out[ys, xs, :3] = skin[0]
+    for y in range(y0, y1 + 1):
+        for a, b in cols:
+            for x in range(a, min(b, img.shape[1] - 2) + 1):
+                near = {tuple(int(v) for v in out[v0, u0, :3]) for v0 in range(y - 1, y + 2) for u0 in range(x - 1, x + 2) if (v0, u0) != (y, x)}
+                if near <= set(skin):
+                    out[y, x, :3] = skin[0] if tuple(int(v) for v in out[y, x, :3]) not in skin else out[y, x, :3]
+    return out
+
+
 def frames(base):
     """Mọi khung mặt của sprite ngồi (chưa khoét vùng tay): idle, blink, speak_1, speak_2, 01..06 và XX_blink (trừ 03)."""
     idle = front_face(base)
+    idle[38, 90, :3] = rgb("#3B3040")            # điểm xanh lá lạc trên mí
     ex = {c: expr_face(base, c) for c in EXPR}
-    out = {"idle": idle, "blink": band(idle, ex["03"], BLINK_BAND)}
+    ex["03"][46:48, 77, :3] = rgb("#A67D7A")     # vệt sáng gãy trên sống mũi
+    lids = lambda f: bare_lids(band(f, ex["03"], BLINK_BAND), (35, 37), ((64, 72), (84, 93)))
+    out = {"idle": idle, "blink": lids(idle)}
     # nói: mở nhẹ ngay từ nét cười của idle (1 hàng khe ấm cho mức 1, 2 hàng thuôn mềm cho mức 2) để không bị cắt khoé cười
     out["speak_1"] = paint_mouth(idle, *SM_SPEAK_ORIGIN, SM_SPEAK_1)
     out["speak_2"] = paint_mouth(idle, *SM_SPEAK_ORIGIN, SM_SPEAK_2)
     for c, f in ex.items():
         out[c] = f
         if c != "03":
-            out[f"{c}_blink"] = band(f, ex["03"], BLINK_BAND)
+            out[f"{c}_blink"] = lids(f)
     return out
 
 
@@ -231,7 +258,7 @@ def glow(shape, code):
 if __name__ == "__main__":
     dst = sys.argv[1]
     base = load(os.path.join(CH, "..", "final_assets", "nguyet_seated_keeper_1x.png"))
-    cur = load(os.path.join(ROOT, "public", "assets", "characters", "keeper_idle_0.png"))
+    cur = load(os.path.join(ROOT, "public", "assets", "characters", "keeper_head_idle.png"))
     fr = frames(base)
     s = 10
     box = (54, 18, 104, 74)

@@ -3,9 +3,11 @@ import dynamic from "next/dynamic";
 import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
+import { placeMs } from "@/lib/cinema";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BootSplash } from "./BootSplash";
+import { Cinema, layDeck } from "./Cinema";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
 import type { LogEntry } from "./Notebook";
@@ -22,6 +24,7 @@ import { useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { TypeBox } from "./TypeBox";
 import { sceneStore, useScene } from "@/lib/store";
+import { tableCards } from "@/lib/tableCards";
 import { isSupabaseConfigured } from "@/lib/config";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
@@ -106,8 +109,8 @@ function verticalStep(dir: "up" | "down", o: { notebookOpen: boolean; docked: bo
   } else if (!onTable) toTable();
   else if (o.hasNotebook && !o.docked) o.setNotebookOpen(true);
 }
-/** Sương trôi trên khăn tối thiểu chừng này trước khi tụ thành lá (bỏ qua khi người dùng chọn giảm chuyển động). */
-const SHUFFLE_MS = 1600;
+/** Nguyệt xào bài tối thiểu chừng này rồi mới trải dải (bỏ qua khi người dùng chọn giảm chuyển động). */
+const SHUFFLE_MS = 1700;
 const shuffleTime = () => new Promise((r) => setTimeout(r, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : SHUFFLE_MS));
 /** Vuốt / cuộn bắt đầu trên một nút, ô nhập hay vùng cuộn thì không tính là đổi góc máy. */
 const isInteractive = (t: EventTarget | null) => t instanceof Element && !!t.closest("button, a, textarea, input, select, [data-scrollable]");
@@ -240,6 +243,8 @@ export default function HomeClient() {
   const addLines = (lines: ReaderLine[], more: boolean) => setScript((s) => ({ id: s.id, lines: [...s.lines, ...lines], more }));
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
+  /** Nguyệt đang đặt các lá khách vừa chọn xuống khăn (cảnh cận Cinema) */
+  const [placing, setPlacing] = useState(false);
   // lá Nguyệt đang nói tới: tay chỉ vào, ánh nến thắp
   const [active, setActive] = useState<number | null>(null);
   const [ctx, setCtx] = useState<Ctx | null>(null);
@@ -407,6 +412,7 @@ export default function HomeClient() {
   };
 
   const resetTable = () => {
+    setPlacing(false);
     setInvited(false);
     setCards([]);
     setRevealed(new Set());
@@ -561,9 +567,9 @@ export default function HomeClient() {
     setWaitNote(undefined);
     setBusy(true);
     setLines([]);
-    // Bấm "Xào bài" thì máy hạ xuống bàn ngay; trong lúc chờ máy chủ rút lá, sương trôi trên khăn (không còn hai tay xào).
+    // Bấm "Xào bài" thì máy hạ xuống bàn ngay; trong lúc chờ máy chủ rút lá, ô cận cảnh cho thấy nàng xào bài.
     toTable();
-    // form gập lại, hộp thoại báo Nguyệt đang xào bài trong lúc sương trôi chỗ dải bài sắp hiện
+    // form gập lại, hộp thoại báo Nguyệt đang xào bài
     setAskedQuestion(question);
     setLastAsk(question);
     setRetry("ask");
@@ -591,7 +597,7 @@ export default function HomeClient() {
         return say(j.lines, "message");
       }
       if (!r.ok) toFace();
-      // nghi thức: sương trôi ít nhất một lúc rồi mới tụ thành dải bài, kể cả khi máy chủ trả rất nhanh
+      // nghi thức: nàng xào ít nhất vài vòng rồi mới trải dải bài, kể cả khi máy chủ trả rất nhanh
       if (r.ok) await shuffled;
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
@@ -602,6 +608,8 @@ export default function HomeClient() {
       }
       // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
       if (!r.ok) return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
+      // xào xong đặt cả bộ xuống khăn ngay trong cùng cảnh cận, rồi dải bài mới trải ra
+      await layDeck();
       setCtx({ question, readingId: j.readingId, demo: j.demo, topic: j.topic, spread: j.spread, draws: j.draws ?? [], clarifiers: [], clarifiersLeft: j.clarifiersLeft });
       setCards(j.cards);
       void listen(parts, j);
@@ -686,6 +694,11 @@ export default function HomeClient() {
     // ghi chỗ các lá đã chọn trong dải ngay trước khi dải nhường chỗ cho hình trải, để lá bay về đúng ô
     captureFlight(pickedOrder);
     setWaitNote("…");
+    // Nguyệt đặt từng lá xuống khăn (cảnh cận); lời dẫn vẫn chạy, khách nói tiếp thì cảnh khép ngay (onLine)
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      setPlacing(true);
+      setTimeout(() => setPlacing(false), placeMs(pickedOrder.length));
+    }
     play();
   };
 
@@ -701,6 +714,7 @@ export default function HomeClient() {
 
   const onLine = (line: ReaderLine) => {
     if (line.revealPosition !== undefined) {
+      setPlacing(false);
       const pos = line.revealPosition === -1 ? cards.length - 1 : line.revealPosition;
       setRevealed((s) => new Set(s).add(pos));
       setActive(pos);
@@ -1020,6 +1034,8 @@ export default function HomeClient() {
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
   }, [docked, hasNotebook, recapping]);
+  // Lá đang nằm trên khăn: cảnh 3D vẽ tiếp chính các lá ấy khi khách ngẩng lên nhìn Nguyệt
+  useEffect(() => tableCards.setState(cards, revealed, active), [cards, revealed, active]);
   // Đồng bộ tư thế chỉ bài sang cảnh 3D: khi ngẩng lên nhìn Nguyệt lúc đang đọc lá, nàng vẫn duỗi ngón trỏ ra khăn
   const isPointing = active !== null && revealed.has(active) && !cards[active]?.clarifier;
   useEffect(() => {
@@ -1057,12 +1073,15 @@ export default function HomeClient() {
       : `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này`
     : null;
 
+  const shuffling = busy && cards.length === 0;
+  const cinema = onTable && (shuffling || placing);
   return (
-    <main className="stage-root" {...gestures}>
+    <main className={`stage-root ${cinema ? "is-cinema" : ""}`} {...gestures}>
       {/* cảnh 3D là trang trí; nội dung đọc được nằm ở các lớp DOM bên trên */}
       <div className="stage-canvas" aria-hidden>
         <SceneStage />
       </div>
+      {(stage === "inside" || onTable) && <Cinema shuffling={onTable && shuffling} placing={onTable && placing} n={Math.max(1, cards.length)} />}
       <div className="stage-fade" style={{ opacity: fade }} />
       <BootSplash />
       <TopBar me={me} />
@@ -1137,7 +1156,7 @@ export default function HomeClient() {
                 cards={cards}
                 revealed={revealed}
                 active={active}
-                shuffling={busy && cards.length === 0}
+                shuffling={shuffling}
                 picking={phase === "picking"}
                 picked={picked}
                 onPick={pickFromFan}

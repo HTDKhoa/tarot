@@ -1,14 +1,16 @@
 "use client";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { burst } from "@/lib/burst";
 import { cardFlight } from "@/lib/cardFlight";
+import { WIDE, landAt } from "@/lib/cinema";
 import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
 import { CardFace, TarotCard } from "./TarotCard";
-import { Mist, revealRibbon } from "./Mist";
-import { Arms } from "./Arm";
+import { dealRibbon } from "./Cinema";
+import { Arms, captureSpots } from "./Arm";
 
 /** Cả bộ 78 lá úp trải thành một dải dài để khách tự chọn. Chọn ô nào cũng không đổi lá: lá đã rút ở máy chủ. */
 const FAN_SIZE = 78;
@@ -63,7 +65,7 @@ interface Props {
   revealed: Set<number>;
   /** lá đang được Nguyệt nói tới: tay chỉ vào, ánh nến thắp */
   active: number | null;
-  /** đang chờ máy chủ rút lá: sương trôi trên khăn, dải bài nằm sẵn nhưng còn ẩn */
+  /** đang chờ máy chủ rút lá: Nguyệt xào bài (Cinema), dải bài nằm sẵn nhưng còn ẩn */
   shuffling: boolean;
   picking: boolean;
   picked: number[];
@@ -80,7 +82,7 @@ interface Props {
  * Dải bài: 78 lá úp chồng nhau thành một dải dài trên khăn, như người đọc bài trải cả bộ ra bàn. Dải dài hơn
  * màn nên cuộn ngang (vuốt, kéo thanh cuộn, hoặc lăn chuột dọc cũng đi ngang); mở ra ở giữa bộ bài. Mỗi lá lộ ra
  * một khe đủ rộng để chạm trúng; lá hơi gợn lên xuống và nghiêng nhẹ cho khỏi thành một hàng thẳng đơ.
- * Lúc chờ máy chủ rút lá (`veiled`) dải đã nằm đúng chỗ nhưng ẩn, để sương biết chỗ mà tụ; có lá thì từng lá hiện dần.
+ * Lúc chờ máy chủ rút lá (`veiled`) dải đã nằm đúng chỗ nhưng ẩn; có lá thì cả bộ quét ra từ giữa.
  */
 function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: number) => void; veiled: boolean }) {
   const zone = useRef<HTMLDivElement>(null);
@@ -125,11 +127,11 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
   }, []);
   const pickedSet = useMemo(() => new Set(picked), [picked]);
   const shown = useRef(false);
-  // vừa hết ẩn: các lá hiện dần trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới hoà tan)
+  // vừa hết ẩn: chồng cả bộ về giữa trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới quét)
   useLayoutEffect(() => {
     if (veiled || shown.current || !zone.current) return;
     shown.current = true;
-    revealRibbon(zone.current);
+    dealRibbon(zone.current);
   }, [veiled]);
   useEffect(() => {
     const el = zone.current;
@@ -217,9 +219,14 @@ const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: 
   // quầng sáng trên khăn và quầng viền lá đổi theo tâm trạng của lá khi Nguyệt đang nói tới nó
   const mood = revealed ? cardMood(c.card.slug, c.reversed) : "candle";
   const handleZoom = useCallback(() => onZoom(i), [onZoom, i]);
+  const ref = useRef<HTMLDivElement>(null);
+  // lật xong nửa vòng thì mặt lá loé lên và vòng bụi bung ra sau lá; lá đã lật từ trước (mở lại góc bàn) thì nằm im
+  useEffect(() => {
+    if (revealed && !still && ref.current) return burst(ref.current, "reveal", mood === "moon");
+  }, [revealed, still, mood]);
   return (
     // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích
-    <div className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
+    <div ref={ref} className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
       <TarotCard
         drawn={c}
         revealed={revealed}
@@ -293,30 +300,59 @@ function CardZoom({ c, onClose }: { c: DrawnCard; onClose: () => void }) {
 
 /** Lớp DOM của cảnh mặt bàn: lá, dải bài để chọn, tay Nguyệt. Khăn và nến nằm ở cảnh 3D phía sau. */
 /**
- * Lá bay về bàn: hình trải vừa dựng thì mỗi lá khách đã chọn trượt từ chỗ của nó trong dải về đúng ô trên khăn,
- * lớn dần lên cỡ lá bàn, nối đuôi nhau; chú thích hiện sau khi lá đã đặt xuống. Chạy trên vỏ ngoài của lá (.tarot-slot)
- * nên không đụng tới nhịp lật lá. Giảm chuyển động thì bỏ hẳn.
+ * Lá về bàn: hình trải vừa dựng thì các lá khách đã chọn bay từ chỗ của chúng trong dải về tay Nguyệt, rồi nàng đặt từng lá
+ * xuống đúng ô của nó, khớp với bàn tay trong cảnh cận (landAt): lá rơi nhanh dần, chạm khăn thì bung một vòng bụi. Chú thích
+ * hiện sau khi lá đã nằm yên. Chạy trên vỏ ngoài của lá (.tarot-slot) nên không đụng tới nhịp lật lá. Giảm chuyển động thì bỏ hẳn.
  */
 function flyCardsIn() {
   const from = cardFlight.from;
   cardFlight.from = [];
   if (!from.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
+  const wide = window.matchMedia(WIDE).matches;
+  const scene = document.querySelector(".cinema.is-place")?.getBoundingClientRect();
   from.forEach((f, k) => {
-    const shell = document.querySelector<HTMLElement>(`.table-spread:not(.spread-clarifiers) .table-slot[data-pos="${k}"] .tarot-slot`);
+    const slot = document.querySelector<HTMLElement>(`.table-spread:not(.spread-clarifiers) .table-slot[data-pos="${k}"]`);
+    const shell = slot?.querySelector<HTMLElement>(".tarot-slot");
     const card = shell?.querySelector<HTMLElement>(".tarot-card");
-    if (!f || !shell || !card) return;
+    if (!f || !slot || !shell || !card) return;
     const to = card.getBoundingClientRect();
     const box = shell.getBoundingClientRect();
     // lá cuộn khuất khỏi dải thì bay vào từ mép màn gần nhất, không từ quá xa
     const fx = Math.min(Math.max(f.left, -f.width), window.innerWidth);
-    const delay = k * 120;
+    const hx = (scene ? scene.width * 0.6 : 0) - to.left;
+    const hy = window.innerHeight * 0.42 - to.top;
+    const at = landAt(k, from.length, wide);
+    const ms = at + 40;
+    const small = f.width / to.width;
     shell.style.transformOrigin = `${to.left - box.left}px ${to.top - box.top}px`;
-    shell.animate(
-      [{ transform: `translate(${fx - to.left}px, ${f.top - to.top}px) scale(${f.width / to.width}) rotate(-4deg)` }, { transform: "none" }],
-      { duration: 620, delay, easing: "cubic-bezier(0.16, 1, 0.3, 1)", fill: "backwards" },
+    const fall = shell.animate(
+      [
+        { transform: `translate(${fx - to.left}px, ${f.top - to.top}px) scale(${small}) rotate(-4deg)`, opacity: 1, easing: "cubic-bezier(0.5, 0, 0.7, 0.4)" },
+        { offset: Math.min(260, at - 180) / ms, transform: `translate(${hx}px, ${hy}px) scale(${small * 0.6}) rotate(-16deg)`, opacity: 1, easing: "step-start" },
+        { offset: (at - 170) / ms, transform: `translate(-${to.width * 0.5}px, -${to.height * 0.5}px) scale(1.24) rotate(-8deg)`, opacity: 0, easing: "step-end" },
+        { offset: (at - 165) / ms, transform: `translate(-${to.width * 0.5}px, -${to.height * 0.5}px) scale(1.24) rotate(-8deg)`, opacity: 1, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)" },
+        { offset: at / ms, transform: "none", opacity: 1 },
+        { transform: "none", opacity: 1 },
+      ],
+      { duration: ms, fill: "backwards" },
     );
-    shell.querySelector<HTMLElement>(".tarot-caption")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 280, delay: delay + 460, fill: "backwards" });
+    fall.onfinish = () => {
+      if (cardFlight.falling.delete(fall)) burst(slot, "land", false);
+    };
+    cardFlight.falling.add(fall);
+    // tên vị trí (và số thứ tự của Thập tự Celtic) chỉ hiện khi lá đã nằm xuống
+    const show: KeyframeAnimationOptions = { duration: 280, delay: ms, fill: "backwards" };
+    const caption = shell.querySelector<HTMLElement>(".tarot-caption")?.animate([{ opacity: 0 }, { opacity: 1 }], show);
+    if (caption) cardFlight.falling.add(caption);
+    cardFlight.falling.add(slot.animate([{ opacity: 0 }, { opacity: 1 }], { ...show, pseudoElement: "::after" }));
   });
+}
+
+/** Khách nói tiếp trước khi Nguyệt đặt xong: mọi lá nằm ngay vào chỗ, không để lá lật giữa không trung. */
+function settleCards() {
+  const left = [...cardFlight.falling];
+  cardFlight.falling.clear();
+  left.forEach((a) => a.finish());
 }
 
 export function TableView({ spread, cards, revealed, active, shuffling, picking, picked, onPick, docked, exiting = false, children }: Props) {
@@ -331,17 +367,23 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   useLayoutEffect(() => {
     if (settled) flyCardsIn();
   }, [settled]);
+  useLayoutEffect(() => {
+    if (revealed.size) settleCards();
+  }, [revealed]);
   // Gắn phần tử vào tableRig trước khi trình duyệt vẽ khung đầu tiên (chặn chớp ở dy = 0 và đồng bộ 0 khung trễ với CameraRig)
   useLayoutEffect(() => {
     tableRig.bind(fieldRef.current);
     return () => tableRig.bind(null);
   }, [shuffling, picking]);
+  // vừa ngẩng lên: đo chỗ nằm của các lá trước khi máy rời góc bàn, để cảnh vẽ tiếp đúng chỗ ấy trên khăn nghiêng
+  useLayoutEffect(() => {
+    if (exiting && fieldRef.current) captureSpots(fieldRef.current);
+  }, [exiting]);
   const main = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier), [cards]);
   const extra = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier), [cards]);
 
   if (shuffling || picking) {
-    // Không còn đoạn xào bài: lúc chờ, sương trôi xoáy trên khăn ngay chỗ dải bài sẽ nằm; máy chủ rút xong thì sương
-    // tụ về từng lá và lá hiện dần. Hai bước chung một cây để sương và dải bài không bị dựng lại giữa chừng.
+    // Hai bước (xào, chọn) chung một cây để dải bài không bị dựng lại giữa chừng.
     return (
       <div ref={fieldRef} className={field()} inert={exiting || undefined}>
         {/* bộ đếm và lời nhắc chung một tấm mực, ngay trên dải bài; lúc chờ vẫn giữ chỗ (ẩn) để dải không xê dịch */}
@@ -351,7 +393,6 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
           </span>
           <span className="fan-hint">Cả bộ 78 lá · kéo ngang để xem hết</span>
         </div>
-        <Mist gather={picking} />
         <Ribbon picked={picked} onPick={onPick} veiled={shuffling} />
         {/* sổ không bao giờ ẩn hẳn, kể cả lúc đang chờ lá */}
         {children}

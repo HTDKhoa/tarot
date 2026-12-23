@@ -1,6 +1,6 @@
 # Bàn giao: visual mới của Nguyệt và lời đọc AI (nhánh `visual/nguyet-v2`)
 
-Cập nhật: 2026-11-30.
+Cập nhật: 2026-12-23 (mục 2, 3, 6: cảnh trong nhà vẽ 2D trên khung Blender).
 
 Đọc kèm:
 - `CLAUDE.md`: bất biến của dự án;
@@ -34,38 +34,28 @@ Cập nhật: 2026-11-30.
 
 **Toạ độ chung.** Khung logic 640×360, 1 px ảnh = 0,01 đơn vị three.js. Mọi sprite đặt bằng `PixelSprite at={{x, bottom}}` (tâm ngang, mép dưới, theo pixel khung), `overscan` 1,08. Các bước máy: `forest → gate → door → inside → table` (`CameraRig.tsx`).
 
-**Trong nhà** (`src/components/scene/InteriorScene.tsx`), thứ tự z từ sau ra trước:
+**Trong nhà** (`src/components/scene/InteriorScene.tsx`, `TablePlane.tsx`). Từ 2026-12-23 mọi ảnh trong nhà vẽ 2D trên cùng một khung phối cảnh dựng bằng Blender (mục 3). Toạ độ từng lớp do `ve_vat.py` ghi vào `src/lib/sceneArt.ts`, `src/lib/tableThings.ts` và do `vao_phong.py` ghi vào `src/lib/keeperArt.ts`, không sửa tay. Thứ tự z từ sau ra trước:
 
 | z | Lớp |
 | --- | --- |
-| -0,8 / -0,79 | `room.png` + `room_glow.png` |
-| -0,3 | `props_front.png` |
-| 0 | mặt bàn nhung V2 (`tabletop.png` 800×450, bản dọc `tabletop_doc.png` 800×510) |
-| 0,003 | `owl_tail.png` (đuôi Bấc rủ sau vai) |
-| 0,005 | Nguyệt ngồi `keeper_*.png` 160×176 |
-| 0,0055 | `keeper_hand_rest.png` / `keeper_hand_rest_up.png` (tay áo, cẳng tay và bàn tay đan lúc nghỉ; bản `_up` đi cùng khung thở) |
-| 0,002–0,004 | bóng tay (0,002), lớp lấp `keeper_point_fill.png` (0,003), cánh tay chỉ `PointArm` (0,004), đều nằm sau thân Nguyệt |
-| 0,006 | glow mắt Nguyệt (×0,18) |
-| 0,007 / 0,009 | Bấc và glow mắt cú |
-| 0,035 | hai ngọn nến |
+| -0,8 / -0,79 | `room.png`, trên nó `moon_glow.png` và `room_glow.png` (quầng nến trên tường, lay theo ngọn lửa) |
+| -0,3 | `curtains.png` |
+| -0,001 | `table_wood.png` (thành bàn, chân bàn; bản dọc `table_wood_doc.png`) |
+| 0 | khăn: `tabletop.png` / `tabletop_doc.png`, nghiêng theo `src/lib/tableSpace.ts` |
+| 0,002 | `nguyet_bong_*.png`: bóng nàng trên khăn, tan khi bàn nghiêng đi |
+| 0,003 / 0,004 | góc mặt bàn: bóng tay và cánh tay `nguyet_ban_*.png` (`TableArm`); góc mặt Nguyệt: đuôi Bấc `bac_duoi.png`, nằm sau lưng nàng |
+| 0,005 | đầu `nguyet_dau.png`; cả khuôn mặt `nguyet_mat_<mí>_<miệng hoặc biểu cảm>` ở 0,0051 (đồ họa nhẹ: `nguyet_matnho_*`), mắt phát sáng `nguyet_mat_sang_*` ở 0,0062 |
+| 0,0052 / 0,0053 | phần tay tì trên bàn `nguyet_duoi_*` (không thở) và thân trên `nguyet_tren_*` (thở) |
+| 0,007 / 0,009 | Bấc `bac_0..3.png` và ánh mắt `bac_glow_*` |
+| 0,035 | các ngọn nến |
 
-**Neo quan trọng.**
-- Nguyệt: hàng 156 của sprite (mép dưới cẳng tay) trùng mép xa của bàn ở y 250, nên `KEEPER_AT = { x: 320, bottom: 250 - 156 + 176 }`.
-- Mặt bàn: bản gốc 640×360 của nhóm vẽ đặt 1 px = 1 px khung, phủ đúng bề ngang khung; 6 hàng viền gỗ trên nằm trên y 250 (dưới cẳng tay Nguyệt); hai bên và phía dưới đệm gỗ tối dần. Bản 800×450 nhóm vẽ giao là ảnh resample (pixel không đều) nên không dùng. Hai ngọn lửa động đặt ở (543, 272) và (574, 303).
-- Bấc: điểm bám trong sprite cú `[13, 66]` đặt vào `[120, 86]` của sprite Nguyệt. Số liệu nằm ở `art/nguyet_v2/_meta.json` (`owl_feet`, `owl_feet_sprite`). Khung ngẩng đầu của Nguyệt dịch Bấc lên 1 px.
+**Máy quay chung.** Mắt đặt ở (0, -200, 64) cm tính từ mép xa mặt bàn, tiêu cự 500 px trên khung 640×360, điểm tụ (320, 88). Bàn 120×67,5 cm. `FACE` trong `tableSpace.ts` là đúng phép chiếu ấy, nên lá bài DOM và lá 3D nằm khớp khăn. Đổi máy quay thì phải đổi cả `khoi.py` lẫn `FACE`.
 
-**Cánh tay chỉ bài** (cập nhật 2026-12-03 — nối tay áo liền vai từ `arm_v3/`):
-- Vì sao sửa lại bản 2026-12-01: ở bản gốc `arm_v3/`, hướng trái/phải có đoạn ống tay áo trên bẻ gập mạnh và chéo góc lớn (hướng phải thòi khuỷu ra ngoài vai áo choàng & tay vịn ghế, hướng giữa để khoảng tối hở hai bên ống tay).
-- Cách làm hiện tại (`art/nguyet_v2/point_arm.py`): giữ nguyên cẳng tay + gấu tay áo loe + bàn tay trái úp sấp của `arm_v3/` (xoay mịn +6° cho trái và -15° cho phải trên nền 4× rồi lượng tử hóa về đúng 14 màu khoá), may nối ống tay áo xếp ly trên bám khít khe vai áo choàng vàng -> gấu tay áo nên cánh tay đi thẳng liền mạch từ vai, không còn vết bẻ gãy hay khoảng tối hở bên cạnh.
-- Tách hai bộ ảnh cùng kích thước 104×96 để mỗi góc máy đúng tỷ lệ và trục:
-  - Góc mặt Nguyệt (`keeper_point_{left,center,right}.png`): neo tại `ORIGIN_FACE = (74, 118)` (`sleeveX = 314, sleeveY = 212`), đầu ngón dừng ở khung (323, 294), (361, 297), (397, 299). Hướng phải có thêm `keeper_point_right_front.png` vẽ phần da đặt trước mép áo ngoài nếu chạm rìa.
-  - Góc mặt bàn (`keeper_table_{left,center,right}.png`): kéo thẳng ống tay áo dọc trục cẳng tay lên tận y=0 (`reach` 74–76 hàng). Khi ở góc bàn, `Arm.tsx` chọn hướng theo vị trí lá so với tâm trải bài (trái/giữa/phải) kể cả khi sổ của Bấc đẩy trải bài sang trái, và gửi toạ độ ngang `want.x` để `tableArm` di chuyển thẳng lên phía trên lá đang đọc.
-- Số liệu nằm ở `src/lib/armSprites.ts` (`POINT_ARM`, `armTipX`, `armFaceTipY`, `tax`/`tay` cho góc bàn). File này do `build_web.py` sinh, không sửa tay.
-- `src/components/ui/Arm.tsx` không vẽ tay DOM. Nó chọn hướng theo tâm trải bài (`left`/`center`/`right`), tính cột `x` và hàng vươn tới (`REACH_ROWS`, `REACH_GAP`, né thanh tiêu đề), ghi vào `armRig.want`, rồi vẽ đốm sáng đầu ngón và luồng bụi sáng tới lá từ `armRig.tip`.
-  - `REACH_ROWS` 43: đủ sâu để thấy chỗ cẳng tay chui ra từ gấu tay áo, không thành bàn tay cụt.
-  - Trên điện thoại, tầm vươn bị thanh tiêu đề chặn trước, nên số này ít tác dụng.
-- Cầu nối 3D ↔ DOM nằm ở `src/lib/armRig.ts`. CameraRig ghi mốc chiếu `ELBOWS`, `face`, `viewTop`, `tableTop`; cảnh 3D ghi `tip` và `faceShift`.
-- `sceneStore.pointing` (`src/lib/store.ts`, `HomeClient.tsx`) bật khi đang đọc một lá. Khi tắt, Nguyệt về thế đan tay.
+**Dáng tay.** 21 dáng: `nghi`, hai dáng nhấc tay `nhac_T` / `nhac_P`, chín dáng treo trên lá `treo_*` và chín dáng chạm lá. Tên dáng chỉ là tay (T = tay trái của nàng, P = tay phải) và khoảng lệch của đầu ngón so với giữa bàn tính bằng cm. `src/lib/armPose.ts` chọn dáng có đầu ngón gần cột của lá nhất, cả hai góc máy dùng chung kết quả. `Keeper` không nhảy thẳng giữa hai dáng mà đi theo `posePath`: nghỉ, nhấc cổ tay (ngón rủ theo), treo trên lá, chạm. Chỉ sang lá khác thì nhấc ngón lên treo rồi mới đưa; đổi tay thì tay cũ về nghỉ trước.
+
+**Góc mặt bàn.** `Arm.tsx` đo lá đang đọc, ghi đích vào `armRig.want`; cảnh vẽ tay và ghi đầu ngón thật vào `armRig.tip`; `Arm.tsx` vẽ ánh sáng từ đó. Cánh tay ở góc này chỉ hiện khi thân nàng đã ra khỏi khung, để không lúc nào thấy hai bàn tay cùng chỉ. Lá bị lá khác chắn phía trên (Thập tự Celtic) thì tay dừng trên lá chắn và luồng bụi sáng dẫn xuống lá đang đọc, vì tay nằm dưới các lá DOM.
+
+`sceneStore.pointing` (`src/lib/store.ts`, `HomeClient.tsx`) bật khi đang đọc một lá.
 
 **Bìa rừng** (`ForestScene.tsx`, `Experience.tsx`):
 - Nhà là một `FrameLayer`, có `ground_glow`; ground đặt bottom 420.
@@ -77,6 +67,29 @@ Cập nhật: 2026-11-30.
 - Khối tiêu đề bìa rừng hạ sát đáy.
 
 ## 3. Pipeline asset
+
+**Cảnh trong nhà (từ 2026-12-23).** Blender chỉ làm khung tham chiếu: máy quay, chỗ đặt đồ, tầm ánh nến, đường đi của tay. Mọi thứ khách thấy là nét vẽ 2D đặt lên khung ấy. Bản ép pixel thẳng từ khối 3D đã bị chủ dự án bác (mục 6). Cần Blender 5.3 và Aseprite cài sẵn.
+
+| Việc | Lệnh / file |
+| --- | --- |
+| Mở xem khung phối cảnh | `art/blender/canh/nha_nguyet.blend` |
+| Dựng khối | `khoi.py` (máy quay, hình cơ bản), `phong.py` (phòng, bàn, đồ vật, Bấc), `nguyet.py` (Nguyệt; vải mô phỏng, đệm ở `vai.npz`) |
+| Kết xuất số liệu từng lớp | `python -X utf8 art/blender/canh/xuat.py <thư mục làm việc> [lớp]` (lớp đã có thì bỏ qua) |
+| Vẽ phòng, rèm, quầng nến | `python -X utf8 art/blender/canh/ve_phong.py <thư mục làm việc>/lop`; tranh cửa sổ, đồ trên kệ và rèm lấy từ bản vẽ tay cũ trong `art/blender/canh/ve/` |
+| Vẽ bàn, khăn, ấm, tách, sổ, nến | `python -X utf8 art/blender/canh/ve_vat.py <thư mục làm việc>/lop` |
+| Soi động tác tay trước khi vẽ | `python -X utf8 art/blender/canh/dong_tac.py <thư mục> <ảnh ra> chi` (hoặc `dat`): mỗi cột một khung, ba hàng ba góc nhìn |
+| Vẽ tay chỉ theo khung động tác | `python -X utf8 art/blender/canh/tay_chi.py <thư mục> [mat\|ban] [to] [soi]`, ra `art/nguyet_v2/khoi/` |
+| Đặt Nguyệt và Bấc (nét đã duyệt) vào phòng, ghép tay | `python -X utf8 art/nguyet_v2/vao_phong.py [ảnh soi]` |
+| Ảnh dự phòng và manifest, chạy sau cùng | `python -X utf8 art/blender/canh/anh_tinh.py` |
+| Bàn tay và lá cho các cảnh cận | `art/blender/shuffle.py` (xào), `dat_bo.py` (xào xong hạ cả bộ xuống khăn), `place.py` (đặt từng lá): ra số liệu rồi `paint.py` tô; `cine_bg.py` cắt nền từ `room.png`. Cả ba nhận `<thư mục> [khung,khung]`, nên chia khung ra nhiều tiến trình chạy song song |
+| Soi khối trước khi vẽ | `python -X utf8 art/blender/dat_bo.py <thư mục> soi`: góc máy thật và góc từ hông |
+| Ghép các cảnh cận | `art/aseprite/nguyet_shuffle/{shuffle,dat_bo,place}.lua` chạy bằng Aseprite, tham số `root` và `src` (lớp tay, lá, nền đã tô sẵn: `lop/xao`, `lop/dat_bo`, `lop/dat` cùng thư mục). `dat_bo` nối thẳng sau khung cuối của vòng xào: đổi thế tay, chỗ bộ bài hay nền của vòng xào thì phải vẽ lại cả hai, và `lop/xao/khan_xao.png` luôn là `lop/dat_bo/khan_00.png` |
+
+- Mặt, tóc, áo và Bấc là sprite đã duyệt ở `art/nguyet_v2/web_cu/`, không lấy từ khối 3D. Mặt vẫn là lớp chép từ concept của `face_hd.py`.
+- Khối người và bàn tay trong khung lấy từ Human Base Meshes của Blender (CC0), đã ghi trong `THIRD_PARTY_NOTICES.md`.
+- `art/nguyet_v2/build_web.py` là bộ dựng cũ. Chạy lại sẽ ghi đè phòng và mặt bàn bằng bản cũ, nên giờ phải thêm `--cu` mới chạy. Ảnh cũ còn ở `art/nguyet_v2/web_cu/`.
+
+**Bìa rừng, chân dung, lá bài** vẫn theo pipeline cũ dưới đây.
 
 Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh trong `public/assets/` đều là ảnh sinh ra.
 
@@ -143,10 +156,11 @@ Nguồn vẽ là các file `.aseprite`, được dựng lại từ script. Ảnh
 ## 6. Quyết định đã chốt (đừng đảo lại nếu chưa hỏi chủ dự án)
 
 - Nguyệt **ngồi**, không đứng.
-- Bấc **chép từng pixel** từ ảnh tham chiếu (23 màu), mắt khe sắc, đậu vai trái của nàng. Chủ dự án đã bác mắt tròn.
+- Bấc đậu vai trái của nàng, mắt khe sắc. Chủ dự án đã bác mắt tròn. Bản chép từ ảnh tham chiếu đã thay bằng bản dựng khối 2026-12-23, giữ mắt khe và lông tím mận sẫm.
 - Nụ cười: chỉ ghép **mắt** của mặt M1. Giữ môi của nhóm vẽ, nhếch hai khoé. Ghép cả miệng M1 thì mặt trông móm.
 - Đạo cụ bàn lật gương: chân nến bên phải, khớp hệ bóng đổ của lá bài DOM.
-- Cánh tay chỉ bài giữ đúng tầm vươn của ảnh, không kéo dài ống tay áo (đã thử, ra ống sọc cứng và gãy khớp). Không gắn cẳng tay vào tay áo dáng nghỉ của sprite ngồi (gập 90 độ ở cổ tay áo).
+- Blender chỉ là khung tham chiếu cho không gian và động tác (chủ dự án quyết 2026-12-23). Mặt, người, tay, phòng, đồ vật phải nhìn ra là tranh 2D có chiều sâu. Bản ép pixel từ khối 3D bị bác: "Quá xấu, nhìn như nghiện vậy".
+- Động tác tay mới thì dựng và xem trong Blender trước, rồi mới vẽ (2026-12-23). Tay cầm bài phải kẹp thật, không hít như nam châm.
 - Chân dung: lúc đang nói luôn là mặt cười M1 (chỉ mặt này có khung miệng mấp máy); nói xong câu thì đổi sang biểu cảm theo tag (`EXPRESSION` trong `Portrait.tsx`).
 - Bỏ quả cầu pha lê.
 

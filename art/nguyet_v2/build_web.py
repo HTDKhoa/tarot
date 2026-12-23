@@ -6,6 +6,7 @@ rồi xuất đúng tên và cỡ mà code cảnh đang đọc trong public/asse
 
     python -X utf8 art/nguyet_v2/build_web.py
 """
+import csv
 import json
 import os
 import subprocess
@@ -18,6 +19,7 @@ import face_hd
 import face_small
 import png_lossless
 import point_arm
+import table_objects
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 CH = os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets_fixed")
@@ -262,11 +264,23 @@ def move_moon(room):
     return r
 
 
+FLOOR_EXT = 110  # sàn nối dài xuống dưới ảnh gốc: bàn có bề ngang thật nên hai bên bàn thấy sàn, màn dọc thấy tới y ~425
+
+
+def extend_floor(room):
+    """Nối sàn gỗ xuống dưới: lặp các hàng sàn cuối của ảnh gốc, tối dần theo bậc (sàn gần khách nằm ngoài ánh nến)."""
+    src = room[-34:]
+    ext = np.concatenate([src] * (FLOOR_EXT // 34 + 1), 0)[:FLOOR_EXT].copy()
+    k = 1 - 0.62 * np.minimum(1, (np.arange(FLOOR_EXT) // 8 + 1) / 9)
+    ext[..., :3] = (ext[..., :3] * k[:, None, None]).round().astype(np.uint8)
+    return np.concatenate([room, ext], 0)
+
+
 def build_room(house):
     I = os.path.join(PUB, "interior")
     room = load(os.path.join(HOUSE, "layers_interior", "interior_room_clean_640x360.png"))
     room = move_moon(room)
-    save(room, os.path.join(I, "room.png"))
+    save(extend_floor(room), os.path.join(I, "room.png"))
     # mask phát sáng: trăng, ngọn nến sàn, vệt nến trên nước (pixel sáng ấm hoặc sáng lạnh rất sáng)
     L = lum(room[..., :3].astype(float))
     r, g, b = [room[..., i].astype(int) for i in range(3)]
@@ -280,34 +294,45 @@ def build_room(house):
 
 
 # ---------- mặt bàn ----------
-# Bàn nhung thêu ánh trăng V2 của nhóm vẽ, nhìn thẳng từ trên. Bản gốc là 640×360 (bản 1920×1080 đúng bằng nó phóng ×3;
-# bản 800×450 là ảnh resample, pixel không đều nên không dùng), đặt 1 px ảnh = 1 px khung như Nguyệt: mặt bàn phủ đúng
-# bề ngang khung, viền gỗ trên nằm ngay dưới cẳng tay nàng. Hai bên và phía dưới đệm thêm gỗ tối dần để máy lia không hụt.
-TABLE_V2 = os.path.join(ROOT, "docs", "visual", "nguyet-v2-upgrades", "tabletop", "tabletop_v2_640x360.png")
+# Bàn nhung thêu ánh trăng V2 của nhóm vẽ (tabletop_v2_640x360.png), tách bằng table_objects.py: khăn sạch chỉ còn sách và
+# bút, còn ấm trà và hai cây nến thành sprite đứng riêng, mỗi thứ một bản nhìn từ trên (góc mặt bàn) và một bản nhìn ngang
+# (góc mặt Nguyệt). Cảnh (TablePlane) nghiêng khăn theo phối cảnh nên ảnh không đệm lề và không vẽ sẵn ánh nến.
 LIP = 6                 # số hàng viền gỗ phía trên mép xa (y 250 của khung): cẳng tay Nguyệt tì lên viền gỗ
-TABLE_SIZE = {"tabletop": (800, 450), "tabletop_doc": (800, 510)}
 DOC_ROW = 165           # hàng lặng của bàn (hai cột trăng bên lề trống, cạnh oval thẳng đứng): bản dọc nhân hàng này
-# đáy ngọn lửa vẽ sẵn trên hai cây nến (toạ độ bàn 640×360): ngọn lửa động trong cảnh trùm lên đúng chỗ đó
-TABLE_FLAMES = [(543, 28), (574, 59)]
+DOC_EXTRA = 60
+# đáy ngọn lửa vẽ sẵn trên hai cây nến nhìn từ trên (toạ độ bàn 640×360): ngọn lửa động trong cảnh trùm lên đúng chỗ đó
+TOP_FLAMES = {"candle_a": (543, 28), "candle_b": (574, 59)}
 
 
 def build_table():
     T = os.path.join(PUB, "table")
-    src = load(TABLE_V2)
-    for name, (W, H) in TABLE_SIZE.items():
-        board = src
-        extra = H - 450
-        if extra:  # bản màn dọc: oval kéo dài thành hình viên thuốc, hoa văn không bị cắt
-            board = np.concatenate([src[:DOC_ROW + 1], np.repeat(src[DOC_ROW:DOC_ROW + 1], extra, 0), src[DOC_ROW + 1:]], 0)
-        ox = (W - 640) // 2
-        canvas = np.pad(board, ((0, H - board.shape[0]), (ox, ox), (0, 0)), mode="edge")
-        # phần đệm: gỗ tối dần theo khoảng cách tới mép bàn
-        yy, xx = np.mgrid[0:H, 0:W]
-        d = np.maximum(np.maximum(ox - xx, xx - (ox + 639)), yy - (board.shape[0] - 1)).clip(0)
-        k = 1 - 0.55 * np.minimum(1, d / 48)
-        canvas[..., :3] = (canvas[..., :3] * k[..., None]).round().astype(np.uint8)
-        canvas[..., 3] = 255
-        save(canvas, os.path.join(T, f"{name}.png"))
+    cloth, tops, faces = table_objects.build()
+    save(cloth, os.path.join(T, "tabletop.png"))
+    # bản màn dọc: oval kéo dài thành hình viên thuốc, hoa văn không bị cắt
+    save(np.concatenate([cloth[:DOC_ROW + 1], np.repeat(cloth[DOC_ROW:DOC_ROW + 1], DOC_EXTRA, 0), cloth[DOC_ROW + 1:]], 0),
+         os.path.join(T, "tabletop_doc.png"))
+    things = {}
+    for k, (u, v) in table_objects.PLACE.items():
+        top, tfoot = tops[k]
+        face, ffoot, fflame = faces[k]
+        save(top, os.path.join(T, f"{k}_top.png"))
+        save(face, os.path.join(T, f"{k}_face.png"))
+        t = {"u": u, "v": v, "top": {"w": top.shape[1], "h": top.shape[0], "foot": list(tfoot)},
+             "face": {"w": face.shape[1], "h": face.shape[0], "foot": list(ffoot)}}
+        if fflame:
+            fx, fy = TOP_FLAMES[k]
+            ox, oy = table_objects.FEET[k]
+            t["top"]["flame"] = [fx - ox, fy - oy]           # đáy ngọn lửa so với điểm chân
+            t["face"]["flame"] = [fflame[0] - ffoot[0], fflame[1] - ffoot[1] + 1]
+        things[k] = t
+    save(table_objects.steam(), os.path.join(T, "steam.png"))
+    ts = os.path.join(ROOT, "src", "lib", "tableThings.ts")
+    open(ts, "w", encoding="utf-8", newline="\n").write(
+        "// Sinh bởi art/nguyet_v2/build_web.py (table_objects.py): đồ vật đứng trên bàn. (u, v) là điểm chân trên khăn (px khăn);\n"
+        "// mỗi thứ có bản nhìn từ trên (top) và bản nhìn ngang (face), foot là điểm chân trong ảnh, flame là đáy ngọn lửa so với chân.\n"
+        "export interface ThingArt { w: number; h: number; foot: number[]; flame?: number[] }\n"
+        "export const TABLE_THINGS: Record<\"teapot\" | \"candle_a\" | \"candle_b\", { u: number; v: number; top: ThingArt; face: ThingArt }> = "
+        + json.dumps(things, indent=2) + ";\n")
     return LIP
 
 
@@ -356,40 +381,54 @@ def paint_pts(a, pts, color):
     return b
 
 
+def fix_rest_hands(a):
+    """Hai bàn tay đan của bản gốc viền bằng những đoạn vàng ô liu, tím mận đứt quãng và vệt sáng xước nên trông gân guốc: theo
+    bảng sửa từng điểm ảnh (rest_hand_fixes.csv: x, y, màu cũ, màu mới) về cùng nét với tay chỉ bài. Dây buộc bím tóc đang mang
+    màu da (trông như lỗ thủng) thì đổi về vàng."""
+    with open(os.path.join(ROOT, "art", "nguyet_v2", "rest_hand_fixes.csv"), encoding="utf-8") as f:
+        for x, y, old, new in csv.reader(list(f)[1:]):
+            x, y = int(x), int(y)
+            if new == "transparent":
+                a[y, x] = 0
+                continue
+            assert tuple(int(v) for v in a[y, x, :3]) == tuple(rgb(old)), (x, y, old, a[y, x])
+            a[y, x] = [*rgb(new), 255]
+    for x0, x1, y in ((52, 52, 152), (51, 53, 153), (50, 53, 154), (48, 52, 155)):      # vệt sẫm dưới cẳng tay
+        a[y, x0:x1 + 1, :3] = rgb("#625678")
+    for x0, x1, y in ((63, 67, 75), (64, 66, 76), (66, 68, 90), (65, 68, 91)):
+        for x in range(x0, x1 + 1):
+            swap = {rgb("#916363"): "#87643A", rgb("#A67D7A"): "#C7A05C"}.get(tuple(int(v) for v in a[y, x, :3]))
+            if swap:
+                a[y, x, :3] = rgb(swap)
+
+
+# Nhịp thở của Nguyệt (InteriorScene BREATH): bốn thế (đầu, thân) nhích lên 0 hay 1 px. Ngực nâng trước, đầu theo sau, rồi ngực hạ
+# trước, đầu hạ sau; đuôi bím tóc và khuyên trăng bên mũ đi theo đầu nên trễ hơn ngực một nhịp.
+POSES = ((0, 0), (0, 1), (1, 1), (1, 0))
+NECK = 80                                        # hàng thắt của mũ trùm: trên là đầu, từ đây xuống là thân
+SWAY = ((60, 71, 106, 134), (45, 51, 82, 89))    # đuôi bím tóc, khuyên trăng: x0, x1, y0, y1
+
+
+def up1(a):
+    b = a.copy()
+    cut = 140                                    # từ cẳng tay trở xuống tì trên bàn, đứng yên
+    b[:cut - 1] = a[1:cut]
+    return b
+
+
 def build_keeper():
     """Nguồn: nguyet_seated_keeper_1x.png (160×176, nhóm vẽ chốt). Cẳng tay tì mép bàn, bàn tay đan nằm trên khăn.
     Mặt thu từ chân dung chính diện và sáu biểu cảm của nhóm vẽ về đúng cỡ sprite (face_small.py): mặt chính, chớp mắt,
-    hai mức nói, mặt theo cảm xúc (kèm bản thở và bản chớp mắt). Khung thở chỉ nhích phần trên cẳng tay (tay đặt trên bàn
-    đứng yên); glow mắt trăng khuyết theo từng mặt."""
+    hai mức nói, mặt theo cảm xúc (kèm bản chớp mắt). Đầu (keeper_head_*, cắt tới hàng NECK) và thân (keeper_body_0..3, theo
+    POSES) là hai lớp, nên mọi mặt dùng chung một nhịp thở; glow mắt trăng khuyết theo từng mặt."""
     C = os.path.join(PUB, "characters")
     raw = load(os.path.join(ROOT, "docs", "visual", "nguyet-character-concept", "final_assets", "nguyet_seated_keeper_1x.png"))
+    raw[(raw[..., :3] == rgb("#566B58")).all(-1)] = [*rgb("#625678"), 255]      # ba điểm xanh lá lạc trong bím tóc của bản gốc
+    fix_rest_hands(raw)
     face = face_small.frames(raw)
     base = face["idle"]
     W = base.shape[1]
 
-    def up1(a):
-        b = a.copy()
-        cut = 140  # phía trên cẳng tay
-        b[:cut - 1] = a[1:cut]
-        return b
-
-    frames = {
-        "keeper_idle_0": base,
-        "keeper_idle_1": up1(base),
-        "keeper_idle_2": up1(base),
-        "keeper_idle_3": base,
-        "keeper_blink": face["blink"],
-        "keeper_speak_0": base,
-        "keeper_speak_1": face["speak_1"],
-        "keeper_speak_2": face["speak_2"],
-    }
-    # mặt theo cảm xúc của câu vừa nói (InteriorScene đổi theo tag như ô chân dung): bản thở nhích 1 px đi cùng khung thở
-    # và bản chớp mắt (03 đã nhắm mắt nên không có)
-    for c in face_small.EXPR:
-        frames[f"keeper_expr_{c}"] = face[c]
-        frames[f"keeper_expr_{c}_up"] = up1(face[c])
-        if f"{c}_blink" in face:
-            frames[f"keeper_expr_{c}_blink"] = face[f"{c}_blink"]
     # bàn tay đặt trên khăn (hàng 156 trở xuống, x 62–108) và cả vùng tay bên phải người xem (tay áo + cẳng tay dáng
     # nghỉ, point_arm.zone_mask): tách ra lớp riêng để đổi tư thế nghỉ <-> chỉ bài mà không cần nhân đôi mọi khung thở /
     # nói / chớp. Vùng tay vắt qua hàng thở nên lỗ khoét và lớp nghỉ đều có bản nhích 1 px đi cùng khung thở.
@@ -398,29 +437,74 @@ def build_keeper():
     hole, hole_rest, arm_meta = point_arm.build(base, C, save)
     build_point_aseprite(base)
     global SHADOW_ALPHA
-    SHADOW_ALPHA = (base[..., 3] > 0) & ~hand   # bóng đổ lên khăn tính theo dáng ngồi nghỉ (còn cẳng tay, chưa có bàn tay)
-    for k in list(frames):
-        f = frames[k].copy()
-        f[up1(hand | hole) if k in ("keeper_idle_1", "keeper_idle_2") or k.endswith("_up") else hand | hole] = 0
-        frames[k] = f
+    SHADOW_ALPHA = base[..., 3] > 0   # bóng đổ lên khăn tính theo dáng ngồi nghỉ
+    body = base.copy()
+    body[hand | hole] = 0
     rest = hole_rest.copy()
     rest[hand] = base[hand]
+    fill = load(os.path.join(C, "keeper_point_fill.png"))
+    # mẩu tay áo tím sót sau đầu ngón khi tay kia đưa đi chỉ bài: theo lớp nghỉ, chỗ ấy lấp lòng áo choàng; móng út vẽ trọn qua mép bàn
+    tooth = np.zeros(base.shape[:2], bool)
+    for y, x0, x1 in ((144, 100, 103), (145, 99, 104), (146, 99, 102), (147, 99, 100), (148, 100, 100)):
+        tooth[y, x0:x1 + 1] = True
+    rest[tooth] = base[tooth]
+    body[tooth] = 0
+    fill[tooth] = [*rgb("#211724"), 255]
+    fill = paint_pts(paint_pts(fill, [(88, 156)], "#916363"), [(89, 156), (90, 156)], "#8375AE")
+    back, front = build_mirror(body, fill)
+    front = paint_pts(front, [(50, 118), (48, 119)], "#87643A")      # viền vàng gấu áo đứt hai điểm ở chỗ nối
+    for suffix, f in (("", lambda a: a), ("_up", up1)):
+        save(f(back), os.path.join(C, f"keeper_mirror_back{suffix}.png"))
+        save(f(front), os.path.join(C, f"keeper_mirror_front{suffix}.png"))
+    build_rim(base)
+    # gấu tay áo bên trái người xem rủ qua mép bàn (hàng 156-158): rời khỏi thân, theo lớp nghỉ và lớp nền chỉ bài, để lúc
+    # nàng chỉ bằng tay phải thì vệt gấu áo cũ không còn nằm trơ trên khăn
+    hem = np.zeros(base.shape[:2], bool)
+    hem[156:, :62] = base[156:, :62, 3] > 0
+    body[hem] = 0
+    rest[hem] = base[hem]
+    fill[hem] = base[hem]
+    save(fill, os.path.join(C, "keeper_point_fill.png"))
     save(rest, os.path.join(C, "keeper_hand_rest.png"))
     save(up1(rest), os.path.join(C, "keeper_hand_rest_up.png"))
-    for k, v in frames.items():
-        save(v, os.path.join(C, f"{k}.png"))
+    for k, f in face.items():
+        save(f[:NECK + 1], os.path.join(C, f"keeper_head_{k}.png"))
+    body[:NECK] = 0
+    for i, (h, b) in enumerate(POSES):
+        out = up1(body) if b else body.copy()
+        for x0, x1, y0, y1 in SWAY:
+            out[y0 - h:y1 - h, x0:x1] = body[y0:y1, x0:x1]
+        save(out, os.path.join(C, f"keeper_body_{i}.png"))
     # mắt trái của nàng (bên phải người xem) có trăng khuyết sáng hai ô: glow đúng hai pixel đó, theo từng mặt
-    g = face_small.glow(base.shape, "idle")
-    save(g, os.path.join(C, "keeper_glow.png"))
-    save(up1(g), os.path.join(C, "keeper_glow_up.png"))
-    save(np.zeros_like(base), os.path.join(C, "keeper_glow_blink.png"))
     for c in face_small.CRESCENT:
-        if c != "idle":
-            g = face_small.glow(base.shape, c)
-            save(g, os.path.join(C, f"keeper_glow_expr_{c}.png"))
-            save(up1(g), os.path.join(C, f"keeper_glow_expr_{c}_up.png"))
+        save(face_small.glow(base.shape, c), os.path.join(C, "keeper_glow.png" if c == "idle" else f"keeper_glow_expr_{c}.png"))
     eye = [face_small.CRESCENT["idle"], sum(face_small.CRESCENT_ROWS) / 2]
     return {"w": W, "h": KEEPER_H, "forearm_row": FOREARM_ROW, "eye": eye, "mouth": [78, 55]}, arm_meta
+
+
+MIRROR_FROM = 138     # từ hàng đai lưng trở xuống lấy bản soi gương; phía trên chỉ lấy hai vùng tay áo hai bên
+MIRROR_SIDE = 46
+MIRROR_TOP = 104      # đủ cao để vạt áo choàng soi gương che hết chóp ống tay áo
+
+
+def build_mirror(frame, fill):
+    """Khi lá nằm bên trái người xem, Nguyệt chỉ bằng tay phải. Thân sprite ngồi cân đối (hai mép áo choàng lệch nhau dưới
+    2 px) nên nửa dưới (đai lưng, hai tay áo, cẳng tay nghỉ) lấy bản soi gương của chính nó; đầu, bím tóc và ngực giữ nguyên.
+    Trả về (lớp che dưới cánh tay, lớp thân trước cánh tay)."""
+    h, w = frame.shape[:2]
+    region = np.zeros((h, w), bool)
+    region[MIRROR_FROM:] = True
+    region[MIRROR_TOP:MIRROR_FROM, :MIRROR_SIDE] = True
+    region[MIRROR_TOP:MIRROR_FROM, w - MIRROR_SIDE:] = True
+    zone = fill[..., 3] > 0                      # vùng tay áo của cả hai bên, để không sót mảnh tay áo cũ trên nền áo choàng
+    region[118:MIRROR_FROM] |= (zone | zone[:, ::-1])[118:MIRROR_FROM]
+    front = np.where(region[..., None], frame[:, ::-1], 0).astype(np.uint8)
+    # lớp che: lòng áo choàng tối ở vùng tay áo vừa rời đi, và mọi chỗ thân gốc còn thò ra ngoài bản soi gương
+    back = np.where(region[..., None], fill[:, ::-1], 0).astype(np.uint8)
+    left = region & (frame[..., 3] > 0) & (front[..., 3] == 0) & (back[..., 3] == 0)
+    left[156:] = False
+    back[left] = [*rgb("#211724"), 255]
+    return back, front
 
 
 def build_point_aseprite(base):
@@ -488,13 +572,23 @@ def iris_mask(a, box):
     return g
 
 
+def portrait_cheek(a, y0):
+    """Trăng xăm trên má và nốt ruồi: một kiểu cho mọi mặt (ảnh gốc mỗi biểu cảm vẽ một khác, có mặt đứt nét, có mặt mất hẳn)."""
+    a = a.copy()
+    box = a[44:52, 60:69]
+    box[(box[..., :3] == rgb("#BA9791")).all(-1)] = [*rgb("#A67D7A"), 255]
+    a = paint_pts(a, [(64, y0), (66, y0), (63, y0 + 1), (64, y0 + 1), (63, y0 + 2), (64, y0 + 2), *((x, y0 + 3) for x in range(63, 67))], "#BA9791")
+    return paint_pts(paint_pts(a, [(65, y0)], "#C7A05C"), [(70, 45 if y0 == 46 else 46)], "#603B45")
+
+
 def build_portrait():
     """Ô chân dung 96×96 đồng nhất tỉ lệ khuôn mặt ở mọi biểu cảm (idle, blink, speak_0..2, expr_01..06):
     - neo chung từ biểu cảm 02 cắt ở (42, 33) 96×96 nên không có đường ghép hay lệch tỉ lệ khi nói ↔ đổi biểu cảm;
     - chớp mắt lấy hàng mí khép vẽ tay của 03 ghép lên băng mắt của 02;
     - nói mở miệng bầu dục thuôn tròn ngay dưới nếp cười của 02;
     - biểu cảm 04–06 vẽ lớn hơn ~10% trong ảnh gốc 180×180 nên cắt 106×106 từ (37, 30) rồi thu Nearest về 96×96
-      để giữ đúng hàng mắt, đỉnh mũ trùm, đáy cằm và khuyên tai trong sai số ≤ 1 px.
+      để giữ đúng hàng mắt;
+    - ngoài bầu dục mặt (mũ trùm, tóc, khuyên tai) mọi biểu cảm lấy nguyên mặt cười chính, nên đổi biểu cảm thì chỉ mặt đổi.
     Hiện ×1 trên desktop (ruột ô 96 px), ×2 trên điện thoại DPR3."""
     P = os.path.join(PUB, "portrait")
     X0, Y0 = 42, 33
@@ -504,6 +598,7 @@ def build_portrait():
     # mặt cười chính (idle): nền biểu cảm 02 + ánh trăng khuyết vàng dịu trong mắt trái của nàng (phía phải người xem)
     crop = paint_pts(c2.copy(), [(63, 40), (63, 41)], "#FFF4D6")
     crop = paint_pts(crop, [(64, 39), (64, 42)], "#F3D68B")
+    crop = portrait_cheek(crop, 46)
     save(crop, os.path.join(P, "nguyet_idle.png"))
 
     # ánh mắt: trăng khuyết sáng tại đúng 4 điểm ảnh vừa vẽ để Portrait.tsx nhuộm màu theo tag cảm xúc
@@ -515,6 +610,7 @@ def build_portrait():
     # chớp mắt: ghép dải mí khép vẽ tay của 03 lên đúng băng mắt của mặt cười chính
     blink = crop.copy()
     blink[34:46, 20:77] = c3[34:46, 20:77]
+    blink = face_small.bare_lids(blink, (33, 33), ((22, 32), (60, 72)))
     save(blink, os.path.join(P, "nguyet_blink.png"))
 
     # nói: giữ khoé cười và má lúm tự nhiên của 02, mở khe môi ấm 1 px (mức 1) -> 2 px thuôn hình hạnh nhân (mức 2)
@@ -546,14 +642,40 @@ def build_portrait():
     save(face_small.paint_mouth(crop, 34, 63, pt_speak_1), os.path.join(P, "nguyet_speak_1.png"))
     save(face_small.paint_mouth(crop, 34, 63, pt_speak_2), os.path.join(P, "nguyet_speak_2.png"))
 
+    # trăng khuyết vàng trong mắt trái của nàng ở mọi biểu cảm: (cột mũi trăng, hàng mũi trên, hàng mũi dưới)
+    crescent = {"01": (63, 39, 42), "02": (64, 39, 42), "04": (63, 39, 43), "05": (63, 40, 43), "06": (63, 40, 43)}
+    # chỗ mái tóc của biểu cảm 04–06 (vẽ to hơn) gặp mái tóc của mặt chính, lọn tóc chồng đôi: gỡ từng điểm ảnh theo bảng
+    with open(os.path.join(ROOT, "art", "nguyet_v2", "portrait_bangs.csv"), encoding="utf-8") as f:
+        bangs = list(csv.reader(f))[1:]
     # biểu cảm 01–06 của nhóm vẽ: 01–03 cắt nguyên bản 96×96; 04–06 thu Nearest từ 106×106 tại (37, 30) cho đồng đều kích thước mặt
     for name in ("01_quiet_observer", "02_knowing_smile", "03_moonlit_oracle", "04_quiet_wonder", "05_playful_wit", "06_tender_empathy"):
         src = load(os.path.join(CH, f"nguyet_expr_{name}_1x.png"))
         if name[:2] in ("01", "02", "03"):
             ex = src[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
+            if name[:2] == "03":
+                ex = paint_pts(ex, [(46, 53), (46, 54)], "#A67D7A")
         else:
             sub = src[30:30 + 106, 37:37 + 106]
             ex = np.array(Image.fromarray(sub).resize((PORTRAIT, PORTRAIT), Image.NEAREST))
+        yy, xx = np.mgrid[0:PORTRAIT, 0:PORTRAIT]
+        own = ((xx - 48.5) / 25.5) ** 2 + ((yy - 50) / 31) ** 2 <= 1
+        if name[:2] == "03":
+            own[34:46, 20:77] = True              # hàng mi khép dài hơn bầu dục
+        ex = np.where(own[..., None], ex, crop).astype(np.uint8)
+        if name[:2] == "03":
+            ex = face_small.bare_lids(ex, (33, 33), ((22, 32), (60, 72)))
+        ex = portrait_cheek(ex, 46 if name[:2] in ("01", "02", "03") else 47)
+        if name[:2] in crescent:
+            x, y0, y1 = crescent[name[:2]]
+            mid = range(y0 + 1, y1)
+            ex = paint_pts(ex, [(x - 1, y0), (x - 1, y1), *((x - 2, y) for y in mid)], "#5B4582")
+            ex = paint_pts(ex, [(x, y) for y in mid], "#3A2859")
+            ex = paint_pts(ex, [(x, y0), (x, y1)], "#F3D68B")
+            ex = paint_pts(ex, [(x - 1, y) for y in mid], "#FFF4D6")
+        for f, x, y, old, new in bangs:
+            if f == f"nguyet_expr_{name[:2]}.png":
+                assert tuple(int(v) for v in ex[int(y), int(x), :3]) == tuple(rgb(old)), (f, x, y, old)
+                ex[int(y), int(x), :3] = rgb(new)
         save(ex, os.path.join(P, f"nguyet_expr_{name[:2]}.png"))
 
 
@@ -565,12 +687,13 @@ def build_arms(meta):
     body = json.dumps(meta, indent=2, ensure_ascii=False)
     open(ts, "w", encoding="utf-8", newline="\n").write(
         "// Sinh bởi art/nguyet_v2/build_web.py (point_arm.py): cánh tay chỉ bài của Nguyệt trong cảnh, 1 px sprite = 1 px khung.\n"
-        "// Mỗi hướng có hai ảnh cùng cỡ w×h: src cho góc mặt Nguyệt, tableSrc cho góc mặt bàn (ống tay áo kéo thẳng tới mép trên).\n"
+        "// Mỗi hướng có hai ảnh: src (w×h) cho góc mặt Nguyệt, tableSrc (tw×th, lớn gấp 1,5) cho góc mặt bàn (ống tay áo kéo thẳng\n"
+        "// tới mép trên). Lá nằm bên trái người xem thì cảnh soi gương cả cánh tay: nàng chỉ bằng tay phải.\n"
         "// Góc mặt Nguyệt: góc trên trái ảnh đặt tại (sleeveX, sleeveY) của khung 640×360, sau thân nàng nên đầu ống tay áo tự\n"
         "// khuất dưới áo choàng; ax, ay là đầu ngón trỏ trong ảnh; front (nếu có) là phần tay vẽ trước thân. Góc mặt bàn: tax, tay\n"
         "// là đầu ngón trong tableSrc, đặt ở cột lớp DOM chọn (armRig.want.x), lộ tối đa reach hàng tính từ mép trên màn.\n"
         'export type ArmDir = "left" | "center" | "right";\n'
-        f"export const POINT_ARM: {{ w: number; h: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; tableSrc: string; ax: number; ay: number; sx: number; sy: number; tax: number; tay: number; reach: number; front?: string }}> }} = {body};\n"
+        f"export const POINT_ARM: {{ w: number; h: number; tw: number; th: number; sleeveX: number; sleeveY: number; clipY: number; dirs: Record<ArmDir, {{ src: string; tableSrc: string; ax: number; ay: number; sx: number; sy: number; tax: number; tay: number; reach: number; front?: string }}> }} = {body};\n"
         "/** Cột đầu ngón của một hướng ở góc mặt Nguyệt (khung 640×360). */\n"
         "export function armTipX(dir: ArmDir) {\n"
         "  const d = POINT_ARM.dirs[dir];\n"
@@ -611,32 +734,42 @@ def build_fallback_and_manifest(meta):
                              "full_frame_layers_at": [0, 0], "door_center": [320, 240]}
     m["layout"]["interior"] = {"frame": [640, 360], "room_bottom": meta["room_bottom"], "table_far_edge": 250,
                                "tabletop_lip": meta["lip"], "keeper_frame": [meta["keeper"]["w"], meta["keeper"]["h"]],
-                               "keeper_top_left": [320 - meta["keeper"]["w"] // 2, 250 - meta["keeper"]["forearm_row"]], "flames_bottom_center": meta["flames"],
-                               "owl_feet_in_keeper": meta["owl_feet"]}
+                               "keeper_top_left": [320 - meta["keeper"]["w"] // 2, 250 - meta["keeper"]["forearm_row"]], "owl_feet_in_keeper": meta["owl_feet"]}
     json.dump(m, open(mp, "w", encoding="utf-8"), ensure_ascii=False, indent=2)
 
 
-def add_hand_shadow(meta):
-    k = load(os.path.join(PUB, "characters", "keeper_idle_0.png"))
-    k[..., 3] = np.where(SHADOW_ALPHA, 255, 0)
-    fr = meta["keeper"]["forearm_row"]
-    left = 320 - k.shape[1] // 2
-    for name in ("tabletop", "tabletop_doc"):
-        p = os.path.join(PUB, "table", f"{name}.png")
-        t = load(p)
-        ox = (t.shape[1] - 640) // 2
-        dark = np.array(rgb("#1a0d14"), float)
-        done = set()
-        for y in range(fr - 6, k.shape[0]):
-            for x in range(k.shape[1]):
-                if k[y, x, 3] == 0:
-                    continue
-                X, Y = left + x + ox + 1, (250 + (y - fr)) - 250 + meta["lip"] + 2
-                if (X, Y) in done or not (0 <= Y < t.shape[0] and 0 <= X < t.shape[1]):
-                    continue
-                t[Y, X, :3] = (t[Y, X, :3] * 0.4 + dark * 0.6).round().astype(np.uint8)
-                done.add((X, Y))
-        save(t, p)
+def build_rim(base):
+    """Viền sáng 1 px trên dáng Nguyệt (hai lớp phát sáng, cảnh cho lớp ấm lay theo nến): ấm ở mép phải người xem vì hai cây
+    nến đứng bên đó, lạnh ở đỉnh mũ và mép trái vì trăng ngoài cửa sổ. Chỉ lấy dáng ngoài, không đụng nét vẽ bên trong."""
+    a = base[..., 3] > 0
+    h, w = a.shape
+    pad = np.pad(a, 1)
+    right_open, left_open, up_open = ~pad[1:-1, 2:], ~pad[1:-1, :-2], ~pad[:-2, 1:-1]
+    yy, xx = np.mgrid[0:h, 0:w]
+    warm = a & right_open & (xx > 90) & (yy > 14) & (yy < 156)
+    cool = a & ~warm & (left_open | up_open) & (yy < 150) & (xx < 104)
+    C = os.path.join(PUB, "characters")
+    for name, m, k in (("warm", warm, np.clip((yy - 14) / 90, 0.25, 1)), ("cool", cool, np.clip((150 - yy) / 110, 0.15, 1))):
+        out = np.zeros((h, w, 4), np.uint8)
+        steps = np.ceil(k * 4) / 4          # bốn bậc sáng, không chuyển màu mượt
+        out[..., :3] = (steps[..., None] * 255).astype(np.uint8)
+        out[..., 3] = np.where(m, 255, 0)
+        out[~m] = 0
+        for i, (hd, bd) in enumerate(POSES):
+            p = up1(out) if bd else out.copy()
+            p[:NECK] = (up1(out) if hd else out)[:NECK]
+            save(p, os.path.join(C, f"keeper_rim_{name}_{i}.png"))
+
+
+def build_hand_shadow():
+    """Bóng hai cánh tay nghỉ đổ xuống khăn: dáng tay lệch (1, 2) px, chỉ từ mép xa của bàn trở xuống. Lớp riêng (không vẽ
+    vào khăn) vì khăn nghiêng theo góc máy, và khi nàng đưa tay chỉ bài thì bóng này phải đi mất."""
+    sh = np.zeros((KEEPER_H, SHADOW_ALPHA.shape[1], 4), np.uint8)
+    m = np.zeros(SHADOW_ALPHA.shape, bool)
+    m[2:, 1:] = SHADOW_ALPHA[:-2, :-1]
+    m[:FOREARM_ROW - 2] = False
+    sh[m] = [*rgb("#0b0408"), 255]
+    save(sh, os.path.join(PUB, "characters", "keeper_hand_shadow.png"))
 
 
 def build_owl_icon():
@@ -650,14 +783,13 @@ def main():
     build_forest(house)
     build_room(house)
     lip = build_table()
-    flames = [[x, 250 - LIP + y] for (x, y) in TABLE_FLAMES]
     k, arm_meta = build_keeper()
     face_hd.build()  # lớp mặt giữ điểm ảnh concept, chồng lên mặt sprite khi bộ đệm đủ dày (InteriorScene)
     build_portrait()
     build_arms(arm_meta)
     build_owl_icon()
-    add_hand_shadow({"keeper": {"forearm_row": FOREARM_ROW}, "lip": LIP})
-    meta = {"lip": lip, "keeper": k, "flames": flames, "owl_feet": [120, 86], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
+    build_hand_shadow()
+    meta = {"lip": lip, "keeper": k, "owl_feet": [120, 86], "owl_feet_sprite": [13, 66], "room_bottom": 360 - ROOM_SHIFT}
     json.dump(meta, open(os.path.join(ROOT, "art", "nguyet_v2", "_meta.json"), "w"), indent=1)
     build_fallback_and_manifest(meta)
     # cuối cùng nén lại mọi PNG trong public/ (kể cả ảnh point_arm, owl_copy ghi thẳng vào), không đổi điểm ảnh nào
@@ -666,4 +798,7 @@ def main():
 
 
 if __name__ == "__main__":
+    # từ 2026-12-23 cảnh trong nhà dựng từ Blender (art/blender/canh); chạy lại bản này sẽ ghi đè room.png, mặt bàn, ảnh tĩnh bằng bản cũ
+    if "--cu" not in sys.argv:
+        sys.exit("Bộ dựng cũ. Cảnh hiện tại: art/blender/canh/ve_phong.py, ve_vat.py và art/nguyet_v2/vao_phong.py. Muốn chạy bản cũ thì thêm --cu.")
     main()

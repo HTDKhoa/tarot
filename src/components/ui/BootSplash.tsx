@@ -7,9 +7,9 @@ const C = "/assets/characters";
 // Ba khung của Bấc như trong cảnh: nghỉ, hít (mắt hạ 1 px, kèm ánh mắt), chớp mắt (không có ánh).
 // Nhịp do CSS chạy (globals.css, "màn chờ") để Bấc thở ngay từ HTML đầu tiên, trước khi JS tải xong.
 const FRAMES: [string, string | null][] = [
-  [`${C}/owl_idle_0.png`, `${C}/owl_glow.png`],
-  [`${C}/owl_idle_1.png`, `${C}/owl_glow_breath.png`],
-  [`${C}/owl_idle_2.png`, null],
+  [`${C}/bac_0.png`, `${C}/bac_glow_0.png`],
+  [`${C}/bac_1.png`, `${C}/bac_glow_1.png`],
+  [`${C}/bac_2.png`, null],
 ];
 
 /** Màn chờ lúc mở trang: Bấc thở, chớp mắt cho tới khi cảnh vẽ xong khung đầu (sceneStore.loaded), rồi mờ đi. */

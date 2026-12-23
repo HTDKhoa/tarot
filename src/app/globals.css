@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* bản demo một file có gốc ở demo/ nên phải chỉ rõ chỗ quét lớp, không thì mất sr-only */
+@source "../";
 
 :root {
   /* bề rộng hộp thoại (và thẻ hỗ trợ đứng ngay trên nó): chữ thoại ~75 ký tự một dòng trên màn rộng */
@@ -1686,7 +1688,7 @@ img {
   margin-top: 0;
   z-index: 1;
 }
-/* Đồng bộ 1:1 vị trí DOM theo mặt bàn 3D: lá bài và sổ luôn rắn (opacity: 1), trượt phía sau hộp thoại */
+/* Đồng bộ 1:1 vị trí DOM theo mặt bàn 3D: lá bài và sổ trượt phía sau hộp thoại */
 .table-field.is-synced.is-exiting {
   pointer-events: none;
 }
@@ -1709,9 +1711,13 @@ img {
   inherits: false;
   initial-value: 1;
 }
+/* Bàn nghiêng dần khi máy lia nên lá DOM (phẳng) chỉ hiện ở đoạn cuối, lúc khăn đã nằm phẳng; trước đó cảnh 3D vẽ chính các
+   lá ấy lên khăn nghiêng (TablePlane). Hai lớp trùng chỗ nên không thấy đổi tay. */
 .table-field.is-synced.is-moving > :not(.table-mood):not(.arm-layer) {
   --table-dx: inherit;
   --table-dy: inherit;
+  --table-mood-op: inherit;
+  opacity: calc((var(--table-mood-op, 1) - 0.93) * 18);
   transform: translate3d(var(--table-dx, 0px), var(--table-dy, 0px), 0);
   will-change: transform;
 }
@@ -2009,34 +2015,165 @@ img {
   background: rgba(8, 6, 13, 0.66);
   padding: 0.2rem 0.8rem 0.25rem;
 }
-/* Nguyệt xào bài: hai nửa bộ bài dưới hai bàn tay tách ra rồi gập vào */
-/* sương tụ thành lá (thay cho đoạn xào bài): canvas mỗi điểm ảnh bằng 3 px CSS, phóng pixelated cho nét sắc */
-.mist-veil {
+/* ---------- cảnh cận bàn tay Nguyệt (Cinema.tsx) ---------- */
+/* Ba dải hình 200×432 vẽ trong Aseprite, mỗi điểm ảnh phóng --k lần. Màn hẹp: một khung giữa bàn, trên hộp thoại. Màn có sổ ghim
+   (cùng điều kiện với `docked`): dải dọc cao hết màn ở mép trái, cả bàn lia sang phải nửa bề ngang dải để nhường chỗ. */
+.cinema {
+  --k: 2;
+  /* chỗ đặt tranh theo chiều dọc khi khung thấp hơn tranh: giữ hai bàn tay và bộ bài đang hạ trong khung */
+  --py: 14%;
   position: absolute;
-  left: 0;
+  z-index: 5;
   top: 0;
-  z-index: 2;
+  left: 50%;
+  width: min(100%, calc(200px * var(--k)));
+  height: min(56svh, calc(226px * var(--k)));
+  translate: -50% 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: #141228;
+  border-bottom: 3px solid var(--gold);
+  box-shadow: 0 0 0 3px #1a0f16, 0 10px 40px rgba(4, 1, 10, 0.8);
+  /* khung mở theo nấc, như một ô truyện tranh vừa được kéo ra */
+  --shut: inset(0 0 100% 0);
+  animation: cinema-open 0.3s steps(6) backwards;
+}
+.cinema.is-place {
+  --py: 58%;
+  background: #26172c;
+}
+/* tối dần lên đỉnh để tên trang luôn đọc được, kể cả khi tay áo sáng màu đi qua */
+.cinema::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5rem;
+  background: linear-gradient(rgba(8, 6, 13, 0.82), rgba(8, 6, 13, 0));
+}
+@media (min-width: 640px) and (min-height: 900px) {
+  .cinema {
+    --k: 3;
+  }
+}
+@media (min-width: 1024px) and (min-aspect-ratio: 4/3) {
+  .cinema {
+    --k: 2;
+    --py: 19%;
+    left: 0;
+    width: calc(200px * var(--k));
+    height: 100%;
+    translate: none;
+    border-bottom: 0;
+    border-right: 3px solid var(--gold);
+    box-shadow: 3px 0 0 #1a0f16, 14px 0 40px rgba(4, 1, 10, 0.75);
+    --shut: inset(0 100% 0 0);
+  }
+  .cinema.is-place {
+    --py: 52%;
+  }
+  .stage-root {
+    --pan: 200px;
+  }
+  .stage-canvas,
+  .play-zone.is-table > .table-field {
+    transition: translate 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .stage-root.is-cinema .stage-canvas,
+  .stage-root.is-cinema .play-zone.is-table > .table-field {
+    translate: var(--pan) 0;
+  }
+}
+/* --k luôn là số nguyên: 2,5 thì điểm ảnh rộng hẹp xen kẽ trên màn thường */
+@media (min-width: 1024px) and (min-aspect-ratio: 4/3) and (min-height: 865px) {
+  .cinema {
+    --k: 3;
+  }
+  .stage-root {
+    --pan: 400px;
+  }
+}
+@media (min-width: 2200px) and (min-aspect-ratio: 4/3) and (min-height: 1297px) {
+  .cinema {
+    --k: 4;
+  }
+}
+.cinema-strip {
+  width: calc(200px * var(--k));
+  height: 100%;
+  background-repeat: no-repeat;
+  background-position: 0 var(--py);
+  image-rendering: pixelated;
+}
+/* màn hẹp hơn tranh: cắt bớt cẳng tay bên trái, giữ trọn bộ bài */
+.cinema-strip {
+  margin-left: min(0px, calc(100vw - 200px * var(--k)));
+}
+/* xào bài mười hai khung, một vòng một giây; đặt từng lá mười sáu khung, nhịp, số vòng và lúc bắt đầu do Cinema.tsx đặt theo số lá
+   (lib/cinema.ts) */
+.cinema > .cinema-strip {
+  background-size: calc(2400px * var(--k)) calc(432px * var(--k));
+  animation: cinema-frames 1s steps(12, jump-none) infinite;
+}
+.is-place > .cinema-strip {
+  background-size: calc(3200px * var(--k)) calc(432px * var(--k));
+  animation-timing-function: steps(16, jump-none);
+  animation-fill-mode: both;
+}
+/* xào xong đặt cả bộ xuống: hai mươi bốn khung nằm chồng lên vòng xào, chỉ hiện khi layDeck() chạy */
+.cinema > .is-down {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background-size: calc(4800px * var(--k)) calc(432px * var(--k));
+  animation: none;
+}
+@keyframes cinema-frames {
+  from { background-position-x: 0%; }
+  to { background-position-x: 100%; }
+}
+@keyframes cinema-open {
+  from { clip-path: var(--shut); }
+  to { clip-path: inset(0 -60px -60px 0); }
+}
+.cinema.is-out {
+  visibility: hidden;
+  animation: cinema-shut 0.26s steps(5);
+}
+@keyframes cinema-shut {
+  from { clip-path: inset(0 -60px -60px 0); visibility: visible; }
+  to { clip-path: var(--shut); visibility: visible; }
+}
+/* vòng bụi quanh lá vừa chạm khăn hay vừa lật (lib/burst.ts) */
+.burst {
+  position: absolute;
+  max-width: none;
   pointer-events: none;
   image-rendering: pixelated;
 }
-/* lúc chờ máy chủ rút lá: dải bài và bộ đếm đã nằm đúng chỗ (để sương biết chỗ tụ, dải không xê dịch) nhưng ẩn */
+.burst-under {
+  z-index: -1;
+}
+.burst-over {
+  z-index: 3;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cinema,
+  .cinema.is-out,
+  .cinema > .cinema-strip {
+    animation: none;
+  }
+}
+/* lúc chờ máy chủ rút lá: dải bài và bộ đếm đã nằm đúng chỗ (để dải không xê dịch) nhưng ẩn */
 .fan-zone.is-veiled .fan-card,
 .table-count.is-veiled {
   visibility: hidden;
 }
-/* thanh cuộn vàng của dải cũng ẩn, không thì một vệt vàng nằm trơ dưới sương */
+/* thanh cuộn vàng của dải cũng ẩn, không thì một vệt vàng nằm trơ giữa khăn */
 .fan-zone.is-veiled {
   scrollbar-width: none;
 }
 .fan-zone.is-veiled::-webkit-scrollbar {
   display: none;
-}
-/* lá hiện dần theo bậc chấm Bayer: mặt nạ ô 3 px lặp lại, ảnh mặt nạ đổi từng bậc trong Mist.tsx */
-.is-dithering {
-  mask-size: 12px 12px;
-  -webkit-mask-size: 12px 12px;
-  mask-repeat: repeat;
-  -webkit-mask-repeat: repeat;
 }
 
 /* ---------- cuốn sổ của Bấc ---------- */

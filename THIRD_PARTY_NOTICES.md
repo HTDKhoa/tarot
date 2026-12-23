@@ -27,5 +27,10 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
+## Blender Human Base Meshes
+Source: https://download.blender.org/demo/asset-bundles/human-base-meshes/ (human-base-meshes-bundle-v1.4.1)
+
+Khối người nữ và bàn tay (tác giả Dan Ulrich) dùng làm nền để dựng Nguyệt trong `art/blender/`. Giấy phép CC0 (phạm vi công cộng).
+
 ## The Pictorial Key to the Tarot
 A. E. Waite, 1910. Public domain. Used only as reference for card imagery descriptions.

@@ -137,7 +137,7 @@ function World({ stage }: { stage: Stage }) {
   return (
     <>
       <InteriorScene portrait={portrait} />
-      <CameraRig focus={[0, -0.34]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
+      <CameraRig focus={[0, -0.25]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
     </>
   );
 }
