@@ -4,6 +4,8 @@
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  // giữ các biến đặt trên trang quản lý Cloudflare (ANTHROPIC_API_KEY); thiếu dòng này thì mỗi lần deploy wrangler xóa chúng
+  "keep_vars": true,
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
