@@ -1,5 +1,6 @@
 "use client";
 import { useSyncExternalStore } from "react";
+import type { Mouth } from "./mouth";
 import type { EmotionTag } from "./tarot/types";
 
 /**
@@ -14,8 +15,8 @@ export interface SceneState {
   tag: EmotionTag;
   /** đang nói dở một câu: Nguyệt giữ mặt nói suốt câu */
   speaking: boolean;
-  /** đang nói mà ngừng ở dấu câu: miệng khép lại một nhịp, mặt không đổi */
-  mouthRest: boolean;
+  /** khẩu hình theo chữ đang hiện trên hộp thoại; im thì khép */
+  mouth: Mouth;
   quality: Quality;
   /** 0..1, dùng cho hiệu ứng mờ dần khi chuyển cảnh */
   fade: number;
@@ -29,7 +30,7 @@ export interface SceneState {
   loaded: boolean;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouthRest: false, quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouth: "kep", quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {

@@ -11,17 +11,16 @@ import { CAM_D } from "./pixel";
 import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 
 /**
- * Render ở độ phân giải thấp rồi phóng lên bằng CSS (image-rendering: pixelated):
- * vừa giữ nét pixel, vừa nhẹ cho điện thoại. Mức "high" có bloom; mức "low" chỉ giữ vignette.
- * Màn dọc lùi máy nên thấy nhiều hàng khung hơn (~420 hàng ở góc mặt Nguyệt so với ~310 ở màn ngang): mức "high" vẽ cao
- * 1080 để lớp mặt giữ điểm ảnh concept của Nguyệt (InteriorScene, mỗi ô ~0,5 điểm ảnh khung) vẫn được trọn một điểm ảnh
- * bộ đệm mỗi ô; ở 720 lớp mặt đó tự tắt, về mặt sprite thường.
+ * Mức "high": bộ đệm dày bằng điểm ảnh thật của màn chia cho một số nguyên, rồi phóng lên bằng CSS (image-rendering: pixelated). Chia
+ * chẵn thì mọi điểm ảnh bộ đệm phóng lên bằng nhau; trước đây cao cố định 720 hay 1080 hàng nên cứ vài hàng lại có một hàng dày gấp
+ * đôi, thấy rõ nhất trên mặt Nguyệt. `coarse`: máy đuối thì chia thêm trước khi phải xuống mức "low" (cao 420, không bloom).
  */
-function targetDpr(quality: Quality) {
+const MAX_PIXELS = 2.2e6;
+function targetDpr(quality: Quality, coarse: number) {
   if (typeof window === "undefined") return 1;
-  const portrait = window.innerWidth / window.innerHeight < 0.8;
-  const internalHeight = quality === "high" ? (portrait ? 1080 : 720) : 420;
-  return Math.min(window.devicePixelRatio || 1, Math.max(0.35, internalHeight / window.innerHeight));
+  const dpr = window.devicePixelRatio || 1;
+  if (quality === "low") return Math.min(dpr, Math.max(0.35, 420 / window.innerHeight));
+  return dpr / (Math.ceil(Math.sqrt((window.innerWidth * window.innerHeight * dpr * dpr) / MAX_PIXELS)) + coarse);
 }
 
 function FpsProbe({ onLow }: { onLow: () => void }) {
@@ -158,17 +157,18 @@ export default function Experience() {
   const quality = useScene((s) => s.quality);
   const typing = useScene((s) => s.typing);
   const [dpr, setDpr] = useState(1);
+  const [coarse, setCoarse] = useState(0);
 
   useEffect(() => {
     const saved = storageGet("nguyet_quality") as Quality | null;
     if (saved === "high" || saved === "low") sceneStore.set({ quality: saved });
   }, []);
   useEffect(() => {
-    const update = () => setDpr(targetDpr(quality));
+    const update = () => setDpr(targetDpr(quality, coarse));
     update();
     window.addEventListener("resize", update);
     return () => window.removeEventListener("resize", update);
-  }, [quality]);
+  }, [quality, coarse]);
 
   return (
     <SceneCanvas
@@ -186,8 +186,11 @@ export default function Experience() {
         <FirstFrame />
       </Suspense>
       <FpsProbe
+        key={coarse}
         onLow={() => {
-          if (!storageGet("nguyet_quality")) sceneStore.set({ quality: "low" });
+          if (storageGet("nguyet_quality")) return;
+          if (coarse === 0) setCoarse(1);
+          else sceneStore.set({ quality: "low" });
         }}
       />
     </SceneCanvas>

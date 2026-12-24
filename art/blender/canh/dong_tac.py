@@ -41,11 +41,18 @@ def ban_tay(huong, chui, nga, k):
 # ngón: gập 3 khớp, xoè, xoay
 NGHI = dict(thumb=(10, 14, 10, 4, 0), index=(6, 14, 8, -4, 0), middle=(8, 18, 10, 0, 0), ring=(10, 20, 11, 2, 0), pinky=(12, 20, 11, 6, 0))
 RU = dict(thumb=(16, 18, 14, 0, 0), index=(20, 26, 15, -2, 0), middle=(27, 33, 19, 0, 0), ring=(33, 37, 21, 1, 0), pinky=(37, 38, 22, 4, 0))       # nhấc lên: ngón rủ
-MO = dict(thumb=(14, 20, 16, 0, 0), index=(8, 16, 9, -2, 0), middle=(24, 38, 22, 0, 0), ring=(33, 45, 25, 1, 0), pinky=(38, 45, 26, 4, 0))         # đang đưa: trỏ duỗi dần
-CHI = dict(thumb=(16, 24, 20, -4, 0), index=(5, 11, 6, -2, 0), middle=(33, 52, 30, 0, 0), ring=(42, 58, 33, 1, 0), pinky=(46, 56, 32, 4, 0))        # chỉ
-# nhìn từ đỉnh đầu xuống thì ngón cuộn sâu khuất hết dưới mu bàn tay: ba ngón kia chỉ gập hờ cho thấy đốt, cái duỗi tách hẳn ra
-CHI_TREN = dict(thumb=(6, 10, 10, 14, 0), index=(1, 6, 4, -3, 0), middle=(26, 40, 24, 1, 0), ring=(34, 46, 26, 3, 0), pinky=(40, 46, 26, 7, 0))
-tron = lambda a, b, t: {n: tuple(np.array(a[n]) * (1 - t) + np.array(b[n]) * t) for n in a}
+# chỉ: trỏ duỗi, ba ngón kia buông so le nhưng vẫn thấy đủ đốt. Cuộn sâu quá thì chỉ còn mẩu cụt, bàn tay thành cục vuông
+CHI = dict(index=(0, 6, 4, -5, 0), middle=(33, 42, 24, 0, 0), ring=(38, 45, 25, 3, 0), pinky=(36, 44, 24, 7, 0))
+TREO = dict(index=(3, 9, 6, -5, 0), middle=(30, 37, 21, 0, 0), ring=(34, 40, 22, 3, 0), pinky=(31, 38, 21, 8, 0))
+CHI_TREN = dict(thumb=(4, 8, 10, 8, 0), index=(0, 5, 4, -3, 0), middle=(9, 17, 12, 1, 0), ring=(14, 24, 14, 5, 0), pinky=(16, 26, 15, 10, 0))
+TREO_TREN = dict(thumb=(6, 10, 10, 6, 0), index=(4, 9, 6, -3, 0), middle=(8, 16, 11, 1, 0), ring=(12, 21, 13, 5, 0), pinky=(13, 23, 14, 10, 0))
+# theo cột lá (cm), góc mắt khách: hướng bàn tay (độ), mu tay ngả (độ), ngón cái. Lá càng ra ngoài, tay càng vươn chéo ra, mu tay ngả về phía khách
+# và cái khép dọc theo trỏ; để cái xoè ở hai cột ngoài thì cái và trỏ thành càng cua
+COT_LA = (0, 8, 16, 24, 32)
+HUONG, HUONG_TREN = (-40, -27, -10, 12, 30), (-36, -22, -8, 6, 18)
+NGA = (22, 20, 14, 4, -12)
+CAI = ((10, 14, 12, 4, 0), (12, 14, 12, 0, 0), (18, 16, 12, -8, 0), (30, 20, 14, -20, 0), (30, 20, 14, -20, 0))
+CO = .8                                                           # góc mắt khách: bàn tay thu lại cho vừa đôi tay đang nghỉ
 
 
 def chi_bai(x, y=-25.0, tren=False):
@@ -54,18 +61,20 @@ def chi_bai(x, y=-25.0, tren=False):
     h = geo.HANDS.setdefault(False, hr.Hand(False))
     d0 = nguyet.DANG["nghi"]["trai"]
     H0, W0 = hr.frame(d0["X"], d0["Z"]), np.array(d0["co"], float)
-    huong = np.clip(np.degrees(np.arctan2(x - 21.0, 30.0)) * .85, -42, 16)      # cẳng tay từ khuỷu ở ngoài hướng vào lá
+    theo = lambda b: np.array([np.interp(x, COT_LA, c) for c in np.atleast_2d(np.array(b, float).T)])
+    huong, k = float(theo(HUONG_TREN if tren else HUONG)[0]), 1.0 if tren else CO
 
     def toi(cao, lui, chui, nga, ngon, xoay=0):
         H = ban_tay(huong + xoay, chui, nga, 1)
         u = np.array([np.sin(np.radians(huong)), -np.cos(np.radians(huong)), 0])
         T = np.array([x, y, .35]) + [0, 0, cao] - u * lui
-        return H, T - H @ np.asarray(h.tip("index", ngon["index"])[0]), ngon
+        return H, T - H @ np.asarray(h.tip("index", ngon["index"])[0]) * k, ngon
 
     nhac = (ban_tay(-30, 33, 16, 1), np.array([13.5, -6.5, 9.0]), RU)
     if tren:                                                         # góc nhìn từ trên: bàn tay ngả thấp gần song song mặt bàn, trỏ duỗi dọc khăn
-        return [(H0, W0, NGHI), nhac, toi(4.2, 2.2, 10, 8, tron(NGHI, CHI_TREN, .6), -4), toi(0, 0, 13, 10, CHI_TREN)]
-    return [(H0, W0, NGHI), nhac, toi(4.2, 2.2, 24, 26, tron(MO, CHI, .55), -4), toi(0, 0, 27, 28, CHI)]
+        return [(H0, W0, NGHI), nhac, toi(4.2, 2.2, 10, 6, TREO_TREN, -3), toi(0, 0, 13, 8, CHI_TREN)]
+    nga, cai = float(theo(NGA)[0]), dict(thumb=tuple(theo(CAI)))
+    return [(H0, W0, NGHI), nhac, toi(4.2, 2.2, 20, nga - 2, TREO | cai, -3), toi(0, 0, 23, nga, CHI | cai)]
 
 
 def vat_tho(ma, *o):
@@ -87,7 +96,7 @@ def canh(tay, la=(), kem=True):
         S, E = VAI[ben], khuyu(W, k)
         ax = unit(E - W)
         m = 200 + 10 * phai
-        o += geo.hand(phai, H, W, 1.0, ngon, ax, m, [("middle", .62)], cut=22)
+        o += geo.hand(phai, H, W, CO, ngon, ax, m, [("middle", .62)], cut=22)
         o += geo.sleeve(W, E, (0, -.1, -1), 300 + 10 * phai, open_at=8.5, length=22, r0=5.6, r1=5.6, k=1.0, hang=.7, folds=6, amp=.12, slant=.2, bend=(S - E) * .35, knee=.55)
     for c, R, s in la:
         o += geo.slab(100, c, R, s, 0, .12)

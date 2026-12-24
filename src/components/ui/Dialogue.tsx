@@ -1,6 +1,7 @@
 "use client";
 import { Children, useEffect, useMemo, useRef, useState } from "react";
 import type { ReaderLine } from "@/lib/tarot/types";
+import { mouthAt } from "@/lib/mouth";
 import { sceneStore } from "@/lib/store";
 import { useMedia } from "@/lib/useMedia";
 
@@ -121,10 +122,7 @@ export function Dialogue({
 
   useEffect(() => {
     const prevChar = shown > 0 ? full[shown - 1] : "";
-    const punctPause = /[.,!?…;:]/.test(prevChar);
-    // Mặt nói và các mặt cảm xúc vẽ khác khổ nhau: đổi qua lại ở từng dấu phẩy thì mặt nàng như bị bóp méo. Nên giữ
-    // mặt nói suốt câu (dấu câu chỉ khép miệng), và đợi một nhịp sau câu mới đổi, phòng khách bấm sang câu kế ngay.
-    sceneStore.set(typing ? { speaking: true, mouthRest: punctPause } : { mouthRest: true });
+    sceneStore.set(typing ? { speaking: true, mouth: mouthAt(prevChar, performance.now()) } : { mouth: "kep" });
     if (!typing) {
       const t = setTimeout(() => sceneStore.set({ speaking: false }), FACE_HOLD_MS);
       return () => clearTimeout(t);
@@ -141,7 +139,7 @@ export function Dialogue({
     }
   }, [finished, lines.length, onDone]);
 
-  useEffect(() => () => sceneStore.set({ speaking: false }), []);
+  useEffect(() => () => sceneStore.set({ speaking: false, mouth: "kep" }), []);
 
   // Đổi bước làm nút cũ biến mất thì focus rơi về <body>: đưa nó tới nút hành động đầu tiên,
   // hoặc tới ▼ khi còn câu. Không giành focus khi khách đang ở chỗ khác (sổ, ô nhập…).

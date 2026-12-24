@@ -5,7 +5,8 @@ import { useScene } from "@/lib/store";
 import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
 const P = "/assets/portrait";
-const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
+/** Khẩu hình (lib/mouth) sang ảnh mặt nói: khép, hé, mở. */
+const SPEAK = { kep: 0, he: 1, tron: 1, mo: 2 };
 /**
  * Ô chân dung Nguyệt trong hộp thoại, dùng ở góc mặt bàn (lúc không thấy mặt nàng).
  * Cắt từ chính sprite của Nguyệt: miệng mấp máy khi nói, thỉnh thoảng chớp mắt,
@@ -16,9 +17,8 @@ const SPEAK = [0, 1, 2, 1, 0, 1, 1, 2, 1];
  */
 export function Portrait({ onLook }: { onLook?: () => void }) {
   const speaking = useScene((s) => s.speaking);
-  const mouthRest = useScene((s) => s.mouthRest);
+  const mouth = useScene((s) => s.mouth);
   const tag = useScene((s) => s.tag);
-  const [frame, setFrame] = useState(0);
   const [blink, setBlink] = useState(false);
 
   // nạp sẵn các mặt nói, chớp mắt và biểu cảm để lúc đổi mặt không bị chớp trống
@@ -47,12 +47,6 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (!speaking) return;
-    const t = setInterval(() => setFrame((f) => (f + 1) % SPEAK.length), 130);
-    return () => clearInterval(t);
-  }, [speaking]);
-
-  useEffect(() => {
     let alive = true;
     let timer: ReturnType<typeof setTimeout>;
     const next = () => {
@@ -74,7 +68,7 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
   // chớp mắt chỉ có ở mặt cười chính
   const closed = blink && !speaking && !expr;
   const src = speaking
-    ? `${P}/nguyet_speak_${mouthRest ? 0 : SPEAK[frame]}.png`
+    ? `${P}/nguyet_speak_${SPEAK[mouth]}.png`
     : expr
       ? `${P}/nguyet_expr_${expr}.png`
       : closed

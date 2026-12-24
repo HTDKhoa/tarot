@@ -11,6 +11,7 @@ import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
 import { poseFor } from "@/lib/armPose";
 import { FACE, NGUYET, OWL, POINT, type FaceKey, type PointPose } from "@/lib/keeperArt";
+import type { Mouth } from "@/lib/mouth";
 import { ROOM } from "@/lib/sceneArt";
 import { tableCards } from "@/lib/tableCards";
 import { project } from "@/lib/tableSpace";
@@ -40,7 +41,6 @@ const BREATH = [
  * concept: mỗi ô bằng k điểm ảnh khung (0,5–0,58), nên chỉ hiện khi bộ đệm đủ dày để ô nhỏ nhất vẫn phủ trọn một điểm ảnh bộ đệm
  * (HD_SHOW, chừa chút để khỏi bật tắt liên tục quanh ngưỡng); thưa hơn (đồ họa nhẹ) thì dùng mặt ở lưới sprite. */
 type Eyes = "mo" | "nua" | "nham";
-type Mouth = "kep" | "he" | "mo" | "tron";
 const FACES = Object.keys(FACE) as FaceKey[];
 const FACE_SRC = FACES.map((f) => `${C}/nguyet_mat_${f}.png`);
 const LOWS = [...new Set(FACES.map((f) => FACE[f].low))];
@@ -51,7 +51,6 @@ const GLOW_SRC = GLOWS.map((g) => `${C}/nguyet_mat_sang_${g}.png`);
 const HD_MIN_K = Math.min(...FACES.map((f) => FACE[f].k));
 const HD_SHOW = 1.05;
 const HD_HIDE = 1;
-const SPEAK_SEQ: Mouth[] = ["he", "mo", "he", "tron", "kep", "he", "tron", "mo", "kep"];
 /** Một cái chớp: mi trên hạ nửa chừng, chạm mi dưới, rồi mở lại; hạ nhanh hơn mở. */
 const BLINK: { eyes: Eyes; hold: number }[] = [
   { eyes: "nua", hold: 0.04 },
@@ -102,10 +101,9 @@ const tint = (group: THREE.Group | null) => {
 
 const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => void }) {
   const speaking = useScene((s) => s.speaking);
-  const mouthRest = useScene((s) => s.mouthRest);
+  const mouth = useScene((s) => s.mouth);
   const tag = useScene((s) => s.tag);
   const pointing = useScene((s) => s.pointing);
-  const [mouth, setMouth] = useState(0);
   const [breath, setBreath] = useState(0);
   const [blink, setBlink] = useState(-1);
   const [pose, setPose] = useState<Pose>("nghi");
@@ -113,7 +111,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   const [hd, setHd] = useState(false);
   const lit = useRef<THREE.Group>(null);
   const shadow = useRef<THREE.Group>(null);
-  const clocks = useRef({ mouth: 0, breath: 0, blink: 3, again: false, pose: 0, look: 0, dialog: 0, dialogTop: Infinity });
+  const clocks = useRef({ breath: 0, blink: 3, again: false, pose: 0, look: 0, dialog: 0, dialogTop: Infinity });
 
   useFrame(({ camera, size, gl }, dt) => {
     const t = clocks.current;
@@ -126,12 +124,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     // bóng nàng trên khăn vẽ theo góc mặt Nguyệt: bàn nghiêng đi thì tan
     const sm = (shadow.current?.children[0] as THREE.Mesh | undefined)?.material as THREE.MeshBasicMaterial | undefined;
     if (sm) sm.opacity = Math.max(0, 1 - tableRig.progress * 4);
-    // miệng, hơi thở, mắt và tay mỗi thứ một đồng hồ: đang nói nàng vẫn thở và vẫn chớp mắt
-    t.mouth += dt;
-    if (speaking && t.mouth > 1 / 7.5) {
-      t.mouth = 0;
-      setMouth((m) => (m + 1) % SPEAK_SEQ.length);
-    }
+    // hơi thở, mắt và tay mỗi thứ một đồng hồ; miệng đi theo chữ trên hộp thoại (lib/mouth): đang nói nàng vẫn thở và vẫn chớp mắt
     t.breath += dt;
     if (t.breath > BREATH[breath].hold) {
       t.breath = 0;
@@ -185,7 +178,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   // nói xong một câu thì mặt đổi theo cảm xúc của câu (như ô chân dung); đang nói hay đang nhìn xuống lá thì là mặt chính
   const expr = speaking || down ? null : FACE_EXPRESSION[tag];
   const eyes: Eyes = expr === "03" ? "nham" : blink >= 0 ? BLINK[blink].eyes : down ? "nua" : "mo";
-  const lips: Mouth = speaking && !mouthRest ? SPEAK_SEQ[mouth] : "kep";
+  const lips: Mouth = speaking ? mouth : "kep";
   const key = `${eyes}_${expr ?? lips}` as FaceKey;
   const face = FACE[key];
   const glow = GLOWS.indexOf(glowOf(key) ?? "");
