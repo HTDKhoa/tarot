@@ -23,6 +23,7 @@ export const ExchangeSchema = z.object({
   mode: z.enum(["dung", "ngat", "cuoi", "tiep"]),
   khach: z.string().max(300),
   nguyet: z.string().max(1500),
+  hoi: z.string().max(300).optional(),
 });
 export const HistorySchema = z.array(ExchangeSchema).max(20);
 

@@ -26,7 +26,14 @@ export interface Exchange {
   mode: TurnMode;
   khach: string;
   nguyet: string;
+  /** câu Nguyệt hỏi lại ở cuối lời đáp: lượt khách đáp ngay sau đó không tính vào số câu được hỏi */
+  hoi?: string;
 }
+
+/** Câu Nguyệt vừa hỏi lại mà khách chưa đáp; undefined khi nàng không hỏi gì. */
+export const askedLast = (history: Exchange[]) => history.at(-1)?.hoi;
+/** Số câu khách đã tự hỏi (ngắt lời, hỏi thêm), không kể câu đáp lại điều Nguyệt hỏi. */
+export const typedCount = (history: Exchange[]) => history.filter((h, i) => (h.mode === "ngat" || h.mode === "cuoi") && !askedLast(history.slice(0, i))).length;
 
 export function scriptOf(lines: ReaderLine[], n: number): Script {
   const cards: ScriptCard[] = Array.from({ length: n }, () => ({ lines: [], kind: "", tiep: [] }));

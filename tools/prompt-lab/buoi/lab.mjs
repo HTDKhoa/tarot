@@ -31,7 +31,7 @@ await build({
       b.onResolve({ filter: /.*/ }, (a) => {
         if (a.path in stub) return { path: a.path, namespace: "stub" };
         if (/\/draw$/.test(a.path)) return { path: "draw", namespace: "draw" };
-        if (a.path === "next/server") return { path: repo + "/node_modules/next/server.js", external: true };
+        if (a.path === "next/server") return { path: pathToFileURL(repo + "/node_modules/next/server.js").href, external: true };
         if (a.path.startsWith("@/")) return b.resolve("./src/" + a.path.slice(2), { resolveDir: repo, kind: a.kind });
         if (/^@anthropic-ai/.test(a.path) || a.path === "zod") return b.resolve(a.path, { resolveDir: repo, kind: a.kind, pluginData: 1 });
       });
@@ -101,7 +101,10 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
       if (r.error) { log.push("LỖI " + JSON.stringify(r)); return true; }
       if (r.fallback) log.push("(câu dự phòng)");
       show(r.lines);
-      if (!r.fallback && !r.refused) history.push({ at: at === "end" ? -1 : at, frame: frame ?? 0, mode, khach: text, nguyet: r.lines.map((l) => l.text).join(" ") });
+      if (r.lines.at(-1)?.ask) log.push("(hỏi lại, mở ô gõ)");
+      if (r.offerClarifier) log.push("(mời rút thêm)");
+      log.push(`(còn ${r.left} câu)`);
+      if (!r.fallback && !r.refused) history.push({ at: at === "end" ? -1 : at, frame: frame ?? 0, mode, khach: text, nguyet: r.lines.map((l) => l.text).join(" "), ...(r.lines.at(-1)?.ask ? { hoi: r.lines.at(-1).text } : {}) });
       return r.fallback ? "fallback" : true;
     };
     const frames = [];
@@ -126,6 +129,7 @@ for (const c of JSON.parse(fs.readFileSync(casesFile, "utf8"))) {
         if (g && !(await doTurn("ngat", l.card, f, g.text))) return;
       }
     }
+    if (body.offerClarifier) log.push("(mời rút thêm)");
     log.push("--- hết các lá");
     for (const g of say.filter((x) => x.at === "end")) if (!(await doTurn("cuoi", "end", undefined, g.text))) return;
     const clars = [];

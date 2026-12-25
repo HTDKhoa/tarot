@@ -68,6 +68,8 @@ export interface ReaderLine {
   card?: number;
   /** Nguyệt dừng sau câu này để khách gõ đáp; khách bấm "Nói tiếp đi" thì nàng nói `tiep`. `nhanh`: điều nàng tính nói tùy khách đáp. */
   stop?: { kind: StopKind; tiep: ReaderLine[]; nhanh?: string };
+  /** Nguyệt hỏi lại khách bằng câu này (sau khi đã đọc xong các lá): nói xong thì mở ô gõ. */
+  ask?: true;
 }
 
 /** Kiểu dừng: hỏi khách thấy gì trước trong tranh, hỏi sau khi giải, hay nói thẳng một điều rồi im chờ. */

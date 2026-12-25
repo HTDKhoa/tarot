@@ -41,6 +41,8 @@ type Phase =
   | "form"
   // Nguyệt đọc câu hỏi, gợi ý cách trải; khách đồng ý (proposing) hay tự chọn (choosing) rồi mới rút lá
   | "suggesting"
+  // câu hỏi mơ hồ quá: Nguyệt hỏi lại một câu trước khi gợi ý cách trải; khách đáp hay bỏ qua đều được
+  | "asking"
   | "proposing"
   | "choosing"
   | "picking"
@@ -209,11 +211,12 @@ const WAIT = { suggest: 25000, draw: 30000, lines: 90000, turn: 35000 };
 /** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi (máy chủ giữ cùng con số, api/reading/turn) */
 const MAX_TYPED = 3;
 /**
- * Khách gõ chữ giữa buổi: đáp ở điểm dừng (dung), ngắt lời (ngat), hay hỏi thêm khi đã đọc xong (cuoi).
+ * Khách gõ chữ giữa buổi: đáp ở điểm dừng (dung), ngắt lời (ngat), hay hỏi thêm khi đã đọc xong (cuoi);
+ * hoặc đáp câu Nguyệt hỏi lại về chính câu hỏi, trước khi trải (truoc: không gửi tới api/reading/turn).
  * `prompt` là câu Nguyệt vừa nói, hiện ngay trên ô gõ.
  */
 interface Reply {
-  mode: "dung" | "ngat" | "cuoi";
+  mode: "dung" | "ngat" | "cuoi" | "truoc";
   at: number | "end";
   frame: number;
   prompt: string;
@@ -221,11 +224,14 @@ interface Reply {
   tiep: ReaderLine[];
   /** câu hiện lại khi khách thôi không hỏi thêm */
   back?: ReaderLine;
+  /** Nguyệt vừa hỏi lại và khách đang đáp: không tính vào số câu được hỏi */
+  asked?: boolean;
 }
 const ASK_MORE = "Cậu muốn hỏi thêm điều gì về các lá trên bàn?";
+const ASK_SKIPPED = "Ừ, cậu không kể cũng không sao.";
 const TURN_LINES = {
-  fail: "Đường tới đây vừa chập chờn, ta chưa nghe rõ câu cậu vừa nói.",
-  done: "Hôm nay ta trả lời cậu đủ rồi. Phần còn lại, các lá đã nói cả.",
+  fail: "Đường tới đây vừa chập chờn, ta nghe không rõ câu cậu vừa nói.",
+  done: "Hôm nay cậu hỏi ta đủ rồi. Mấy lá này cũng nói hết những gì chúng biết.",
 };
 /** Hết giờ thì từ chối, để chỗ gọi rơi vào nhánh lỗi mạng sẵn có. */
 const timeout = <T,>(p: Promise<T>, ms: number) =>
@@ -536,7 +542,8 @@ export default function HomeClient() {
 
   // Khách gửi câu hỏi: Nguyệt đọc câu hỏi rồi gợi ý cách trải, mặt đối mặt. Chưa rút lá, chưa trừ lượt;
   // khách đồng ý hay tự chọn cách khác rồi mới rút (drawReading).
-  const submitQuestion = async (question: string) => {
+  // `asked`: khách đã qua một lần Nguyệt hỏi lại, không hỏi nữa.
+  const submitQuestion = async (question: string, asked = false) => {
     // An toàn trước vai diễn: câu hỏi có dấu hiệu khủng hoảng thì không gợi ý, không rút, thẻ hỗ trợ hiện ngay.
     // Kiểm bằng đúng hàm máy chủ dùng; máy chủ vẫn kiểm lại (và có thể bắt thêm) ở dưới.
     if (isCrisis(question)) return enterCrisis(question);
@@ -568,6 +575,10 @@ export default function HomeClient() {
       }
       const text = proposalText(j.spread, typeof j.reason === "string" ? j.reason : null);
       setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free", text });
+      if (typeof j.ask === "string" && !asked) {
+        setReply({ mode: "truoc", at: "end", frame: 0, prompt: j.ask, tiep: [], back: { tag: "shuffle", text }, asked: true });
+        return setPhase("asking");
+      }
       say([{ tag: "shuffle", text }], "proposing");
     } catch {
       say([{ tag: "concern", text: FAIL.askNetwork }], "message");
@@ -773,6 +784,11 @@ export default function HomeClient() {
         setReply({ mode: "dung", at: last.card, frame: talk.frames.get(last) ?? 0, prompt: last.text, tiep: last.stop.tiep, back: last });
         return setPhase("replying");
       }
+      // Nguyệt hỏi lại sau lời đáp: mở ô gõ ngay, khách không phải bấm "Hỏi Nguyệt thêm"
+      if (last?.ask && talk) {
+        setReply({ mode: "cuoi", at: "end", frame: 0, prompt: last.text, tiep: [], back: { tag: "gentle", text: ASK_SKIPPED }, asked: true });
+        return setPhase("replying");
+      }
       if (voice.current.cut) return cutOff();
       setPhase("deciding");
     }
@@ -810,7 +826,12 @@ export default function HomeClient() {
   /** Khách gửi câu gõ: Nguyệt nghĩ (hộp thoại "…"), nghĩ ra câu nào đáp câu ấy, rồi nói tiếp phần còn lại. */
   const sendTurn = async (text: string) => {
     const r0 = reply;
-    if (!r0 || !ctx || !talk) return;
+    if (r0?.mode === "truoc" && proposal) {
+      setReply(null);
+      const q = proposal.question;
+      return submitQuestion(`${q}${/[.?!…]$/.test(q) ? "" : "."} ${text.charAt(0).toLocaleUpperCase("vi")}${text.slice(1)}`, true);
+    }
+    if (!r0 || r0.mode === "truoc" || !ctx || !talk) return;
     const v = voice.current;
     setReply(null);
     setWaitNote("…");
@@ -826,7 +847,7 @@ export default function HomeClient() {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({
             readingId: ctx.readingId,
-            demo: ctx.demo ? { question: ctx.question, spread: ctx.spread, draws: ctx.draws, script: talk.script, history: exchanges.current } : undefined,
+            demo: ctx.demo ? { question: ctx.question, spread: ctx.spread, draws: ctx.draws, clarifiers: ctx.clarifiers, script: talk.script, history: exchanges.current } : undefined,
             at: r0.at,
             mode: r0.mode,
             frame: r0.frame,
@@ -857,8 +878,10 @@ export default function HomeClient() {
     else if (typeof last.left === "number") setTurnsLeft(last.left);
     const answered = said.length > 0 && !last.fallback && !last.refused;
     if (answered && ctx.demo) {
-      exchanges.current.push({ at: r0.at === "end" ? -1 : r0.at, frame: r0.frame, mode: r0.mode, khach: text, nguyet: said.map((l) => l.text).join(" ") });
+      exchanges.current.push({ at: r0.at === "end" ? -1 : r0.at, frame: r0.frame, mode: r0.mode, khach: text, nguyet: said.map((l) => l.text).join(" "), ...(said.at(-1)?.ask ? { hoi: said.at(-1)!.text } : {}) });
     }
+    // câu cuối Nguyệt vừa nói có phải lời mời rút thêm không: hai nút là hai câu trả lời cho đúng câu ấy
+    if (answered && r0.mode === "cuoi") setInvited(last.offerClarifier === true);
     const [rest, more] = upToStop();
     addLines(
       [
@@ -874,6 +897,10 @@ export default function HomeClient() {
   /** "Nói tiếp đi" (hay Esc): ở điểm dừng thì Nguyệt nói lời nói tiếp; ngắt lời thì nói nốt; hỏi thêm thì thôi. */
   const skipTurn = () => {
     const r0 = reply;
+    if (r0?.mode === "truoc" && r0.back) {
+      setReply(null);
+      return say([r0.back], "proposing");
+    }
     if (!r0 || !ctx) return;
     setReply(null);
     if (r0.mode === "cuoi") return say(r0.back ? [r0.back] : [], "deciding");
@@ -1207,7 +1234,7 @@ export default function HomeClient() {
           <div className="dialogue-zone" inert={tight && notebookOpen && hasNotebook && onTable}>
             {phase === "form" ? (
               <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
-            ) : phase === "replying" && reply ? (
+            ) : (phase === "replying" || phase === "asking") && reply ? (
               <ReplyForm
                 key={`${script.id}:${reply.mode}`}
                 reply={reply}
@@ -1574,6 +1601,7 @@ const REPLY_PLACEHOLDER: Record<Reply["mode"], string> = {
   dung: "Gõ vài chữ đáp Nguyệt…",
   ngat: "Cậu muốn hỏi gì?",
   cuoi: "Ví dụ: Lá giữa nói gì về người ấy?",
+  truoc: "Kể thêm vài chữ…",
 };
 
 /**
@@ -1632,7 +1660,7 @@ function ReplyForm({
         ref={inputRef}
         onText={setT}
         enterKeyHint="send"
-        placeholder={REPLY_PLACEHOLDER[reply.mode]}
+        placeholder={REPLY_PLACEHOLDER[reply.asked && reply.mode === "cuoi" ? "dung" : reply.mode]}
         aria-labelledby="dap-loi"
         aria-describedby="dap-goi-y"
       />
@@ -1641,11 +1669,11 @@ function ReplyForm({
           Gửi Nguyệt
         </button>
         <button className="btn-pixel btn-ghost" type="button" onClick={onSkip} aria-keyshortcuts="Escape">
-          {reply.mode === "cuoi" ? "Thôi" : "Nói tiếp đi"}
+          {reply.mode === "truoc" ? "Cứ trải bài đi" : reply.mode === "cuoi" ? "Thôi" : "Nói tiếp đi"}
         </button>
         {/* câu đáp ở điểm dừng không tính; "Khoan đã" và hỏi thêm thì có hạn */}
         <span id="dap-goi-y" className="hint">
-          {tooLong ? `Dài quá ${REPLY_MAX} chữ, cậu bớt lại chút` : reply.mode === "dung" ? "Nguyệt đang chờ cậu" : `Còn hỏi được ${left} câu`}
+          {tooLong ? `Dài quá ${REPLY_MAX} chữ, cậu bớt lại chút` : reply.mode === "dung" || reply.asked ? "Nguyệt đang chờ cậu" : `Còn hỏi được ${left} câu`}
         </span>
       </div>
     </form>

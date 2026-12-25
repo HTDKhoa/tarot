@@ -158,7 +158,7 @@ export async function POST(req: Request) {
       await log(all.lines);
       return { ...all, talk: false };
     }
-    const end = endingLines(input, ai.opinion);
+    const end = endingLines(input, ai);
     return { ...(await speak(end.lines)), offerClarifier: end.offerClarifier };
   });
 }

@@ -47,5 +47,5 @@ export async function POST(req: Request) {
   }
 
   const choice = await chooseSpreadWithAI(question, { allowCeltic: plan === "year" });
-  return NextResponse.json({ spread: choice.spread, reason: choice.reason, by: choice.by, plan });
+  return NextResponse.json({ spread: choice.spread, reason: choice.reason, by: choice.by, ask: choice.ask, plan });
 }

@@ -6,8 +6,8 @@ import type { Draw } from "@/lib/tarot/draw";
 import { writeTurnWithAI } from "@/lib/tarot/readAI";
 import { crisisLines, soonLine, turnFallback, turnRefusal, turnVoice } from "@/lib/tarot/reader";
 import { HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
-import { saidBefore, type Exchange, type Script } from "@/lib/tarot/script";
-import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
+import { askedLast, saidBefore, typedCount, type Exchange, type Script } from "@/lib/tarot/script";
+import { SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/spreads";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { streamParts } from "@/lib/ndjson";
 
@@ -17,7 +17,7 @@ import { streamParts } from "@/lib/ndjson";
  * Lời đã nói dựng lại từ kịch bản máy chủ lưu lúc đọc bài (tag 'kich_ban') và các lần trao đổi trước (tag 'loi_dap').
  */
 
-/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi; câu đáp ở điểm dừng không tính. */
+/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi; câu đáp ở điểm dừng hay đáp lại điều Nguyệt hỏi thì không tính. */
 const MAX_TYPED = 3;
 
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
@@ -32,6 +32,7 @@ const Body = z.object({
       draws: z.array(DrawSchema).min(1).max(10),
       script: ScriptSchema,
       history: HistorySchema,
+      clarifiers: z.array(DrawSchema).max(3).default([]),
     })
     .optional(),
   /** lá đang nói (thứ tự trong cách trải), hay "end" khi đã đọc xong các lá */
@@ -56,6 +57,7 @@ export async function POST(req: Request) {
   let question: string;
   let spreadId: SpreadId;
   let draws: Draw[];
+  let clarifiers: Draw[];
   let script: Script;
   let history: Exchange[];
   let typed: number;
@@ -77,18 +79,21 @@ export async function POST(req: Request) {
     question = reading.question;
     spreadId = reading.spread as SpreadId;
     readingCreated = reading.created_at;
-    draws = [...reading.reading_cards]
-      .filter((c) => !c.clarifier)
-      .sort((a, b) => a.position - b.position)
-      .map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
+    const pick = (clarifier: boolean): Draw[] =>
+      reading.reading_cards
+        .filter((c) => c.clarifier === clarifier)
+        .sort((a, b) => a.position - b.position)
+        .map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
+    draws = pick(false);
+    clarifiers = pick(true);
     ({ script, history } = saved);
     typed = reading.messages.filter((m) => m.role === "user" && m.tag === "chu").length;
   } else {
     const demo = parsed.data.demo;
     if (!demo) return fail("Thiếu dữ liệu của phiên đọc.", 400);
-    ({ question, draws, script, history } = demo);
+    ({ question, draws, clarifiers, script, history } = demo);
     spreadId = demo.spread;
-    typed = history.filter((h) => h.mode === "ngat" || h.mode === "cuoi").length;
+    typed = typedCount(history);
   }
 
   const spread = SPREADS[spreadId];
@@ -103,6 +108,8 @@ export async function POST(req: Request) {
   // khung ngắt lời phải là một khung lời của lá, không phải câu dừng (lúc ấy ô gõ đã mở)
   if (mode === "ngat" && (frame === undefined || !card || frame >= card.lines.length - (card.kind ? 1 : 0))) return fail("Dữ liệu không hợp lệ", 400);
   const stopFrame = card ? card.lines.length - 1 : 0;
+  // Nguyệt vừa hỏi lại và khách đang đáp: câu này không tính vào số câu được hỏi
+  const asked = mode === "cuoi" ? askedLast(history) : undefined;
   const admin = supabase && user ? createAdminClient() : null;
   const readingId = parsed.data.readingId ?? null;
 
@@ -110,7 +117,7 @@ export async function POST(req: Request) {
   const record = async (ex: Exchange) => {
     if (!admin || !readingId) return;
     const rows = [
-      ...(ex.mode === "tiep" ? [] : [{ reading_id: readingId, role: "user", tag: ex.mode === "dung" ? "dap" : "chu", text: ex.khach }]),
+      ...(ex.mode === "tiep" ? [] : [{ reading_id: readingId, role: "user", tag: ex.mode === "dung" || asked ? "dap" : "chu", text: ex.khach }]),
       { reading_id: readingId, role: "nguyet", tag: "loi_dap", text: JSON.stringify(ex) },
     ];
     const { error } = await admin.from("messages").insert(rows);
@@ -140,14 +147,14 @@ export async function POST(req: Request) {
   const refused = refuseKind(text);
   if (refused) return NextResponse.json({ lines: turnRefusal(refused), refused: true, left: MAX_TYPED - typed });
 
-  const counted = mode !== "dung";
+  const counted = mode !== "dung" && !asked;
   if (counted && typed >= MAX_TYPED) return fail("het", 429);
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
   // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi
   return streamParts("turn", async (send) => {
     const voice = turnVoice();
-    const speech = await writeTurnWithAI(
+    const reply = await writeTurnWithAI(
       {
         question,
         spread,
@@ -160,20 +167,26 @@ export async function POST(req: Request) {
         branches: mode === "dung" ? card!.nhanh : undefined,
         unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
         text,
+        ...(k < 0 ? { clarifiers, canDraw: clarifiers.length < clarifiersFor(spreadId), asked } : {}),
       },
       async (sentence) => {
         const lines = voice.add(sentence);
         if (lines.length) send({ lines });
       },
     );
-    const left = MAX_TYPED - typed - (counted && speech !== null ? 1 : 0);
-    if (speech === null) {
+    const left = MAX_TYPED - typed - (counted && reply ? 1 : 0);
+    if (!reply) {
       // không viết được lời đáp: ở điểm dừng thì Nguyệt nói tiếp như khách bấm "Nói tiếp đi"
       if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });
       return { lines: turnFallback(mode), fallback: true, left };
     }
+    const { speech, ask, invite } = reply;
     const lines = speech ? voice.end() : [soonLine()];
-    await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet: speech || lines[0].text });
-    return { lines, left };
+    // hỏi lại hay mời rút thêm thì đứng thành câu riêng, sau lời đáp
+    const last = ask ?? invite;
+    if (last) lines.push({ tag: "think", text: last, ...(ask ? { ask: true as const } : {}) });
+    const nguyet = [speech || lines[0].text, last].filter(Boolean).join(" ");
+    await record({ at: k, frame: upto === "end" ? 0 : upto.frame, mode, khach: text, nguyet, ...(ask ? { hoi: ask } : {}) });
+    return { lines, left, offerClarifier: !!invite };
   });
 }

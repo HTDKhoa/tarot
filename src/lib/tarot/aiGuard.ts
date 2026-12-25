@@ -15,7 +15,8 @@ export function voiceProblem(text: string, allowedIds: number[] = []): string | 
   if (/(?<![\p{L}])tôi(?![\p{L}])/iu.test(own)) return "xưng tôi";
   if (/\p{Extended_Pictographic}/u.test(text)) return "emoji";
   if (/^\s*[-•*]\s/mu.test(text)) return "gạch đầu dòng";
-  if (/số cậu|vận hạn|cúng giải/iu.test(text)) return "giọng thầy bói";
+  // "con số cậu tính ra" là chuyện tiền nong, không phải "số cậu long đong"
+  if (/(?<!con )số cậu|vận hạn|cúng giải/iu.test(text)) return "giọng thầy bói";
   // bất biến 2: không bao giờ bảo khách hoãn, gác hay né việc đi khám, gặp bác sĩ, luật sư (hai bản đọc mù từng lỡ nói vậy)
   if (DEFER_HELP.some((re) => re.test(text))) return "khuyên gác việc tìm chuyên môn";
   const lower = text.toLowerCase();
