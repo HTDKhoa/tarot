@@ -19,6 +19,7 @@ from scipy import ndimage as ndi
 
 import face_hd as hd
 import face_small as fs
+import mi_mo
 
 ROOT = fs.ROOT
 PUB = os.path.join(ROOT, "public", "assets")
@@ -286,12 +287,15 @@ def main():
     # mặt HD: nền biểu cảm × mắt × miệng
     meta = json.load(open(os.path.join(ROOT, "art", "nguyet_v2", "khoi", "keeperFaceHd.json"), encoding="utf-8"))
     F = {}
-    mo, nham = doc("keeper_hd_idle"), doc("keeper_hd_blink")
-    for mat, goc in (("mo", mo), ("nua", mi_nua(mo, nham)), ("nham", nham)):
+    mo, nham = mi_mo.nang_hd(doc("keeper_hd_idle"), "idle"), doc("keeper_hd_blink")
+    xuong = mi_mo.nang_hd(doc("keeper_hd_idle"), "xuong")              # nhìn xuống lá
+    for mat, goc in (("mo", mo), ("xuong", xuong), ("nua", mi_nua(mo, nham)), ("nham", nham)):
         for mieng, luoi in (("kep", None), ("he", hd.HD_SPEAK_1), ("mo", hd.HD_SPEAK_2), ("tron", MIENG_TRON)):
-            F[f"{mat}_{mieng}"] = (goc if luoi is None else fs.paint_mouth(goc, *hd.HD_SPEAK_ORIGIN, luoi), "idle", {"mo": {"kep": "idle", "he": "speak_1", "mo": "speak_2", "tron": "speak_1"}[mieng], "nua": "blink", "nham": "blink"}[mat])
+            F[f"{mat}_{mieng}"] = (goc if luoi is None else fs.paint_mouth(goc, *hd.HD_SPEAK_ORIGIN, luoi), "idle", "blink" if mat in ("nua", "nham") else {"kep": "idle", "he": "speak_1", "mo": "speak_2", "tron": "speak_1"}[mieng])
     for e in ("01", "02", "04", "05", "06"):
-        mo, nham = doc(f"keeper_hd_{e}"), doc(f"keeper_hd_{e}_blink")
+        mo, nham = mi_mo.nang_hd(doc(f"keeper_hd_{e}"), e), doc(f"keeper_hd_{e}_blink")
+        if e in ("01", "02"):
+            nham = fs.bare_lids(nham, (10, 13), ((6, 26), (38, 60)))  # vệt phấn tím còn lơ lửng trên mí khép
         for mat, a in (("mo", mo), ("nua", mi_nua(mo, nham)), ("nham", nham)):
             F[f"{mat}_{e}"] = (a, e, e if mat == "mo" else f"{e}_blink")
     F["nham_03"] = (doc("keeper_hd_03"), "03", "03")
@@ -315,7 +319,7 @@ def main():
     luu_dai("mat_sang", mat_sang, neo_day=True)
     # mặt ở lưới sprite cho mức đồ họa nhẹ
     bx = (59, 26, 101, 70)
-    luu_dai("matnho", {t: sang(doc(f"keeper_head_{t}")[bx[1]:bx[3], bx[0]:bx[2]], GX + bx[0], GY + bx[1]) for t in sorted(nho)})
+    luu_dai("matnho", {t: sang(mi_mo.nang_nho(doc(f"keeper_head_{t}"), t)[bx[1]:bx[3], bx[0]:bx[2]], GX + bx[0], GY + bx[1]) for t in sorted(nho)})
     NG["face_low"] = dict(x=GX + (bx[0] + bx[2]) / 2, bottom=GY + bx[3])
 
     # Bấc: đúng bản đã duyệt; đuôi rủ sau vai là một lớp riêng

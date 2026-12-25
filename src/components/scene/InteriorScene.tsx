@@ -41,7 +41,7 @@ const BREATH = [
 /** Mặt vẽ sẵn cho từng cặp mắt × miệng, nên đang nói nàng vẫn chớp mắt, đang nhìn xuống vẫn nói. Lớp mặt giữ nguyên điểm ảnh của
  * concept: mỗi ô bằng k điểm ảnh khung (0,5–0,58), nên chỉ hiện khi bộ đệm đủ dày để ô nhỏ nhất vẫn phủ trọn một điểm ảnh bộ đệm
  * (HD_SHOW, chừa chút để khỏi bật tắt liên tục quanh ngưỡng); thưa hơn (đồ họa nhẹ) thì dùng mặt ở lưới sprite. */
-type Eyes = "mo" | "nua" | "nham";
+type Eyes = "mo" | "xuong" | "nua" | "nham";
 const glowOf = (f: FaceKey) => (FACE[f] as { glow?: string }).glow;
 const HD_MIN_K = Math.min(...Object.values(FACE).map((f) => f.k));
 const HD_SHOW = 1.05;
@@ -170,7 +170,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   const g = EYE_GLOW[tag];
   // nói xong một câu thì mặt đổi theo cảm xúc của câu (như ô chân dung); đang nói hay đang nhìn xuống lá thì là mặt chính
   const expr = speaking || down ? null : FACE_EXPRESSION[tag];
-  const eyes: Eyes = expr === "03" ? "nham" : blink >= 0 ? BLINK[blink].eyes : down ? "nua" : "mo";
+  const eyes: Eyes = expr === "03" ? "nham" : blink >= 0 ? BLINK[blink].eyes : down ? "xuong" : "mo";
   const lips: Mouth = speaking ? mouth : "kep";
   const key = `${eyes}_${expr ?? lips}` as FaceKey;
   const face = FACE[key];

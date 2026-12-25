@@ -17,6 +17,7 @@ import sys
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # art/: png_lossless
 import face_hd
 import face_small
+import mi_mo
 import png_lossless
 import point_arm
 import table_objects
@@ -596,7 +597,7 @@ def build_portrait():
     c3 = load(os.path.join(CH, "nguyet_expr_03_moonlit_oracle_1x.png"))[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
 
     # mặt cười chính (idle): nền biểu cảm 02 + ánh trăng khuyết vàng dịu trong mắt trái của nàng (phía phải người xem)
-    crop = paint_pts(c2.copy(), [(63, 40), (63, 41)], "#FFF4D6")
+    crop = paint_pts(mi_mo.nang_chan_dung(c2), [(63, 40), (63, 41)], "#FFF4D6")
     crop = paint_pts(crop, [(64, 39), (64, 42)], "#F3D68B")
     crop = portrait_cheek(crop, 46)
     save(crop, os.path.join(P, "nguyet_idle.png"))
@@ -608,7 +609,8 @@ def build_portrait():
     save(g, os.path.join(P, "nguyet_glow.png"))
 
     # chớp mắt: ghép dải mí khép vẽ tay của 03 lên đúng băng mắt của mặt cười chính
-    blink = crop.copy()
+    low = portrait_cheek(c2, 46)  # mi của ảnh gốc: nền cho mắt khép và cho viền quanh mặt của 03–06
+    blink = low.copy()
     blink[34:46, 20:77] = c3[34:46, 20:77]
     blink = face_small.bare_lids(blink, (33, 33), ((22, 32), (60, 72)))
     save(blink, os.path.join(P, "nguyet_blink.png"))
@@ -654,6 +656,8 @@ def build_portrait():
             ex = src[Y0:Y0 + PORTRAIT, X0:X0 + PORTRAIT].copy()
             if name[:2] == "03":
                 ex = paint_pts(ex, [(46, 53), (46, 54)], "#A67D7A")
+            else:
+                ex = mi_mo.nang_chan_dung(ex)
         else:
             sub = src[30:30 + 106, 37:37 + 106]
             ex = np.array(Image.fromarray(sub).resize((PORTRAIT, PORTRAIT), Image.NEAREST))
@@ -661,7 +665,7 @@ def build_portrait():
         own = ((xx - 48.5) / 25.5) ** 2 + ((yy - 50) / 31) ** 2 <= 1
         if name[:2] == "03":
             own[34:46, 20:77] = True              # hàng mi khép dài hơn bầu dục
-        ex = np.where(own[..., None], ex, crop).astype(np.uint8)
+        ex = np.where(own[..., None], ex, crop if name[:2] in ("01", "02") else low).astype(np.uint8)
         if name[:2] == "03":
             ex = face_small.bare_lids(ex, (33, 33), ((22, 32), (60, 72)))
         ex = portrait_cheek(ex, 46 if name[:2] in ("01", "02", "03") else 47)
