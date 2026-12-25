@@ -4,6 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import { PixelSprite, framePos, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
+import { ambientTime } from "@/lib/motion";
 import { sceneStore } from "@/lib/store";
 
 const A = "/assets/forest";
@@ -26,7 +27,7 @@ function Mist() {
   const refs = useRef<THREE.Mesh[]>([]);
   useFrame(({ clock }) => {
     refs.current.forEach((m, i) => {
-      if (m) m.position.x = Math.sin(clock.elapsedTime * MIST_ITEMS[i].speed + MIST_ITEMS[i].phase) * 1.2;
+      if (m) m.position.x = Math.sin(ambientTime(clock) * MIST_ITEMS[i].speed + MIST_ITEMS[i].phase) * 1.2;
     });
   });
   return (
@@ -50,7 +51,7 @@ function DoorLight() {
     if (!ref.current) return;
     const stage = sceneStore.get().stage;
     // trước cửa: người trong nhà thắp đèn lên khi nghe có khách; bước vào cửa: đèn bừng hẳn
-    const target = stage === "door" ? 6 : stage === "gate" ? 2.6 + Math.sin(clock.elapsedTime * 3) * 0.12 : 1.2 + Math.sin(clock.elapsedTime * 3) * 0.08;
+    const target = stage === "door" ? 6 : stage === "gate" ? 2.6 + Math.sin(ambientTime(clock) * 3) * 0.12 : 1.2 + Math.sin(ambientTime(clock) * 3) * 0.08;
     ref.current.intensity = THREE.MathUtils.lerp(ref.current.intensity, target, 0.05);
   });
   return <pointLight ref={ref} position={[x, y, -1.0]} color="#ffb85c" intensity={1.2} distance={3.5} decay={1.4} />;
@@ -69,7 +70,7 @@ function WarmSpill({ py, z, w, h, alpha }: { py: number; z: number; w: number; h
     if (!m) return;
     const stage = sceneStore.get().stage;
     const target =
-      stage === "door" ? alpha * 1.6 : (stage === "gate" ? alpha * 1.25 : alpha) + Math.sin(clock.elapsedTime * 3) * alpha * 0.06;
+      stage === "door" ? alpha * 1.6 : (stage === "gate" ? alpha * 1.25 : alpha) + Math.sin(ambientTime(clock) * 3) * alpha * 0.06;
     m.opacity = THREE.MathUtils.lerp(m.opacity, target, 0.05);
   });
   return (

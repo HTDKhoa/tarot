@@ -85,12 +85,14 @@ function planFor(root: HTMLElement): Plan | null {
   const targetY = cr.top + Math.min(24, cr.height * 0.14);
 
   // Đầu ngón dừng ngay trên mép trên của chính lá ấy. Lá khác nằm phía trên trong đúng cột tay đi qua (Thập tự Celtic) thì
-  // dừng trên lá đó, để bàn tay không bao giờ luồn dưới một lá khác.
+  // dừng trên lá đó, để bàn tay không bao giờ luồn dưới một lá khác. Lá ở hẳn hàng trên thì xét cả ô của nó: năm lá trên
+  // màn thấp có lá nhỏ, khe giữa hai lá hàng trên lọt được ngón tay nhưng không lọt được cả bàn tay.
   const band = ARM_BAND * armRig.px;
   let stop = cr.top;
   root.querySelectorAll<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card").forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (el !== card && r.width > 4 && r.left < targetX + band && r.right > targetX - band) stop = Math.min(stop, r.top);
+    const col = r.bottom < cr.top ? (el.closest(".table-slot") ?? el).getBoundingClientRect() : r;
+    if (el !== card && r.width > 4 && col.left < targetX + band && col.right > targetX - band) stop = Math.min(stop, r.top);
   });
   captureSpots(root);
   const txFrame = Math.round(clamp(frameX(targetX), frameX(48), frameX(window.innerWidth - 48)));

@@ -406,7 +406,8 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   return (
     <div ref={fieldRef} className={field(extra.length ? "has-extra" : "")} inert={exiting || undefined}>
       {/* hai lớp ánh sáng phủ cảnh (dưới lá, chú thích và hộp thoại), mờ vào mờ ra khi đổi lá */}
-      <div className="table-mood is-moon" data-on={mood === "moon"} aria-hidden />
+      {/* key: không có thì React dùng lại thẻ .table-count của dải bài làm lớp này, và bàn sầm tối 0,9 giây lúc đặt lá */}
+      <div key="moon" className="table-mood is-moon" data-on={mood === "moon"} aria-hidden />
       <div className="table-mood is-warm" data-on={mood === "warm"} aria-hidden />
       <Arms />
       <div className={`table-spread ${SHAPE[spread]}`}>

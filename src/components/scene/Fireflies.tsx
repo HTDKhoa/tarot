@@ -2,6 +2,7 @@
 import { useFrame } from "@react-three/fiber";
 import { useMemo, useRef } from "react";
 import * as THREE from "three";
+import { ambientTime } from "@/lib/motion";
 
 /** Đom đóm: điểm vuông (đúng chất pixel), sáng vượt ngưỡng để bloom bắt. */
 export function Fireflies({ count = 40, area = [6, 2.4, 2] as [number, number, number], center = [0, -0.4, -0.6] as [number, number, number], color = "#ffe08a", size = 4 }) {
@@ -15,7 +16,7 @@ export function Fireflies({ count = 40, area = [6, 2.4, 2] as [number, number, n
   const base = useMemo(() => new THREE.Color(color).multiplyScalar(2.4), [color]);
 
   useFrame(({ clock }) => {
-    const t = clock.elapsedTime;
+    const t = ambientTime(clock);
     for (let i = 0; i < count; i++) {
       const [a, b, c, p] = seeds[i];
       positions[i * 3] = center[0] + (a - 0.5) * area[0] + Math.sin(t * 0.3 + p) * 0.25;

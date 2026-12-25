@@ -4,10 +4,9 @@ import { useRef, useState } from "react";
 import * as THREE from "three";
 import { CAM_D, FRAME_H, FRAME_W, PX, framePos } from "./pixel";
 import { armRig } from "@/lib/armRig";
+import { calm } from "@/lib/motion";
 import { tableRig } from "@/lib/tableRig";
 import { sceneStore } from "@/lib/store";
-
-const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
  * Camera nhìn thẳng (không xoay) để pixel không bị méo. Góc nhìn tự tính để phủ kín khung ngắm
@@ -89,9 +88,8 @@ export function CameraRig({
 }) {
   const { camera, size, pointer } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
-  const reduce = useRef(reducedMotion());
   // gọi một lần lúc mount (khởi tạo lười), không đọc ref trong lúc render
-  const [arriveFrom] = useState(() => (arrive && !reducedMotion() ? ARRIVE_FROM : 0));
+  const [arriveFrom] = useState(() => (arrive && !calm() ? ARRIVE_FROM : 0));
   const dolly = useRef(arriveFrom);
   const doorT = useRef(0);
   const ready = useRef(false);
@@ -111,7 +109,8 @@ export function CameraRig({
     const fc = portrait && portraitFocus ? portraitFocus : focus;
     const visH = (Math.min(frameH, frameW / aspect) * 0.94) / z;
     const fov = THREE.MathUtils.radToDeg(2 * Math.atan(visH / 2 / CAM_D));
-    const snap = !ready.current || reduce.current;
+    const reduce = calm();
+    const snap = !ready.current || reduce;
     const nextFov = snap ? fov : THREE.MathUtils.damp(cam.fov, fov, 3.2, dt);
     if (Math.abs(cam.fov - nextFov) > 0.001) {
       cam.fov = nextFov;
@@ -123,10 +122,10 @@ export function CameraRig({
       dolly.current = (1.2 * (1 - Math.cos((Math.PI * doorT.current) / DOOR_WALK))) / 2;
     } else if (stage === "gate") {
       doorT.current = 0;
-      dolly.current = reduce.current ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
+      dolly.current = reduce ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
     } else {
       doorT.current = 0;
-      dolly.current = THREE.MathUtils.damp(dolly.current, 0, 2, dt);
+      dolly.current = reduce ? 0 : THREE.MathUtils.damp(dolly.current, 0, 2, dt);
     }
     const d = dolly.current;
     const maxX = Math.max(0, (frameW - visH * aspect) / 2) * 0.9;
@@ -146,7 +145,8 @@ export function CameraRig({
       // để cảnh đổi mép trên hộp thoại (px CSS) sang hàng khung khi đặt đầu ngón tay chỉ bài
       armRig.face.px = (size.height * PX * OVERSCAN) / visH;
       armRig.face.top = FRAME_H / 2 - (fc[1] + visH / 2) / (PX * OVERSCAN);
-      const still = (1 - t) * (1 - Math.min(1, Math.max(0, d)));
+      // thị sai theo chuột: tắt khi khách giảm chuyển động
+      const still = reduce ? 0 : (1 - t) * (1 - Math.min(1, Math.max(0, d)));
       const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
       const faceX = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12);
       // đang chỉ bài ở góc mặt Nguyệt: hạ máy vừa đủ để bàn tay lộ trên hộp thoại (PointArm đo, armRig.faceShift hàng khung)
@@ -205,7 +205,7 @@ export function CameraRig({
     tableRig.apply();
     armRig.ready = false;
 
-    const still = 1 - Math.min(1, Math.max(0, d));
+    const still = reduce ? 0 : 1 - Math.min(1, Math.max(0, d));
     const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
     const offset = shift ? shiftX * visH * aspect : 0;
     const tx = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12) + offset;

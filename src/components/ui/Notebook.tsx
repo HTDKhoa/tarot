@@ -1,8 +1,9 @@
 "use client";
-import { memo, useEffect, useRef } from "react";
+import { memo, useCallback, useEffect, useRef } from "react";
 import { assetUrl } from "@/lib/assets";
 import type { DrawnCard, ReaderLine } from "@/lib/tarot/types";
 import type { SpreadId } from "@/lib/tarot/spreads";
+import { TIGHT } from "@/lib/useMedia";
 
 /** Một dòng Nguyệt đã nói, gắn với lá đang được lật lúc đó (null: lời mở đầu hoặc gom lại). */
 export interface LogEntry {
@@ -96,34 +97,38 @@ function firstSentence(entries: LogEntry[]) {
 
 /** Cuốn sổ của Bấc trên bàn: câu hỏi, lời Nguyệt theo từng lá, và trang tổng kết. Chữ thật, đọc được bằng trình đọc màn hình. */
 export const Notebook = memo(function Notebook({ question, cards, log, recap, open, docked, toRecap, onOpenChange, spread }: Props) {
-  const panel = useRef<HTMLDivElement>(null);
+  const pageRef = useRef<HTMLDivElement>(null);
   const recapRef = useRef<HTMLElement>(null);
   const peekRef = useRef<HTMLButtonElement>(null);
   const shown = open || docked;
 
-  // mở sổ thì đưa focus vào sổ; gom xong thì lật tới trang tổng kết
+  // mở sổ thì đưa focus vào trang sổ (phím mũi tên cuộn được ngay); gom xong thì lật tới trang tổng kết, focus ở lại nút
+  // của hộp thoại, trừ khi sổ đang phủ lên nó (màn chật)
   useEffect(() => {
     if (!shown) return;
-    if (toRecap && recapRef.current) recapRef.current.scrollIntoView({ block: "start", behavior: smooth() });
-    else if (!docked) panel.current?.querySelector<HTMLElement>("h2")?.focus();
+    const recapped = toRecap && recapRef.current;
+    if (recapped) recapped.scrollIntoView({ block: "start", behavior: smooth() });
+    if (!docked && (!recapped || window.matchMedia(TIGHT).matches)) pageRef.current?.focus({ preventScroll: true });
   }, [shown, toRecap, docked]);
+
+  // gập sổ: mép sổ chỉ có lại trên bàn sau lần vẽ kế tiếp, nên chờ một khung rồi mới trả focus về đó
+  const close = useCallback(() => {
+    onOpenChange(false);
+    requestAnimationFrame(() => peekRef.current?.focus());
+  }, [onOpenChange]);
 
   // sổ mở trên điện thoại: Esc để gập
   useEffect(() => {
     if (!open || docked) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        onOpenChange(false);
-        peekRef.current?.focus();
-      }
+      if (e.key === "Escape") close();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, docked, onOpenChange]);
+  }, [open, docked, close]);
 
   // có câu mới thì cuộn trang tới đó: giữ đề mục của lá đang nói trong tầm nhìn nếu vừa trang,
   // còn không thì ưu tiên câu mới nhất (sổ ghim trên desktop thấp hơn sổ mở trên điện thoại)
-  const pageRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const page = pageRef.current;
     if (!shown || toRecap || !page) return;
@@ -162,7 +167,6 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
       {shown && (
         <div
           id="so-cua-bac"
-          ref={panel}
           className={`notebook ${docked ? "is-docked" : "is-open"}`}
           role="region"
           aria-label="Sổ của Bấc"
@@ -171,24 +175,18 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
         >
           <div className="notebook-head">
             <img className="nb-owl" src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
-            <h2 tabIndex={-1}>
+            <h2>
               Sổ của Bấc
               <span className="nb-date">{tonight()}</span>
             </h2>
             {!docked && (
-              <button
-                type="button"
-                className="notebook-close"
-                onClick={() => {
-                  onOpenChange(false);
-                  requestAnimationFrame(() => peekRef.current?.focus());
-                }}
-              >
+              <button type="button" className="notebook-close" onClick={close}>
                 Gập sổ
               </button>
             )}
           </div>
-          <div ref={pageRef} className="notebook-page" data-scrollable>
+          {/* tabIndex: vùng cuộn phải nhận được focus thì mới đọc hết bằng bàn phím (Safari không tự cho) */}
+          <div ref={pageRef} className="notebook-page" data-scrollable tabIndex={0} role="group" aria-label="Trang sổ">
             <section className="nb-ask">
               <h3>Cậu hỏi</h3>
               <p className="notebook-question">{question}</p>

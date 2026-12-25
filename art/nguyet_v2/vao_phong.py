@@ -224,6 +224,23 @@ def luu(a, ten):
         Image.fromarray(a).save(p, optimize=True)
 
 
+DAI = {}
+
+
+def luu_dai(ten, ks, neo_day=False):
+    """Xếp các khung (tên -> ảnh) chồng dọc vào một tệp, cách nhau một hàng trống: khung gần giống nhau nén được cùng nhau, và cả bộ chỉ tốn
+    một lần tải. Khung nhỏ hơn ô nằm ở góc trên trái; neo_day: giữa theo bề ngang và sát đáy (mặt đặt chỗ theo tâm và cạnh dưới)."""
+    w, h = max(a.shape[1] for a in ks.values()), max(a.shape[0] for a in ks.values())
+    tam = np.zeros((len(ks) * (h + 1), w, 4), np.uint8)
+    for i, a in enumerate(ks.values()):
+        ah, aw = a.shape[:2]
+        assert not neo_day or (w - aw) % 2 == 0, (ten, "lệch nửa ô")
+        x, y = ((w - aw) // 2, h - ah) if neo_day else (0, 0)
+        tam[i * (h + 1) + y:i * (h + 1) + y + ah, x:x + aw] = a
+    luu(tam, f"nguyet_{ten}.png")
+    DAI[ten] = dict(src=f"/assets/characters/nguyet_{ten}.png", w=w, h=h, frames=list(ks))
+
+
 def hop(ds):
     y, x = np.nonzero(np.max([d[..., 3] for d in ds], 0))
     return int(x.min()), int(y.min()), int(x.max()) + 1, int(y.max()) + 1
@@ -259,11 +276,9 @@ def main():
         T[d] = a
     bx0, by0, bx1, by1 = hop(T.values())
     sx0, sy0, sx1, sy1 = hop(B.values())
-    for d in DANG:
-        if d in ("nghi", "nhac_T", "nhac_P"):                     # tay chỉ nằm trọn dưới hàng chia: thân trên chỉ có ba ảnh
-            luu(T[d][by0:CHIA, bx0:bx1], f"nguyet_tren_{d}.png")
-        luu(T[d][CHIA - 1:by1, bx0:bx1], f"nguyet_duoi_{d}.png")
-        luu(B[d][sy0:sy1, sx0:sx1], f"nguyet_bong_{d}.png")
+    luu_dai("tren", {d: T[d][by0:CHIA, bx0:bx1] for d in ("nghi", "nhac_T", "nhac_P")})  # tay chỉ nằm trọn dưới hàng chia: thân trên chỉ có ba ảnh
+    luu_dai("duoi", {d: T[d][CHIA - 1:by1, bx0:bx1] for d in DANG})
+    luu_dai("bong", {d: B[d][sy0:sy1, sx0:sx1] for d in DANG})
     NG["upper"] = dict(x=(bx0 + bx1) / 2, bottom=CHIA)
     NG["lower"] = dict(x=(bx0 + bx1) / 2, bottom=by1)
     NG["shadow"] = dict(x=(sx0 + sx1) / 2, bottom=sy1)
@@ -280,27 +295,27 @@ def main():
         for mat, a in (("mo", mo), ("nua", mi_nua(mo, nham)), ("nham", nham)):
             F[f"{mat}_{e}"] = (a, e, e if mat == "mo" else f"{e}_blink")
     F["nham_03"] = (doc("keeper_hd_03"), "03", "03")
-    FACE, nho = {}, set()
+    FACE, nho, mat_hd, mat_sang = {}, set(), {}, {}
     for k, (a, goc, thap) in F.items():
         m = meta[goc]
         h, w = a.shape[:2]
         x, y = m["x"] - w * m["k"] / 2, m["bottom"] - h * m["k"]
-        luu(sang(a, x, y, m["k"]), f"nguyet_mat_{k}.png")
+        mat_hd[k] = sang(a, x, y, m["k"])
         FACE[k] = dict(k=m["k"], x=m["x"], bottom=m["bottom"], low=thap)
         # ánh trong mắt trăng khuyết
         g = np.zeros_like(a)
         yy, xx = np.mgrid[:h, :w]
         g[la(a, "#ecd28e", "#c7a05c") & (xx > w * .55) & (yy > h * .17) & (yy < h * .29)] = 255
         if g[..., 3].any() and k.split("_")[1] in ("kep", "01", "02", "04", "05", "06"):
-            luu(g, f"nguyet_mat_sang_{k}.png")
+            mat_sang[k] = g
         if g[..., 3].any():
             FACE[k]["glow"] = k if k.split("_")[1] not in ("he", "mo", "tron") else k.split("_")[0] + "_kep"
         nho.add(thap)
+    luu_dai("mat", mat_hd, neo_day=True)
+    luu_dai("mat_sang", mat_sang, neo_day=True)
     # mặt ở lưới sprite cho mức đồ họa nhẹ
     bx = (59, 26, 101, 70)
-    for t in sorted(nho):
-        a = doc(f"keeper_head_{t}")[bx[1]:bx[3], bx[0]:bx[2]]
-        luu(sang(a, GX + bx[0], GY + bx[1]), f"nguyet_matnho_{t}.png")
+    luu_dai("matnho", {t: sang(doc(f"keeper_head_{t}")[bx[1]:bx[3], bx[0]:bx[2]], GX + bx[0], GY + bx[1]) for t in sorted(nho)})
     NG["face_low"] = dict(x=GX + (bx[0] + bx[2]) / 2, bottom=GY + bx[3])
 
     # Bấc: đúng bản đã duyệt; đuôi rủ sau vai là một lớp riêng
@@ -315,7 +330,7 @@ def main():
     BAC = dict(x=ox + 20, bottom=oy + 84)
 
     # tay nhìn từ trên xuống: cũng những dáng ấy, can ở góc mặt bàn
-    DIEM = {}
+    DIEM, ban = {}, {}
     for d in DANG_T + DANG_P:
         if "_" in d:
             continue
@@ -328,9 +343,11 @@ def main():
             a[q] = da[q]
             yy, xx = np.nonzero(a[..., 3])
             x0, y0, x1, y1 = xx.min(), 0, xx.max() + 1, yy.max() + 1
-            luu(a[y0:y1, x0:x1], f"nguyet_ban_{t}.png")
+            ban[t] = a[y0:y1, x0:x1]
             m = MOC["mui"][t]["ban"]
             DIEM[d]["cham" if t == d else "treo"] = dict(w=int(x1 - x0), h=int(y1 - y0), tx=int(round(m[0] - vx - x0)), ty=int(round(m[1] - vy - y0)))
+
+    luu_dai("ban", ban)
 
     js = lambda v: json.dumps(v, ensure_ascii=False)
     open(os.path.join(ROOT, "src", "lib", "keeperArt.ts"), "w", encoding="utf-8", newline="\n").write(f"""// Sinh bởi art/nguyet_v2/vao_phong.py: chỗ đặt Nguyệt và Bấc trong khung 640×360 (x: tâm ngang, bottom: cạnh dưới).
@@ -344,6 +361,9 @@ export type FaceKey = keyof typeof FACE;
  * cham, treo: ảnh nhìn từ trên xuống lúc chạm lá và lúc còn treo trên lá (tx, ty: đầu ngón trong ảnh ấy). */
 export const POINT = {js(DIEM)};
 export type PointPose = keyof typeof POINT;
+/** Các khung của Nguyệt chồng dọc trong một tệp mỗi bộ: ô w×h, cách nhau một hàng trống, frames là tên khung từ trên xuống. */
+export type Sheet = {{ src: string; w: number; h: number; frames: string[] }};
+export const SHEETS: Record<{' | '.join(map(js, DAI))}, Sheet> = {js(DAI)};
 """)
     if len(sys.argv) > 1:
         soi(sys.argv[1], T, B, dau, F, meta, ox, oy)

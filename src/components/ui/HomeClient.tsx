@@ -20,7 +20,7 @@ const loadTableView = () => import("./TableView").then((m) => ({ default: m.Tabl
 const loadNotebook = () => import("./Notebook").then((m) => ({ default: m.Notebook }));
 const TableView = lazy(loadTableView);
 const Notebook = lazy(loadNotebook);
-import { useMedia } from "@/lib/useMedia";
+import { TIGHT, useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { TypeBox } from "./TypeBox";
 import { sceneStore, useScene } from "@/lib/store";
@@ -61,6 +61,16 @@ const countWords = (n: number) => (n === 1 ? "một lá" : `${n} lá`);
 /** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi; không có thì câu viết sẵn của cách ấy) rồi tên và số lá. */
 const proposalText = (id: SpreadId, reason: string | null) =>
   `${reason ?? SPREADS[id].reason} Ta muốn trải theo cách “${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}.`;
+/**
+ * Thứ tự trong danh sách chọn: cách Nguyệt gợi ý, rồi những cách cùng chuyện với nó (hai cách trải tình yêu đi với nhau),
+ * rồi các cách còn lại. Điện thoại chỉ hiện SHORT_LIST cách đầu, phần sau nằm sau một nút (globals.css .spread-choices).
+ */
+const isLove = (id: SpreadId) => id.startsWith("love_");
+const rankSpreads = (first: SpreadId) => {
+  const rank = (id: SpreadId) => (id === first ? 0 : isLove(id) === isLove(first) ? 1 : 2);
+  return [...SELECTABLE_SPREADS].sort((a, b) => rank(a) - rank(b));
+};
+const SHORT_LIST = 3;
 const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cách nào ta cũng đọc kỹ.";
 interface Draw { cardId: number; reversed: boolean }
 interface Ctx {
@@ -281,6 +291,7 @@ export default function HomeClient() {
   const [invited, setInvited] = useState(false);
   // Desktop: sổ nằm mở sẵn bên phải khăn.
   const docked = useMedia("(min-width: 1024px) and (min-aspect-ratio: 4/3)");
+  const tight = useMedia(TIGHT);
 
   // Máy chủ thiếu cấu hình (production): đóng cửa, không cho vào nhà.
   const [closed, setClosed] = useState(false);
@@ -309,6 +320,9 @@ export default function HomeClient() {
     return () => clearTimeout(timer);
   }, [stage]);
   const [celticAsked, setCelticAsked] = useState(false);
+  /** Điện thoại: khách đã bấm xem đủ các cách trải. */
+  const [allSpreads, setAllSpreads] = useState(false);
+  const spreadList = useRef<HTMLDivElement>(null);
 
   const loadMe = useCallback(async () => {
     const r = await fetch("/api/me", { cache: "no-store" }).catch(() => null);
@@ -330,6 +344,10 @@ export default function HomeClient() {
       setCrisisLocked(true);
       setPhase("crisis");
       setScript((s) => ({ id: s.id + 1, lines: CRISIS_RETURN }));
+    } else if (draft) {
+      // rời trang giữa lúc viết câu hỏi (xem Quyền riêng tư, Bộ bài…) rồi quay lại: mở đúng ô ấy với câu còn dở
+      setPrefill(draft);
+      setPhase("form");
     }
     const params = new URLSearchParams(location.search);
     if (params.get("vao") === "1") {
@@ -383,22 +401,23 @@ export default function HomeClient() {
       return;
     }
     storageSet("nguyet_visited", "1");
+    // chờ cảnh trong nhà vẽ xong vài khung (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
+    // để lớp đen không lui đi trên một khung hình cũ của bìa rừng
+    const arrive = () => {
+      sceneStore.set({ stage: "inside" });
+      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => sceneStore.set({ fade: 0 }))));
+    };
     // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
     if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       sceneStore.set({ fade: 1 });
-      setTimeout(() => sceneStore.set({ stage: "inside", fade: 0 }), FADE_MS);
+      setTimeout(arrive, FADE_MS);
       return;
     }
     // Một nhịp liền: máy đi tới cửa (CameraRig, 2.4 giây), bóng tối phủ lên khi máy vẫn đang đi,
     // đổi cảnh lúc đã tối hẳn, rồi trong nhà sáng dần lên.
     sceneStore.set({ stage: "door" });
     setTimeout(() => sceneStore.set({ fade: 1 }), 1350);
-    setTimeout(() => {
-      sceneStore.set({ stage: "inside" });
-      // chờ cảnh trong nhà vẽ xong vài khung (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
-      // để lớp đen không lui đi trên một khung hình cũ của bìa rừng
-      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => sceneStore.set({ fade: 0 }))));
-    }, 1350 + FADE_MS + 60);
+    setTimeout(arrive, 1350 + FADE_MS + 60);
   };
 
   const leave = () => {
@@ -1013,8 +1032,8 @@ export default function HomeClient() {
     const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
     const onKey = (e: KeyboardEvent) => {
       if (isInteractive(e.target) && !(e.target instanceof HTMLButtonElement)) return;
-      // đang đi giữa các lá trong dải bài bằng bàn phím: phím mũi tên không lia máy hay mở sổ
-      if (e.target instanceof Element && e.target.closest(".fan-zone")) return;
+      // đang đi giữa các lá trong dải bài, hay đang đọc sổ, bằng bàn phím: phím mũi tên không lia máy hay gập mở sổ
+      if (e.target instanceof Element && e.target.closest(".fan-zone, .notebook")) return;
       if (e.key === "ArrowUp") verticalStep("up", nav);
       if (e.key === "ArrowDown") verticalStep("down", nav);
     };
@@ -1184,7 +1203,8 @@ export default function HomeClient() {
 
           {phase === "crisis" && <SupportCard onStay={stay} onLeave={leave} />}
 
-          <div className="dialogue-zone">
+          {/* màn chật: sổ mở phủ lên hộp thoại, nên Tab không được rơi vào nút đang bị che */}
+          <div className="dialogue-zone" inert={tight && notebookOpen && hasNotebook && onTable}>
             {phase === "form" ? (
               <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
             ) : phase === "replying" && reply ? (
@@ -1228,7 +1248,13 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-gold" onClick={() => drawReading(proposal.question, proposal.spread)}>
                       Trải như vậy
                     </button>
-                    <button className="btn-pixel btn-ghost" onClick={() => say([{ tag: "shuffle", text: CHOOSE_INVITE }], "choosing")}>
+                    <button
+                      className="btn-pixel btn-ghost"
+                      onClick={() => {
+                        setAllSpreads(false);
+                        say([{ tag: "shuffle", text: CHOOSE_INVITE }], "choosing");
+                      }}
+                    >
                       Chọn cách khác
                     </button>
                     <button className="btn-pixel btn-ghost" onClick={editQuestion} aria-keyshortcuts="Escape">
@@ -1240,8 +1266,8 @@ export default function HomeClient() {
                   <>
                     {/* mọi cách trải khách chọn được, mỗi cách một dòng mô tả; cách Nguyệt gợi ý đứng đầu và tô vàng;
                         Thập tự Celtic khi chưa có gói năm thì màu khói sương. Danh sách viết sẵn, không hỏi AI thêm lần nào. */}
-                    <div className="spread-choices" role="group" aria-label="Các cách trải">
-                      {[proposal.spread, ...SELECTABLE_SPREADS.filter((id) => id !== proposal.spread)].map((id) => {
+                    <div ref={spreadList} className={`spread-choices ${allSpreads ? "is-all" : ""}`} role="group" aria-label="Các cách trải">
+                      {rankSpreads(proposal.spread).map((id) => {
                         const locked = !spreadAllowed(id, proposal.plan);
                         const suggested = id === proposal.spread;
                         return (
@@ -1255,16 +1281,29 @@ export default function HomeClient() {
                             }}
                           >
                             <span className="spread-choice-head">
-                              <span className="spread-choice-name">{SPREADS[id].name}</span>
+                              {/* tên dài chỉ gãy dòng ở dấu gạch, không gãy giữa "Thử thách" */}
+                              <span className="spread-choice-name">{SPREADS[id].name.replace(/([^–]) (?=[^–])/g, "$1\u00a0")}</span>
                               <span className="spread-choice-count">{locked ? "Gói năm" : `${SPREADS[id].positions.length} lá`}</span>
                             </span>
-                            {/* mô tả viết vừa một dòng trên điện thoại (spreads.ts), để cả danh sách không che mặt Nguyệt */}
+                            {/* mô tả viết vừa một dòng trên điện thoại (spreads.ts) */}
                             <span className="spread-choice-desc">{SPREADS[id].description}</span>
                             {suggested && <span className="sr-only">Nguyệt gợi ý cách này.</span>}
                           </button>
                         );
                       })}
                     </div>
+                    {/* chỉ có trên điện thoại; bấm xong nút biến mất nên trao focus cho cách trải vừa hiện */}
+                    {!allSpreads && (
+                      <button
+                        className="btn-pixel spread-more"
+                        onClick={() => {
+                          setAllSpreads(true);
+                          requestAnimationFrame(() => (spreadList.current?.children[SHORT_LIST] as HTMLElement | undefined)?.focus());
+                        }}
+                      >
+                        Thêm {SELECTABLE_SPREADS.length - SHORT_LIST} cách nữa
+                      </button>
+                    )}
                     {celticAsked && (
                       <Link className="btn-pixel btn-gold" href="/goi">
                         Xem gói năm
@@ -1428,6 +1467,8 @@ function SupportCard({ onStay, onLeave }: { onStay: () => void; onLeave: () => v
 /** Trần độ dài câu gõ, khớp với máy chủ (api/reading và api/reading/turn). */
 const QUESTION_MAX = 500;
 const REPLY_MAX = 300;
+/** Câu hỏi đang viết dở. Chỉ nằm trong bộ nhớ của trang: gửi, bấm "Thôi" hay đóng trang là mất, không ghi vào đâu cả. */
+let draft: string | null = null;
 
 /**
  * Form câu hỏi nằm trong khung hộp thoại và vẫn là lượt nói của Nguyệt: thẻ tên "Nguyệt", lời mời của nàng làm nhãn ô nhập.
@@ -1456,6 +1497,15 @@ function QuestionForm({
   const tooShort = q.trim().length < 3;
   const tooLong = q.trim().length > QUESTION_MAX;
 
+  useEffect(() => {
+    draft = initial;
+  }, [initial]);
+  // hàm cố định: TypeBox không vẽ lại theo từng phím
+  const write = useCallback((text: string) => {
+    draft = text;
+    setQ(text);
+  }, []);
+
   // Chuột/bàn phím: vào thẳng ô nhập. Cảm ứng: không bật bàn phím ảo (nó che nút "Gửi Nguyệt"),
   // focus vào khung form để trình đọc màn hình vẫn đọc lời mời.
   useEffect(() => {
@@ -1471,7 +1521,9 @@ function QuestionForm({
       aria-labelledby="form-loi-moi"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!tooShort && !tooLong && !busy) onSubmit(q.trim());
+        if (tooShort || tooLong || busy) return;
+        draft = null;
+        onSubmit(q.trim());
       }}
     >
       <div className="dialogue-name" aria-hidden>
@@ -1484,7 +1536,7 @@ function QuestionForm({
         ref={areaRef}
         id="form-cau-hoi"
         initial={initial ?? ""}
-        onText={setQ}
+        onText={write}
         rows={3}
         placeholder="Ví dụ: Mình có nên nhận lời chuyển sang công việc mới không?"
         aria-describedby="form-rieng-tu"
@@ -1498,7 +1550,14 @@ function QuestionForm({
         <button className="btn-pixel btn-gold" type="submit" disabled={busy || tooShort || tooLong} aria-describedby="form-goi-y">
           {busy ? "Đang gửi…" : "Gửi Nguyệt"}
         </button>
-        <button className="btn-pixel btn-ghost" type="button" onClick={onCancel}>
+        <button
+          className="btn-pixel btn-ghost"
+          type="button"
+          onClick={() => {
+            draft = null;
+            onCancel();
+          }}
+        >
           Thôi
         </button>
         {/* nút bị khóa thì nói lý do; viết đủ rồi thì đếm chữ */}

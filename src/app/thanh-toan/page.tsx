@@ -18,8 +18,16 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
             <Link className="btn-pixel" href="/goi">Xem các gói</Link>
           </p>
         </>
-      ) : (
+      ) : order ? (
         <PaymentStatus order={order} />
+      ) : (
+        // mở thẳng trang này, không đi từ payOS về: không có mã đơn để tra
+        <>
+          <p>Trang này báo tiền về sau khi cậu thanh toán, mà ta không thấy mã đơn nào đi kèm. Gói cậu đang dùng xem ở trang Gói nhé.</p>
+          <p className="page-actions">
+            <Link className="btn-pixel" href="/goi">Xem các gói</Link>
+          </p>
+        </>
       )}
       <p className="page-actions">
         <Link className="btn-pixel btn-gold" href="/?vao=1">Vào nhà</Link>

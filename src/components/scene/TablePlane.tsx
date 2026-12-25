@@ -4,6 +4,7 @@ import { useTexture } from "@react-three/drei";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { assetUrl } from "@/lib/assets";
+import { ambientTime } from "@/lib/motion";
 import { tableCards } from "@/lib/tableCards";
 import { tableRig } from "@/lib/tableRig";
 import { TABLE_W, project, tableDepth, tableParams } from "@/lib/tableSpace";
@@ -310,7 +311,7 @@ function Steam() {
     const a = 0.3 * (1 - smooth(0, 0.3, tableRig.progress));
     m.visible = a > 0.01;
     if (!m.visible) return;
-    sheet.offset.x = (Math.floor(clock.elapsedTime * 6) % STEAM_FRAMES) / STEAM_FRAMES;
+    sheet.offset.x = (Math.floor(ambientTime(clock) * 6) % STEAM_FRAMES) / STEAM_FRAMES;
     (m.material as THREE.MeshBasicMaterial).opacity = a;
     const p = project(TABLE_THINGS.teapot.u, TABLE_THINGS.teapot.v, tableRig.progress);
     placeFoot(m, STEAM, Math.round(p.x) + SPOUT[0] + 0.5, Math.round(p.y) + SPOUT[1], 1, 0.0155);
@@ -390,7 +391,7 @@ export function TablePlane({ portrait }: { portrait: boolean }) {
     const spot = tableCards.active !== null && tableCards.revealed.has(tableCards.active) ? tableCards.spots[tableCards.active] : undefined;
     if (spot && t <= 0.996) {
       u.lit.value.set(spot.u, spot.v, spot.w / 2, spot.h / 2);
-      u.litI.value = (0.85 + 0.15 * Math.sin(clock.elapsedTime * 1.7)) * (1 - t);
+      u.litI.value = (0.85 + 0.15 * Math.sin(ambientTime(clock) * 1.7)) * (1 - t);
     } else u.litI.value = 0;
   });
 

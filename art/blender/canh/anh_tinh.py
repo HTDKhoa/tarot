@@ -15,8 +15,15 @@ PUB = os.path.join(ROOT, "public", "assets")
 doc = lambda n: open(os.path.join(ROOT, "src", "lib", n), encoding="utf-8").read()
 hang = lambda s, ten: json.loads(re.sub(r"(?<=[{,])\s*(\w+)\s*:", r'"\1":', re.search(r"const " + ten + r"[^=]*= (\{.*?\})(?: as const)?;\n", s, re.S)[1]))
 GO, VAT = hang(doc("sceneArt.ts"), "TABLE_WOOD"), hang(doc("tableThings.ts"), "TABLE_THINGS")
-NG, CU = hang(doc("keeperArt.ts"), "NGUYET"), hang(doc("keeperArt.ts"), "OWL")
+NG, CU, DAI = (hang(doc("keeperArt.ts"), t) for t in ("NGUYET", "OWL", "SHEETS"))
 mo = lambda p: Image.open(os.path.join(PUB, p)).convert("RGBA")
+
+
+def o_dai(ten, khung):
+    """cắt một khung khỏi dải của Nguyệt (vao_phong.py luu_dai)"""
+    d = DAI[ten]
+    y = d["frames"].index(khung) * (d["h"] + 1)
+    return mo(f"characters/nguyet_{ten}.png").crop((0, y, d["w"], y + d["h"]))
 
 
 def khung(dang="nghi", nguoi=True):
@@ -50,13 +57,9 @@ def khung(dang="nghi", nguoi=True):
     im = Image.fromarray(a)
     if nguoi:
         ben = "nghi" if dang == "nghi" else "nhac_T" if "T" in dang else "nhac_P"
-        for ten, cho in ((f"nguyet_bong_{dang}", "shadow"), (f"nguyet_duoi_{dang}", "lower"), (f"nguyet_tren_{ben}", "upper"), ("nguyet_dau", "head"), ("nguyet_matnho_idle", "face_low")):
-            if cho in NG and os.path.exists(os.path.join(PUB, "characters", ten + ".png")):
-                t = mo(f"characters/{ten}.png")
-                if cho == "shadow":
-                    t.putalpha(t.getchannel("A").point(lambda v: v))
-                dan(t, NG[cho]["x"], NG[cho]["bottom"])
-        dan("characters/bac_duoi.png", CU["x"], CU["bottom"]) if os.path.exists(os.path.join(PUB, "characters", "bac_duoi.png")) else None
+        for t, cho in ((o_dai("bong", dang), "shadow"), (o_dai("duoi", dang), "lower"), (o_dai("tren", ben), "upper"), (mo("characters/nguyet_dau.png"), "head"), (o_dai("matnho", "idle"), "face_low")):
+            dan(t, NG[cho]["x"], NG[cho]["bottom"])
+        dan("characters/bac_duoi.png", CU["x"], CU["bottom"])
         dan("characters/bac_0.png", CU["x"], CU["bottom"])
     for ten, e in VAT.items():
         k = .46875 / (1 - .3375 * e["v"] / 360)

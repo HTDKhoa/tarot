@@ -19,6 +19,7 @@
   /* cuốn sổ của Bấc: giấy kem dịu dưới nến, mực nâu, bìa da (cùng họ màu với bảng màu sprite) */
   --paper: #ebdebe;
   --ink: #3a2410;
+  --ink-rgb: 58 36 16; /* cùng Mực Nâu, cho nét kẻ và viền mờ trong sổ */
   --ink-soft: #74501d;
   --leather: #5a3c2e;
   /* next/font đặt --font-vt323 / --font-be-vietnam (kèm font dự phòng đã chỉnh cỡ); bản demo một file dùng tên gốc */
@@ -128,7 +129,7 @@ img {
 
 .btn-pixel {
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
+  font-size: var(--text-label);
   line-height: 1;
   padding: 0.5rem 0.9rem 0.45rem;
   color: var(--cream);
@@ -199,11 +200,11 @@ img {
 .delete-error,
 .form-error {
   color: var(--rose-ash);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   margin: 0.6rem 0 0;
 }
 .form-error {
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   margin-top: 0.4rem;
 }
 .btn-block {
@@ -271,7 +272,7 @@ img {
   gap: 1rem;
   padding: max(0.7rem, env(safe-area-inset-top)) 1.1rem 0.7rem;
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
+  font-size: var(--text-label);
   background: linear-gradient(180deg, rgba(8, 6, 13, 0.75), transparent);
 }
 .brand {
@@ -282,11 +283,15 @@ img {
 /* vùng bấm cao 44px ở mọi loại con trỏ, nới bằng phần tử giả nên thanh trên cùng không cao thêm
    (màn cảm ứng còn có min-height 44px ở khối pointer: coarse) */
 .brand,
-.dialogue-skip {
+.dialogue-skip,
+.topnav .nav-sign,
+.deck-crumb a {
   position: relative;
 }
 .brand::after,
-.dialogue-skip::after {
+.dialogue-skip::after,
+.topnav .nav-sign::after,
+.deck-crumb a::after {
   content: "";
   position: absolute;
   left: 0;
@@ -377,7 +382,7 @@ img {
 }
 /* cài đặt đồ họa: phụ, nhỏ, mờ */
 .topnav .nav-setting {
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   opacity: 0.6;
 }
 /* điện thoại: nút Menu và khung liên kết thả xuống, cùng chất khung pixel */
@@ -614,7 +619,7 @@ img {
   min-height: 44px;
   padding: 0 0.9rem;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--cream);
   background: rgba(8, 6, 13, 0.62);
   border: 2px solid rgba(185, 176, 201, 0.5);
@@ -646,7 +651,7 @@ img {
 .hero-closed {
   display: inline-block;
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
+  font-size: var(--text-label);
   color: var(--gold-hi);
   padding: 0.5rem 1rem;
   border: 2px solid var(--gold);
@@ -780,7 +785,7 @@ img {
   display: flex;
   align-items: center;
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
+  font-size: var(--text-label);
   line-height: 1;
   padding: 0 0.6rem;
   background: var(--plum);
@@ -847,7 +852,7 @@ img {
   display: block;
   padding: 0 0.6rem;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   line-height: calc(var(--tag-h) - 4px);
   white-space: nowrap;
   color: var(--cream);
@@ -862,8 +867,9 @@ img {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
 }
-/* màn rất hẹp: thẻ chỉ còn "▲ Nhìn" để không chạm thẻ tên "Nguyệt" bên trái; tên đọc vẫn đủ qua aria-label */
-@media (max-width: 359px) {
+/* màn rất hẹp, hoặc chữ phóng to (em trong @media theo cỡ chữ của trình duyệt; 22.4em là 359px ở cỡ thường): thẻ chỉ còn
+   "▲ Nhìn" để không chạm thẻ tên "Nguyệt" bên trái; tên đọc vẫn đủ qua aria-label */
+@media (max-width: 22.4em) {
   .portrait-tag-more {
     display: none;
   }
@@ -909,7 +915,7 @@ img {
   height: 44px;
   display: grid;
   place-items: center;
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   color: var(--gold-hi);
   background: none;
   border: 0;
@@ -926,7 +932,7 @@ img {
   margin-top: 0.3rem;
   padding-right: 2.6rem;
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -995,6 +1001,16 @@ img {
   .spread-choices {
     grid-template-columns: 1fr 1fr;
   }
+  .btn-pixel.spread-more {
+    display: none;
+  }
+}
+/* điện thoại: ba cách hợp câu hỏi nhất (HomeClient rankSpreads), còn lại sau nút "Thêm … cách nữa": cả sáu hàng thì
+   hộp thoại che kín Nguyệt */
+@media not all and (min-width: 700px) {
+  .spread-choices:not(.is-all) > .spread-choice:nth-child(n + 4) {
+    display: none;
+  }
 }
 /* mỗi cách trải: tên (VT323) và số lá trên một hàng, dưới là một câu mô tả (Be Vietnam Pro, khói sương) */
 .spread-choice {
@@ -1003,12 +1019,12 @@ img {
   gap: 0.2rem;
   min-height: 44px;
   padding: 0.45rem 0.75rem 0.5rem;
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   line-height: 1.1;
   text-align: left;
   white-space: normal;
 }
-/* điện thoại: danh sách một cột, nén đệm để sáu cách trải không che quá nửa mặt Nguyệt */
+/* điện thoại: danh sách một cột, nén đệm */
 @media (max-width: 600px) {
   .spread-choices {
     gap: 0.35rem;
@@ -1030,7 +1046,7 @@ img {
 }
 .spread-choice-desc {
   font-family: var(--font-body);
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -1053,7 +1069,10 @@ img {
   .dialogue-actions > .btn-pixel {
     flex: 1 1 auto;
     justify-content: center;
-    white-space: nowrap;
+    /* hai nút không đủ chỗ thì nút sau xuống hàng; một nút dài hơn cả khung (chữ phóng to) thì chữ xuống dòng trong nút */
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
   }
   .dialogue-actions > .btn-pixel:first-child:nth-last-child(odd of .btn-pixel) {
     flex-basis: 100%;
@@ -1062,10 +1081,16 @@ img {
     flex-basis: 100%;
   }
 }
+/* màn rất hẹp hoặc chữ phóng to: bớt đệm để "Ừ, rút thêm một lá · còn 3" vẫn một dòng ở 320px */
+@media (max-width: 22.4em) {
+  .dialogue-actions > .btn-pixel {
+    padding-inline: 0.5rem;
+  }
+}
 .quota-chip,
 .hint {
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -1104,7 +1129,7 @@ img {
 /* chỗ viết câu hỏi nói luôn câu hỏi được giữ ở đâu: chữ nhỏ khói sương, liên kết sang trang Riêng tư */
 .form-privacy {
   margin: 0.4rem 0 0;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
   color: var(--muted);
 }
@@ -1141,7 +1166,7 @@ img {
 }
 .chip {
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   padding: 0.15rem 0.6rem;
   border: 2px solid rgba(185, 176, 201, 0.4);
   background: rgba(8, 6, 13, 0.4);
@@ -1553,11 +1578,11 @@ img {
 }
 .tarot-pos {
   color: var(--muted);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
 }
 .tarot-name {
   color: var(--gold-hi);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
 }
 .tarot-rev {
   color: var(--moonlit-blue);
@@ -1594,7 +1619,7 @@ img {
 }
 .card-zoom-name {
   color: var(--gold-hi);
-  font-size: 1.7rem;
+  font-size: var(--text-title);
   line-height: 1.1;
 }
 @keyframes zoom-in {
@@ -1663,7 +1688,7 @@ img {
     -4px 8px 16px rgba(4, 2, 10, 0.68);
 }
 .fan-hint {
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   color: var(--muted);
 }
 /* điện thoại: dải bài hạ xuống ngay trên mép sổ, vào tầm ngón cái, thay vì lơ lửng giữa khăn */
@@ -1760,7 +1785,7 @@ img {
   --w: clamp(96px, min(34vw, 22vh), 176px);
 }
 /* desktop có sổ ghim: khăn rộng, lá lớn theo chiều cao màn để hình trải đầy vòng chấm. */
-.table-field.has-notebook > .table-spread:not(.spread-clarifiers) .table-slot {
+.table-field.has-notebook > .table-spread:not(.spread-clarifiers, .spread-love-five) .table-slot {
   --w: clamp(96px, min(13vw, 18.5vh), 176px);
 }
 /* hình trải nằm giữa vòng chấm; khoảng đệm trên chừa chỗ cho bàn tay Nguyệt vươn từ phía nàng ngồi */
@@ -1779,7 +1804,7 @@ img {
   gap: 0.75rem;
 }
 /* có thêm hàng lá làm rõ thì hình trải chính nhỏ lại để cả bàn vừa một màn */
-.table-field.has-extra > .table-spread:not(.spread-clarifiers) .table-slot {
+.table-field.has-extra > .table-spread:not(.spread-clarifiers, .spread-love-five) .table-slot {
   --w: clamp(64px, min(21.5vw, 14vh), 136px);
 }
 /* tam giác: Trở ngại ở đỉnh, Tình huống và Lời khuyên thấp hơn hai bên */
@@ -1793,17 +1818,94 @@ img {
 .spread-love-three .table-slot:nth-child(3) {
   order: 2;
 }
-/* Tình yêu năm lá: hàng trên Cậu, Điều nối hai người, Người ấy; hàng dưới Điều cản trở, Hướng đi, lệch nửa ô vào giữa */
+/* Tình yêu năm lá: hàng trên Cậu, Điều nối hai người, Người ấy; hàng dưới Điều cản trở, Hướng đi, lệch nửa ô vào giữa.
+   Khung trải lấy đúng phần bàn còn trống trên hộp thoại (hộp cao thấp tùy câu và nút) và lá đo theo khung đó (cqh), nên
+   hàng dưới không chui xuống hộp thoại ở màn nào. --cap là chỗ chừa cho chú thích dưới mỗi lá: khung thấp dần thì tên lá
+   còn một dòng, rồi chỉ còn tên vị trí (tên lá vẫn có trong lời Nguyệt, trong sổ và khi chạm lá xem to). */
 .table-spread.spread-love-five {
+  container: nam-la / size;
+  flex: 1 1 auto;
+  align-self: stretch;
+  /* đủ cho cỡ lá nhỏ nhất: bàn thấp hơn nữa thì vùng chơi cuộn */
+  min-height: 12rem;
   display: grid;
   grid-template-columns: repeat(6, auto);
   justify-content: center;
-  row-gap: 0.4rem;
+  align-content: safe center;
+  gap: 0.4rem clamp(0.3rem, 2vw, 1.2rem);
 }
-.table-spread.spread-love-five .table-slot,
-.table-field.has-notebook > .table-spread.spread-love-five .table-slot {
-  --w: clamp(56px, min(17vw, 10.5vh), 118px);
-  width: max(calc(var(--w) * 1.25), min(6.5rem, 28vw));
+.table-field > .table-spread.spread-love-five .table-slot {
+  --cap: 5.6rem;
+  --w: clamp(34px, min(17vw, (100cqh - 2 * var(--cap) - 0.4rem) / 3.8), 8rem);
+  width: max(calc(var(--w) * 1.25), min(6.5rem, 100cqw / 3 - 0.4rem));
+}
+/* màn quá thấp cho cả cỡ lá nhỏ nhất (320×568, câu dài): bàn giữ chiều cao ấy và cuộn phía sau hộp thoại */
+.play-zone.is-table > .table-field:has(> .spread-love-five) {
+  min-height: auto;
+}
+/* giữ sẵn chỗ cho chú thích, để các hàng không xê dịch khi từng tên lá hiện ra */
+.table-field > .table-spread.spread-love-five .tarot-caption {
+  min-height: calc(var(--cap) - 0.55rem);
+}
+/* Trong khung đo kích thước (container size), chữ mang hiệu ứng caption-in không được đổi display: gặp -webkit-box (cắt dòng)
+   hay một luật @container đặt display: none, Chrome chạy lại hiệu ứng ở mỗi khung hình khi chữ thoại đang chạy và tên lá
+   trong suốt mãi. Nên tên là khối thường, và khung thấp ẩn chữ bằng visibility. */
+.table-field:has(> .spread-love-five) .table-slot .tarot-name {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+}
+/* khung hẹp và thấp vừa: chú thích ba dòng (vị trí, ngược, tên), chữ nhỏ một nấc để tên dài nhất vẫn vừa một dòng */
+@container nam-la (min-width: 20rem) and (max-width: 32rem) and (max-height: 26rem) {
+  .table-field > .table-spread.spread-love-five .table-slot {
+    --cap: 4.15rem;
+  }
+  .spread-love-five .table-slot :is(.tarot-pos, .tarot-name) {
+    font-size: 1rem;
+  }
+  .spread-love-five .table-slot .tarot-name {
+    white-space: nowrap;
+    padding: 0;
+  }
+}
+/* khung rộng (máy tính bảng, máy tính): ô vừa tên dài nhất ("Knight of Pentacles") nên chú thích gọn trong hai dòng */
+@container nam-la (min-width: 32rem) {
+  .table-field > .table-spread.spread-love-five .table-slot {
+    --cap: 3.2rem;
+    width: max(calc(var(--w) * 1.25), 9.6rem);
+  }
+}
+/* khung quá hẹp cho nhãn dài "Điều nối hai người" bên cạnh "Người ấy" (điện thoại có cột lá làm rõ) */
+@container nam-la (max-width: 20rem) {
+  .table-field > .table-spread.spread-love-five .table-slot {
+    --cap: 4.9rem;
+  }
+  .spread-love-five .table-slot :is(.tarot-pos, .tarot-name) {
+    font-size: 1rem;
+  }
+}
+/* khung rất thấp: tranh cần chỗ hơn chữ, chỉ giữ tên vị trí */
+@container nam-la (max-height: 20rem) or ((max-width: 20rem) and (max-height: 24rem)) {
+  .table-field > .table-spread.spread-love-five .table-slot {
+    --cap: 1.8rem;
+  }
+  .spread-love-five .table-slot .tarot-pos {
+    font-size: 1rem;
+  }
+  .spread-love-five .table-slot :is(.tarot-name, .tarot-rev) {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+/* hẹp hơn nữa (màn 320, chữ phóng to): nhãn vị trí xuống hai dòng để không chạm nhãn bên cạnh */
+@container nam-la (max-width: 16rem) and (max-height: 24rem) {
+  .table-field > .table-spread.spread-love-five .table-slot {
+    --cap: 2.85rem;
+  }
+  .spread-love-five .table-slot .tarot-pos {
+    white-space: normal;
+    text-wrap: balance;
+  }
 }
 .spread-love-five .table-slot:nth-child(1) {
   grid-area: 1 / 1 / 2 / 3;
@@ -1976,8 +2078,8 @@ img {
 }
 /* desktop có sổ ghim: lá lớn (~150px) nên tên lá lên cỡ Label, tách hẳn khỏi dòng vị trí (Label nhỏ, khói sương),
    để tên lá là thứ đọc trước trong chú thích chứ không chỉ khác nhau bằng màu */
-.table-field.has-notebook > .table-spread:not(.spread-clarifiers) .tarot-name {
-  font-size: 1.35rem;
+.table-field.has-notebook > .table-spread:not(.spread-clarifiers, .spread-love-five) .tarot-name {
+  font-size: var(--text-label);
 }
 /* Ánh sáng đầu ngón tay Nguyệt (Arm.tsx): canvas bụi sáng pixel dẫn tới lá đang đọc; cánh tay là sprite trong cảnh 3D. */
 .arm-layer {
@@ -2008,7 +2110,7 @@ img {
   align-items: center;
   gap: 0.05rem;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   font-variant-numeric: tabular-nums;
   line-height: 1.15;
   color: var(--cream);
@@ -2209,7 +2311,7 @@ img {
   .table-field:has(> .spread-celtic) > .notebook-peek .notebook-edge {
     display: none;
   }
-  .table-field.has-extra:has(> .notebook-peek) > .table-spread:not(.spread-clarifiers) .table-slot {
+  .table-field.has-extra:has(> .notebook-peek) > .table-spread:not(.spread-clarifiers, .spread-love-five) .table-slot {
     --w: clamp(52px, min(21.5vw, 9vh), 136px);
   }
   .table-field:has(> .notebook-peek) .spread-clarifiers .table-slot {
@@ -2228,7 +2330,7 @@ img {
   /* tên lá làm rõ một dòng (cắt bằng dấu ba chấm), tên đầy đủ vẫn có trong sổ và lời Nguyệt */
   .table-field:has(> .notebook-peek) .spread-clarifiers .tarot-name {
     -webkit-line-clamp: 1;
-    font-size: 1.05rem;
+    font-size: var(--text-label-xs);
   }
   /* có hàng làm rõ: mép sổ chỉ một dòng câu hỏi, chừa chỗ cho bàn */
   .table-field.has-extra > .notebook-peek .notebook-edge-text {
@@ -2244,6 +2346,110 @@ img {
 @media (max-width: 600px) {
   .table-field.has-extra > .notebook-peek .notebook-edge {
     display: none;
+  }
+}
+/* Tình yêu năm lá có lá làm rõ: hai hàng lá đã dùng hết chiều cao bàn, nên lá làm rõ đứng thành cột nhỏ bên phải
+   (như cột bốn lá của Celtic) thay vì thêm hàng thứ ba chui dưới hộp thoại. Cỡ tính sẵn cho đủ ba lá. */
+.table-field.has-extra:has(> .spread-love-five) {
+  flex-direction: row;
+  gap: 0.5rem;
+}
+/* máy tính: đệm trên như lúc chưa rút thêm (lá không phình ra), đệm dưới cho ô chân dung nhô lên khỏi hộp thoại */
+.table-field.has-notebook:has(> .spread-love-five) {
+  padding-block: clamp(2rem, 7vh, 5rem) 0.5rem;
+}
+.table-field:has(> .spread-love-five) > .spread-clarifiers {
+  container: lam-ro / size;
+  align-self: stretch;
+  flex: none;
+  width: min(4.6rem, 22vw);
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  gap: 0.5rem;
+}
+.table-field:has(> .spread-love-five) > .spread-clarifiers .table-slot {
+  --w: clamp(32px, (100cqh - 3 * 5rem - 1rem) / 5.7, 64px);
+  width: 100%;
+}
+.table-field:has(> .spread-love-five) > .spread-clarifiers :is(.tarot-pos, .tarot-name) {
+  font-size: 1rem;
+  padding: 0;
+}
+.table-field:has(> .spread-love-five) > .spread-clarifiers .tarot-caption {
+  min-height: 4.45rem;
+}
+/* màn rộng: hai nhóm đứng gần nhau giữa bàn, lá làm rõ khoảng nửa lá chính */
+@media (min-width: 601px) and (min-height: 501px) {
+  .table-field.has-extra > .table-spread.spread-love-five {
+    max-width: 36rem;
+  }
+  .table-field:has(> .spread-love-five) > .spread-clarifiers {
+    width: 7.5rem;
+  }
+  .table-field:has(> .spread-love-five) > .spread-clarifiers .table-slot {
+    --w: clamp(32px, (100cqh - 3 * 3.75rem - 1rem) / 5.7, 72px);
+  }
+  .table-field:has(> .spread-love-five) > .spread-clarifiers .tarot-caption {
+    min-height: 3.2rem;
+  }
+}
+@container lam-ro (max-height: 26rem) {
+  .table-field:has(> .spread-love-five) > .spread-clarifiers .table-slot {
+    --w: clamp(32px, (100cqh - 1rem) / 5.9, 48px);
+  }
+  .table-field:has(> .spread-love-five) > .spread-clarifiers .tarot-caption {
+    position: absolute;
+    visibility: hidden;
+  }
+}
+/* Năm lá trên điện thoại (dọc lẫn ngang): mép sổ chỉ còn bìa, nép vào mép trái màn để không chạm lá Điều cản trở; bàn
+   không phải chừa đệm cho dải giấy nữa (câu hỏi vẫn ở đầu sổ) */
+@media (max-width: 600px), (max-height: 500px) {
+  .table-field:has(> .spread-love-five):has(> .notebook-peek) {
+    padding-block: 0.5rem;
+  }
+  .table-field:has(> .spread-love-five) > .notebook-peek {
+    left: -36px;
+  }
+  .table-field:has(> .spread-love-five) > .notebook-peek .notebook-edge {
+    display: none;
+  }
+}
+/* Màn chật: điện thoại rất thấp (320×568), hoặc chữ phóng to trên điện thoại thường (390×844 ở 150%). Đo bằng em nên một luật
+   lo cả hai: mép sổ chỉ còn bìa nép mép trái (câu hỏi vẫn ở đầu sổ), lá nhỏ lại và chú thích gọn hơn. Bàn vẫn cao hơn chỗ
+   trống thì cuộn được phía sau hộp thoại. Sổ mở ra phủ cả hộp thoại, không thì chỉ còn vài dòng để đọc. */
+@media (orientation: portrait) and (max-height: 37.5em) {
+  .table-field:has(> .notebook-peek) {
+    padding-block: 0.25rem 54px;
+  }
+  .table-field > .notebook-peek .notebook-edge {
+    display: none;
+  }
+  .table-field > .notebook-peek {
+    left: -26px;
+  }
+  .table-field > .notebook-peek .notebook-cover {
+    width: 70px;
+  }
+  .table-field:has(> .notebook-peek) > .table-spread:not(.spread-clarifiers, .spread-celtic, .spread-love-five) .table-slot {
+    --w: 56px;
+  }
+  .table-field:has(> .notebook-peek) > .table-spread.spread-one .table-slot {
+    --w: 84px;
+  }
+  .table-field:has(> .notebook-peek) > .table-spread:not(.spread-clarifiers, .spread-love-five) .tarot-name {
+    font-size: var(--text-label-xs);
+  }
+  .play-zone.is-table > .table-field:has(> .notebook-peek) {
+    min-height: auto;
+  }
+  .play-zone.is-table > .table-field:has(> .notebook.is-open) {
+    z-index: 6;
+  }
+  .table-field > .notebook.is-open {
+    position: fixed;
+    inset: 4rem 0.5rem max(0.75rem, env(safe-area-inset-bottom));
   }
 }
 /* nút ghi tên của Google (GoogleSignIn): khung chiếm đúng chỗ một nút, cao 44px, chữ chờ khói sương bên cạnh */
@@ -2289,7 +2495,7 @@ img {
   padding: 0.35rem 0.6rem 0.35rem calc(26px + 0.5rem);
   color: var(--ink);
   background: var(--paper);
-  border: 2px solid rgba(58, 36, 16, 0.45);
+  border: 2px solid rgb(var(--ink-rgb) / 0.45);
   border-left: 0;
   box-shadow: 0 4px 0 rgba(0, 0, 0, 0.45);
 }
@@ -2298,7 +2504,7 @@ img {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   line-height: 1.35;
   max-height: calc(0.86rem * 1.35 * 2);
 }
@@ -2309,6 +2515,11 @@ img {
 .notebook-close:focus-visible {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
+}
+/* trên giấy kem thì nét đứt màu mực, vẽ vào trong vì khung sổ bọc sát trang */
+.notebook-page:focus-visible {
+  outline: 2px dashed var(--ink-soft);
+  outline-offset: -2px;
 }
 /* trang sổ mở: khung giấy pixel (9-slice), mực nâu trên giấy kem */
 .notebook {
@@ -2342,7 +2553,7 @@ img {
   justify-content: space-between;
   gap: 0.6rem;
   padding: 0.1rem 0.4rem 0.4rem;
-  border-bottom: 2px solid rgba(58, 36, 16, 0.35);
+  border-bottom: 2px solid rgb(var(--ink-rgb) / 0.35);
 }
 /* Bấc đứng ở đầu trang sổ của mình; tên sổ và đêm hôm nay như dòng ghi đầu trang */
 .nb-owl {
@@ -2360,23 +2571,22 @@ img {
   flex-direction: column;
   gap: 0.15rem;
   font-family: var(--font-pixel);
-  font-size: 1.45rem;
+  font-size: var(--text-label-lg);
   line-height: 1;
   color: var(--ink);
 }
 .nb-date {
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   font-variant-numeric: tabular-nums;
   color: var(--ink-soft);
 }
-.notebook-head h2:focus {
-  outline: none;
-}
 .notebook-close {
+  flex: none;
   min-height: 44px;
   padding: 0 0.7rem;
+  white-space: nowrap;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--ink);
   background: none;
   border: 2px solid var(--leather);
@@ -2393,7 +2603,7 @@ img {
   overflow-y: auto;
   background:
     linear-gradient(rgba(235, 222, 190, 0), var(--paper) 70%) center bottom / 100% 32px no-repeat local,
-    linear-gradient(rgba(58, 36, 16, 0), rgba(58, 36, 16, 0.28)) center bottom / 100% 18px no-repeat scroll;
+    linear-gradient(rgb(var(--ink-rgb) / 0), rgb(var(--ink-rgb) / 0.28)) center bottom / 100% 18px no-repeat scroll;
   padding: 0.5rem 0.4rem 1rem;
   scrollbar-width: thin;
   scrollbar-color: var(--leather) transparent;
@@ -2403,7 +2613,7 @@ img {
 }
 :is(.notebook-page, .journal-paper) h3 {
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--ink-soft);
   margin-bottom: 0.25rem;
 }
@@ -2417,7 +2627,7 @@ img {
   gap: 0.6rem;
   padding-bottom: 0.4rem;
   margin-bottom: 0.45rem;
-  border-bottom: 2px dashed rgba(58, 36, 16, 0.35);
+  border-bottom: 2px dashed rgb(var(--ink-rgb) / 0.35);
 }
 .nb-card {
   flex: none;
@@ -2427,7 +2637,7 @@ img {
   height: 50px;
   background-size: 100% 100%;
   image-rendering: pixelated;
-  box-shadow: -1px 1px 0 rgba(58, 36, 16, 0.45);
+  box-shadow: -1px 1px 0 rgb(var(--ink-rgb) / 0.45);
 }
 .nb-card img {
   width: 62%;
@@ -2450,12 +2660,12 @@ img {
 }
 .nb-pos {
   flex-basis: 100%;
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   line-height: 1.1;
   color: var(--ink-soft);
 }
 .nb-name {
-  font-size: 1.45rem;
+  font-size: var(--text-label-lg);
   line-height: 1;
   color: var(--ink);
 }
@@ -2470,7 +2680,7 @@ img {
 }
 /* lời tả tranh: chữ nghiêng nhỏ, mực nhạt, như chú thích Bấc ghi dưới hình */
 :is(.notebook-page, .journal-paper) p.nb-image {
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   font-style: italic;
   line-height: 1.55;
   color: var(--ink-soft);
@@ -2499,7 +2709,7 @@ img {
 .nb-opinion-label {
   display: block;
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   font-style: normal;
   line-height: 1.2;
   color: var(--ink-soft);
@@ -2519,7 +2729,7 @@ img {
 }
 :is(.notebook-page, .journal-paper) p,
 :is(.notebook-page, .journal-paper) li {
-  font-size: 0.94rem;
+  font-size: var(--text-notebook);
   line-height: 1.6;
   margin-bottom: 0.4rem;
   /* cột sổ hẹp (~36 ký tự): tránh một chữ lẻ ở dòng cuối */
@@ -2543,7 +2753,7 @@ img {
   list-style: none;
   margin: 1rem 0 0.8rem;
   padding-top: 0.6rem;
-  border-top: 2px dashed rgba(58, 36, 16, 0.35);
+  border-top: 2px dashed rgb(var(--ink-rgb) / 0.35);
 }
 .notebook-recap li + li {
   margin-top: 0.5rem;
@@ -2551,7 +2761,7 @@ img {
 .notebook-recap b {
   display: block;
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   font-weight: 400;
   line-height: 1.2;
   color: var(--ink);
@@ -2597,7 +2807,7 @@ img {
   height: 70px;
   border: 2px solid var(--ink);
   background: var(--card-face);
-  box-shadow: -1px 1px 0 rgba(58, 36, 16, 0.45);
+  box-shadow: -1px 1px 0 rgb(var(--ink-rgb) / 0.45);
   overflow: hidden;
 }
 .nb-thumb img {
@@ -2704,9 +2914,9 @@ img {
 .nb-stamp {
   padding: 0 0.4rem;
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   color: var(--ink);
-  border: 2px solid rgba(58, 36, 16, 0.55);
+  border: 2px solid rgb(var(--ink-rgb) / 0.55);
   transform: rotate(-2deg);
 }
 .nb-stamp:nth-child(even) {
@@ -2725,7 +2935,7 @@ img {
   }
   /* điện thoại: thương hiệu và liên kết cùng Label nhỏ, khoảng cách hẹp để thanh vừa một hàng */
   .topbar {
-    font-size: 1.15rem;
+    font-size: var(--text-label-sm);
     gap: 0.6rem;
   }
   .topnav {
@@ -2881,7 +3091,10 @@ img {
   }
   /* link nằm giữa câu: đệm trong dòng nới vùng chạm mà không đẩy dòng chữ */
   .hero-note a {
-    padding: 0.7rem 0.2rem;
+    padding: 0.85rem 0.2rem;
+  }
+  .form-privacy a {
+    padding-block: 0.85rem;
   }
 }
 
@@ -2899,7 +3112,7 @@ img {
 .deck-search-label,
 .deck-search-count {
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--muted);
 }
 .deck-search-count {
@@ -2961,7 +3174,7 @@ img {
   padding: 0.1rem 0.8rem;
   font-family: var(--font-pixel);
   /* vai Title: tiêu đề mục của trang phụ */
-  font-size: 1.7rem;
+  font-size: var(--text-title);
   line-height: 1.1;
   color: var(--gold-hi);
   background: var(--plum);
@@ -3022,7 +3235,7 @@ img {
 }
 .deck-name {
   margin-top: 0.3rem;
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--gold-hi);
 }
 .deck-name-en {
@@ -3034,7 +3247,7 @@ img {
 .deck-crumb {
   margin: -1rem 0 1.6rem;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
 }
 .card-sheet {
   display: grid;
@@ -3097,24 +3310,24 @@ img {
   display: flex;
   flex-direction: column;
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   line-height: 1.1;
   color: var(--ink-soft);
 }
 .card-paper-head b {
-  font-size: 1.45rem;
+  font-size: var(--text-label-lg);
   font-weight: 400;
   color: var(--ink);
 }
 .card-paper h2 {
   margin: 1.4rem 0 0.4rem;
   font-family: var(--font-pixel);
-  font-size: 1.45rem;
+  font-size: var(--text-label-lg);
   font-weight: 400;
   line-height: 1.15;
   text-wrap: balance;
   color: var(--ink);
-  border-bottom: 2px dashed rgba(58, 36, 16, 0.35);
+  border-bottom: 2px dashed rgb(var(--ink-rgb) / 0.35);
 }
 .card-paper p,
 .card-paper dd {
@@ -3144,10 +3357,10 @@ img {
 .card-keys li {
   padding: 0 0.4rem;
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   line-height: 1.35;
   color: var(--ink);
-  border: 2px solid rgba(58, 36, 16, 0.55);
+  border: 2px solid rgb(var(--ink-rgb) / 0.55);
   transform: rotate(-1.5deg);
 }
 .card-keys li:nth-child(even) {
@@ -3160,7 +3373,7 @@ img {
 .card-topics dt {
   font-family: var(--font-pixel);
   /* vai Label vừa: nhãn chuyện dưới tiêu đề "Theo từng chuyện" */
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   color: var(--ink-soft);
 }
 .card-topics dd {
@@ -3189,7 +3402,7 @@ img {
   left: 1rem;
   padding: 0.05rem 0.6rem;
   font-family: var(--font-pixel);
-  font-size: 1.35rem;
+  font-size: var(--text-label);
   color: var(--gold-hi);
   background: var(--plum);
   border: 2px solid var(--gold);
@@ -3323,7 +3536,7 @@ img {
 .journal-note {
   margin-top: 1.8rem;
   padding-top: 0.8rem;
-  border-top: 2px solid rgba(58, 36, 16, 0.35);
+  border-top: 2px solid rgb(var(--ink-rgb) / 0.35);
 }
 .journal-note-text {
   display: block;
@@ -3337,7 +3550,7 @@ img {
   color: var(--ink);
   caret-color: var(--ink);
   background: transparent
-    repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 2px), rgba(58, 36, 16, 0.3) calc(1.75rem - 2px) 1.75rem) local;
+    repeating-linear-gradient(to bottom, transparent 0 calc(1.75rem - 2px), rgb(var(--ink-rgb) / 0.3) calc(1.75rem - 2px) 1.75rem) local;
   border: none;
   resize: none;
 }
@@ -3356,7 +3569,7 @@ img {
   gap: 0.5rem 0.9rem;
   margin-top: 1rem;
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   line-height: 1.1;
   color: var(--ink-soft);
 }
@@ -3369,10 +3582,10 @@ img {
 .journal-choice {
   padding: 0.1rem 0.6rem;
   font-family: var(--font-pixel);
-  font-size: 1.15rem;
+  font-size: var(--text-label-sm);
   color: var(--ink);
   background: transparent;
-  border: 2px solid rgba(58, 36, 16, 0.55);
+  border: 2px solid rgb(var(--ink-rgb) / 0.55);
   transform: rotate(-1.5deg);
   cursor: pointer;
 }
@@ -3394,7 +3607,7 @@ img {
 .journal-paper .journal-saved {
   min-height: 1.5em;
   margin: 0.6rem 0 0;
-  font-size: 0.86rem;
+  font-size: var(--text-sm);
   color: var(--ink-soft);
 }
 .journal-paper .journal-saved.is-fail {
@@ -3429,7 +3642,7 @@ img {
   list-style: none;
 }
 .journal-list li + li {
-  border-top: 2px dashed rgba(58, 36, 16, 0.35);
+  border-top: 2px dashed rgb(var(--ink-rgb) / 0.35);
 }
 .journal-row {
   display: grid;
@@ -3462,11 +3675,11 @@ img {
 }
 .journal-when b {
   white-space: nowrap;
-  font-size: 1.45rem;
+  font-size: var(--text-label-lg);
   font-weight: 400;
 }
 .journal-when span {
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   color: var(--ink-soft);
 }
 .journal-what {
@@ -3477,7 +3690,7 @@ img {
 }
 .journal-kind {
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   line-height: 1.1;
   color: var(--ink-soft);
 }
@@ -3510,7 +3723,7 @@ img {
 .journal-more {
   margin-left: 0.2rem;
   font-family: var(--font-pixel);
-  font-size: 1.05rem;
+  font-size: var(--text-label-xs);
   color: var(--ink-soft);
 }
 .journal-stamp {
@@ -3642,6 +3855,10 @@ img {
 }
 
 /* ---------- trang thanh toán ---------- */
+/* trang không có câu dẫn: đoạn đầu không dính sát tiêu đề */
+.page-inner h1 + :is(p, div):not(.page-lead) {
+  margin-top: 1rem;
+}
 /* hàng nút dưới lời báo trạng thái; hai hàng liền nhau thì sát lại như một nhóm */
 .page-actions {
   display: flex;
@@ -3655,7 +3872,7 @@ img {
 /* mã đơn: chữ pixel ngọn lửa để khách dễ chép lại khi cần */
 .order-code {
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: var(--text-label-md);
   font-weight: 400;
   font-variant-numeric: tabular-nums;
   color: var(--gold-hi);
@@ -3710,8 +3927,8 @@ img {
   .spread-one .table-slot {
     --w: clamp(96px, min(34vw, 22vh), 228px);
   }
-  /* Thập tự Celtic giữ cỡ theo --cw (quy tắc dưới); quy tắc này nằm cuối tệp nên phải loại nó ra */
-  .table-field.has-notebook > .table-spread:not(.spread-clarifiers):not(.spread-celtic) .table-slot {
+  /* Thập tự Celtic giữ cỡ theo --cw (quy tắc dưới), năm lá theo chỗ trống trên bàn; quy tắc này nằm cuối tệp nên phải loại chúng ra */
+  .table-field.has-notebook > .table-spread:not(.spread-clarifiers):not(.spread-celtic, .spread-love-five) .table-slot {
     --w: clamp(96px, min(13vw, 18.5vh), 228px);
   }
   .table-spread.spread-celtic {

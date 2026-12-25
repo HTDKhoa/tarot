@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
+import { calm } from "@/lib/motion";
 import { useScene } from "@/lib/store";
 import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
@@ -52,7 +53,8 @@ export function Portrait({ onLook }: { onLook?: () => void }) {
     const next = () => {
       timer = setTimeout(() => {
         if (!alive) return;
-        setBlink(true);
+        // khách giảm chuyển động: mặt đứng yên khi không nói
+        if (!calm()) setBlink(true);
         setTimeout(() => alive && setBlink(false), 140);
         next();
       }, 2500 + Math.random() * 4000);

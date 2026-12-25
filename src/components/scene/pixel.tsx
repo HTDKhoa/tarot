@@ -1,6 +1,7 @@
 "use client";
 import { useTexture } from "@react-three/drei";
 import { assetUrl } from "@/lib/assets";
+import type { Sheet } from "@/lib/keeperArt";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
@@ -29,6 +30,13 @@ export function prepPixelTexture(t: THREE.Texture) {
   return t;
 }
 
+/** Cho texture của một dải chỉ hiện khung thứ i; w, h: phần góc trên trái của ô khi khung nhỏ hơn ô. */
+export function showCell(t: THREE.Texture, s: Sheet, i: number, w = s.w, h = s.h) {
+  const rows = s.frames.length * (s.h + 1);
+  t.repeat.set(w / s.w, h / rows);
+  t.offset.set(0, 1 - (i * (s.h + 1) + h) / rows);
+}
+
 /** Hệ số phóng để một lớp đặt ở độ sâu z vẫn trông đúng kích thước pixel khi nhìn từ camera chuẩn. */
 export const depthScale = (z: number) => (CAM_D - z) / CAM_D;
 
@@ -41,8 +49,9 @@ export function framePos(px: number, py: number, z: number): [number, number, nu
 type Mode = "lit" | "flat" | "glow" | "shade";
 
 interface SpriteProps {
-  src: string | string[];
-  /** chỉ số frame khi src là mảng */
+  /** một ảnh, mảng khung rời, hoặc một dải khung chồng dọc (keeperArt SHEETS) */
+  src: string | string[] | Sheet;
+  /** chỉ số frame khi src là mảng hay dải */
   frame?: number;
   position: [number, number, number];
   /** nhân thêm vào kích thước pixel gốc */
@@ -72,11 +81,15 @@ export function PixelSprite({
   at,
   overscan = 1,
 }: SpriteProps) {
-  const list = useMemo(() => (Array.isArray(src) ? src : [src]).map(assetUrl), [src]);
+  const sheet = typeof src === "object" && !Array.isArray(src) ? src : null;
+  const list = useMemo(() => (Array.isArray(src) ? src : [sheet?.src ?? (src as string)]).map(assetUrl), [src, sheet]);
   const textures = useTexture(list) as THREE.Texture[];
   useLayoutEffect(() => textures.forEach(prepPixelTexture), [textures]);
   const tex = textures[Math.min(frame, textures.length - 1)];
-  const img = tex.image as { width: number; height: number };
+  useLayoutEffect(() => {
+    if (sheet) showCell(tex, sheet, frame);
+  }, [tex, sheet, frame]);
+  const img = sheet ? { width: sheet.w, height: sheet.h } : (tex.image as { width: number; height: number });
   const z = position[2];
   const k = depthScale(z) * scale * overscan;
   const pos: [number, number, number] = at

@@ -4,13 +4,14 @@ import { assetUrl } from "@/lib/assets";
 import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
-import { PX, PixelSprite, depthScale, framePos, prepPixelTexture, useRadialTexture } from "./pixel";
+import { PX, PixelSprite, depthScale, framePos, prepPixelTexture, showCell, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
 import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
+import { calm } from "@/lib/motion";
 import { poseFor } from "@/lib/armPose";
-import { FACE, NGUYET, OWL, POINT, type FaceKey, type PointPose } from "@/lib/keeperArt";
+import { FACE, NGUYET, OWL, POINT, SHEETS, type FaceKey, type PointPose } from "@/lib/keeperArt";
 import type { Mouth } from "@/lib/mouth";
 import { ROOM } from "@/lib/sceneArt";
 import { tableCards } from "@/lib/tableCards";
@@ -41,14 +42,8 @@ const BREATH = [
  * concept: mỗi ô bằng k điểm ảnh khung (0,5–0,58), nên chỉ hiện khi bộ đệm đủ dày để ô nhỏ nhất vẫn phủ trọn một điểm ảnh bộ đệm
  * (HD_SHOW, chừa chút để khỏi bật tắt liên tục quanh ngưỡng); thưa hơn (đồ họa nhẹ) thì dùng mặt ở lưới sprite. */
 type Eyes = "mo" | "nua" | "nham";
-const FACES = Object.keys(FACE) as FaceKey[];
-const FACE_SRC = FACES.map((f) => `${C}/nguyet_mat_${f}.png`);
-const LOWS = [...new Set(FACES.map((f) => FACE[f].low))];
-const LOW_SRC = LOWS.map((f) => `${C}/nguyet_matnho_${f}.png`);
 const glowOf = (f: FaceKey) => (FACE[f] as { glow?: string }).glow;
-const GLOWS = [...new Set(FACES.map(glowOf))].filter((g): g is string => !!g);
-const GLOW_SRC = GLOWS.map((g) => `${C}/nguyet_mat_sang_${g}.png`);
-const HD_MIN_K = Math.min(...FACES.map((f) => FACE[f].k));
+const HD_MIN_K = Math.min(...Object.values(FACE).map((f) => f.k));
 const HD_SHOW = 1.05;
 const HD_HIDE = 1;
 /** Một cái chớp: mi trên hạ nửa chừng, chạm mi dưới, rồi mở lại; hạ nhanh hơn mở. */
@@ -63,13 +58,9 @@ const LOOK_DOWN = 1.3;
 /** Dáng tay, vẽ theo khung động tác dựng trong Blender: nghỉ; nhấc (tay rút sang bên, cổ tay kéo lên, ngón rủ theo); treo (đầu ngón trên
  * lá, trỏ đang duỗi); chạm lá. */
 type Pose = "nghi" | "nhac_T" | "nhac_P" | PointPose | `treo_${PointPose}`;
-const POSES: Pose[] = ["nghi", "nhac_T", "nhac_P", ...(Object.keys(POINT) as PointPose[]).flatMap((p): Pose[] => [`treo_${p}`, p])];
 const handOf = (p: Pose) => (p === "nghi" ? null : p.includes("T") ? "T" : "P");
 /** Tay chỉ nằm trọn trong thân dưới, nên thân trên chỉ có ba ảnh: đủ hai tay, vắng tay trái, vắng tay phải. */
-const UPPERS = ["nghi", "nhac_T", "nhac_P"];
-const UPPER_SRC = UPPERS.map((p) => `${C}/nguyet_tren_${p}.png`);
-const LOWER_SRC = POSES.map((p) => `${C}/nguyet_duoi_${p}.png`);
-const SHADOW_SRC = POSES.map((p) => `${C}/nguyet_bong_${p}.png`);
+const upperOf = (p: Pose) => Math.max(0, SHEETS.tren.frames.indexOf(`nhac_${handOf(p)}`));
 /** Mỗi dáng đi qua giữ chừng này giây: nhấc nhanh, treo trên lá lâu hơn một chút rồi mới chạm. */
 const poseHold = (p: Pose) => (p.startsWith("treo") ? 0.15 : 0.11);
 /** Các dáng đi qua khi đổi từ dáng này sang dáng kia: nhấc ngón khỏi lá trước, đổi tay thì đặt tay cũ xuống rồi mới đưa tay mới. */
@@ -125,14 +116,16 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     const sm = (shadow.current?.children[0] as THREE.Mesh | undefined)?.material as THREE.MeshBasicMaterial | undefined;
     if (sm) sm.opacity = Math.max(0, 1 - tableRig.progress * 4);
     // hơi thở, mắt và tay mỗi thứ một đồng hồ; miệng đi theo chữ trên hộp thoại (lib/mouth): đang nói nàng vẫn thở và vẫn chớp mắt
-    t.breath += dt;
+    // khách giảm chuyển động: nàng ngồi yên, không thở không chớp; miệng, nét mặt và tay chỉ bài vẫn đổi vì mang nghĩa
+    const still = calm();
+    if (!still) t.breath += dt;
     if (t.breath > BREATH[breath].hold) {
       t.breath = 0;
       const n = (breath + 1) % BREATH.length;
       setBreath(n);
       if (BREATH[n].body !== BREATH[breath].body) onFrame(BREATH[n].body === 1);
     }
-    t.blink -= dt;
+    if (!still || blink >= 0) t.blink -= dt;
     if (t.blink <= 0) {
       const next = blink + 1;
       if (next < BLINK.length) {
@@ -154,10 +147,10 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
     }
     t.pose -= dt;
     if (t.pose <= 0 && pose !== want) {
-      const [next] = posePath(pose, want);
+      const [next] = still ? [want] : posePath(pose, want);
       setPose(next);
       t.pose = poseHold(next);
-      if (next === `treo_${want}` && pointing) t.look = LOOK_DOWN;
+      if (pointing && next === (still ? want : `treo_${want}`)) t.look = LOOK_DOWN;
     }
     t.look = Math.max(0, t.look - dt);
     if (down !== (pointing && t.look > 0)) setDown(!down);
@@ -181,31 +174,30 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
   const lips: Mouth = speaking ? mouth : "kep";
   const key = `${eyes}_${expr ?? lips}` as FaceKey;
   const face = FACE[key];
-  const glow = GLOWS.indexOf(glowOf(key) ?? "");
+  const glow = SHEETS.mat_sang.frames.indexOf(glowOf(key) ?? "");
   const { head, body } = BREATH[breath];
   const up = (at: { x: number; bottom: number }, by: number) => ({ x: at.x, bottom: at.bottom - by });
-  const p = POSES.indexOf(pose);
   return (
     <>
       {/* bóng người và tay đổ lên khăn, vẽ cho từng dáng */}
       <group ref={shadow}>
-        <PixelSprite src={SHADOW_SRC} frame={p} position={[0, 0, 0.002]} at={NGUYET.shadow} overscan={OVERSCAN} mode="shade" />
+        <PixelSprite src={SHEETS.bong} frame={SHEETS.bong.frames.indexOf(pose)} position={[0, 0, 0.002]} at={NGUYET.shadow} overscan={OVERSCAN} mode="shade" />
       </group>
       {/* đặt ngay trước mặt bàn (z = 0.005 so với 0) để hai bàn tay nằm trên khăn, gần đồng phẳng nên không sinh thị sai khi lia
           dọc. Đầu nằm dưới thân một chút: chỗ nối ở cổ tự khuất */}
       <group ref={lit}>
         <PixelSprite src={`${C}/nguyet_dau.png`} mode="flat" position={[0, 0, 0.005]} at={up(NGUYET.head, head)} overscan={OVERSCAN} />
         <group visible={!hd}>
-          <PixelSprite src={LOW_SRC} frame={LOWS.indexOf(face.low)} mode="flat" position={[0, 0, 0.0051]} at={up(NGUYET.face_low, head)} overscan={OVERSCAN} />
+          <PixelSprite src={SHEETS.matnho} frame={SHEETS.matnho.frames.indexOf(face.low)} mode="flat" position={[0, 0, 0.0051]} at={up(NGUYET.face_low, head)} overscan={OVERSCAN} />
         </group>
         <group visible={hd}>
-          <PixelSprite src={FACE_SRC} frame={FACES.indexOf(key)} mode="flat" position={[0, 0, 0.0051]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} />
+          <PixelSprite src={SHEETS.mat} frame={SHEETS.mat.frames.indexOf(key)} mode="flat" position={[0, 0, 0.0051]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} />
         </group>
-        <PixelSprite src={LOWER_SRC} frame={p} mode="flat" position={[0, 0, 0.0052]} at={NGUYET.lower} overscan={OVERSCAN} />
-        <PixelSprite src={UPPER_SRC} frame={Math.max(0, UPPERS.indexOf(`nhac_${handOf(pose)}`))} mode="flat" position={[0, 0, 0.0053]} at={up(NGUYET.upper, body)} overscan={OVERSCAN} />
+        <PixelSprite src={SHEETS.duoi} frame={SHEETS.duoi.frames.indexOf(pose)} mode="flat" position={[0, 0, 0.0052]} at={NGUYET.lower} overscan={OVERSCAN} />
+        <PixelSprite src={SHEETS.tren} frame={upperOf(pose)} mode="flat" position={[0, 0, 0.0053]} at={up(NGUYET.upper, body)} overscan={OVERSCAN} />
       </group>
       <group visible={hd && glow >= 0}>
-        <PixelSprite src={GLOW_SRC} frame={Math.max(0, glow)} position={[0, 0, 0.0062]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+        <PixelSprite src={SHEETS.mat_sang} frame={Math.max(0, glow)} position={[0, 0, 0.0062]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
       </group>
       <TableArm active={pointing} />
     </>
@@ -217,7 +209,6 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
  * ngón dừng ngay trên lá đang đọc (armRig.want). Đổi lá hay vừa đưa tay: tay rút lên một chút rồi vươn lại. Đầu ngón hiện tại ghi
  * vào armRig.tip để lớp DOM thắp sáng.
  */
-const POINTS = Object.keys(POINT) as PointPose[];
 const ARM_Z = 0.004;
 const ARM_WANT = { x: 320, y: 324 };
 /** Hai tay nàng trên bàn hết ở hàng này: mép trên màn qua khỏi đây thì cánh tay góc mặt bàn mới hiện dần (chừng này hàng khung), để
@@ -231,13 +222,11 @@ const ARM_TOUCH = 3;
 /** Bóng tay đổ lên khăn, về dưới-trái vì nến ở góc trên phải; tay còn treo thì bóng rời xa hơn. */
 const ARM_SHADOW = { treo: { dx: -9, dy: 7 }, cham: { dx: -4, dy: 3 } };
 
-function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, at: { w: number; h: number; tx: number; ty: number }, tipX: number, tipY: number, z: number, opacity: number) {
+function placeArm(mesh: THREE.Mesh | null, at: { w: number; h: number; tx: number; ty: number }, tipX: number, tipY: number, z: number, opacity: number) {
   if (!mesh) return;
   mesh.visible = opacity > 0.01;
   if (!mesh.visible) return;
-  const mat = mesh.material as THREE.MeshBasicMaterial;
-  mat.map = tex;
-  mat.opacity = opacity;
+  (mesh.material as THREE.MeshBasicMaterial).opacity = opacity;
   const { w, h, tx, ty } = at;
   const k = depthScale(z) * OVERSCAN;
   const [wx, wy] = framePos(tipX - tx + w / 2, tipY - ty + h / 2, z);
@@ -246,8 +235,8 @@ function placeArm(mesh: THREE.Mesh | null, tex: THREE.Texture, at: { w: number; 
 }
 
 function TableArm({ active }: { active: boolean }) {
-  const maps = useTexture(TABLE_ARM_SRC.map(assetUrl)) as THREE.Texture[];
-  useLayoutEffect(() => void maps.forEach(prepPixelTexture), [maps]);
+  const map = useTexture(assetUrl(SHEETS.ban.src)) as THREE.Texture;
+  useLayoutEffect(() => void prepPixelTexture(map), [map]);
   const arm = useRef<THREE.Mesh>(null);
   const shadow = useRef<THREE.Mesh>(null);
   const s = useRef({ pose: "T0" as PointPose, slide: ARM_SLIDE, x: ARM_WANT.x, y: ARM_WANT.y, on: false });
@@ -272,6 +261,7 @@ function TableArm({ active }: { active: boolean }) {
       a.x = want.x;
       a.y = want.y;
     }
+    if (calm()) Object.assign(a, { slide: 0, x: want.x, y: want.y });
     a.slide = THREE.MathUtils.damp(a.slide, 0, 10, dt);
     a.x = THREE.MathUtils.damp(a.x, want.x, 10, dt);
     a.y = THREE.MathUtils.damp(a.y, want.y, 10, dt);
@@ -279,10 +269,10 @@ function TableArm({ active }: { active: boolean }) {
     // bám mép trên màn khi máy còn đang hạ; tới góc mặt bàn thì đúng hàng lớp DOM chọn
     const y = Math.round(a.y + Math.min(0, armRig.viewTop - armRig.tableTop) - a.slide);
     const phase = a.slide > ARM_TOUCH ? "treo" : "cham";
-    const tex = maps[POINTS.indexOf(a.pose) * 2 + (phase === "treo" ? 1 : 0)];
     const at = POINT[a.pose][phase];
-    placeArm(arm.current, tex, at, x, y, ARM_Z, show);
-    placeArm(shadow.current, tex, at, x + ARM_SHADOW[phase].dx, y + ARM_SHADOW[phase].dy, ARM_Z - 0.001, show * 0.42);
+    showCell(map, SHEETS.ban, SHEETS.ban.frames.indexOf(phase === "treo" ? `treo_${a.pose}` : a.pose), at.w, at.h);
+    placeArm(arm.current, at, x, y, ARM_Z, show);
+    placeArm(shadow.current, at, x + ARM_SHADOW[phase].dx, y + ARM_SHADOW[phase].dy, ARM_Z - 0.001, show * 0.42);
     armRig.tip = { x, y };
   });
 
@@ -290,16 +280,15 @@ function TableArm({ active }: { active: boolean }) {
     <>
       <mesh ref={shadow} visible={false}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={maps[0]} color="#0b0408" transparent depthWrite={false} toneMapped={false} />
+        <meshBasicMaterial map={map} color="#0b0408" transparent depthWrite={false} toneMapped={false} />
       </mesh>
       <mesh ref={arm} visible={false}>
         <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={maps[0]} transparent alphaTest={0.01} toneMapped={false} />
+        <meshBasicMaterial map={map} transparent alphaTest={0.01} toneMapped={false} />
       </mesh>
     </>
   );
 }
-const TABLE_ARM_SRC = POINTS.flatMap((p) => [`${C}/nguyet_ban_${p}.png`, `${C}/nguyet_ban_treo_${p}.png`]);
 
 const OWL_SRC = [0, 1, 2, 3].map((i) => `${C}/bac_${i}.png`);
 const OWL_GLOW_SRC = [0, 1, 2, 3].map((i) => `${C}/bac_glow_${i}.png`);
@@ -312,6 +301,11 @@ function Owl({ up }: { up: boolean }) {
   const lit = useRef<THREE.Group>(null);
   useFrame((_, dt) => {
     tint(lit.current);
+    if (calm()) {
+      const rest = tag === "surprise" || tag === "reveal" ? 3 : 0;
+      if (f !== rest) setF(rest);
+      return;
+    }
     t.current += dt;
     // nhịp thở chậm: nghỉ (0) giữ 1,2 s, hít (1) 0,6 s; chớp mắt (2) thoáng 0,15 s; nghiêng đầu (3) khi có điều bất ngờ
     const hold = f === 0 ? 1.2 : f === 2 ? 0.15 : f === 3 ? 1.6 : 0.6;
@@ -360,8 +354,9 @@ const Candle = memo(function Candle() {
       lastTag.current = tag;
     }
     flash.current = Math.max(0, flash.current - dt * 1.5);
+    const still = calm();
     const t = clock.elapsedTime;
-    const flicker = 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
+    const flicker = still ? 0.9 : 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
     const base = tag === "solemn" ? 0.55 : tag === "warm" ? 1.15 : 1;
     if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.15 * base * flicker * (1 + flash.current);
     // quầng nến trên tường và kệ
@@ -380,7 +375,7 @@ const Candle = memo(function Candle() {
     });
     const [lx, ly] = framePos((at[0].x + at[1].x) / 2, (at[0].y + at[1].y) / 2 - 6, 0.03);
     halo.current?.position.set(lx * OVERSCAN, ly * OVERSCAN, 0.04);
-    tf.current += dt;
+    if (!still) tf.current += dt;
     if (tf.current > 0.12) {
       tf.current = 0;
       setFlame((f) => (f + 1) % 4);
@@ -411,7 +406,7 @@ function TableDust() {
   const quality = useScene((s) => s.quality);
   const g = useRef<THREE.Group>(null);
   useFrame(({ pointer }, dt) => {
-    if (!g.current) return;
+    if (!g.current || calm()) return;
     g.current.position.x = THREE.MathUtils.damp(g.current.position.x, -pointer.x * 0.08, 3, dt);
     g.current.position.y = THREE.MathUtils.damp(g.current.position.y, -pointer.y * 0.05, 3, dt);
   });
@@ -431,13 +426,7 @@ export function preloadInteriorAssets(portrait: boolean) {
     ...["room", "room_glow", "moon_glow", "curtains", "flame_0", "flame_1", "flame_2", "flame_3"].map((n) => `${I}/${n}.png`),
     ...tableAssets(portrait),
     `${C}/nguyet_dau.png`,
-    ...FACE_SRC,
-    ...LOW_SRC,
-    ...GLOW_SRC,
-    ...UPPER_SRC,
-    ...LOWER_SRC,
-    ...SHADOW_SRC,
-    ...TABLE_ARM_SRC,
+    ...Object.values(SHEETS).map((s) => s.src),
     ...OWL_SRC,
     ...OWL_GLOW_SRC,
     `${C}/bac_duoi.png`,
