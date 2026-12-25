@@ -15,7 +15,8 @@ export const ScriptSchema = z.object({
       }),
     )
     .max(10),
-  opinion: z.array(z.string().max(600)).max(6),
+  // câu trả lời và ý riêng nói liền nhau: tám chín câu là thường
+  opinion: z.array(z.string().max(600)).max(12),
 });
 export const ExchangeSchema = z.object({
   at: z.number().int().min(-1).max(9),
