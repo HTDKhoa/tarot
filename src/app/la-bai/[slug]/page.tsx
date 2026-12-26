@@ -4,6 +4,7 @@ import { PageShell } from "@/components/ui/PageShell";
 import { CardFace } from "@/components/ui/TarotCard";
 import { assetUrl } from "@/lib/assets";
 import { allCards, getCardBySlug, toPublic } from "@/lib/tarot/cards";
+import { clothOf } from "@/lib/tarot/suits";
 import { TOPIC_LABELS, type Topic } from "@/lib/tarot/types";
 
 export function generateStaticParams() {
@@ -38,7 +39,8 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
         {/* bên trái: lá nằm trên khăn của Nguyệt dưới ánh nến; bên phải: trang sổ của Bấc ghi nghĩa lá */}
         <figure
           className="card-sheet-art"
-          style={{ backgroundImage: `radial-gradient(ellipse 80% 55% at 70% 8%, rgba(255, 190, 110, 0.22), transparent 70%), url("${assetUrl("/assets/table/cloth_tile.png")}")` }}
+          data-suit={card.suit ?? "major"}
+          style={{ backgroundImage: `radial-gradient(ellipse 80% 55% at 70% 8%, rgba(255, 190, 110, 0.22), transparent 70%), ${clothOf(card.suit)}` }}
         >
           <CardFace card={pub} size="xl" />
           <figcaption>{card.hinh_anh}</figcaption>

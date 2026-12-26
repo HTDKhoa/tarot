@@ -1,3 +1,5 @@
+import type { Suit } from "./tarot/types";
+
 /**
  * Vòng bụi bung quanh lá bài, vẽ từng ô 3 px trên canvas, 12 nhịp mỗi giây cho hợp với tranh pixel.
  * `land`: lá úp vừa chạm khăn, một vòng mỏng. `reveal`: lá vừa lật, mặt lá loé trắng rồi hiện dần, một mảng màu bung từ sau lá,
@@ -15,6 +17,13 @@ const RINGS: Record<"land" | "reveal", Ring[]> = {
 /** mảng sẫm dần theo nhịp, và mép sáng */
 const EMBER = { fill: ["#b5644a", "#a55643", "#944c40", "#80433d", "#6b3a3a"], rim: "#e6b064" };
 const MOON = { fill: ["#7468b4", "#665ba4", "#584f92", "#4b437d", "#403a69"], rim: "#c3c2ee" };
+/** lá thường lật lên thì bụi mang màu nguyên tố của chất: lửa, nước, khí, đất; Ẩn Chính giữ màu nến */
+const SUITS: Record<Suit, typeof EMBER> = {
+  wands: { fill: ["#ac4e2c", "#95432a", "#7c3828", "#653027", "#502927"], rim: "#f0b450" },
+  cups: { fill: ["#3f8f8c", "#357a7b", "#2d6569", "#265257", "#214348"], rim: "#9fe6d6" },
+  swords: { fill: ["#8088a8", "#6d7495", "#5c6280", "#4b506b", "#3e4259"], rim: "#dfe3f2" },
+  pentacles: { fill: ["#7d8a4a", "#69773f", "#566336", "#46502f", "#39412a"], rim: "#dcd688" },
+};
 const FLASH = [1, 0.82, 0.5, 0.2];
 
 function canvas(slot: HTMLElement, cls: string, w: number, h: number, cx: number, cy: number) {
@@ -28,7 +37,7 @@ function canvas(slot: HTMLElement, cls: string, w: number, h: number, cx: number
 }
 
 /** Trả về hàm dọn dẹp (lá bị gỡ giữa chừng). */
-export function burst(slot: HTMLElement, kind: "land" | "reveal", moon: boolean): () => void {
+export function burst(slot: HTMLElement, kind: "land" | "reveal", tone: Suit | "moon" | "candle"): () => void {
   const card = slot.querySelector<HTMLElement>(".tarot-card");
   if (!card || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return () => {};
   const s = slot.getBoundingClientRect();
@@ -42,7 +51,7 @@ export function burst(slot: HTMLElement, kind: "land" | "reveal", moon: boolean)
   const side = Math.ceil(R * 2.6);
   const under = canvas(slot, "burst burst-under", side, side, cx, cy);
   const over = kind === "reveal" ? canvas(slot, "burst burst-over", Math.round(w / CELL), Math.round(h / CELL), cx, cy) : null;
-  const ink = moon ? MOON : EMBER;
+  const ink = tone === "moon" ? MOON : tone === "candle" ? EMBER : SUITS[tone];
   const seed = w * 0.7 + s.left * 0.013;
 
   const ring = (t: number) => {

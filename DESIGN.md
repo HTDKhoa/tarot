@@ -41,6 +41,27 @@ colors:
   dialogue-plum: "#261a30"
   dialogue-plum-deep: "#1b1324"
   cinema-plum: "#26172c"
+  cinema-night: "#141228"
+  cinema-ink: "#1a0f16"
+  deck-edge: "#c9b48c"
+  deck-edge-deep: "#8f7a5c"
+  owl-glint: "#ffc46b"
+  burst-ember: "#b5644a"
+  burst-ember-deep: "#6b3a3a"
+  burst-ember-rim: "#e6b064"
+  burst-moon: "#7468b4"
+  burst-moon-deep: "#403a69"
+  burst-moon-rim: "#c3c2ee"
+  burst-flash: "#fff6e4"
+  cloth-wands: "#42201a"
+  cloth-cups: "#12323a"
+  cloth-swords: "#2a3048"
+  cloth-pentacles: "#263a22"
+  wash-wands: "#e8a98a"
+  wash-cups: "#a6d0c8"
+  wash-swords: "#b9c0dc"
+  wash-pentacles: "#c0cb94"
+  page-moon: "#0e1228"
   card-wash: "#f6ceb8"
   card-wash-lit: "#ffe4c6"
   card-wash-rest: "#e8ccb8"
@@ -293,20 +314,33 @@ Bộ màu riêng của cuốn sổ, một vật bằng giấy và da nằm dư�
 - **Mực Nhạt** (ink-soft): tiêu đề mục trong sổ ("Bàn hôm nay"). Cùng giá trị với Than Hồng (hover) nhưng khác vai: mực trên giấy, không phải nền nút.
 - **Da Bìa** (leather): viền nút trong sổ, vạch đôi 4 px mở đầu trang tổng kết, thanh cuộn; nền mờ 10–12% cho ô "Lời dặn" và hover nút.
 
+### Bốn chất
+Mỗi chất có một màu theo nguyên tố, đi theo lá ở mọi nơi. Màu là thuốc nhuộm và bụi, không bao giờ là màu chữ hay màu nút; luôn đi kèm biểu tượng hoặc tên chất vì Gậy với Tiền, Cốc với Kiếm khó phân biệt với người mù màu.
+- **Gậy, lửa:** gỉ sét (cloth-wands). **Cốc, nước:** cổ vịt (cloth-cups). **Kiếm, khí:** thép (cloth-swords). **Tiền, đất:** rêu (cloth-pentacles). **Ẩn Chính** giữ Tím Mận của Nguyệt.
+- **Khăn nhuộm** (`cloth_<chất>.png`, `DYES` trong `art/table.py`): khăn ở trang Bộ bài và trang từng lá, sáng tối ngang khăn mận. Viền khăn và nhãn nhóm dùng `--cloth`; nhãn có biểu tượng chất ×2.
+- **Màu loang** (wash-*): phủ nhân lên lá vẽ nhỏ trong sổ, như màu nước trên giấy.
+- **Bụi theo chất** (`SUITS` trong `burst.ts`): vòng bụi lúc lật một lá xuôi. Lá ngược và lá nặng vẫn bụi trăng, Ẩn Chính bụi nến; lúc lá úp chạm khăn luôn là bụi nến để không lộ chất.
+- Bàn trải bài và khăn của Nguyệt luôn là tím mận, ánh sáng trên bàn vẫn theo Luật Ánh Sáng Theo Lá.
+
 ### Ánh sáng
 Không phải màu sơn: đây là ánh sáng phủ lên cảnh, luôn dùng ở độ mờ thấp (trừ đom đóm) và theo Luật Ánh Sáng Theo Lá.
 - **Ánh Nến** (candle-glow): vệt nến trên khăn ở trang Bộ bài và trang một lá (0.16–0.22), lớp ánh nến phủ lá trên bàn (0.1; 0.16 khi lá được nói; 0.24 khi lá ấm), quầng lá ấm đang được nói (0.75).
-- **Than Nến** (candle-ember): ánh ấm phủ bàn khi lá sáng được nói (0.12), vệt nến đầu trang phụ (0.12).
+- **Than Nến** (candle-ember): ánh ấm phủ bàn khi lá sáng được nói (0.12).
 - **Đom Đóm** (firefly): đom đóm trong cảnh rừng 3D.
 - **Trăng Phủ** (moon-wash) và **Bóng Trăng** (moon-shade): lớp lạnh phủ bàn khi lá ngược hay lá nặng được nói (0.12 ở giữa, 0.46 ở rìa).
 - **Xanh Mũ Trùm Sẫm** (hood-navy-deep): đáy dải chuyển của mặt khung pixel (0.96).
 - **Khói Sương Sáng** (mist-bright): chữ nhỏ trên sương ở bìa rừng, nơi Khói Sương thường không đủ tương phản.
 - **Rượu Vang** (crisis-wine, crisis-wine-deep): mặt thẻ hỗ trợ khi khủng hoảng (0.95–0.96).
-- **Đêm Trang Phụ** (page-dusk): đỉnh dải nền của trang phụ, tan xuống Đêm Rừng Sâu.
+- **Đêm Trang Phụ** (page-dusk): đỉnh dải nền của trang phụ, lạnh dần sang **Trăng Trang Phụ** (page-moon) ở 38rem rồi tan vào Đêm Rừng Sâu. Trên tiêu đề có một quầng than `rgba(122, 58, 22, 0.46)`: dùng than đỏ sẫm chứ không dùng vàng nhạt, vì vàng nhạt phủ lên xanh đêm ra nâu xỉn.
+- **Ba ô gói thắp dần:** khách ghé chơi viền khói sương, không nến; gói tháng viền Vàng Nến và một quầng than nhẹ; gói năm viền Ngọn Lửa và quầng than sáng nhất.
 - **Đen Chuyển Cảnh** (fade-black): lớp đen khi chuyển cảnh; trong `mask-image` màu đen chỉ là độ phủ của mặt nạ, không phải màu hiện ra.
 
 - **Mận Hộp Thoại** (dialogue-plum xuống dialogue-plum-deep, 0.94–0.96): nền hộp thoại, cùng tông với căn phòng.
-- **Mận Cảnh Cận** (cinema-plum): nền khung cận lúc đặt bài xuống.
+- **Mận Cảnh Cận** (cinema-plum): nền khung cận lúc đặt bài xuống. **Đêm Cảnh Cận** (cinema-night): nền khung cận trước khi tranh xào bài tải xong; **Mực Cảnh Cận** (cinema-ink): nét 3 px bọc ngoài viền vàng của khung ấy.
+- **Cạnh Bộ Bài** (deck-edge, deck-edge-deep): hai lớp bóng cứng làm bề dày của cả bộ bài khi tay Nguyệt kéo nó trên bàn.
+- **Quầng Mắt Bấc** (owl-glint): quầng quanh đốm sáng trong mắt Bấc ở màn chờ (đầy đủ ở lớp trong, 0.55 ở lớp ngoài).
+- **Bụi Lá** (`src/lib/burst.ts`): vòng bụi pixel lúc lá chạm khăn hoặc lật. Mỗi vòng sẫm dần qua năm nấc rồi tan, kèm một mép sáng: Ẩn Chính và lá úp từ burst-ember qua `#a55643`, `#944c40`, `#80433d` xuống burst-ember-deep, mép burst-ember-rim; lá trăng từ burst-moon qua `#665ba4`, `#584f92`, `#4b437d` xuống burst-moon-deep, mép burst-moon-rim. Bốn nhịp đầu mép loé burst-flash.
+- **Mắt Trăng** (`src/lib/tarot/emotion.ts`): màu mắt trăng khuyết và mặt dây chuyền theo cảm xúc, dùng chung cho cảnh 3D và ô chân dung. Trắng là thường, xào bài và ngạc nhiên; ấm dần: chào và tiễn `#ffe6a0`, lật lá `#fff2c4`, trêu `#ffe9b0`, dịu dàng `#ffd9a8`, ấm áp `#ffd27a`; lạnh dần: suy nghĩ `#d9e4ff`, lo lắng Xanh Trăng, trang nghiêm `#b9b4ff`.
 - **Ánh nhuộm lá** (card-wash; lit khi lá được nói, rest khi lá khác được nói, warm cho lá ấm, moon cho lá trăng): điểm sáng của dải nhân màu (multiply) phủ lá trên bàn, chuyển dần sang tím ở góc xa nến. **Quầng nến trên lá** (card-glow; lit khi lá được nói, moon cho lá trăng): lớp cộng sáng (screen) từ góc trên phải, 0.1–0.22.
 - **Mực dập trên dải tên** (band-ink trên nền band-plum mờ, mép sáng band-shine và band-emboss): dải tên của lá trên bàn trông như in dập trên giấy, không phải ô phẳng.
 
@@ -344,7 +378,7 @@ Sprite trong `public/assets` dùng chung một bảng khoảng 43 màu (`art/com
 - **Body sổ** (400, 0.94rem, 1.6): lời giải từng lá và trang tổng kết trong sổ của Bấc; câu hỏi của khách ở đầu trang dùng bản 600. Cột sổ hẹp nên dùng `text-wrap: pretty`.
 - **Body nhỏ** (400, 0.86rem, 1.35): chữ phụ: ghi chú pháp lý ở bìa rừng, lỗi ngay dưới nút, mép trang thò ra dưới bìa sổ (tối đa 2 dòng), ghi chú dưới giá gói, tóm tắt trong danh sách nhật ký.
 
-Mọi cỡ chữ trong giao diện đều thuộc một vai trên; riêng số và dải tên trên mặt lá co theo bề rộng lá (VT323, 20% và 13% bề rộng), và giá gói ở /goi dùng cỡ nhỏ nhất của Headline (2.2rem). Bề mặt mới chọn vai có sẵn, không thêm cỡ lẻ.
+Mọi cỡ chữ trong giao diện đều thuộc một vai trên; riêng số và dải tên trên mặt lá co theo bề rộng lá (VT323, 20% và 13% bề rộng), giá gói ở /goi và dấu mở ngoặc lớn đầu lời Nguyệt trong sổ dùng cỡ nhỏ nhất của Headline (2.2rem), và câu nói với Bấc nhỏ hơn chữ quanh nó một chút (0.9em). Bề mặt mới chọn vai có sẵn, không thêm cỡ lẻ.
 
 ### Named Rules
 **Luật Hai Giọng.** VT323 cho thứ để bấm hoặc gọi tên: nút, nhãn, tiêu đề, tên lá. Be Vietnam Pro cho thứ để đọc: lời thoại, đoạn văn. Đoạn nào dài hơn một dòng thì không dùng VT323.
@@ -364,7 +398,7 @@ Giao diện DOM là các lớp đặt cố định trên cảnh:
 Nhịp khoảng cách theo rem: 0.4 / 0.6 / 0.8 / 1.2 / 2. Điểm ngắt chính ở 640 px: tiêu đề nhỏ lại, dải bài khép sát hơn, khối bìa rừng trải ngang. Hai điểm ngắt phụ: 900 px (ô chân dung lớn lên 96 px) và ≥1024 px kèm tỉ lệ ≥4:3 (sổ mở sẵn ở góc bàn). Mọi lớp tôn trọng `env(safe-area-inset-*)`.
 
 Hai bối cảnh màn khác:
-- **Điện thoại xoay ngang** (nằm ngang, cao ≤500 px, rộng <1024 px): ở góc mặt bàn, bàn chiếm phần bên trái, hộp thoại đứng cột phải rộng min(46vw, 25rem) bám đáy; mép sổ chỉ còn bìa ở góc dưới trái (dải giấy ghi câu hỏi sẽ đè chú thích); Thập tự Celtic lấy cỡ lá theo chiều cao (`--cw` clamp(32px, 9.5vh, 84px)) để bốn hàng vừa màn. Góc mặt Nguyệt giữ bố cục dọc.
+- **Điện thoại xoay ngang** (nằm ngang, cao ≤500 px, rộng <1024 px): ở góc mặt bàn, bàn chiếm phần bên trái, hộp thoại đứng cột phải rộng min(46vw, 25rem) bám đáy; ô lời cao tới 6 dòng để câu lật lá đọc trọn không phải cuộn; mép sổ chỉ còn bìa, nằm ở đầu cột phải (để ở góc bàn thì đè tên lá), sổ mở ra đúng cột bàn; cảnh cận xào bài là dải dọc trong cột bàn như trên máy tính, hộp thoại không che tay Nguyệt; danh sách cách trải chia ba cột trên hộp thoại 94vw, "Quay lại" ngang hàng câu hỏi; Thập tự Celtic lấy cỡ lá theo chiều cao (`--cw` clamp(32px, 9.5vh, 84px)) để bốn hàng vừa màn. Góc mặt Nguyệt giữ bố cục dọc.
 - **Desktop lúc tổng kết**: sổ ghim rộng ra min(36vw, 480px) (biến `--nb-w` trên `.play-zone.is-recap`, cùng công thức với độ lệch camera trong HomeClient), để trang "Bàn hôm nay" không dồn vào cột hẹp.
 - **Màn lớn** (≥1800×1000): cỡ chữ gốc tăng dần tới 20px (clamp(16px, 8px + 0.5vw, 20px)) nên mọi thứ đo bằng rem lớn theo; hộp thoại tính bằng rem (42.5rem) để vẫn khoảng 75 ký tự một dòng; trần cỡ lá nâng khoảng 1.3 lần (136→176, 176→228, Celtic 84→110). Sổ ghim vẫn rộng tối đa 360 px (cùng công thức với độ lệch camera trong HomeClient).
 - **Điện thoại đủ cao** (≤600 px rộng, ≥760 px cao), hình trải không phải Celtic và chưa có hàng làm rõ: khung chữ ở góc mặt bàn cao 6 dòng (min(9.6em, 26dvh)) thay vì 4, vì câu lật lá thường 4–5 dòng và phần đầu câu (vị trí, tên, chiều) sẽ trôi mất dưới ô chân dung.
@@ -381,13 +415,13 @@ Hai bối cảnh màn khác:
 
 **Luật Phòng Tối.** Tranh trong nhà vẽ sáng đều, còn sáng tối do `src/components/scene/roomLight.ts` nhân lên. Bóng tối chiếm phần lớn khung hình: góc phòng và kệ gần như chìm hẳn, cửa sổ chỉ sáng quanh vầng trăng, vùng ấm chỉ ở quanh nến và gương mặt Nguyệt, và gương mặt nàng là chỗ mắt dừng lại. Nhìn mặt bàn từ trên xuống thì chỗ nằm của lá sáng, mép khăn tối dần. Cú máy vào nhà dùng chung hàm này. Đổi ánh sáng hay tranh trong nhà thì chụp lại `qua_cua_{ngang,doc}.webp` và `fallback/trong-nha-{ngang,doc}.png`. (Chủ dự án bác phòng sáng đều, 2026-12-26.)
 
-**Luật Cảnh Cận.** Lúc xào bài (máy chủ đang rút lá) thì khung hình chia đôi. Trên máy tính, cảnh cận là một dải dọc bên trái rộng 200 ô ảnh (×2 đến ×4 theo màn), mở trong 0.3s và khép êm trong 0.6s, và bàn nhường sang phải đúng bề rộng dải; trên điện thoại nó là khung ngang ở nửa trên màn. Tranh vẽ bằng Aseprite (`art/aseprite/nguyet_shuffle/`), chạy theo từng khung cứng, không nội suy: xào 12 khung, đặt cả bộ xuống 24 khung. Xào xong là đặt xuống luôn trong cùng một cú máy: hết vòng xào đang chạy thì tay phải ôm cả bộ hạ xuống khăn, máy cúi theo bộ bài và dừng khi tay buông, rồi ô cận khép lại quanh chính bộ bài ấy và tay nàng kéo nó ra bàn, vuốt thành dải (`layDeck`, `dealRibbon` trong `Cinema.tsx`). Từ đó tới lúc lật lá, mọi việc diễn ra ngay trên bàn, trước mắt khách, bằng một bàn tay (`src/lib/nguyetHand.ts`): không lá nào tự bay, không lúc nào bàn trống. Bàn tay và lá vẽ theo từng khung động tác soi trong Blender, tô bằng bảng màu của sprite Nguyệt; lúc đặt từng lá, ngón cái một bên, ngón giữa và áp út bên kia kẹp hai mép dài, trỏ tựa mặt lá, chạm khăn mới buông. Cẳng tay, cổ tay và bàn tay luôn nằm trên một đường thẳng, và tay rút về dọc theo đúng đường ấy; cổ tay gãy góc là sai. Nền lúc xào là chính căn phòng trong cảnh. Máy quay chỉ đi êm (chậm lúc rời, chậm lúc tới), không nhảy khung. Đặt một lá mất 1120 ms (tới 3 lá), 900 ms (5 lá) hoặc 560 ms (Celtic). Lá chạm khăn và lá lật đều bung bụi ô 3 px, 12 nhịp mỗi giây (`src/lib/burst.ts`): màu than hồng, riêng lá nặng hoặc ngược thì tím trăng. Khách bấm tiếp giữa chừng thì nàng đặt nốt nhanh gấp bốn, xong tay chỉ bài mới vào. Giảm chuyển động: bỏ cả cảnh cận lẫn bụi.
+**Luật Cảnh Cận.** Lúc xào bài (máy chủ đang rút lá) thì khung hình chia đôi. Trên máy tính, cảnh cận là một dải dọc bên trái rộng 200 ô ảnh (×2 đến ×4 theo màn), mở trong 0.3s và khép êm trong 0.6s, và bàn nhường sang phải đúng bề rộng dải; trên điện thoại cầm dọc nó là khung ngang ở nửa trên màn, cầm ngang là dải dọc trong cột bàn. Tranh vẽ bằng Aseprite (`art/aseprite/nguyet_shuffle/`), chạy theo từng khung cứng, không nội suy: xào 12 khung, đặt cả bộ xuống 24 khung. Xào xong là đặt xuống luôn trong cùng một cú máy: hết vòng xào đang chạy thì tay phải ôm cả bộ hạ xuống khăn, máy cúi theo bộ bài và dừng khi tay buông, rồi ô cận khép lại quanh chính bộ bài ấy và tay nàng kéo nó ra bàn, vuốt thành dải (`layDeck`, `dealRibbon` trong `Cinema.tsx`). Từ đó tới lúc lật lá, mọi việc diễn ra ngay trên bàn, trước mắt khách, bằng một bàn tay (`src/lib/nguyetHand.ts`): không lá nào tự bay, không lúc nào bàn trống. Bàn tay và lá vẽ theo từng khung động tác soi trong Blender, tô bằng bảng màu của sprite Nguyệt; lúc đặt từng lá, ngón cái một bên, ngón giữa và áp út bên kia kẹp hai mép dài, trỏ tựa mặt lá, chạm khăn mới buông. Cẳng tay, cổ tay và bàn tay luôn nằm trên một đường thẳng, và tay rút về dọc theo đúng đường ấy; cổ tay gãy góc là sai. Nền lúc xào là chính căn phòng trong cảnh, và ăn cùng một thứ ánh sáng với nó (`art/nguyet_v2/sang_xao.py` lấy từ `roomLight.ts`): trời xanh quanh trăng, ấm quanh nến, tay và bài sáng dần về phía nến; đổi ánh sáng phòng thì chạy lại. Máy quay chỉ đi êm (chậm lúc rời, chậm lúc tới), không nhảy khung. Đặt một lá mất 1120 ms (tới 3 lá), 900 ms (5 lá) hoặc 560 ms (Celtic). Lá chạm khăn và lá lật đều bung bụi ô 3 px, 12 nhịp mỗi giây (`src/lib/burst.ts`): màu than hồng, riêng lá nặng hoặc ngược thì tím trăng. Khách bấm tiếp giữa chừng thì nàng đặt nốt nhanh gấp bốn, xong tay chỉ bài mới vào. Giảm chuyển động: bỏ cả cảnh cận lẫn bụi.
 
 **Luật Tay Nguyệt.** Tay phải đúng khối và đúng khớp: cẳng tay thuôn về cổ tay, ngón có đốt gập thật, cầm gì thì ngón phải ôm lấy vật ấy. Da chia ba tới bốn bậc sắc dứt khoát theo một hướng sáng, không chuyển màu mượt, không vẽ gân. Điểm nhấn là móng tím khói, hai nhẫn vàng và trăng xăm trên mu bàn tay. Chủ dự án đã bác bản bóng mượt (nhựa), bản nổi gân (gân guốc) và bản phẳng hai sắc, ngày 2026-12-22.
 
 **Luật Hơi Thở.** Nguyệt thở bằng bốn thế, mỗi lần chỉ nhích 1 px: ngồi yên 1,4 giây, ngực nâng trước, đầu theo sau và giữ 1,1 giây, ngực hạ trước rồi đầu hạ. Hai bàn tay tì trên bàn thì đứng yên. Hơi thở, miệng và chớp mắt mỗi thứ một đồng hồ: đang nói nàng vẫn thở và vẫn chớp mắt. Một cái chớp đi qua ba khung (mí hạ nửa, nhắm, mở nửa), cách nhau 2,4 tới 6,4 giây, đôi khi chớp liền hai cái. Miệng nói đổi giữa bốn hình theo chữ đang hiện trên hộp thoại (`src/lib/mouth.ts`: a, e mở; o, u tròn; m, b, p khép), khép hẳn ở dấu câu. Đưa tay chỉ thì cổ tay nhấc khỏi bàn trước, ngón rủ theo, bàn tay treo trên lá rồi trỏ mới hạ xuống chạm; đổi tay thì tay cũ đặt xuống trước. Mắt nhìn xuống lá 1,3 giây rồi mới ngước lên khách: có khung riêng, mi chỉ hạ một điểm ảnh và tròng mắt hạ theo, không mượn khung chớp mắt. Mắt mở của nàng là mắt xếch: vạch mi đi chéo từ khóe trong lên đuôi, phấn tím vuốt lên thái dương, mi chạm hờ đỉnh tròng mắt. Vạch mi nằm ngang thì thành sụp mí, mở tròn thì mất vẻ ma mị (`art/nguyet_v2/mi_mo.py`).
 
-**Màn chờ lúc mở trang.** Bấc (sprite cú sẵn có, phóng ×3 trên desktop và ×2 khi ≤600 px, bỏ phần đuôi thõng dưới vuốt) đứng giữa nền Đêm Rừng có quầng vàng nến rất nhạt, dưới là "Ngôi Nhà Trong Rừng" (VT323 cỡ title, Chữ thắp sáng) và dòng nghiêng khói sương "Bấc đang khêu đèn…". Màn có sẵn trong HTML đầu tiên nên hiện trước khi JS tải; Bấc thở đúng nhịp trong cảnh bằng CSS (nghỉ 1.2s, hít 0.6s, chớp mắt 0.15s, vòng 4.2s). Cảnh vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh khi không có WebGL) thì `sceneStore.loaded` bật và màn mờ đi 0.6s (cubic-bezier(0.16, 1, 0.3, 1)); quá 15s chưa xong thì vẫn lui đi để khách dùng được trang. Không có thanh tiến độ giả. Giảm chuyển động: Bấc đứng yên ở khung nghỉ, màn tắt ngay khi xong (`BootSplash.tsx`).
+**Màn chờ lúc mở trang.** Bấc (sprite cú sẵn có, phóng ×3 trên desktop và ×2 khi ≤600 px, bỏ phần đuôi thõng dưới vuốt) đứng giữa nền Đêm Rừng có quầng vàng nến rất nhạt, dưới là "Ngôi Nhà Trong Rừng" (VT323 cỡ title, Chữ thắp sáng) và dòng nghiêng khói sương "Bấc đang khêu đèn…". Màn có sẵn trong HTML đầu tiên nên hiện trước khi JS tải; Bấc thở đúng nhịp trong cảnh bằng CSS (nghỉ 1.2s, hít 0.6s, chớp mắt 0.15s, vòng 4.2s). Ở bìa rừng, màn lui ngay khi ảnh chụp sẵn của chính cảnh ấy hiện xong (`ForestStill`, `bia_rung_ngang.webp` và `bia_rung_doc.webp`, cùng khung hình với cảnh 3D); cảnh 3D vẽ xong thì ảnh tan vào nó trong 0.8s, nên máy yếu không phải chờ. Khách bấm đi trước lúc đó thì nút ghi "Bấc đang khêu đèn…" tới khi cảnh sẵn sàng. Đổi cảnh hay ánh sáng bìa rừng thì phải chụp lại hai ảnh này. Ở nơi khác, cảnh vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh khi không có WebGL) thì `sceneStore.loaded` bật và màn mờ đi 0.6s (cubic-bezier(0.16, 1, 0.3, 1)); quá 15s chưa xong thì vẫn lui đi để khách dùng được trang. Không có thanh tiến độ giả. Giảm chuyển động: Bấc đứng yên ở khung nghỉ, màn tắt ngay khi xong (`BootSplash.tsx`).
 
 **Đi vào nhà.** Một cú máy liền 6,6 giây (`DOOR_WALK`), không có chỗ dừng: bấm "Đi theo lối mòn" thì khối chữ bìa rừng mờ đi (0,4 giây) và máy đi thẳng tới ghế khách theo Luật Bước Vào Nhà. Tới ghế thì ảnh chụp khung nghỉ che lúc đổi sang cảnh trong nhà rồi tan đi. Ảnh trong nhà được tải sẵn khi khách còn ở bìa rừng. Giảm chuyển động: bỏ đoạn đi, chỉ mờ đen rồi vào thẳng.
 
@@ -500,7 +534,7 @@ Cuốn sổ bìa da nâu ghi lại câu hỏi và lời giải từng lá để 
 - **Do** để vàng chỉ chạm vào thứ đang được chọn, đang nói hoặc vừa lật (Luật Một Ngọn Nến).
 - **Do** dùng VT323 cho nút, nhãn, tiêu đề; Be Vietnam Pro cho lời thoại và đoạn văn (Luật Hai Giọng).
 - **Do** trò chuyện ở góc mặt Nguyệt và trải bài ở góc mặt bàn; giữ lối đổi góc luôn có (nút "▼ Xem bàn" ở mặt Nguyệt, ô chân dung ở mặt bàn), và ở góc mặt Nguyệt đặt lá, thẻ, hộp thoại trong cùng cột flex dồn đáy (Luật Hai Góc Máy).
-- **Do** đặt lá trên bàn đúng hình của kiểu trải trong vòng chấm; lá làm rõ thành hàng riêng nhỏ hơn bên dưới.
+- **Do** đặt lá trên bàn đúng hình của kiểu trải trong vòng chấm; lá làm rõ thành hàng riêng nhỏ hơn bên dưới, và cũng do tay Nguyệt cầm xuống đặt (`placeExtra`): bàn trượt nhường chỗ trước, tay luôn theo đúng cỡ lá đang cầm.
 - **Do** dùng bộ màu sổ chỉ cho cuốn sổ của Bấc (Luật Trang Sổ).
 - **Do** tách bề mặt khỏi cảnh bằng viền đặc và bóng đặc lệch xuống; thắp thứ quan trọng bằng quầng vàng.
 - **Do** xếp các khung của một nhân vật chồng dọc vào một tệp (`luu_dai` trong `art/nguyet_v2/vao_phong.py`, bảng `SHEETS` trong `src/lib/keeperArt.ts`, `PixelSprite` nhận thẳng `src={SHEETS.duoi}`), đừng thả từng khung thành một tệp trong `public/assets`.

@@ -5,7 +5,6 @@
 
 - public/assets/table/hand_place.png: khung 1–9 của place.aseprite, chỉ tay và tay áo (nền trong), bỏ nhịp máy lia, tay áo kéo dài lên
   trên để với tới mép màn ở mọi hàng lá; hàng dưới là bóng của chính dáng ấy. Lá không vẽ: trên bàn là lá DOM thật.
-- public/assets/table/laydown.webp: thêm khung cuối chỉ còn khăn, để cả bộ nhấc khỏi ô cận mà không để lại bản sao.
 - public/assets/forest/door_leaf.png: cánh cửa cắt từ house.png."""
 import sys
 
@@ -14,7 +13,7 @@ from PIL import Image
 
 L = sys.argv[1]
 T = "public/assets/table/"
-EXT = 260                     # tay áo dài thêm (px)
+EXT = 410                     # tay áo dài thêm (px)
 # khung -> số hàng đầu tay áo còn nguyên sọc vải, trước khi tới mép cổ tay
 FR = {1: 22, 2: 44, 3: 60, 4: 70, 5: 84, 6: 94, 7: 94, 8: 84, 9: 22}
 
@@ -72,16 +71,6 @@ im.quantize(64, method=Image.Quantize.FASTOCTREE).save(T + "hand_place.png", opt
 print("ô", w, h, "| lá nằm xuống: tâm x", 122.5 + 130 - X0, "đáy y", 332 + EXT)
 for f, x, y, ww in held:
     print("khung", f, "lá cầm lệch", round(x - 122.5 - 130, 1), y - 332 - EXT, "rộng", ww)
-
-d = Image.open(T + "laydown.webp")
-if d.width == 4800:
-    e = lop("bo", "nen", 23)
-    for n in ("bac_va_nen", "khan"):
-        e.alpha_composite(lop("bo", n, 23))
-    full = Image.new("RGB", (5000, 432))
-    full.paste(d.convert("RGB"), (0, 0))
-    full.paste(e.convert("RGB"), (4800, 0))
-    full.quantize(256, dither=Image.Dither.NONE).convert("RGB").save(T + "laydown.webp", lossless=True, quality=100, method=6)
 
 house = Image.open("public/assets/forest/house.png").convert("RGBA")
 house.crop((309, 221, 331, 260)).save("public/assets/forest/door_leaf.png")

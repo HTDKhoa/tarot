@@ -1,6 +1,6 @@
 import { PageShell } from "@/components/ui/PageShell";
 import { BuyButton } from "./BuyButton";
-import { PLANS, formatVnd } from "@/lib/plans";
+import { PLANS, type PlanId, formatVnd } from "@/lib/plans";
 import { getUser } from "@/lib/supabase/server";
 import { getPlanStatus } from "@/lib/readings";
 
@@ -22,8 +22,9 @@ export default async function PricingPage() {
         </p>
       )}
       <div className="plan-grid">
-        <PlanCard name={PLANS.free.name} price="0đ" note="Mãi mãi" features={["Lá bài của ngày, không giới hạn", `${PLANS.free.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu các phiên"]} />
+        <PlanCard tier="free" name={PLANS.free.name} price="0đ" note="Mãi mãi" features={["Lá bài của ngày, không giới hạn", `${PLANS.free.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu các phiên"]} />
         <PlanCard
+          tier="month"
           name={PLANS.month.name}
           price={formatVnd(PLANS.month.price)}
           note="30 ngày"
@@ -31,10 +32,10 @@ export default async function PricingPage() {
           action={<BuyButton plan="month" loggedIn={!!user} />}
         />
         <PlanCard
+          tier="year"
           name={PLANS.year.name}
           price={formatVnd(PLANS.year.price)}
           note={`≈ ${formatVnd(perMonth)}/tháng · tiết kiệm ${saving}%`}
-          highlight
           features={["Mọi quyền lợi của gói tháng", "Thập tự Celtic (10 lá) cho câu hỏi cần đọc sâu", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Skin bộ bài riêng (sắp có)"]}
           action={<BuyButton plan="year" loggedIn={!!user} />}
         />
@@ -49,9 +50,9 @@ export default async function PricingPage() {
   );
 }
 
-function PlanCard({ name, price, note, features, action, highlight }: { name: string; price: string; note: string; features: string[]; action?: React.ReactNode; highlight?: boolean }) {
+function PlanCard({ tier, name, price, note, features, action }: { tier: PlanId; name: string; price: string; note: string; features: string[]; action?: React.ReactNode }) {
   return (
-    <section className={`pixel-frame plan-card ${highlight ? "is-highlight" : ""}`}>
+    <section className={`pixel-frame plan-card is-${tier}`}>
       <h2 className="title-pixel plan-name">{name}</h2>
       <div className="plan-price">{price}</div>
       <div className="plan-note">{note}</div>

@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
 import { clamp, createHand, GRIP_CARD, mix, preloadHand, smooth } from "@/lib/nguyetHand";
 
-const SHEET = { shuffle: "/assets/table/shuffle.png", down: "/assets/table/laydown.webp" };
+const SHEET = { shuffle: "/assets/table/shuffle.webp", down: "/assets/table/laydown.webp" };
 
 /**
  * Cảnh cận bàn tay Nguyệt xào bài (tay dựng khối trong Blender: art/blender, vẽ nốt trong Aseprite: art/aseprite/nguyet_shuffle), chạy trong lúc

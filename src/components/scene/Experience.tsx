@@ -120,9 +120,10 @@ function World({ stage }: { stage: Stage }) {
   // theo lò xo giảm chấn tới hạn, cộng lệch ngang khi sổ ghim bên phải.
   return (
     <>
+      {/* máy đứng trước để tính trước: khăn, lá và đồ trên bàn đọc tiến độ của chính khung hình ấy, không trễ một khung */}
+      <CameraRig key="house-cam" {...INSIDE_VIEW} tableTop={TABLE_VIEW_TOP} tableZoom={1.15} shift={onTable} arrive />
       <InteriorScene portrait={portrait} />
       <Painted key="house" place="house" />
-      <CameraRig key="house-cam" {...INSIDE_VIEW} tableTop={TABLE_VIEW_TOP} tableZoom={1.15} shift={onTable} arrive />
     </>
   );
 }

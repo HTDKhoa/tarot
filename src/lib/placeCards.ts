@@ -1,7 +1,9 @@
 import { armRig } from "./armRig";
 import { burst } from "./burst";
 import { cardFlight } from "./cardFlight";
+import { calm } from "./motion";
 import { clamp, createHand, GRIP_CARD, mix, smooth } from "./nguyetHand";
+import { tableRig } from "./tableRig";
 
 /**
  * Nguyệt đặt từng lá khách vừa chọn vào ô của nó, ngay trước mắt khách: tay nàng xuống chỗ lá đang nằm, kẹp lấy, nhấc sang ô, chạm cạnh
@@ -22,10 +24,187 @@ const HURRY = 4;
 
 let finish: (() => void) | null = null;
 let hurry: (() => void) | null = null;
+/** Các đường trượt đang chạy khi bàn xếp lại (rearrange, widenBook). */
+let shifts: Animation[] = [];
 /** Khách đi tiếp: nàng đặt nốt các lá còn lại thật nhanh, tay chỉ bài chờ nàng xong mới vào (armRig.busy). */
 export const hurryCards = () => hurry?.();
-/** Rời góc bàn giữa chừng: mọi lá nằm ngay vào chỗ. */
-export const settleCards = () => finish?.();
+const settleCards = () => finish?.();
+/** Rời góc bàn giữa chừng: mọi thứ nằm ngay vào chỗ. */
+export const settleTable = () => {
+  settleCards();
+  shifts.forEach((a) => a.finish());
+};
+
+/** Bàn dời chỗ cho lá mới, và tay nàng đi từ mép trên màn tới ô (ms). */
+const SHIFT_MS = 520;
+const SHIFT_EASE = "cubic-bezier(0.45, 0, 0.2, 1)";
+const BRING_MS = 640;
+/** Các lá cũ nhường chỗ một nhịp rồi tay mới vào. */
+const BRING_WAIT = 200;
+
+/**
+ * `change` xếp lại bàn ngay lập tức (flushSync). Mọi thứ đang nằm trên bàn trượt từ chỗ cũ sang chỗ mới thay vì nhảy: lá đổi cỡ thì
+ * co dần, chú thích giữ nguyên cỡ chữ, hộp thoại thấp xuống dần mà đáy vẫn bám mép màn. Trả về các ô vừa có thêm.
+ */
+export function rearrange(change: () => void): HTMLElement[] {
+  const field = document.querySelector<HTMLElement>(".table-field.is-synced:not(.is-exiting)");
+  if (!field || calm()) {
+    change();
+    return [];
+  }
+  const slots = () => [...field.querySelectorAll<HTMLElement>(".table-slot")];
+  const parts = (slot: HTMLElement) => [...slot.querySelectorAll<HTMLElement>(".tarot-card, .tarot-caption")];
+  const talk = () => document.querySelector<HTMLElement>(".dialogue-zone > .dialogue");
+  const book = field.querySelector<HTMLElement>(".notebook-peek");
+  const at = (el: HTMLElement) => {
+    const r = el.getBoundingClientRect();
+    return { x: el === book ? r.left : (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, top: r.top, w: el.offsetWidth };
+  };
+  const old = new Map([...slots().flatMap(parts), ...(book ? [book] : [])].map((el) => [el, at(el)]));
+  const tall = talk()?.offsetHeight ?? 0;
+  shifts.forEach((a) => a.cancel());
+  shifts = [];
+  change();
+  const moves: [HTMLElement, Keyframe][] = [];
+  for (const [el, a] of old) {
+    if (!el.isConnected) continue;
+    const b = at(el);
+    const card = el.classList.contains("tarot-card");
+    const x = a.x - b.x;
+    const y = card ? a.y - b.y : a.top - b.top;
+    const k = card ? a.w / b.w : 1;
+    if (Math.abs(x) + Math.abs(y) > 0.5 || Math.abs(k - 1) > 0.005) moves.push([el, { translate: `${x}px ${y}px`, ...(card && { scale: `${k}` }) }]);
+  }
+  // phần cao thừa của hộp thoại trừ vào lề trên của nó, nên bàn phía trên không bị xếp lại trong lúc trượt
+  const box = talk();
+  const extra = box ? tall - box.offsetHeight : 0;
+  if (box?.parentElement && extra > 0.5) {
+    moves.push([box, { minHeight: `${tall}px` }]);
+    // (cao lên thì trồi từ dưới mép màn, xem dưới)
+    moves.push([box.parentElement, { marginTop: `${parseFloat(getComputedStyle(box.parentElement).marginTop) - extra}px` }]);
+  } else if (box?.parentElement && extra < -0.5) moves.push([box.parentElement, { translate: `0 ${-extra}px` }]);
+  const rest = new Map<HTMLElement, Keyframe>(box ? [[box, { minHeight: `${box.offsetHeight}px` }]] : []);
+  shifts = moves.map(([el, from]) => el.animate([from, rest.get(el) ?? {}], { duration: SHIFT_MS, easing: SHIFT_EASE }));
+  return slots().filter((s) => !old.has(s.querySelector<HTMLElement>(".tarot-card")!));
+}
+
+/**
+ * Lá rút thêm: bàn dời chỗ, rồi Nguyệt cầm lá từ phía nàng đưa xuống, đặt vào ô. Xong lúc lá đã nằm yên, để lời về lá ấy không nói ra
+ * tên lá khi nó còn trên tay nàng. Đang ngẩng lên nhìn nàng, hay giảm chuyển động, thì lá nằm sẵn trên bàn.
+ */
+export function placeExtra(change: () => void): Promise<void> {
+  settleCards();
+  const slot = rearrange(change)[0];
+  const field = slot?.closest<HTMLElement>(".table-field");
+  const shell = slot?.querySelector<HTMLElement>(".tarot-slot");
+  const card = shell?.querySelector<HTMLElement>(".tarot-card");
+  if (!field || !shell || !card) return Promise.resolve();
+  const to = card.getBoundingClientRect();
+  const box = shell.getBoundingClientRect();
+  const x = (to.left + to.right) / 2;
+  const y = to.bottom;
+  const main = field.querySelector<HTMLElement>(".table-spread:not(.spread-clarifiers) .tarot-card");
+  // lá phụ nằm nhỏ hơn lá chính: lúc trên tay nàng nó to bằng lá chính, nhỏ dần khi hạ xuống ô. Tay theo đúng cỡ lá để luôn kẹp vừa.
+  const k = card.offsetWidth / GRIP_CARD;
+  const big = (main?.offsetWidth ?? card.offsetWidth) / card.offsetWidth;
+  slot.dataset.placing = "true";
+  slot.style.zIndex = "3";
+  shell.style.transformOrigin = `${x - box.left}px ${to.bottom - box.top}px`;
+  shell.style.transform = `translateY(${-y - to.height}px)`;
+  const hand = createHand(field);
+  armRig.busy = true;
+
+  return new Promise((done) => {
+    let raf = 0;
+    let last = performance.now();
+    let t = -BRING_WAIT;
+    let landed = false;
+    const land = () => {
+      if (landed) return;
+      landed = true;
+      shell.style.cssText = "";
+      slot.style.zIndex = "";
+      delete slot.dataset.placing;
+      done();
+    };
+    const tick = (now: number) => {
+      t += Math.max(0, Math.min(50, now - last));
+      last = now;
+      if (t >= 0 && t < BRING_MS) {
+        const v = t / BRING_MS;
+        const u = 1 - (1 - v) ** 3;
+        const lift = 1 - u;
+        const near = mix(1, big, lift);
+        const hx = x - 46 * k * lift;
+        const hy = mix(-12, y, u);
+        shell.style.transform = `translate(${(hx - x).toFixed(1)}px, ${(hy - y).toFixed(1)}px) rotate(${(6 * lift).toFixed(2)}deg) scale(${near.toFixed(3)}, ${(near * (0.94 - 0.08 * lift)).toFixed(3)})`;
+        hand.show({ x: hx, y: hy, k: k * near, frame: lift > 0.4 ? 0 : lift > 0.14 ? 1 : lift > 0.02 ? 2 : 3, lift });
+      } else if (t >= BRING_MS && t < BRING_MS + LAY_MS) {
+        const w = (t - BRING_MS) / LAY_MS;
+        if (w > 0.46) {
+          if (!landed) burst(slot, "land", "candle");
+          land();
+        } else shell.style.transform = `scale(1, ${mix(0.94, 1, clamp(w * 2.2)).toFixed(3)})`;
+        hand.show({ x, y, k, frame: w < 0.24 ? 3 : w < 0.46 ? 4 : w < 0.74 ? 5 : 6, lift: 0 });
+      } else if (t >= BRING_MS) {
+        const u = clamp((t - BRING_MS - LAY_MS) / OUT_MS);
+        if (u > 0.4) armRig.busy = false; // tay đã rời lá: lá được lật
+        if (u >= 1) return finish?.();
+        const e = u * u;
+        hand.show({ x: x - 40 * e, y: mix(y, -60, e), k, frame: u < 0.14 ? 6 : u < 0.36 ? 7 : 8, lift: Math.min(1, u * 1.6) });
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    finish = () => {
+      finish = hurry = null;
+      armRig.busy = false;
+      cancelAnimationFrame(raf);
+      hand.remove();
+      land();
+    };
+    tick(last);
+  });
+}
+
+/**
+ * Sổ ghim nở rộng tới trang tổng kết: máy quay lia sang phải (CameraRig) mang theo khăn và các lá, sổ với hộp thoại trượt cùng lượt,
+ * thay vì cả bàn giật sang trái. `change` xếp lại trang ngay lập tức (flushSync).
+ */
+export function widenBook(change: () => void) {
+  const pick = () => [".table-spread", ".notebook.is-docked", ".dialogue-zone"].map((q) => document.querySelector<HTMLElement>(q));
+  const [spread, book, talk] = pick();
+  if (calm() || !spread || !book || !talk) return void rearrange(change);
+  const at = () => [spread, book, talk].map((el) => el.getBoundingClientRect());
+  const a = at();
+  change();
+  const b = at();
+  const cloth = (a[0].left + a[0].right - b[0].left - b[0].right) / 2;
+  // máy quay tới khung vẽ sau mới bắt đầu lia: giữ các lá ở chỗ cũ ngay từ bây giờ
+  tableRig.dx = cloth;
+  tableRig.apply();
+  const slide = (el: HTMLElement, x: number, y = 0) => el.animate([{ translate: `${x}px ${y}px` }, {}], { duration: 700, easing: "cubic-bezier(0.16, 1, 0.3, 1)" });
+  shifts = [slide(spread, 0, a[0].top - b[0].top), slide(book, a[1].left - b[1].left - cloth), slide(talk, a[2].left - b[2].left)];
+}
+
+let talkFrom: number | null = null;
+const talkZone = () => document.querySelector<HTMLElement>(".play-zone > .dialogue-zone");
+const middle = (el: HTMLElement) => {
+  const r = el.getBoundingClientRect();
+  return (r.left + r.right) / 2;
+};
+/** Đổi góc máy: hộp thoại đứng giữa màn ở góc mặt Nguyệt, ở cột bàn bên trái khi có sổ ghim. Nhớ chỗ cũ rồi trượt cùng lượt với máy. */
+export const rememberTalk = () => {
+  const el = talkZone();
+  talkFrom = el && middle(el);
+};
+export function slideTalk() {
+  const el = talkZone();
+  const from = talkFrom;
+  talkFrom = null;
+  if (!el || from === null || calm()) return;
+  const x = from - middle(el);
+  if (Math.abs(x) > 1) el.animate([{ translate: `${x}px 0` }, {}], { duration: 700, easing: SHIFT_EASE });
+}
 
 /** Gọi trong layout effect, ngay khi hình trải thay chỗ dải bài (chưa kịp vẽ), để lá không chớp ở ô đích. */
 export function placeCards(field: HTMLElement) {
@@ -120,7 +299,7 @@ export function placeCards(field: HTMLElement) {
     c.shell.style.cssText = "";
     c.slot.style.zIndex = "";
     delete c.slot.dataset.placing;
-    burst(c.slot, "land", false);
+    burst(c.slot, "land", "candle");
   };
   hurry = () => (rate = HURRY / p);
   finish = () => {

@@ -12,9 +12,9 @@ const FRAMES: [string, string | null][] = [
   [`${C}/bac_2.png`, null],
 ];
 
-/** Màn chờ lúc mở trang: Bấc thở, chớp mắt cho tới khi cảnh vẽ xong khung đầu (sceneStore.loaded), rồi mờ đi. */
+/** Màn chờ lúc mở trang: Bấc thở, chớp mắt cho tới khi bìa rừng thấy được và bấm được (ảnh tĩnh ForestStill, hoặc cảnh 3D nếu tới trước), rồi mờ đi. */
 export function BootSplash() {
-  const loaded = useScene((s) => s.loaded);
+  const loaded = useScene((s) => s.loaded || (s.still && s.stage === "forest"));
   const [gone, setGone] = useState(false);
   useEffect(() => {
     if (!loaded) return;

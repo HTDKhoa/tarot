@@ -3,11 +3,14 @@ import dynamic from "next/dynamic";
 import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
+import { placeExtra, rearrange, rememberTalk, slideTalk, widenBook } from "@/lib/placeCards";
 import Link from "next/link";
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { BootSplash } from "./BootSplash";
 import { Cinema, layDeck, gatherRibbon } from "./Cinema";
 import { Doorway } from "./Doorway";
+import { ForestStill } from "./ForestStill";
 import { doorway, meltDoorway, walkThrough } from "@/lib/doorway";
 import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
@@ -26,17 +29,17 @@ import { TIGHT, useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { TypeBox } from "./TypeBox";
 import { sceneStore, useScene, whenPainted } from "@/lib/store";
+import { calm } from "@/lib/motion";
 import { tableCards } from "@/lib/tableCards";
+import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured } from "@/lib/config";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
 
-// Cảnh 3D (hoặc ảnh tĩnh nếu không có WebGL) chỉ chạy ở trình duyệt.
+// Cảnh 3D (hoặc ảnh tĩnh nếu không có WebGL) chỉ chạy ở trình duyệt. page.tsx đã tải trước mã cảnh và ảnh lớp rừng từ HTML; ở đây
+// không import sớm, vì chạy mã three.js mất cả giây trên điện thoại yếu và chen lên trước lúc nút bấm được.
 const SceneStage = dynamic(() => import("../scene/SceneStage"), { ssr: false });
-// Bắt đầu tải mã cảnh (three.js, ~245 KB gzip) ngay khi file này chạy, song song với hydrate, thay vì đợi hydrate
-// xong next/dynamic mới tải. Ảnh lớp rừng thì page.tsx đã tải trước từ HTML.
-if (typeof window !== "undefined") void import("../scene/SceneStage");
 
 type Phase =
   | "menu"
@@ -107,9 +110,14 @@ const GATE_LINES: Record<Gate, ReaderLine[]> = {
 
 /** Các bước diễn ra trên mặt bàn: máy tự hạ xuống bàn khi bắt đầu, khách đổi góc được bất cứ lúc nào. */
 const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "replying", "deciding", "closing", "summary", "daily"];
-const toTable = () => sceneStore.set({ stage: "table" });
+const toTable = () => {
+  rememberTalk();
+  sceneStore.set({ stage: "table" });
+};
 const toFace = () => {
-  if (sceneStore.get().stage === "table") sceneStore.set({ stage: "inside" });
+  if (sceneStore.get().stage !== "table") return;
+  rememberTalk();
+  sceneStore.set({ stage: "inside" });
 };
 /**
  * Một trục dọc duy nhất: mặt Nguyệt ở trên, mặt bàn ở giữa, cuốn sổ ở dưới cùng.
@@ -263,6 +271,8 @@ export default function HomeClient() {
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   /** đang bước qua cửa: hộp thoại chờ tới khi thấy mặt Nguyệt; walking: đang nhìn căn phòng qua khung cửa (Doorway) */
   const [entering, setEntering] = useState(false);
+  /** khách bấm vào nhà khi cảnh 3D còn đang dựng: nút báo chờ */
+  const [lighting, setLighting] = useState(false);
   const [walking, setWalking] = useState(false);
   // lá Nguyệt đang nói tới: tay chỉ vào, ánh nến thắp
   const [active, setActive] = useState<number | null>(null);
@@ -414,6 +424,12 @@ export default function HomeClient() {
 
   const walkIn = async (skip = false) => {
     storageSet("nguyet_visited", "1");
+    // máy yếu: khách bấm khi mới có ảnh tĩnh, chờ cảnh thật rồi mới cất bước; cảnh kẹt mạng thì 8 giây sau vẫn vào
+    if (sceneStore.get().painted !== "forest") {
+      setLighting(true);
+      await whenPainted("forest", 8000);
+      setLighting(false);
+    }
     setEntering(true);
     // chờ cảnh trong nhà thật sự lên màn (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
     // để lớp phủ không lui đi trên một khung hình cũ của bìa rừng; hộp thoại cũng chờ tới lúc ấy
@@ -451,7 +467,7 @@ export default function HomeClient() {
       setPhase(crisisLocked ? "crisis" : "menu");
       sceneStore.set({ stage: "forest", tag: "neutral" });
       void whenPainted("forest").then(() => sceneStore.set({ fade: 0 }));
-    }, FADE_MS);
+    }, calm() ? 0 : FADE_MS);
   };
 
   const resetTable = () => {
@@ -808,8 +824,15 @@ export default function HomeClient() {
     }
     if (phase === "closing") {
       // gom xong thì sổ mở tới trang tổng kết; khách đọc xong mới ngẩng lên
-      setPhase("summary");
-      setNotebookOpen(true);
+      // (gọi từ effect của hộp thoại: flushSync phải chờ React xong lượt)
+      queueMicrotask(() =>
+        widenBook(() =>
+          flushSync(() => {
+            setPhase("summary");
+            setNotebookOpen(true);
+          }),
+        ),
+      );
     }
   };
 
@@ -935,8 +958,14 @@ export default function HomeClient() {
   const clarify = async () => {
     if (!ctx) return;
     const v = voice.current;
-    setWaitNote("Nguyệt đang rút thêm một lá…");
-    say([], "reading", true);
+    rearrange(() =>
+      flushSync(() => {
+        // nàng thu tay khỏi lá cuối để đi lấy lá mới
+        setActive(null);
+        setWaitNote("Nguyệt đang rút thêm một lá…");
+        say([], "reading", true);
+      }),
+    );
     let drawn = false;
     let spoke = false;
     let done = false;
@@ -952,10 +981,21 @@ export default function HomeClient() {
         if (!r.ok) return say([{ tag: "concern", text: r.status === 409 && j.error ? j.error : FAIL.clarify }], "deciding");
         if (j.card) {
           drawn = true;
-          setCards((c) => [...c, j.card]);
-          // lá làm rõ không tự mời thêm lá nữa: nút trở về dạng thường
-          setInvited(false);
-          setCtx({ ...ctx, clarifiers: [...ctx.clarifiers, j.draw ?? { cardId: j.card.card.id, reversed: j.card.reversed }], clarifiersLeft: j.clarifiersLeft });
+          // khách đang ngẩng lên nhìn nàng: máy xuống bàn trước đã, rồi lá mới được đặt trước mắt khách
+          if (sceneStore.get().stage !== "table") {
+            toTable();
+            for (const late = performance.now() + 1500; tableRig.progress < 0.99 && performance.now() < late; ) await new Promise((r) => setTimeout(r, 50));
+            if (voice.current !== v) return;
+          }
+          await placeExtra(() =>
+            flushSync(() => {
+              setCards((c) => [...c, j.card]);
+              // lá làm rõ không tự mời thêm lá nữa: nút trở về dạng thường
+              setInvited(false);
+              setCtx({ ...ctx, clarifiers: [...ctx.clarifiers, j.draw ?? { cardId: j.card.card.id, reversed: j.card.reversed }], clarifiersLeft: j.clarifiersLeft });
+            }),
+          );
+          if (voice.current !== v) return;
           setWaitNote("…");
         }
         if (j.lines?.length) {
@@ -975,11 +1015,15 @@ export default function HomeClient() {
   const finish = async () => {
     if (!ctx) return;
     const v = voice.current;
-    // gom lại là nói về cả bàn: thôi thắp lá cuối và thu tay chỉ về
-    setActive(null);
     currentCard.current = null;
-    setWaitNote("Nguyệt đang gom các lá lại…");
-    say([], "closing", true);
+    rearrange(() =>
+      flushSync(() => {
+        // gom lại là nói về cả bàn: thôi thắp lá cuối và thu tay chỉ về
+        setActive(null);
+        setWaitNote("Nguyệt đang nhìn lại cả bàn…");
+        say([], "closing", true);
+      }),
+    );
     try {
       const r = await fetch("/api/reading/finish", {
         method: "POST",
@@ -1065,6 +1109,7 @@ export default function HomeClient() {
   const canToggle = TABLE_PHASES.includes(phase) || (phase === "done" && cards.length > 0);
   const onTable = stage === "table";
   const showTable = onTable || (leavingTable && stage === "inside");
+  useLayoutEffect(slideTalk, [onTable]);
   const touchY = useRef<number | null>(null);
   const lastWheel = useRef(0);
   const hasNotebook = (!!ctx || phase === "shuffling") && phase !== "daily";
@@ -1083,7 +1128,8 @@ export default function HomeClient() {
   }, [canToggle, notebookOpen, docked, hasNotebook]);
   // Sổ nằm mở bên phải (desktop): camera lệch phải nửa bề rộng cột sổ, để vòng đọc bài nằm giữa phần bàn còn lại.
   // Cùng công thức với --nb-w trong globals.css (lúc tổng kết sổ rộng ra).
-  const recapping = phase === "summary";
+  // Chào xong sổ vẫn rộng: lúc máy ngẩng lên, bàn không dời ngược dưới mắt khách.
+  const recapping = phase === "summary" || (phase === "done" && !!recap);
   useEffect(() => {
     const update = () => {
       const vw = window.innerWidth;
@@ -1136,10 +1182,11 @@ export default function HomeClient() {
   const shuffling = busy && cards.length === 0;
   const cinema = onTable && shuffling;
   return (
-    <main className={`stage-root ${cinema ? "is-cinema" : ""}`} {...gestures}>
+    <main className={`stage-root ${cinema ? "is-cinema" : ""} ${fade === 1 ? "is-dimmed" : ""}`} {...gestures}>
       {/* cảnh 3D là trang trí; nội dung đọc được nằm ở các lớp DOM bên trên */}
       <div className="stage-canvas" aria-hidden>
         <SceneStage />
+        <ForestStill />
       </div>
       {(stage === "inside" || onTable) && <Cinema shuffling={cinema} />}
       {walking && <Doorway />}
@@ -1163,9 +1210,11 @@ export default function HomeClient() {
             <p className="hero-closed" role="status">Ngôi nhà đang tạm đóng cửa để sửa sang. Cậu quay lại sau nhé.</p>
           ) : (
             <div className="hero-actions">
-              <button className="btn-pixel btn-gold" onClick={() => enterHouse(false)}>Đi theo lối mòn</button>
+              <button className="btn-pixel btn-gold" onClick={() => enterHouse(false)} disabled={lighting}>
+                {lighting ? "Bấc đang khêu đèn…" : "Đi theo lối mòn"}
+              </button>
               {visited && (
-                <button className="btn-pixel" onClick={() => enterHouse(true)}>Vào thẳng trong nhà</button>
+                <button className="btn-pixel" onClick={() => enterHouse(true)} disabled={lighting}>Vào thẳng trong nhà</button>
               )}
             </div>
           )}
@@ -1208,7 +1257,7 @@ export default function HomeClient() {
         </h1>
       )}
       {(stage === "inside" || onTable) && !entering && (
-        <div className={`play-zone ${showTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
+        <div className={`play-zone ${showTable ? "is-table" : ""} ${recapping ? "is-recap" : ""}`} inert={fade === 1}>
           {showTable && (
             // mỗi phần một Suspense riêng: bàn hiện ngay khi mã của nó về, không chờ mã của sổ
             <Suspense fallback={null}>

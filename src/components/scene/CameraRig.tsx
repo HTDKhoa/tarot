@@ -9,6 +9,7 @@ import { CM, DOOR_AT, EYE, TO_KEEPER, fovFor, seatLens, viewHeight } from "./doo
 import { calm } from "@/lib/motion";
 import { tableRig } from "@/lib/tableRig";
 import { sceneStore } from "@/lib/store";
+import { project as clothAt } from "@/lib/tableSpace";
 
 /**
  * Camera nhìn thẳng (không xoay) để pixel không bị méo. Góc nhìn tự tính để phủ kín khung ngắm
@@ -103,6 +104,8 @@ export function CameraRig({
   const transT = useRef(0);
   const transV = useRef(0);
   const faceShift = useRef(0);
+  /** độ lệch ngang đang có: sổ nở rộng lúc tổng kết thì máy lia theo, không nhảy */
+  const shiftNow = useRef(0);
 
   useFrame((_, dt) => {
     const aspect = size.width / size.height;
@@ -164,6 +167,7 @@ export function CameraRig({
         transV.current = nv;
       }
       const t = transT.current;
+      shiftNow.current = snap || t < 0.5 ? shiftX : THREE.MathUtils.damp(shiftNow.current, shiftX, 7, dt);
       // góc mặt Nguyệt lúc máy đứng yên (không tính thị sai chuột): hàng khung ở mép trên màn và cỡ một pixel khung,
       // để cảnh đổi mép trên hộp thoại (px CSS) sang hàng khung khi đặt đầu ngón tay chỉ bài
       armRig.face.px = (size.height * PX * OVERSCAN) / visH;
@@ -176,30 +180,37 @@ export function CameraRig({
       // đang chỉ bài ở góc mặt Nguyệt: hạ máy vừa đủ để bàn tay lộ trên hộp thoại (PointArm đo, armRig.faceShift hàng khung)
       faceShift.current = snap ? armRig.faceShift : THREE.MathUtils.damp(faceShift.current, armRig.faceShift, 4, dt);
       const faceY = fc[1] - faceShift.current * PX * OVERSCAN + pointer.y * 0.05 * still;
-      const tableX = fc[0] + shiftX * visH * aspect;
-      const tableY = tableTop - visH / 2;
+      // ống kính mở ra cùng một nhịp với đường lia; hai đầu đường đi tính theo ống kính của chính góc ấy, nên vừa bấm đổi góc
+      // khăn không giật khỏi các lá
+      const near = portrait && portraitZoom ? portraitZoom : zoom;
+      const tableH = viewHeight(aspect, portrait && portraitZoom ? portraitZoom : (tableZoom ?? zoom), frameW, frameH);
+      const nowH = THREE.MathUtils.lerp(viewHeight(aspect, near, frameW, frameH), tableH, t);
+      cam.fov = fovFor(nowH);
+      cam.updateProjectionMatrix();
+      const tableX = fc[0] + shiftNow.current * tableH * aspect;
+      const tableY = tableTop - tableH / 2;
 
       cam.position.set(THREE.MathUtils.lerp(faceX, tableX, t), THREE.MathUtils.lerp(faceY, tableY, t), CAM_D - d * 4.6);
       cam.rotation.set(0, 0, 0);
       cam.updateMatrixWorld();
-      armRig.viewTop = FRAME_H / 2 - (cam.position.y + visH / 2) / (PX * OVERSCAN);
+      armRig.viewTop = FRAME_H / 2 - (cam.position.y + nowH / 2) / (PX * OVERSCAN);
       armRig.tableTop = FRAME_H / 2 - tableTop / (PX * OVERSCAN);
 
-      restCam.fov = cam.fov;
+      restCam.fov = fovFor(tableH);
       restCam.aspect = cam.aspect;
       restCam.near = cam.near;
       restCam.far = cam.far;
-      restCam.position.set(tableX, tableY, CAM_D);
+      restCam.position.set(fc[0] + shiftX * tableH * aspect, tableY, CAM_D);
       restCam.rotation.set(0, 0, 0);
       restCam.updateProjectionMatrix();
       restCam.updateMatrixWorld();
 
-      const ringV = portrait ? 250 + 210 : 250 + 156;
-      const [ax0, ay0] = framePos(320, ringV, TABLE_Z);
-      const ax = ax0 * OVERSCAN;
-      const ay = ay0 * OVERSCAN;
-      const pNow = projectWorld(cam, ax, ay, TABLE_Z, size.width, size.height);
-      const pRest = projectWorld(restCam, ax, ay, TABLE_Z, size.width, size.height);
+      // lớp DOM bám theo giữa vòng chấm, kể cả lúc khăn bắt đầu nghiêng
+      const ringV = portrait ? 216 : 162;
+      const ring = clothAt(320, ringV, t);
+      const pNow = project(cam, ring.x, ring.y, size.width, size.height);
+      const flat = clothAt(320, ringV, 1);
+      const pRest = project(restCam, flat.x, flat.y, size.width, size.height);
       tableRig.progress = t;
       tableRig.dx = pNow.x - pRest.x;
       tableRig.dy = pNow.y - pRest.y;

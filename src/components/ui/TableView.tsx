@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { burst } from "@/lib/burst";
 import { armRig } from "@/lib/armRig";
 import { calm } from "@/lib/motion";
-import { hurryCards, placeCards, settleCards } from "@/lib/placeCards";
+import { hurryCards, placeCards, settleTable } from "@/lib/placeCards";
 import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
@@ -232,8 +232,8 @@ const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: 
     let t0 = performance.now();
     const wait = c.clarifier || calm() ? 0 : TOUCH_WAIT_MS;
     const look = () => {
-      if (armRig.busy && wait) t0 = performance.now(); // nàng còn đang đặt bài thì chưa tính giờ chờ
-      if (armRig.touch === i || performance.now() - t0 >= wait) setOpen(true);
+      if (armRig.busy) t0 = performance.now(); // nàng còn đang đặt bài thì chưa tính giờ chờ
+      if (armRig.touch === i || (!armRig.busy && performance.now() - t0 >= wait)) setOpen(true);
       else raf = requestAnimationFrame(look);
     };
     let raf = requestAnimationFrame(look);
@@ -241,8 +241,8 @@ const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: 
   }, [revealed, open, c, i]);
   // lật xong nửa vòng thì mặt lá loé lên và vòng bụi bung ra sau lá; lá đã lật từ trước (mở lại góc bàn) thì nằm im
   useEffect(() => {
-    if (open && !still && ref.current) return burst(ref.current, "reveal", mood === "moon");
-  }, [open, still, mood]);
+    if (open && !still && ref.current) return burst(ref.current, "reveal", mood === "moon" ? "moon" : (c.card.suit ?? "candle"));
+  }, [open, still, mood, c]);
   return (
     // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích
     <div ref={ref} className={`table-slot ${active ? "is-active" : ""} mood-${mood}`} data-pos={i} data-num={i + 1}>
@@ -341,7 +341,7 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   // vừa ngẩng lên: đo chỗ nằm của các lá trước khi máy rời góc bàn, để cảnh vẽ tiếp đúng chỗ ấy trên khăn nghiêng
   useLayoutEffect(() => {
     if (!exiting || !fieldRef.current) return;
-    settleCards();
+    settleTable();
     captureSpots(fieldRef.current);
   }, [exiting]);
   const main = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier), [cards]);

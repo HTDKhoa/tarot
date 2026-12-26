@@ -62,6 +62,12 @@ float bayer(vec2 p) {
   return (4.0 * lo + hi + 0.5) / 16.0 - 0.5;
 }
 
+// ngoài mép phải của tranh: soi gương qua lại 7 cột gỗ cuối, để mặt bàn chạy tiếp mà vân không đứt
+float plank(float u) {
+  float over = u - ${TABLE_W}.0;
+  return over < 0.0 ? u : ${TABLE_W}.0 - 7.0 + abs(mod(over, 14.0) - 7.0);
+}
+
 void main() {
   vec2 p = floor(vF) + 0.5;
   float smax = depth / 360.0;
@@ -75,10 +81,8 @@ void main() {
   float sc = min(s, smax);
   float w = 1.0 / (1.0 - view.y * sc);
   float u = 320.0 + (p.x - 320.0) / (view.x * w);
-  if (u < 0.0 || u >= ${TABLE_W}.0) {
-    // gỗ đệm tối dần hai bên chỉ cần khi nhìn từ trên xuống ở màn rất rộng
-    discard;
-  }
+  // nhìn từ trên xuống, sổ nở rộng lúc tổng kết đẩy máy lệch phải quá mép tranh tới 15 px: bàn dài thêm 24 px gỗ (plank)
+  if (u < 0.0 || u >= ${TABLE_W}.0 + 24.0 * smoothstep(0.6, 1.0, tilt)) discard;
   vec3 col;
   vec2 uv = vec2(u, sc * 360.0);
   if (front) {
@@ -88,7 +92,7 @@ void main() {
     float dv = 360.0 * view.z / ((view.z + view.y * Y) * (view.z + view.y * Y));
     float du = 1.0 / (view.x * w);
     if (tilt > 0.995) {
-      col = texture2D(cloth, vec2(u / ${TABLE_W}.0, 1.0 - uv.y / depth)).rgb;
+      col = texture2D(cloth, vec2(plank(u) / ${TABLE_W}.0, 1.0 - uv.y / depth)).rgb;
     } else {
       vec3 sum = vec3(0.0);
       vec3 hi = vec3(0.0);
@@ -96,7 +100,7 @@ void main() {
       for (int j = 0; j < 5; j++) {
         for (int i = 0; i < 2; i++) {
           vec2 q = uv + vec2(du * (float(i) * 0.5 - 0.25), dv * (float(j) * 0.2 - 0.4));
-          vec3 c = texture2D(cloth, vec2(q.x / ${TABLE_W}.0, 1.0 - clamp(q.y, 0.5, depth - 0.5) / depth)).rgb;
+          vec3 c = texture2D(cloth, vec2(plank(q.x) / ${TABLE_W}.0, 1.0 - clamp(q.y, 0.5, depth - 0.5) / depth)).rgb;
           sum += c;
           float l = c.r + c.g + c.b;
           if (l > best) { best = l; hi = c; }

@@ -124,6 +124,26 @@ def cloth_tile():
     return img
 
 
+# Khăn nhuộm riêng cho bốn chất (Bộ bài, trang từng lá): cùng mảnh khăn và sao thêu, chỉ đổi hai tông vải, sáng tối ngang khăn mận.
+# Gậy là lửa (gỉ sét), Cốc là nước (cổ vịt), Kiếm là khí (thép), Tiền là đất (rêu).
+DYES = {
+    'wands': ((48, 20, 18), (84, 36, 26)),
+    'cups': ((10, 34, 42), (18, 60, 66)),
+    'swords': ((28, 32, 50), (52, 58, 84)),
+    'pentacles': ((22, 34, 24), (44, 60, 34)),
+}
+
+
+def dyed_cloths():
+    """Không qua `save` vì `snap` sẽ kéo màu vải về bảng màu chung."""
+    base = cloth_tile().convert('RGB')
+    for suit, (deep, lit) in DYES.items():
+        swap = {PAL['p0']: deep, PAL['p1']: lit}
+        im = base.copy()
+        im.putdata([swap.get(p, p) for p in base.getdata()])
+        im.quantize(4).save(os.path.join(ROOT, f'table/cloth_{suit}.png'), optimize=True)
+
+
 # ------------------------------------------------------------------ cuốn sổ của Bấc (gập, nhìn từ trên)
 def book():
     W, H = 70, 50
@@ -236,6 +256,7 @@ def build():
     save(book(), 'table/book.png')
     save(book_frame(), 'table/book_frame.png', opaque=True)
     save(cloth_tile(), 'table/cloth_tile.png', opaque=True)
+    dyed_cloths()
     for rel, im in portraits().items():
         save(im, rel)
 

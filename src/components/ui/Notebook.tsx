@@ -43,7 +43,7 @@ const OPINION_OPEN = /^Còn đây là ý riêng của ta\.\s*/;
 export function MiniCard({ c }: { c: DrawnCard }) {
   const icon = assetUrl(c.card.arcana === "major" ? "/assets/cards/major_star.png" : `/assets/cards/suit_${c.card.suit}.png`);
   return (
-    <span className={`nb-card ${c.reversed ? "is-reversed" : ""}`} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_mini.png")}")` }} aria-hidden>
+    <span className={`nb-card ${c.reversed ? "is-reversed" : ""}`} data-suit={c.card.suit ?? "major"} style={{ backgroundImage: `url("${assetUrl("/assets/cards/card_mini.png")}")` }} aria-hidden>
       <img src={icon} alt="" decoding="async" />
     </span>
   );
@@ -108,8 +108,10 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
   useEffect(() => {
     if (!shown) return;
     const recapped = toRecap && recapRef.current;
-    if (recapped) recapped.scrollIntoView({ block: "start", behavior: smooth() });
-    if (!docked && (!recapped || window.matchMedia(TIGHT).matches)) pageRef.current?.focus({ preventScroll: true });
+    const page = pageRef.current;
+    // chỉ cuộn trang sổ (scrollIntoView cuộn cả vùng chơi, màn thấp thì đẩy mất đầu sổ); sổ vừa mở ra thì mở đúng trang
+    if (recapped && page) page.scrollTo({ top: page.scrollTop + recapped.getBoundingClientRect().top - page.getBoundingClientRect().top, behavior: docked ? smooth() : "auto" });
+    if (!docked && (!recapped || window.matchMedia(TIGHT).matches)) page?.focus({ preventScroll: true });
   }, [shown, toRecap, docked]);
 
   // gập sổ: mép sổ chỉ có lại trên bàn sau lần vẽ kế tiếp, nên chờ một khung rồi mới trả focus về đó

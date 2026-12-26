@@ -6,9 +6,9 @@ import { assetUrl } from "./assets";
  */
 const SHEET = "/assets/table/hand_place.png";
 const FRAMES = 9;
-const CELL = { w: 193, h: 588 };
+const CELL = { w: 227, h: 738 };
 /** Giữa cạnh dưới của lá khi đã nằm yên, trong một ô hình; và bề ngang lá mà bàn tay ấy kẹp vừa. */
-const HOME = { x: 143.5, y: 592 };
+const HOME = { x: 177.5, y: 742 };
 export const GRIP_CARD = 67;
 /** Bàn tay ở khung ấy lệch bao nhiêu so với lúc chạm khăn: 0–2 đang cầm lá trên cao, 3–4 cạnh gần đã chạm, 5–6 lá nằm phẳng, 7–8 tay không. */
 const SHIFT: [number, number][] = [[-49, -79], [-27, -41], [-10, -14], [-0.5, 0], [-0.5, 0], [0, 0], [0, 0], [-7, -14], [-15, -40]];
