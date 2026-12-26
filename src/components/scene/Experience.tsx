@@ -139,7 +139,7 @@ function World({ stage }: { stage: Stage }) {
     <>
       <InteriorScene portrait={portrait} />
       <Painted key="house" place="house" />
-      <CameraRig key="house" focus={[0, -0.25]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
+      <CameraRig key="house-cam" focus={[0, -0.25]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
     </>
   );
 }

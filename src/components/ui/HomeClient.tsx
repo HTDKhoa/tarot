@@ -409,6 +409,10 @@ export default function HomeClient() {
       sceneStore.set({ stage: "gate" });
       return;
     }
+    await walkIn(skip);
+  };
+
+  const walkIn = async (skip = false) => {
     storageSet("nguyet_visited", "1");
     setEntering(true);
     // chờ cảnh trong nhà thật sự lên màn (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
@@ -500,9 +504,9 @@ export default function HomeClient() {
     setSigningIn(false);
     setGate(null);
     await loadMe();
-    storageSet("nguyet_visited", "1");
-    if (sceneStore.get().stage !== "inside") sceneStore.set({ stage: "inside" });
     say([], "menu");
+    // đang đứng trước thềm: cửa mở và khách bước vào như mọi lần
+    if (sceneStore.get().stage !== "inside") await walkIn();
   };
   const signInFailed = () => {
     setSigningIn(false);

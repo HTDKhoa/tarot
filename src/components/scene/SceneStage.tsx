@@ -2,6 +2,7 @@
 import { Component, useEffect, useState, type ReactNode } from "react";
 import { assetUrl } from "@/lib/assets";
 import { sceneStore, useScene } from "@/lib/store";
+import { tableRig } from "@/lib/tableRig";
 import Experience from "./Experience";
 
 /** Thử tạo context WebGL rồi trả lại ngay, để không chiếm chỗ của canvas thật. */
@@ -23,6 +24,11 @@ function hasWebGL(): boolean {
 export function SceneFallback() {
   const stage = useScene((s) => s.stage);
   useEffect(() => sceneStore.set({ loaded: true, painted: stage === "inside" || stage === "table" ? "house" : "forest" }), [stage]);
+  // không có máy quay (CameraRig) để báo đã lia tới bàn: báo thay, không thì lá trên khăn mãi trong suốt
+  useEffect(() => {
+    Object.assign(tableRig, { progress: stage === "table" ? 1 : 0, dx: 0, dy: 0 });
+    tableRig.apply();
+  }, [stage]);
   // mặt bàn vốn là một ảnh phẳng nhìn từ trên, dùng thẳng làm ảnh tĩnh
   const [doc, ngang] =
     stage === "table"
