@@ -4,7 +4,8 @@ import { storageGet } from "@/lib/storage";
 import { Bloom, EffectComposer, HueSaturation, Vignette } from "@react-three/postprocessing";
 import { Suspense, useEffect, useRef, useState } from "react";
 import { CameraRig } from "./CameraRig";
-import { DoorwayRig, ForestScene } from "./ForestScene";
+import { ForestScene } from "./ForestScene";
+import { INSIDE_VIEW } from "./doorSpace";
 import { InteriorScene, preloadInteriorAssets } from "./InteriorScene";
 import { SceneCanvas } from "./SceneCanvas";
 import { CAM_D } from "./pixel";
@@ -125,7 +126,6 @@ function World({ stage }: { stage: Stage }) {
             Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
             cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
         <CameraRig focus={[0, -0.12]} zoom={1} portraitZoom={0.5} portraitFocus={[0, -1.24]} />
-        <DoorwayRig />
         {/* tải sẵn ảnh trong nhà khi rảnh lúc khách ở bìa rừng (hoặc ngay khi tới cửa) để vào nhà không bị khựng,
             mà vẫn không cạnh tranh băng thông hay chạy useFrame/setState khi chưa vào nhà. */}
         <InteriorPreloader portrait={portrait} eager={stage === "gate" || stage === "door"} />
@@ -139,7 +139,7 @@ function World({ stage }: { stage: Stage }) {
     <>
       <InteriorScene portrait={portrait} />
       <Painted key="house" place="house" />
-      <CameraRig key="house-cam" focus={[0, -0.25]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
+      <CameraRig key="house-cam" {...INSIDE_VIEW} tableTop={TABLE_VIEW_TOP} tableZoom={1.15} shift={onTable} arrive />
     </>
   );
 }

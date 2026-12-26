@@ -4,7 +4,8 @@ import { useRef, useState } from "react";
 import * as THREE from "three";
 import { CAM_D, FRAME_H, FRAME_W, PX, framePos } from "./pixel";
 import { armRig } from "@/lib/armRig";
-import { ARRIVE_FROM, arriveDolly, DOOR_NEAR, DOOR_WALK, DOOR_Z, doorway, passedDoor } from "@/lib/doorway";
+import { DOOR_OPEN, DOOR_WALK, doorway, passedDoor } from "@/lib/doorway";
+import { CM, DOOR_AT, EYE, TO_KEEPER, fovFor, seatLens, viewHeight } from "./doorSpace";
 import { calm } from "@/lib/motion";
 import { tableRig } from "@/lib/tableRig";
 import { sceneStore } from "@/lib/store";
@@ -15,8 +16,8 @@ import { sceneStore } from "@/lib/store";
  * Trong nhà, đổi giữa mặt Nguyệt và mặt bàn chạy theo một lò xo giảm chấn tới hạn đồng bộ cả hai trục X/Y,
  * đồng thời áp toạ độ chiếu xuống `tableRig` ngay trong cùng khung vẽ để lá bài DOM bám chặt 1:1 vào mặt khăn.
  *
- * Đi vào nhà là một chuyển động liền: máy đi lọt qua khung cửa đang mở, nhìn thấy căn phòng ở trong suốt đường đi (lib/doorway.ts);
- * vào trong (`arrive`) máy tiến nốt về khung nghỉ, cùng một chiều đi, cùng đồng hồ với hình căn phòng trong khung cửa.
+ * Đi vào nhà là một chuyển động liền: máy đi từ lối mòn, qua khung cửa đang mở, tới ghế khách (lib/doorway.ts, DoorRoom), dừng đúng khung
+ * nghỉ trong nhà. Khách chọn vào thẳng thì `arrive` cho máy tiến nốt một đoạn ngắn sau lúc mờ đen.
  */
 /**
  * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z = 0, overscan 1.08): ngay sau hai bàn tay
@@ -55,11 +56,12 @@ function stepSpring(t: number, v: number, target: number, omega: number, dt: num
 
 /** khách lạ đi chừng nửa lối mòn rồi dừng trước thềm, chờ người trong nhà lên tiếng (1.2 là sát cửa) */
 const GATE_DOLLY = 0.6;
-/**
- * Tiến độ cú máy qua cửa: khoảng cách tới cửa rút theo cấp số nhân, nên trên màn khung cửa lớn lên đều tay (đi đều theo mét thì gần nửa
- * đường đầu trông như đứng yên rồi cuối đường lao vào). Rời chỗ thật êm, tới cửa còn đà.
- */
-const walk = (u: number) => (1 - Math.cos(0.8 * Math.PI * u)) / (1 - Math.cos(0.8 * Math.PI));
+/** Vào thẳng: máy còn lùi hơn khung nghỉ chừng này rồi tiến nốt (thang dolly: 1 = 4.6 đơn vị). */
+const ARRIVE_FROM = -0.1;
+/** Ghế khách trong cảnh rừng, và chỗ Nguyệt ngồi ở cuối đường đi. */
+const SEAT = { x: DOOR_AT[0], y: DOOR_AT[1] + EYE.y * CM, z: DOOR_AT[2] + EYE.z * CM };
+const KEEPER_Z = SEAT.z - TO_KEEPER * CM;
+const { smoothstep, lerp } = THREE.MathUtils;
 
 export function CameraRig({
   focus = [0, 0] as [number, number],
@@ -93,9 +95,9 @@ export function CameraRig({
   // gọi một lần lúc mount (khởi tạo lười), không đọc ref trong lúc render
   const [arriveFrom] = useState(() => (arrive && !calm() && doorway.since === null ? ARRIVE_FROM : 0));
   const dolly = useRef(arriveFrom);
-  /** khoảng cách tới cửa lúc cất bước */
-  const doorFrom = useRef(0);
-  /** thị sai chuột dâng dần sau khi bước vào, để căn phòng trong khung cửa khớp với cảnh thật */
+  /** chỗ đứng và góc nhìn lúc cất bước vào nhà */
+  const walkFrom = useRef({ x: 0, y: 0, z: 0, fov: 0 });
+  /** thị sai chuột dâng dần sau khi bước vào, để ảnh khung nghỉ khớp với cảnh thật */
   const settled = useRef(0);
   const ready = useRef(false);
   const transT = useRef(0);
@@ -112,26 +114,41 @@ export function CameraRig({
     // màn hình dọc có thể lùi camera (zoom < 1) để thấy trọn nhân vật; phần thừa trên/dưới là nền tối
     const z = portrait && portraitZoom ? portraitZoom : stage === "table" && tableZoom ? tableZoom : zoom;
     const fc = portrait && portraitFocus ? portraitFocus : focus;
-    const visH = (Math.min(frameH, frameW / aspect) * 0.94) / z;
-    const fov = THREE.MathUtils.radToDeg(2 * Math.atan(visH / 2 / CAM_D));
+    const visH = viewHeight(aspect, z, frameW, frameH);
+    const fov = fovFor(visH);
     const reduce = calm();
+    if (stage === "door") {
+      const from = walkFrom.current;
+      if (doorway.t === 0) Object.assign(from, { x: cam.position.x, y: cam.position.y, z: cam.position.z, fov: cam.fov });
+      doorway.t += Math.min(dt, 0.1);
+      if (!doorway.ready) doorway.t = Math.min(doorway.t, DOOR_OPEN[0]);
+      // khoảng cách tới Nguyệt rút theo cấp số nhân, nên trên màn mọi thứ lớn lên đều tay; rời chỗ êm, qua cửa rồi thì chậm dần tới ghế
+      const e = smoothstep(doorway.t / DOOR_WALK, 0, 1);
+      const far = from.z - KEEPER_Z;
+      cam.position.z = KEEPER_Z + far * ((TO_KEEPER * CM) / far) ** e;
+      const k = (from.z - cam.position.z) / (from.z - SEAT.z);
+      cam.position.x = lerp(from.x, SEAT.x, k);
+      cam.position.y = lerp(from.y, SEAT.y, k);
+      cam.rotation.set(0, 0, 0);
+      // ngoài rừng là ống kính dài; gần tới cửa thì mở rộng dần và dời xuống mặt bàn, tới ghế là đúng ống kính của tranh trong nhà
+      const lens = seatLens(aspect, portrait);
+      cam.fov = lerp(from.fov, lens.fov, smoothstep(e, 0.35, 1));
+      cam.updateProjectionMatrix();
+      cam.projectionMatrix.elements[9] = lens.shift * smoothstep(e, 0.6, 1);
+      cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+      if (doorway.t >= DOOR_WALK) passedDoor();
+      return;
+    }
     const snap = !ready.current || reduce;
     const nextFov = snap ? fov : THREE.MathUtils.damp(cam.fov, fov, 3.2, dt);
     if (Math.abs(cam.fov - nextFov) > 0.001) {
       cam.fov = nextFov;
       cam.updateProjectionMatrix();
     }
-    if (stage === "door") {
-      const far = CAM_D - DOOR_Z;
-      if (doorway.t === 0) doorFrom.current = far - dolly.current * 4.6;
-      doorway.t += Math.min(dt, 0.1);
-      const gap = doorFrom.current * (DOOR_NEAR / doorFrom.current) ** walk(Math.min(1, doorway.t / DOOR_WALK));
-      dolly.current = (far - gap) / 4.6;
-      if (doorway.t >= DOOR_WALK) passedDoor();
-    } else if (stage === "gate") {
+    if (stage === "gate") {
       dolly.current = reduce ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
     } else {
-      dolly.current = reduce ? 0 : doorway.since !== null && arrive ? arriveDolly() : THREE.MathUtils.damp(dolly.current, 0, 2, dt);
+      dolly.current = reduce ? 0 : THREE.MathUtils.damp(dolly.current, 0, 2, dt);
     }
     const d = dolly.current;
     const maxX = Math.max(0, (frameW - visH * aspect) / 2) * 0.9;
@@ -200,7 +217,7 @@ export function CameraRig({
       return;
     }
 
-    // Bìa rừng / trước thềm / đi vào cửa
+    // Bìa rừng / trước thềm
     cam.rotation.set(0, 0, 0);
     transT.current = 0;
     transV.current = 0;
@@ -215,7 +232,7 @@ export function CameraRig({
     const offset = shift ? shiftX * visH * aspect : 0;
     const tx = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
     // độ lệch tâm khung mờ dần khi máy tiến vào cửa, để điểm đến vẫn là cánh cửa như cũ
-    const ty = fc[1] * Math.max(0, 1 - d) + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? Math.min(d * 0.75, 0.82) : 0);
+    const ty = fc[1] * Math.max(0, 1 - d) + pointer.y * 0.05 * still - (stage === "gate" ? Math.min(d * 0.75, 0.82) : 0);
     cam.position.x = snap ? tx : THREE.MathUtils.damp(cam.position.x, tx, 4, dt);
     cam.position.y = snap ? ty : THREE.MathUtils.damp(cam.position.y, ty, 3.2, dt);
     cam.position.z = CAM_D - d * 4.6;

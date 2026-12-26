@@ -6,7 +6,7 @@
 - public/assets/table/hand_place.png: khung 1–9 của place.aseprite, chỉ tay và tay áo (nền trong), bỏ nhịp máy lia, tay áo kéo dài lên
   trên để với tới mép màn ở mọi hàng lá; hàng dưới là bóng của chính dáng ấy. Lá không vẽ: trên bàn là lá DOM thật.
 - public/assets/table/laydown.png: thêm khung cuối chỉ còn khăn, để cả bộ nhấc khỏi ô cận mà không để lại bản sao.
-- public/assets/forest/door_leaf.png, door_in.png: cánh cửa cắt từ house.png và khoảng sáng sau cửa."""
+- public/assets/forest/door_leaf.png: cánh cửa cắt từ house.png."""
 import sys
 
 import numpy as np
@@ -85,12 +85,3 @@ if d.width == 4800:
 
 house = Image.open("public/assets/forest/house.png").convert("RGBA")
 house.crop((309, 221, 331, 260)).save("public/assets/forest/door_leaf.png")
-# trong cửa: ánh nến theo bậc quanh một ngọn nến thấp, tối dần ra khung
-W, H = 22, 39
-ink = [(255, 226, 150), (246, 188, 104), (226, 142, 76), (184, 98, 60), (126, 62, 50), (74, 36, 42)]
-inn = Image.new("RGB", (W, H))
-for y in range(H):
-    for x in range(W):
-        r = np.hypot((x - 11.5) / 11, (y - 25) / 19)
-        inn.putpixel((x, y), ink[min(5, int(r * 4.6 + ((x + y) % 2) * 0.35))])
-inn.save("public/assets/forest/door_in.png")

@@ -260,47 +260,19 @@ img {
   transition: opacity 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   z-index: 5;
 }
-/* bước qua cửa: căn phòng nhìn qua khung cửa đang lớn dần (lib/doorway.ts ghi chỗ mỗi khung hình) */
-.doorway {
-  /* không đặt z-index ở đây: .doorway-wall phải nhân màu được với cảnh 3D bên dưới */
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  visibility: hidden;
-  pointer-events: none;
-}
-.doorway-wall,
-.doorway-hole,
-.doorway-light,
-.doorway-jamb {
-  position: absolute;
-  inset: 0;
-}
-.doorway-wall {
-  z-index: 2;
-  mix-blend-mode: multiply;
-  background: #36181c;
-}
-.doorway-hole {
-  z-index: 2;
-  background: #120b14;
-}
-.doorway-room,
-.doorway-room img {
+/* bước qua cửa: ảnh khung nghỉ trong nhà che lúc đổi cảnh (lib/doorway.ts) */
+.doorway,
+.doorway img {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-}
-.doorway-room img {
   object-fit: cover;
 }
-/* đứng ngoài đêm nhìn vào thì ánh đèn chói vàng, tới gần mới thấy rõ phòng */
-.doorway-light {
-  background: radial-gradient(ellipse 60% 70% at 50% 58%, #ffcf7d, #f2993f 52%, #b4561f);
-}
-/* mép tranh căn phòng chìm vào bóng khi phòng còn nhỏ hơn ô cửa */
-.doorway-jamb {
-  box-shadow: inset 0 0 12vmin 4vmin #120b14;
+.doorway {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .topbar {

@@ -431,8 +431,7 @@ export default function HomeClient() {
     };
     // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
     if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return fadeIn();
-    // Một cú máy liền: máy đi tới cửa (CameraRig), cửa mở (ForestScene) và trong khung cửa là căn phòng thật, lớn dần tới khi tràn kín
-    // màn (lib/doorway.ts); lúc ấy cảnh trong nhà mới thay vào bên dưới.
+    // Một cú máy liền: máy đi từ lối mòn qua khung cửa tới ghế khách (CameraRig, DoorRoom); tới nơi cảnh trong nhà mới thay vào bên dưới.
     setWalking(true);
     sceneStore.set({ stage: "door" });
     if (await walkThrough()) {
