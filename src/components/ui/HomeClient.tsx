@@ -6,7 +6,9 @@ import { captureFlight } from "@/lib/cardFlight";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BootSplash } from "./BootSplash";
-import { Cinema, layDeck, sweepRibbon } from "./Cinema";
+import { Cinema, layDeck, gatherRibbon } from "./Cinema";
+import { Doorway } from "./Doorway";
+import { doorway, meltDoorway, walkThrough } from "@/lib/doorway";
 import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
@@ -129,8 +131,6 @@ const isInteractive = (t: EventTarget | null) => t instanceof Element && !!t.clo
 
 /** Thời gian lớp phủ mờ vào/ra (khớp transition của .stage-fade). */
 const FADE_MS = 550;
-/** Bước đi chừng này thì cửa mở xong và ánh đèn bắt đầu phủ. */
-const DOOR_MS = 1700;
 
 /** Một phần trả lời của máy chủ; `more` là còn phần nữa đang tới. Các ô khác tùy tuyến API. */
 interface Part {
@@ -261,9 +261,9 @@ export default function HomeClient() {
   const addLines = (lines: ReaderLine[], more: boolean) => setScript((s) => ({ id: s.id, lines: [...s.lines, ...lines], more }));
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
-  /** đang bước qua cửa: hộp thoại chờ tới khi thấy mặt Nguyệt; lamp: lớp phủ là ánh đèn trong nhà, không phải bóng tối */
+  /** đang bước qua cửa: hộp thoại chờ tới khi thấy mặt Nguyệt; walking: đang nhìn căn phòng qua khung cửa (Doorway) */
   const [entering, setEntering] = useState(false);
-  const [lamp, setLamp] = useState(false);
+  const [walking, setWalking] = useState(false);
   // lá Nguyệt đang nói tới: tay chỉ vào, ánh nến thắp
   const [active, setActive] = useState<number | null>(null);
   const [ctx, setCtx] = useState<Ctx | null>(null);
@@ -411,7 +411,6 @@ export default function HomeClient() {
     }
     storageSet("nguyet_visited", "1");
     setEntering(true);
-    setLamp(true);
     // chờ cảnh trong nhà thật sự lên màn (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
     // để lớp phủ không lui đi trên một khung hình cũ của bìa rừng; hộp thoại cũng chờ tới lúc ấy
     const arrive = () => {
@@ -421,21 +420,27 @@ export default function HomeClient() {
         sceneStore.set({ fade: 0 });
       });
     };
-    // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
-    if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+    const fadeIn = () => {
+      doorway.since = null;
       sceneStore.set({ fade: 1 });
       setTimeout(arrive, FADE_MS);
-      return;
-    }
-    // Một nhịp liền: máy đi tới cửa (CameraRig, 2.6 giây), cửa mở (ForestScene), ánh đèn bên trong phủ kín khung
-    // khi máy vẫn đang đi, đổi cảnh lúc ấy, rồi ánh đèn lui đi trên mặt Nguyệt.
+    };
+    // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
+    if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return fadeIn();
+    // Một cú máy liền: máy đi tới cửa (CameraRig), cửa mở (ForestScene) và trong khung cửa là căn phòng thật, lớn dần tới khi tràn kín
+    // màn (lib/doorway.ts); lúc ấy cảnh trong nhà mới thay vào bên dưới.
+    setWalking(true);
     sceneStore.set({ stage: "door" });
-    setTimeout(() => sceneStore.set({ fade: 1 }), DOOR_MS);
-    setTimeout(arrive, DOOR_MS + FADE_MS + 60);
+    if (await walkThrough()) {
+      sceneStore.set({ stage: "inside" });
+      await whenPainted("house");
+      setEntering(false);
+      await meltDoorway();
+    } else fadeIn(); // không có cảnh 3D để đi
+    setWalking(false);
   };
 
   const leave = () => {
-    setLamp(false);
     sceneStore.set({ fade: 1 });
     setTimeout(() => {
       resetTable();
@@ -716,7 +721,7 @@ export default function HomeClient() {
     if (picked.includes(i) || picked.length >= cards.length) return;
     const next = [...picked, i];
     setPicked(next);
-    if (next.length === cards.length) setTimeout(() => showReading(next), 320);
+    if (next.length === cards.length) setTimeout(() => showReading(next), 420);
   };
 
   /** Chọn đủ lá: đọc bài ngay nếu lời đã tới; chưa thì Nguyệt nhìn bài một lúc rồi mới đọc. */
@@ -730,8 +735,8 @@ export default function HomeClient() {
       setBusy(false);
     }
     if (!v.lines.length) return cutOff();
-    // phần còn lại của bộ bài được gạt khỏi bàn, chỉ còn các lá đã chọn
-    await sweepRibbon(pickedOrder);
+    // tay Nguyệt gom phần còn lại của bộ bài mang đi, chỉ còn các lá đã chọn
+    await gatherRibbon(pickedOrder);
     if (voice.current !== v) return;
     // ghi chỗ các lá đã chọn ngay trước khi dải nhường chỗ cho hình trải; Nguyệt cầm từng lá đặt vào ô (placeCards), lời dẫn vẫn chạy
     captureFlight(pickedOrder);
@@ -1134,7 +1139,8 @@ export default function HomeClient() {
         <SceneStage />
       </div>
       {(stage === "inside" || onTable) && <Cinema shuffling={cinema} />}
-      <div className={`stage-fade ${lamp ? "is-lamp" : ""}`} style={{ opacity: fade }} />
+      {walking && <Doorway />}
+      <div className="stage-fade" style={{ opacity: fade }} />
       <BootSplash />
       <TopBar me={me} />
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại

@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
-import { preloadHand } from "@/lib/placeCards";
+import { clamp, createHand, GRIP_CARD, mix, preloadHand, smooth } from "@/lib/nguyetHand";
 
 const SHEET = { shuffle: "/assets/table/shuffle.png", down: "/assets/table/laydown.png" };
 
 /**
  * Cảnh cận bàn tay Nguyệt xào bài (tay dựng khối trong Blender: art/blender, vẽ nốt trong Aseprite: art/aseprite/nguyet_shuffle), chạy trong lúc
- * máy chủ rút lá. Có lá thì layDeck() cho nàng đặt luôn cả bộ xuống khăn, rồi dealRibbon() nhấc chính bộ ấy ra giữa bàn và quét thành dải.
+ * máy chủ rút lá. Có lá thì layDeck() cho nàng đặt luôn cả bộ xuống khăn, rồi dealRibbon() cho tay nàng kéo chính bộ ấy ra bàn và vuốt thành dải.
  * Màn rộng là dải dọc mép trái và cả bàn lia sang phải nhường chỗ; màn hẹp là một khung giữa bàn. Chỉ là hình: lá đã rút ở máy chủ.
  * Chưa mở lần nào thì không dựng, để nhịp khép không chạy lúc vào trang.
  */
@@ -56,92 +56,189 @@ export async function layDeck() {
   setTimeout(() => lay.cancel(), LAY_MS);
 }
 
-/** Bộ bài nhấc khỏi ô cận, xoay dọc lại và đáp xuống giữa bàn; đáp xong thì quét ra. */
-const LIFT_MS = 560;
-/** Bộ bài thật nằm yên một thoáng ở chỗ bộ bài trong tranh rồi mới nhấc: dựng dải 78 lá có thể khựng một nhịp. */
+/** Bộ bài thật nằm yên một thoáng ở chỗ bộ bài trong tranh: dựng dải 78 lá có thể khựng một nhịp. */
 const HOLD_MS = 90;
-const DEAL_MS = 620;
+/** Tay xuống tới bộ bài (ô cận khép trong lúc ấy), kéo nó xoay dọc về mép trái dải, vuốt sang phải, rồi rút lên. */
+const REACH_MS = 440;
+const DRAG_MS = 560;
+const DEAL_MS = 980;
+const LEAVE_MS = 400;
+/** Gom phần còn lại của bộ bài về mép trái, rồi mang đi khỏi mép trên màn. */
+const GATHER_MS = 640;
+const CARRY_OFF_MS = 480;
 /** Bộ bài đang nằm ở đâu trong tranh 200×432 của ô cận: tâm, bề dài (nằm ngang), bề cao (đã rút ngắn theo phối cảnh). */
 const DECK = { x: 112.5, y: 202, long: 117, wide: 50 };
+/** Tay lớn hơn cỡ vừa một lá chừng này: nàng úp cả lòng bàn tay lên bộ bài. */
+const PALM = 1.25;
+/** Lá nằm sâu trong xấp hơn chừng này lá thì ẩn. */
+const BURIED = 5;
 
-function liftDeck(card: { width: number; height: number }, x: number, y: number) {
-  const shot = document.querySelector<HTMLElement>(".cinema.is-shuffle");
-  const strip = shot?.querySelector<HTMLElement>(".is-down");
-  if (!shot || !strip?.getAnimations().length) return false;
-  const r = strip.getBoundingClientRect();
-  const k = r.width / 200;
-  const py = parseFloat(getComputedStyle(shot).getPropertyValue("--py")) / 100;
-  // bộ bài trong tranh nhường chỗ cho bộ bài thật: khung cuối của dải chỉ còn khăn
-  strip.animate([{ opacity: 1, backgroundPositionX: "100%" }, { opacity: 1, backgroundPositionX: "100%" }], { duration: LIFT_MS + HOLD_MS });
-  const deck = document.createElement("div");
-  deck.className = "deck-lift";
-  deck.style.cssText = `width:${card.width}px;height:${card.height}px;background-image:url("${assetUrl("/assets/cards/card_back.png")}")`;
-  document.querySelector(".stage-root")!.append(deck);
-  const at = (cx: number, cy: number, turn: number, sx: number, sy: number) =>
-    `translate(${(cx - card.width / 2).toFixed(1)}px, ${(cy - card.height / 2).toFixed(1)}px) rotate(${turn}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
-  const x0 = r.left + DECK.x * k;
-  const y0 = r.top + (r.height - 432 * k) * py + DECK.y * k;
-  const [sx, sy] = [(DECK.wide * k) / card.width, (DECK.long * k) / card.height];
-  deck.animate(
-    [
-      { transform: at(x0, y0, -90, sx, sy), easing: "cubic-bezier(0.3, 0, 0.5, 1)" },
-      { offset: 0.22, transform: at(x0, y0 - 16, -88, sx * 1.06, sy * 1.06), easing: "cubic-bezier(0.5, 0, 0.2, 1)" },
-      { transform: at(x, y, 0, 1, 1) },
-    ],
-    { duration: LIFT_MS, delay: HOLD_MS, fill: "both" },
-  ).onfinish = () => deck.remove();
-  return true;
+const still = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+/** Đo dải: những lá đang ở trong tầm nhìn, chỗ tay bắt đầu và kết thúc đường vuốt (chừa hai đầu dải mờ dần). */
+function measure(zone: HTMLElement) {
+  const z = zone.getBoundingClientRect();
+  const face = zone.querySelector<HTMLElement>(".tarot-card")!;
+  const card = { w: face.offsetWidth, h: face.offsetHeight };
+  const cards = [...zone.querySelectorAll<HTMLElement>(".fan-card")].map((el) => {
+    const r = el.firstElementChild!.getBoundingClientRect();
+    return { el, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, near: r.right >= z.left - card.w && r.left <= z.right + card.w };
+  });
+  const near = cards.filter((c) => c.near);
+  return { cards, near, card, step: near[1].x - near[0].x, y: near[near.length >> 1].y, left: z.left + z.width * 0.07 + card.w * 0.6, right: z.right - z.width * 0.07 - card.w * 0.5, end: Math.max(...near.map((c) => c.x)) };
 }
 
-/** Cả bộ từ ô cận ra giữa bàn rồi quét ra hai bên thành dải. Gọi trong layout effect, ngay khi dải hết ẩn, để không chớp dải trần. */
+/** Kéo lá đi ngang dx px trên màn: lá nằm trong vỏ nghiêng (--tilt), trượt thẳng theo vỏ thì cả xấp lệch lên lệch xuống. */
+function slide(el: HTMLElement, dx: number) {
+  const a = (parseFloat(el.style.getPropertyValue("--tilt")) * Math.PI) / 180;
+  return `translate(${(dx * Math.cos(a)).toFixed(1)}px, ${(-dx * Math.sin(a)).toFixed(1)}px)`;
+}
+
+/** Cả bộ bài úp, dày cạnh, nằm trên lớp trên cùng để đi qua ô cận và ra khỏi màn. */
+function deckAt(card: { w: number; h: number }) {
+  const deck = document.createElement("div");
+  deck.className = "deck-lift";
+  deck.style.cssText = `width:${card.w}px;height:${card.h}px;background-image:url("${assetUrl("/assets/cards/card_back.png")}")`;
+  document.querySelector(".stage-root")!.append(deck);
+  const at = (cx: number, cy: number, turn = 0, sx = 1, sy = 1) =>
+    `translate(${(cx - card.w / 2).toFixed(1)}px, ${(cy - card.h / 2).toFixed(1)}px) rotate(${turn}deg) scale(${sx.toFixed(3)}, ${sy.toFixed(3)})`;
+  return { deck, at };
+}
+
+/**
+ * Trải dải: tay Nguyệt úp lên bộ bài vừa đặt trong ô cận, kéo về mép trái rồi vuốt một đường sang phải, lá rơi lại sau tay thành dải.
+ * Gọi trong layout effect, ngay khi dải hết ẩn, để không chớp dải trần.
+ */
 export function dealRibbon(zone: HTMLElement) {
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  const z = zone.getBoundingClientRect();
-  const mid = z.left + z.width / 2;
-  const cards = [...zone.querySelectorAll<HTMLElement>(".fan-card")].map((el) => ({ el, r: el.getBoundingClientRect() }));
-  const middle = cards[cards.length >> 1].r;
-  const face = zone.querySelector<HTMLElement>(".tarot-card")!;
+  const shot = document.querySelector<HTMLElement>(".cinema.is-shuffle");
+  const strip = shot?.querySelector<HTMLElement>(".is-down");
+  if (still() || !shot || !strip?.getAnimations().length) return;
+  const m = measure(zone);
   // cả bàn đang lia về chỗ cũ khi ô cận khép: nhắm tới chỗ dải sẽ đứng, không phải chỗ nó đang ở
   const field = zone.closest<HTMLElement>(".table-field");
   const pan = parseFloat((field && getComputedStyle(field).translate) || "") || 0;
-  const lifted = liftDeck({ width: face.offsetWidth, height: face.offsetHeight }, mid - pan, middle.top + middle.height / 2);
-  const delay = lifted ? HOLD_MS + LIFT_MS - 40 : 0;
+  const [left, right, end] = [m.left - pan, m.right - pan, m.end - pan];
+
+  const r = strip.getBoundingClientRect();
+  const k = r.width / 200;
+  const py = parseFloat(getComputedStyle(shot).getPropertyValue("--py")) / 100;
+  const x0 = r.left + DECK.x * k;
+  const y0 = r.top + (r.height - 432 * k) * py + DECK.y * k;
+  const drag = HOLD_MS + REACH_MS;
+  const deal = drag + DRAG_MS;
+  // bộ bài trong tranh nhường chỗ cho bộ bài thật: khung cuối của dải chỉ còn khăn
+  strip.animate([{ opacity: 1, backgroundPositionX: "100%" }, { opacity: 1, backgroundPositionX: "100%" }], { duration: deal });
+  const { deck, at } = deckAt(m.card);
+  deck.animate([{ transform: at(x0, y0, -90, (DECK.wide * k) / m.card.w, (DECK.long * k) / m.card.h) }, { transform: at(left, m.y) }], {
+    duration: DRAG_MS,
+    delay: drag,
+    easing: "cubic-bezier(0.45, 0, 0.3, 1)",
+    fill: "both",
+  });
+  // rời ánh sáng của ô cận sang ánh nến trên bàn: bộ bài sẫm dần về đúng màu lá trong dải
+  deck.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DRAG_MS, delay: drag, fill: "both", pseudoElement: "::after" });
+  setTimeout(() => deck.remove(), deal + 40);
+
   // Đừng cất bóng của lá lúc trải rồi trả lại: đổi 78 cái bóng nhòe giữa chừng là khựng hình.
-  // Dòng đếm lá chờ tới lúc bộ bài ra giữa bàn.
-  zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, fill: "backwards" });
-  for (const { el, r } of cards) {
-    // lá ngoài tầm nhìn đứng sẵn ở chỗ của nó; lá sát mép thì đi cùng, không thì bóng của nó lộ ra trước khi dải quét tới
-    const near = r.right >= z.left - r.width && r.left <= z.right + r.width;
-    const dx = near ? mid - (r.left + r.width / 2) : 0;
-    const stacked = `translate(${dx.toFixed(1)}px, 0)`;
-    el.firstElementChild?.animate(
-      [
-        { transform: stacked, opacity: 0, easing: "step-start" },
-        { offset: 0.001, transform: stacked, opacity: 1, easing: "cubic-bezier(0.22, 1, 0.36, 1)" },
-        { transform: "none", opacity: 1 },
-      ],
-      { duration: DEAL_MS, delay, fill: "backwards" },
-    );
+  // Dòng đếm lá chờ tới lúc dải bung ra.
+  zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: deal + DEAL_MS * 0.5, fill: "backwards" });
+  /** Tay (và xấp bài dưới tay) ở đâu sau u phần đường vuốt. */
+  const sweep = (u: number) => mix(left, end, smooth(u));
+  const N = 24;
+  const top = m.near[m.near.length - 1];
+  for (const c of m.cards) {
+    const { el, x, near } = c;
+    const own = x - pan;
+    const frames: Keyframe[] = [{ transform: "none", opacity: 0, easing: "step-start" }];
+    // lá ngoài tầm nhìn đứng sẵn ở chỗ của nó; lá nằm trước chỗ tay đặt thì trượt ra ngay nhịp đầu
+    for (let i = 0; i <= N; i++) {
+      const u = i / N;
+      const dx = !near ? 0 : own < left ? (left - own) * (1 - smooth(clamp(u * 3))) : Math.min(0, sweep(u) - own);
+      // trong xấp chỉ lá trên cùng và mấy lá sắp rơi ra là hiện: ba chục cái bóng chồng một chỗ thành một mảng đen
+      const buried = near && c !== top && own - sweep(u) > BURIED * m.step;
+      frames.push({ offset: 0.001 + 0.999 * u, transform: slide(el, dx), opacity: buried ? 0 : 1 });
+    }
+    el.firstElementChild?.animate(frames, { duration: DEAL_MS, delay: deal, fill: "backwards" });
   }
+
+  const palm = (m.card.w / GRIP_CARD) * PALM;
+  const low = m.card.h * 0.5;
+  const base = m.y + low;
+  // tay tới mép phải của dải thì nhấc lên, phần dải khuất bên ngoài tự chạy nốt
+  let off = 1;
+  while (off > 0.5 && sweep(off) > right) off -= 0.02;
+  const leave = deal + DEAL_MS * off;
+  createHand(document.querySelector(".stage-root")!).play((t) => {
+    if (t < drag) {
+      const u = smooth(clamp((t - HOLD_MS) / REACH_MS));
+      return { x: mix(x0 - 40, x0, u), y: mix(-50, y0 + low * 0.7, u), k: palm, frame: u < 0.6 ? 8 : u < 0.9 ? 7 : 6, lift: 1 - u };
+    }
+    if (t < deal) {
+      const u = ease((t - drag) / DRAG_MS);
+      return { x: mix(x0, left, u), y: mix(y0 + low * 0.7, base, u), k: palm, frame: 5, lift: 0 };
+    }
+    if (t < leave) return { x: sweep((t - deal) / DEAL_MS), y: base, k: palm, frame: 5, lift: 0 };
+    // rời khăn mà vẫn còn đà của đường vuốt
+    const u = clamp((t - leave) / LEAVE_MS);
+    return { x: sweep(off) + 60 * smooth(Math.min(1, u * 1.4)), y: mix(base, -60, u * u), k: palm, frame: u < 0.16 ? 6 : u < 0.36 ? 7 : 8, lift: Math.min(1, u * 1.6) };
+  }, leave + LEAVE_MS);
 }
 
-/** Chọn đủ lá: các lá còn lại được gạt sang trái, nối nhau ra khỏi bàn, chỉ còn những lá khách đã chọn. */
-const SWEEP_MS = 380;
-const SWEEP_WAVE = 200;
-export async function sweepRibbon(picked: number[]) {
+/** Cùng đường cong với cubic-bezier(0.45, 0, 0.3, 1) của bộ bài, để tay không trượt khỏi nó. */
+function ease(x: number) {
+  let s = x;
+  for (let i = 0; i < 6; i++) {
+    const v = 3 * s * (1 - s) ** 2 * 0.45 + 3 * s * s * (1 - s) * 0.3 + s ** 3;
+    const d = 3 * (1 - s) ** 2 * 0.45 + 6 * s * (1 - s) * (0.3 - 0.45) + 3 * s * s * (1 - 0.3);
+    s = clamp(s - (v - x) / Math.max(d, 0.05));
+  }
+  return 3 * s * s * (1 - s) + s ** 3;
+}
+
+/**
+ * Chọn đủ lá: tay Nguyệt vuốt ngược từ phải về trái, gom phần còn lại thành xấp rồi mang đi khỏi mép trên màn; chỉ còn những lá khách đã
+ * chọn nằm lại. Xong khi xấp bài vừa rời khăn.
+ */
+export async function gatherRibbon(picked: number[]) {
   const zone = document.querySelector<HTMLElement>(".fan-zone");
-  if (!zone || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  const z = zone.getBoundingClientRect();
-  zone.querySelectorAll<HTMLElement>(".fan-card").forEach((el, i) => {
+  if (!zone || still()) return;
+  const m = measure(zone);
+  const REACH = 360;
+  const sweep = (u: number) => mix(m.end, m.left, smooth(u));
+  const N = 20;
+  zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" });
+  const last = m.near.filter((c) => !picked.includes(m.cards.indexOf(c))).pop();
+  m.cards.forEach((c, i) => {
+    const { el, x, near } = c;
     if (picked.includes(i)) return;
-    const r = el.getBoundingClientRect();
-    const out = r.right < z.left || r.left > z.right;
-    el.firstElementChild?.animate([{ transform: "none" }, { transform: `translate(${-(z.width + r.width * 2).toFixed(0)}px, 0)` }], {
-      duration: out ? 1 : SWEEP_MS,
-      delay: out ? 0 : ((r.left - z.left) / z.width) * SWEEP_WAVE,
-      easing: "cubic-bezier(0.55, 0, 0.85, 0.5)",
-      fill: "forwards",
-    });
+    const frames: Keyframe[] = [];
+    for (let j = 0; j <= N; j++) {
+      const u = j / N;
+      const dx = !near ? 0 : x < m.left ? (m.left - x) * smooth(clamp(u * 3 - 2)) : Math.min(0, sweep(u) - x);
+      frames.push({ transform: slide(el, dx), opacity: near && c !== last && x - sweep(u) > BURIED * m.step ? 0 : 1 });
+    }
+    el.firstElementChild?.animate(frames, { duration: GATHER_MS, delay: REACH, fill: "both" });
+    // gom xong thì xấp bài thật (deckAt) thay chỗ chúng
+    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: REACH + GATHER_MS, fill: "forwards" });
   });
-  await new Promise((r) => setTimeout(r, SWEEP_MS + SWEEP_WAVE - 60));
+  const palm = (m.card.w / GRIP_CARD) * PALM;
+  const base = m.y + m.card.h * 0.5;
+  const lift = REACH + GATHER_MS;
+  const top = -m.card.h;
+  const start = Math.min(m.end, m.right);
+  createHand(document.querySelector(".stage-root")!).play((t) => {
+    if (t < REACH) {
+      const u = smooth(t / REACH);
+      return { x: mix(start + 30, start, u), y: mix(-50, base, u), k: palm, frame: u < 0.6 ? 8 : u < 0.9 ? 7 : 6, lift: 1 - u };
+    }
+    if (t < lift) return { x: Math.min(start, sweep((t - REACH) / GATHER_MS)), y: base, k: palm, frame: 5, lift: 0 };
+    const u = (t - lift) / CARRY_OFF_MS;
+    return { x: m.left, y: mix(base, top + m.card.h * 0.5, u * u), k: palm, frame: u < 0.15 ? 4 : 3, lift: Math.min(1, u * 1.5) };
+  }, lift + CARRY_OFF_MS);
+  await new Promise((done) => setTimeout(done, lift));
+  const { deck, at } = deckAt(m.card);
+  const path = Array.from({ length: 13 }, (_, i) => ({ transform: at(m.left, mix(m.y, top, (i / 12) ** 2)) }));
+  void deck.animate(path, { duration: CARRY_OFF_MS, fill: "forwards" }).finished.then(() => deck.remove());
+  // tay mang xấp bài khuất rồi mới quay lại với các lá đã chọn; hình trải thay chỗ dải trong lúc ấy
+  await new Promise((done) => setTimeout(done, CARRY_OFF_MS * 0.8));
 }

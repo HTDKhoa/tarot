@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import * as THREE from "three";
 import { CAM_D, FRAME_H, FRAME_W, PX, framePos } from "./pixel";
 import { armRig } from "@/lib/armRig";
+import { ARRIVE_FROM, arriveDolly, DOOR_NEAR, DOOR_WALK, DOOR_Z, doorway, passedDoor } from "@/lib/doorway";
 import { calm } from "@/lib/motion";
 import { tableRig } from "@/lib/tableRig";
 import { sceneStore } from "@/lib/store";
@@ -14,8 +15,8 @@ import { sceneStore } from "@/lib/store";
  * Trong nhà, đổi giữa mặt Nguyệt và mặt bàn chạy theo một lò xo giảm chấn tới hạn đồng bộ cả hai trục X/Y,
  * đồng thời áp toạ độ chiếu xuống `tableRig` ngay trong cùng khung vẽ để lá bài DOM bám chặt 1:1 vào mặt khăn.
  *
- * Đi vào nhà là một chuyển động liền: ở bìa rừng máy tăng tốc dần về phía cửa và vẫn đang tiến khi chìm vào
- * ánh đèn trong cửa; vào trong (`arrive`) máy mở ra hơi xa rồi tiến nốt về khung nghỉ, cùng một chiều đi, không giật lùi.
+ * Đi vào nhà là một chuyển động liền: máy đi lọt qua khung cửa đang mở, nhìn thấy căn phòng ở trong suốt đường đi (lib/doorway.ts);
+ * vào trong (`arrive`) máy tiến nốt về khung nghỉ, cùng một chiều đi, cùng đồng hồ với hình căn phòng trong khung cửa.
  */
 /**
  * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z = 0, overscan 1.08): ngay sau hai bàn tay
@@ -52,14 +53,13 @@ function stepSpring(t: number, v: number, target: number, omega: number, dt: num
   return [nextT, nextV];
 }
 
-/** Thời gian máy đi tới cửa (giây), khớp với lịch mờ đen trong HomeClient.enterHouse. */
-const DOOR_WALK = 2.6;
-/** đi tới sát cửa, để khoảng sáng trong cửa nuốt trọn khung hình */
-const DOOR_DOLLY = 1.42;
 /** khách lạ đi chừng nửa lối mòn rồi dừng trước thềm, chờ người trong nhà lên tiếng (1.2 là sát cửa) */
 const GATE_DOLLY = 0.6;
-/** Lùi lại lúc mở cảnh trong nhà (cùng thang với dolly ra cửa: 1 = 4.6 đơn vị); xa hơn nữa thì lộ mép tranh. */
-const ARRIVE_FROM = -0.1;
+/**
+ * Tiến độ cú máy qua cửa: khoảng cách tới cửa rút theo cấp số nhân, nên trên màn khung cửa lớn lên đều tay (đi đều theo mét thì gần nửa
+ * đường đầu trông như đứng yên rồi cuối đường lao vào). Rời chỗ thật êm, tới cửa còn đà.
+ */
+const walk = (u: number) => (1 - Math.cos(0.8 * Math.PI * u)) / (1 - Math.cos(0.8 * Math.PI));
 
 export function CameraRig({
   focus = [0, 0] as [number, number],
@@ -91,9 +91,12 @@ export function CameraRig({
   const { camera, size, pointer } = useThree();
   const cam = camera as THREE.PerspectiveCamera;
   // gọi một lần lúc mount (khởi tạo lười), không đọc ref trong lúc render
-  const [arriveFrom] = useState(() => (arrive && !calm() ? ARRIVE_FROM : 0));
+  const [arriveFrom] = useState(() => (arrive && !calm() && doorway.since === null ? ARRIVE_FROM : 0));
   const dolly = useRef(arriveFrom);
-  const doorT = useRef(0);
+  /** khoảng cách tới cửa lúc cất bước */
+  const doorFrom = useRef(0);
+  /** thị sai chuột dâng dần sau khi bước vào, để căn phòng trong khung cửa khớp với cảnh thật */
+  const settled = useRef(0);
   const ready = useRef(false);
   const transT = useRef(0);
   const transV = useRef(0);
@@ -119,15 +122,16 @@ export function CameraRig({
       cam.updateProjectionMatrix();
     }
     if (stage === "door") {
-      // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc ánh đèn phủ (khoảng 1.75–2.3 giây) vẫn đang đi
-      doorT.current = Math.min(DOOR_WALK, doorT.current + dt);
-      dolly.current = Math.max(dolly.current, (DOOR_DOLLY * (1 - Math.cos((Math.PI * doorT.current) / DOOR_WALK))) / 2);
+      const far = CAM_D - DOOR_Z;
+      if (doorway.t === 0) doorFrom.current = far - dolly.current * 4.6;
+      doorway.t += Math.min(dt, 0.1);
+      const gap = doorFrom.current * (DOOR_NEAR / doorFrom.current) ** walk(Math.min(1, doorway.t / DOOR_WALK));
+      dolly.current = (far - gap) / 4.6;
+      if (doorway.t >= DOOR_WALK) passedDoor();
     } else if (stage === "gate") {
-      doorT.current = 0;
       dolly.current = reduce ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
     } else {
-      doorT.current = 0;
-      dolly.current = reduce ? 0 : THREE.MathUtils.damp(dolly.current, 0, 2, dt);
+      dolly.current = reduce ? 0 : doorway.since !== null && arrive ? arriveDolly() : THREE.MathUtils.damp(dolly.current, 0, 2, dt);
     }
     const d = dolly.current;
     const maxX = Math.max(0, (frameW - visH * aspect) / 2) * 0.9;
@@ -148,7 +152,8 @@ export function CameraRig({
       armRig.face.px = (size.height * PX * OVERSCAN) / visH;
       armRig.face.top = FRAME_H / 2 - (fc[1] + visH / 2) / (PX * OVERSCAN);
       // thị sai theo chuột: tắt khi khách giảm chuyển động
-      const still = reduce ? 0 : (1 - t) * (1 - Math.min(1, Math.max(0, d)));
+      settled.current = THREE.MathUtils.damp(settled.current, doorway.since !== null && sceneStore.get().painted !== "house" ? 0 : 1, 1.2, dt);
+      const still = reduce ? 0 : (1 - t) * settled.current;
       const px = THREE.MathUtils.clamp(pointer.x * 0.12, -0.12, 0.12) * still;
       const faceX = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12);
       // đang chỉ bài ở góc mặt Nguyệt: hạ máy vừa đủ để bàn tay lộ trên hộp thoại (PointArm đo, armRig.faceShift hàng khung)

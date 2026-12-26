@@ -4,6 +4,7 @@ import { useRef } from "react";
 import * as THREE from "three";
 import { PixelSprite, framePos, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
+import { DOOR_NEAR, DOOR_Z, doorway, showDoorway } from "@/lib/doorway";
 import { ambientTime } from "@/lib/motion";
 import { sceneStore } from "@/lib/store";
 
@@ -58,24 +59,46 @@ function DoorLight() {
 }
 
 /** Mép trái (bản lề), bề ngang và cạnh dưới của cánh cửa trong khung 640×360 (cắt từ house.png: art/nguyet_v2/tay_dat.py). */
-const DOOR = { x: 309, w: 22, bottom: 260 };
-/** Cửa bắt đầu mở và mở xong lúc nào kể từ khi khách bước đi (giây): xong ngay trước khi ánh đèn phủ kín. */
-const DOOR_OPEN = [0.85, 1.75] as const;
+const DOOR = { x: 309, w: 22, h: 39, bottom: 260 };
+/** Cửa bắt đầu mở và mở sát tường lúc nào kể từ khi khách bước đi (giây): xong trước khi máy lọt qua khung cửa. */
+const DOOR_OPEN = [0.9, 2.3] as const;
+
+const DOOR_SWING = 1.52;
+const doorTurn = () => (sceneStore.get().stage === "door" ? THREE.MathUtils.smootherstep(doorway.t, DOOR_OPEN[0], DOOR_OPEN[1]) : 0);
+const corner = new THREE.Vector3();
+
+/** Ghi chỗ của khoảng trống trong khung cửa (trừ phần cánh cửa còn che) ra lớp DOM nhìn vào căn phòng. Đứng sau CameraRig để đo đúng máy của khung này. */
+export function DoorwayRig() {
+  useFrame(({ camera, size }) => {
+    const u = doorTurn();
+    if (u <= 0 || doorway.since !== null) return;
+    camera.updateMatrixWorld();
+    const at = (px: number, py: number) => {
+      const [x, y] = framePos(px, py, DOOR_Z);
+      corner.set(x * OVERSCAN, y * OVERSCAN, DOOR_Z).project(camera);
+      return [((corner.x + 1) / 2) * size.width, ((1 - corner.y) / 2) * size.height];
+    };
+    const [left, top] = at(DOOR.x + DOOR.w * Math.cos(u * DOOR_SWING), DOOR.bottom - DOOR.h);
+    const [right, bottom] = at(DOOR.x + DOOR.w, DOOR.bottom);
+    const ahead = Math.max(0, camera.position.z - DOOR_Z - DOOR_NEAR);
+    // đứng ngoài đêm nhìn vào thì ánh đèn chói vàng; càng tới gần mắt càng quen, căn phòng hiện rõ dần
+    showDoorway({ left, top, right, bottom }, size.width, size.height, ahead, THREE.MathUtils.smoothstep(ahead, 0.15, 1.7));
+  });
+  return null;
+}
 
 /** Cánh cửa mở vào trong, quay quanh bản lề bên trái, để lộ khoảng sáng ấm phía sau. */
 function Door({ z }: { z: number }) {
   const leaf = useRef<THREE.Group>(null);
   const inside = useRef<THREE.Group>(null);
-  const t = useRef(0);
   const [hx] = framePos(DOOR.x, 0, z);
   const at = { x: DOOR.x + DOOR.w / 2, bottom: DOOR.bottom };
-  useFrame((_, dt) => {
-    t.current = sceneStore.get().stage === "door" ? t.current + dt : 0;
-    const u = THREE.MathUtils.smootherstep(t.current, DOOR_OPEN[0], DOOR_OPEN[1]);
+  useFrame(() => {
+    const u = doorTurn();
     if (inside.current) inside.current.visible = u > 0;
     if (!leaf.current) return;
     leaf.current.visible = u > 0;
-    leaf.current.scale.x = Math.cos(u * 1.3);
+    leaf.current.scale.x = Math.cos(u * DOOR_SWING);
   });
   return (
     <>
@@ -131,7 +154,7 @@ export function ForestScene() {
       <FrameLayer src={`${A}/sky_glow.png`} z={-3.99} mode="glow" glowStrength={1.8} />
       <FrameLayer src={`${A}/house.png`} z={houseZ} />
       <PixelSprite src={`${A}/house_glow.png`} position={[0, 0, houseZ + 0.01]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} mode="glow" glowStrength={0.55} glowColor="#ffd2a0" />
-      <Door z={houseZ + 0.02} />
+      <Door z={DOOR_Z} />
       <Mist />
       {/* vũng sáng sau chân nhà (trên sương xa), rồi vệt sáng nhạt hơn trên mặt đất trước cửa (trên lớp đất, dưới cây gần) */}
       <WarmSpill py={262} z={houseZ + 0.08} w={3.4} h={1.1} alpha={0.2} />

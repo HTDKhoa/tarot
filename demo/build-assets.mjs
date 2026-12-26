@@ -12,7 +12,7 @@ const walk = (dir) => {
     if (statSync(p).isDirectory()) walk(p);
     else {
       const ext = extname(p).toLowerCase();
-      const mime = ext === ".png" ? "image/png" : ext === ".json" ? "application/json" : null;
+      const mime = ext === ".png" ? "image/png" : ext === ".webp" ? "image/webp" : ext === ".json" ? "application/json" : null;
       if (!mime) continue;
       out["/" + relative(root, p).split(sep).join("/")] = `data:${mime};base64,${readFileSync(p).toString("base64")}`;
     }

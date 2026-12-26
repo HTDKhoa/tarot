@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { burst } from "@/lib/burst";
 import { armRig } from "@/lib/armRig";
 import { calm } from "@/lib/motion";
-import { placeCards, settleCards } from "@/lib/placeCards";
+import { hurryCards, placeCards, settleCards } from "@/lib/placeCards";
 import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
@@ -229,9 +229,10 @@ const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: 
   const [open, setOpen] = useState(revealed);
   useEffect(() => {
     if (!revealed || open) return;
-    const t0 = performance.now();
+    let t0 = performance.now();
     const wait = c.clarifier || calm() ? 0 : TOUCH_WAIT_MS;
     const look = () => {
+      if (armRig.busy && wait) t0 = performance.now(); // nàng còn đang đặt bài thì chưa tính giờ chờ
       if (armRig.touch === i || performance.now() - t0 >= wait) setOpen(true);
       else raf = requestAnimationFrame(look);
     };
@@ -330,7 +331,7 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
     if (settled && fieldRef.current) placeCards(fieldRef.current);
   }, [settled]);
   useLayoutEffect(() => {
-    if (revealed.size) settleCards();
+    if (revealed.size) hurryCards();
   }, [revealed]);
   // Gắn phần tử vào tableRig trước khi trình duyệt vẽ khung đầu tiên (chặn chớp ở dy = 0 và đồng bộ 0 khung trễ với CameraRig)
   useLayoutEffect(() => {
@@ -339,7 +340,9 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
   }, [shuffling, picking]);
   // vừa ngẩng lên: đo chỗ nằm của các lá trước khi máy rời góc bàn, để cảnh vẽ tiếp đúng chỗ ấy trên khăn nghiêng
   useLayoutEffect(() => {
-    if (exiting && fieldRef.current) captureSpots(fieldRef.current);
+    if (!exiting || !fieldRef.current) return;
+    settleCards();
+    captureSpots(fieldRef.current);
   }, [exiting]);
   const main = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier), [cards]);
   const extra = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier), [cards]);

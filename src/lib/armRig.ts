@@ -4,6 +4,8 @@
  * ngón và luồng bụi sáng tới lá. Không phải state React: đọc trong vòng rAF / useFrame, không gây render lại.
  */
 export const armRig = {
+  /** Tay nàng đang bận đặt bài (placeCards): tay chỉ bài chờ ngoài mép màn, không có hai bàn tay cùng lúc */
+  busy: false,
   /** true khi đang ở góc mặt bàn và mốc chiếu bên dưới dùng được */
   ready: false,
   /** px CSS cho một pixel khung ở mặt bàn */

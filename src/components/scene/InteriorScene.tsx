@@ -12,6 +12,7 @@ import { armRig } from "@/lib/armRig";
 import { ELBOWS } from "./CameraRig";
 import { calm } from "@/lib/motion";
 import { poseFor } from "@/lib/armPose";
+import { ROOM_STILL } from "@/lib/doorway";
 import { FACE, NGUYET, OWL, POINT, SHEETS, type FaceKey, type PointPose } from "@/lib/keeperArt";
 import type { Mouth } from "@/lib/mouth";
 import { ROOM } from "@/lib/sceneArt";
@@ -239,10 +240,11 @@ function placeArm(el: HTMLElement | null, frame: number, at: { w: number; h: num
   el.style.transform = `translate(${x}px, ${y}px)`;
 }
 
-function TableArm({ active }: { active: boolean }) {
+function TableArm({ active: pointing }: { active: boolean }) {
   const s = useRef({ pose: "T0" as PointPose, card: null as number | null, slide: 0, x: ARM_WANT.x, y: ARM_WANT.y, on: false });
 
   useFrame((_, dt) => {
+    const active = pointing && !armRig.busy;
     const a = s.current;
     const { arm, shade } = armRig.hand;
     const hide = () => [arm, shade].forEach((el) => el && (el.style.visibility = "hidden"));
@@ -432,6 +434,7 @@ export function preloadInteriorAssets(portrait: boolean) {
     ...OWL_SRC,
     ...OWL_GLOW_SRC,
     `${C}/bac_duoi.png`,
+    portrait ? ROOM_STILL.doc : ROOM_STILL.ngang,
   ]
     .map(assetUrl)
     .filter((u) => !preloadedUrls.has(u));
