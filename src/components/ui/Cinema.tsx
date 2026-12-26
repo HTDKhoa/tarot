@@ -106,9 +106,8 @@ export function dealRibbon(zone: HTMLElement) {
   const pan = parseFloat((field && getComputedStyle(field).translate) || "") || 0;
   const lifted = liftDeck({ width: face.offsetWidth, height: face.offsetHeight }, mid - pan, middle.top + middle.height / 2);
   const delay = lifted ? HOLD_MS + LIFT_MS - 40 : 0;
-  // 78 cái bóng chồng một chỗ thành một khối đen: cất bóng tới khi dải đã quét ra; dòng đếm lá cũng chờ tới lúc ấy
-  zone.classList.add("is-dealing");
-  setTimeout(() => zone.classList.remove("is-dealing"), delay + DEAL_MS * 0.4);
+  // Đừng cất bóng của lá lúc trải rồi trả lại: đổi 78 cái bóng nhòe giữa chừng là khựng hình.
+  // Dòng đếm lá chờ tới lúc bộ bài ra giữa bàn.
   zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, delay, fill: "backwards" });
   for (const { el, r } of cards) {
     // lá ngoài tầm nhìn đứng sẵn ở chỗ của nó; lá sát mép thì đi cùng, không thì bóng của nó lộ ra trước khi dải quét tới

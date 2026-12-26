@@ -223,7 +223,8 @@ img {
 .stage-root {
   position: fixed;
   inset: 0;
-  overflow: hidden;
+  /* clip chứ không hidden, vì hidden vẫn cuộn được bằng mã: quầng đèn .is-lamp phóng gấp đôi làm trang dài thêm, sổ lật tới tổng kết là kéo cả trang lên */
+  overflow: clip;
 }
 .stage-canvas {
   position: absolute;
@@ -2328,9 +2329,6 @@ img {
 .fan-zone.is-veiled .fan-card,
 .table-count.is-veiled {
   visibility: hidden;
-}
-.fan-zone.is-dealing .tarot-face {
-  box-shadow: none;
 }
 /* thanh cuộn vàng của dải cũng ẩn, không thì một vệt vàng nằm trơ giữa khăn */
 .fan-zone.is-veiled {
