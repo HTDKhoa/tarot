@@ -132,6 +132,8 @@ void main() {
   vec3 light = vec3(0.7, 0.66, 0.82) + vec3(1.35, 0.72, 0.3) * glow;
   float moon = smoothstep(170.0, 6.0, uv.y) * smoothstep(300.0, 60.0, abs(u - 320.0));
   light += vec3(0.26, 0.34, 0.58) * moon * (1.0 - 0.65 * tilt);
+  // nhìn từ trên xuống: chỗ nằm của lá sáng, ra tới mép khăn thì tối dần
+  light *= 1.0 - 0.68 * tilt * smoothstep(0.3, 1.0, length((uv - vec2(320.0, depth * 0.5)) / vec2(330.0, depth * 0.62)));
   col *= light;
   if (!front) {
     col += vec3(0.105, 0.036, 0.0095) * glow;

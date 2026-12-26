@@ -1,7 +1,7 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { assetUrl } from "@/lib/assets";
-import { memo, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
 import { PX, PixelSprite, framePos, useRadialTexture } from "./pixel";
@@ -19,12 +19,17 @@ import { ROOM } from "@/lib/sceneArt";
 import { tableCards } from "@/lib/tableCards";
 import { project } from "@/lib/tableSpace";
 import { TablePlane, flameAt, tableAssets } from "./TablePlane";
+import { ROOM_LIGHT } from "./roomLight";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
 
 const C = "/assets/characters";
 const I = "/assets/interior";
 const OVERSCAN = 1.08;
+
+/** Thứ tự vẽ: lớp sáng tối nhân lên cả phòng, rồi lửa, quầng nến và mắt sáng nằm trên nó. */
+const SHADE = 5;
+const OVER_SHADE = 6;
 
 /**
  * Tranh pixel 2D xếp lớp theo chiều sâu. Phối cảnh của phòng và bàn lấy từ khung dựng Blender (art/blender/canh); Nguyệt và Bấc là
@@ -199,7 +204,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
         <PixelSprite src={SHEETS.tren} frame={upperOf(pose)} mode="flat" position={[0, 0, 0.0053]} at={up(NGUYET.upper, body)} overscan={OVERSCAN} />
       </group>
       <group visible={hd && glow >= 0}>
-        <PixelSprite src={SHEETS.mat_sang} frame={Math.max(0, glow)} position={[0, 0, 0.0062]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
+        <PixelSprite src={SHEETS.mat_sang} frame={Math.max(0, glow)} position={[0, 0, 0.0062]} at={up(face, head)} scale={face.k} overscan={OVERSCAN} renderOrder={OVER_SHADE} mode="glow" glowColor={g.color} glowStrength={g.strength * 0.18} />
       </group>
       <TableArm active={pointing} />
     </>
@@ -331,7 +336,7 @@ function Owl({ up }: { up: boolean }) {
         <PixelSprite src={`${C}/bac_duoi.png`} mode="flat" position={[0, 0, 0.003]} at={at} overscan={OVERSCAN} />
         <PixelSprite src={OWL_SRC} frame={f} mode="flat" position={[0, 0, 0.007]} at={at} overscan={OVERSCAN} />
       </group>
-      <PixelSprite src={OWL_GLOW_SRC} frame={f} position={[0, 0, 0.009]} at={at} overscan={OVERSCAN} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />
+      <PixelSprite src={OWL_GLOW_SRC} frame={f} position={[0, 0, 0.009]} at={at} overscan={OVERSCAN} renderOrder={OVER_SHADE} mode="glow" glowStrength={0.45} glowColor="#ffc46b" />
     </>
   );
 }
@@ -362,7 +367,7 @@ const Candle = memo(function Candle() {
     const t = clock.elapsedTime;
     const flicker = still ? 0.9 : 0.88 + Math.sin(t * 13) * 0.04 + Math.sin(t * 7.3) * 0.05 + Math.random() * 0.03;
     const base = tag === "solemn" ? 0.55 : tag === "warm" ? 1.15 : 1;
-    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.15 * base * flicker * (1 + flash.current);
+    if (halo.current) (halo.current.material as THREE.MeshBasicMaterial).opacity = 0.09 * base * flicker * (1 + flash.current);
     // quầng nến trên tường và kệ
     const glow = wall.current?.children[0] as THREE.Mesh | undefined;
     if (glow) (glow.material as THREE.MeshBasicMaterial).opacity = Math.max(0, 0.9 * base * (flicker * 2.6 - 1.6) * (1 + flash.current * 0.6));
@@ -391,19 +396,51 @@ const Candle = memo(function Candle() {
       <group ref={wall}>
         <PixelSprite src={`${I}/room_glow.png`} position={[0, 0, -0.79]} at={ROOM} overscan={OVERSCAN} mode="glow" glowStrength={1} />
       </group>
-      <mesh ref={halo} scale={[2.6, 2.6, 1]}>
+      <mesh ref={halo} scale={[2.6, 2.6, 1]} renderOrder={OVER_SHADE}>
         <planeGeometry />
         <meshBasicMaterial map={tex} transparent opacity={0.4} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
       </mesh>
       {/* hai ngọn lửa lệch nhịp nhau nửa vòng để không chập chờn cùng lúc */}
       {CANDLES.map((n, i) => (
         <group key={n} ref={(el) => void (flameRefs.current[i] = el)}>
-          <PixelSprite src={flames} frame={(flame + i * 2) % 4} position={[0, 0, 0.035]} at={ORIGIN} overscan={OVERSCAN} mode="glow" glowStrength={0.9} glowColor="#ffc47a" />
+          <PixelSprite src={flames} frame={(flame + i * 2) % 4} position={[0, 0, 0.035]} at={ORIGIN} overscan={OVERSCAN} renderOrder={OVER_SHADE} mode="glow" glowStrength={0.9} glowColor="#ffc47a" />
         </group>
       ))}
     </>
   );
 });
+
+const SHADE_AREA = { x: 320, y: 360, w: 1100, h: 1100 };
+/** Lớp sáng tối của căn phòng (roomLight.ts), nhân lên mọi thứ đã vẽ. Máy hạ xuống xem bài thì tan đi: mặt khăn có ánh nến riêng. */
+function RoomShade() {
+  const material = useMemo(
+    () =>
+      new THREE.ShaderMaterial({
+        vertexShader: `varying vec2 vF; void main() { vF = vec2(${SHADE_AREA.x}.0, ${SHADE_AREA.y}.0) + vec2(uv.x - 0.5, 0.5 - uv.y) * vec2(${SHADE_AREA.w}.0, ${SHADE_AREA.h}.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
+        fragmentShader: `${ROOM_LIGHT}\nuniform float candle; uniform float fade; varying vec2 vF; void main() { gl_FragColor = vec4(mix(roomLight(vF, candle), vec3(1.0), fade), 1.0); }`,
+        uniforms: { candle: { value: 1 }, fade: { value: 0 } },
+        blending: THREE.CustomBlending,
+        blendSrc: THREE.ZeroFactor,
+        blendDst: THREE.SrcColorFactor,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false,
+        toneMapped: false,
+      }),
+    [],
+  );
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(() => {
+    material.uniforms.candle.value = tableRig.candle / 0.9;
+    material.uniforms.fade.value = THREE.MathUtils.smoothstep(tableRig.progress, 0.1, 0.8);
+  });
+  const [x, y] = framePos(SHADE_AREA.x, SHADE_AREA.y, 0);
+  return (
+    <mesh position={[x * OVERSCAN, y * OVERSCAN, 0]} scale={[SHADE_AREA.w * PX * OVERSCAN, SHADE_AREA.h * PX * OVERSCAN, 1]} renderOrder={SHADE} material={material}>
+      <planeGeometry />
+    </mesh>
+  );
+}
 
 /** Hạt bụi sáng ấm lơ lửng phía trên mặt bàn (lớp tiền cảnh) với thị sai chuột rất nhẹ; tắt ở mức đồ họa nhẹ. */
 function TableDust() {
@@ -453,6 +490,7 @@ const StaticInterior = memo(function StaticInterior({ portrait }: { portrait: bo
       {/* rèm hai bên: lớp giữa, sau Nguyệt và mặt bàn, lệch thị sai nhẹ với bức tường */}
       <PixelSprite src={`${I}/curtains.png`} mode="flat" position={[0, 0, -0.3]} at={ROOM} overscan={OVERSCAN} />
       <TablePlane portrait={portrait} />
+      <RoomShade />
       <Candle />
       <Fireflies count={14} area={[5, 2.6, 1]} center={[0, 0.3, -0.3]} color="#ffd9a0" size={3} />
       <TableDust />

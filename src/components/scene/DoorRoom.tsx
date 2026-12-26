@@ -11,6 +11,7 @@ import { project } from "@/lib/tableSpace";
 import { TABLE_THINGS } from "@/lib/tableThings";
 import { useRadialTexture } from "./pixel";
 import { flameAt } from "./TablePlane";
+import { ROOM_LIGHT } from "./roomLight";
 import { CM, DOOR_AT, DOOR_H, DOOR_W, EYE, FOCAL, HORIZON, TO_KEEPER } from "./doorSpace";
 
 const L = "/assets/loi";
@@ -51,6 +52,7 @@ void main() {
 }`;
 /** Chưa có lửa thì phòng chìm trong xanh đêm, chỉ cửa trăng còn sáng. Ánh nến loang theo bậc phẳng như các quầng nến vẽ tay trên tường. */
 const FRAG = /* glsl */ `
+${ROOM_LIGHT}
 uniform sampler2D map;
 uniform vec4 fires[4];
 uniform vec2 sweep;
@@ -66,10 +68,14 @@ void main() {
     if (r > 1.0) lit = max(lit, 1.0 - smoothstep(r * 0.35, r, distance(vP, fires[i].xyz)));
   }
   lit = floor(lit * 7.0 + 0.5) / 7.0;
-  vec3 night = c.rgb * vec3(0.05, 0.065, 0.15);
+  vec3 night = c.rgb * vec3(0.02, 0.026, 0.07);
   float moon = step(vP.z, -440.0) * (1.0 - smoothstep(71.0, 72.5, distance(vP.xy, vec2(0.0, 135.0))));
-  night = mix(night, c.rgb * vec3(0.5, 0.66, 1.0), moon);
-  vec3 col = mix(night, c.rgb * (1.0 + vec3(0.9, 0.35, 0.0) * (1.0 - lit)), lit);
+  // chỗ của điểm này trong khung nhìn từ ghế, để sáng tối khớp với cảnh trong nhà
+  float k = ${FOCAL}.0 / max(${EYE.z}.0 - vP.z, 20.0);
+  vec2 frame = vec2(320.0 + vP.x * k, ${HORIZON}.0 + (${EYE.y}.0 - vP.y) * k);
+  night = mix(night, c.rgb * moonLight(frame), moon);
+  vec3 room = c.rgb * roomLight(frame, 1.0);
+  vec3 col = mix(night, room * (1.0 + vec3(0.9, 0.35, 0.0) * (1.0 - lit)), lit);
   if (cloth > 0.5) {
     float gold = (1.0 - c.a) * 2.55;
     float ring = exp(-pow((length((vP.xz - vec2(0.0, -296.0)) * vec2(0.62, 1.0)) - sweep.x) / 7.0, 2.0));
@@ -185,7 +191,7 @@ function OnTable() {
       if (!m) return;
       const f = flameOf(i);
       m.visible = f > 0;
-      const b = (i < 2 ? 0.05 : 0.075) * f;
+      const b = (i < 2 ? 0.04 : 0.05) * f;
       (m.material as THREE.MeshBasicMaterial).color.setRGB(b, b, b);
     });
   });
@@ -235,7 +241,7 @@ function Omens() {
     };
     const dark = 1 - smoothstep(t, CUES.candles[1], CUES.keeperEyes);
     mist.current.forEach((m, i) => {
-      set(m, 0.07 * dark);
+      set(m, 0.028 * dark);
       if (m) m.position.x = MIST[i][0] + Math.sin(t * 0.5 + i * 1.9) * 26;
     });
     // mắt cú mở ra trong bóng tối, chớp một cái, rồi dịu lại khi nến lên
