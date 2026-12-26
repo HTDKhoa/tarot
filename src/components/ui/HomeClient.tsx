@@ -35,7 +35,7 @@ import { tableCards } from "@/lib/tableCards";
 import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
-import { greeting } from "@/lib/tarot/greeting";
+import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, PROPOSE, SHUFFLED, greeting, vary } from "@/lib/tarot/greeting";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
@@ -72,7 +72,7 @@ type Phase =
 const countWords = (n: number) => (n === 1 ? "một lá" : `${n} lá`);
 /** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi; không có thì câu viết sẵn của cách ấy) rồi tên và số lá. */
 const proposalText = (id: SpreadId, reason: string | null) =>
-  `${reason ?? SPREADS[id].reason} Ta muốn trải theo cách “${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}.`;
+  `${reason ?? SPREADS[id].reason} ${vary(PROPOSE)(`“${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}`)}`;
 /**
  * Thứ tự trong danh sách chọn: cách Nguyệt gợi ý, rồi những cách cùng chuyện với nó (hai cách trải tình yêu đi với nhau),
  * rồi các cách còn lại. Điện thoại chỉ hiện SHORT_LIST cách đầu, phần sau nằm sau một nút (globals.css .spread-choices).
@@ -83,7 +83,6 @@ const rankSpreads = (first: SpreadId) => {
   return [...SELECTABLE_SPREADS].sort((a, b) => rank(a) - rank(b));
 };
 const SHORT_LIST = 3;
-const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cứ chọn cách cậu thấy hợp.";
 interface Draw { cardId: number; reversed: boolean }
 interface Ctx {
   question: string;
@@ -205,8 +204,6 @@ async function* partsOf(r: Response, wait: number): AsyncGenerator<Part, void> {
 /** Đã dừng vì khủng hoảng thì khóa trải bài tới hết phiên (đóng tab). */
 const CRISIS_KEY = "nguyet_crisis";
 const CRISIS_RETURN: ReaderLine[] = [{ tag: "gentle", text: "Ta vẫn ở đây. Hôm nay ta cất bài rồi. Ta chỉ muốn biết cậu đang an toàn." }];
-/** Lời mời viết câu hỏi: Nguyệt nói câu này ngay trên ô nhập, form không thay giọng của nàng bằng tiêu đề. */
-const FORM_INVITE = "Cậu đang nghĩ chuyện gì, kể ta nghe. Kể càng cụ thể, ta đọc càng sát. Cách trải thì ta sẽ gợi ý.";
 /** Lời báo lỗi: nói cái gì chưa xong, lỗi ở phía ai, và bước tiếp theo. Không hứa điều máy không biết chắc. */
 const FAIL = {
   askNetwork: "Mạng vừa chập chờn nên ta chưa xào bài được. Câu hỏi của cậu vẫn còn đây, cậu gửi lại nhé.",
@@ -565,7 +562,7 @@ export default function HomeClient() {
         if (!r.ok) throw new Error("name");
       } else storageSet(NAME_KEY, name);
       await loadMe();
-      say([{ tag: "warm", text: `${name ? `${name} à, ta nhớ rồi.` : "Ừ, vậy ta cứ gọi là cậu."} Hôm nay cậu muốn hỏi chuyện gì?` }], "menu");
+      say([{ tag: "warm", text: `${name ? `${name} à, ta nhớ rồi.` : "Ừ, vậy ta cứ gọi là cậu."} ${vary(ASK_TODAY)}` }], "menu");
     } catch {
       say([{ tag: "concern", text: FAIL.name }], "menu");
     } finally {
@@ -582,7 +579,7 @@ export default function HomeClient() {
     resetTable();
     toFace();
     setPrefill(null);
-    say([{ tag: "think", text: FORM_INVITE }], "form");
+    say([{ tag: "think", text: vary(FORM_INVITES) }], "form");
   };
 
   /**
@@ -716,7 +713,7 @@ export default function HomeClient() {
       setCards(j.cards);
       void listen(parts, j);
       setPicked([]);
-      say([{ tag: "shuffle", text: `${typeof j.reason === "string" ? j.reason : "Ta xào xong rồi."} Cậu chọn ${j.cards.length === 1 ? "một lá" : `${j.cards.length} lá`} trong dải bài này nhé, thích lá nào thì chọn lá đó.` }], "picking");
+      say([{ tag: "shuffle", text: `${typeof j.reason === "string" ? j.reason : vary(SHUFFLED)} ${vary(DRAW_INVITES)(countWords(j.cards.length))}` }], "picking");
       loadMe();
     } catch {
       // mất mạng giữa chừng: ngẩng lên, Nguyệt báo và cho quay lại
@@ -787,7 +784,7 @@ export default function HomeClient() {
     const v = voice.current;
     if (!v.lines.length && !v.cut) {
       setBusy(true);
-      say([{ tag: "think", text: "Để ta nhìn các lá cậu vừa chọn đã." }], "picking");
+      say([{ tag: "think", text: vary(LOOKING) }], "picking");
       await new Promise<void>((r) => (v.wake = r));
       if (voice.current !== v) return;
       setBusy(false);
@@ -1120,7 +1117,7 @@ export default function HomeClient() {
   const editQuestion = () => {
     if (!proposal) return;
     setPrefill(proposal.question);
-    say([{ tag: "think", text: FORM_INVITE }], "form");
+    say([{ tag: "think", text: vary(FORM_INVITES) }], "form");
   };
   const backToProposal = () => {
     if (!proposal) return;
@@ -1142,7 +1139,7 @@ export default function HomeClient() {
   const backToMenu = () => {
     resetTable();
     toFace();
-    say([{ tag: "neutral", text: "Cậu còn muốn hỏi gì nữa không?" }], "menu");
+    say([{ tag: "neutral", text: vary(ASK_AGAIN) }], "menu");
   };
 
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
@@ -1337,7 +1334,8 @@ export default function HomeClient() {
           {/* màn chật: sổ mở phủ lên hộp thoại, nên Tab không được rơi vào nút đang bị che */}
           <div className="dialogue-zone" inert={tight && notebookOpen && hasNotebook && onTable}>
             {phase === "form" ? (
-              <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
+              // quay lại giữa lúc viết dở thì chưa có lời nào: dùng cách nói đầu
+              <QuestionForm invite={script.lines[0]?.text ?? FORM_INVITES[0]} onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
             ) : phase === "naming" ? (
               <NameForm
                 prompt={me?.askName ? me.greeting.at(-1)!.text : ASK_NAME}
@@ -1394,7 +1392,7 @@ export default function HomeClient() {
                       className="btn-pixel btn-ghost"
                       onClick={() => {
                         setAllSpreads(false);
-                        say([{ tag: "shuffle", text: CHOOSE_INVITE }], "choosing");
+                        say([{ tag: "shuffle", text: vary(CHOOSE_INVITES) }], "choosing");
                       }}
                     >
                       Chọn cách khác
@@ -1544,7 +1542,7 @@ export default function HomeClient() {
                         onClick={() => {
                           resetTable();
                           setPrefill(lastAsk);
-                          say([{ tag: "think", text: FORM_INVITE }], "form");
+                          say([{ tag: "think", text: vary(FORM_INVITES) }], "form");
                         }}
                       >
                         Hỏi lại
@@ -1617,6 +1615,7 @@ let draft: string | null = null;
  * Khách chỉ viết câu hỏi; chủ đề và cách trải để Nguyệt chọn (máy chủ đoán từ câu hỏi).
  */
 function QuestionForm({
+  invite,
   onSubmit,
   onCancel,
   busy,
@@ -1624,6 +1623,8 @@ function QuestionForm({
   initial,
   saved,
 }: {
+  /** lời mời của Nguyệt, đứng ngay trên ô nhập */
+  invite: string;
   onSubmit: (q: string) => void;
   onCancel: () => void;
   busy: boolean;
@@ -1672,7 +1673,7 @@ function QuestionForm({
         Nguyệt
       </div>
       <label id="form-loi-moi" htmlFor="form-cau-hoi" className="question-invite">
-        {FORM_INVITE}
+        {invite}
       </label>
       <TypeBox
         ref={areaRef}
