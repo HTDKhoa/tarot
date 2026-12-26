@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/ui/PageShell";
 import { CardFace } from "@/components/ui/TarotCard";
@@ -33,7 +33,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
   return (
     <PageShell title={card.name_vi} lead={card.name_en}>
       <nav className="deck-crumb" aria-label="Đường dẫn">
-        <Link href="/la-bai">← Cả bộ bài</Link>
+        <PageLink href="/la-bai">← Cả bộ bài</PageLink>
       </nav>
       <div className="card-sheet">
         {/* bên trái: lá nằm trên khăn của Nguyệt dưới ánh nến; bên phải: trang sổ của Bấc ghi nghĩa lá */}
@@ -111,12 +111,12 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
       </aside>
 
       <nav className="card-pager" aria-label="Lá trước, lá sau">
-        <Link href={`/la-bai/${prev.slug}`} className="btn-pixel">
+        <PageLink href={`/la-bai/${prev.slug}`} className="btn-pixel">
           ← {prev.name_vi}
-        </Link>
-        <Link href={`/la-bai/${next.slug}`} className="btn-pixel">
+        </PageLink>
+        <PageLink href={`/la-bai/${next.slug}`} className="btn-pixel">
           {next.name_vi} →
-        </Link>
+        </PageLink>
       </nav>
     </PageShell>
   );

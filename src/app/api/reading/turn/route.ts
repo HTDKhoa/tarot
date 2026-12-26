@@ -11,6 +11,7 @@ import { askedLast, saidBefore, typedCount, type Exchange, type Script } from "@
 import { SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/spreads";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { streamParts } from "@/lib/ndjson";
+import { tooFast } from "@/lib/tooFast";
 
 /**
  * Khách gõ chữ giữa buổi đọc: đáp ở điểm dừng (dung), ngắt lời bằng "Khoan đã" (ngat), hỏi thêm khi đã đọc xong (cuoi),
@@ -138,7 +139,8 @@ export async function POST(req: Request) {
         .from("reading_usage")
         .select("id")
         .eq("user_id", user.id)
-        .gte("created_at", readingCreated)
+        // lượt được ghi ngay trước khi tạo phiên (takeTurn), nên lùi mốc một phút
+        .gte("created_at", new Date(Date.parse(readingCreated) - 60_000).toISOString())
         .order("created_at")
         .limit(1);
       if (usage?.[0]) await admin.from("reading_usage").delete().eq("id", usage[0].id);
@@ -150,6 +152,9 @@ export async function POST(req: Request) {
 
   const counted = mode !== "dung" && !asked;
   if (counted && typed >= MAX_TYPED) return fail("het", 429);
+  // 429 ở đường này nghĩa là hết câu được hỏi, nên hỏi dồn dập thì báo 503
+  const wait = await tooFast(user?.id, 503);
+  if (wait) return wait;
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
   // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi

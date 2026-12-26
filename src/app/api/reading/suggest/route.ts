@@ -5,6 +5,7 @@ import { crisisLines, refusalLines } from "@/lib/tarot/reader";
 import { isCrisis, refuseKind } from "@/lib/safety";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, quotaMessage } from "@/lib/readings";
+import { tooFast } from "@/lib/tooFast";
 
 const Body = z.object({
   question: z.string().trim().min(3, "Câu hỏi hơi ngắn quá").max(500, "Câu hỏi dài quá 500 ký tự"),
@@ -39,6 +40,8 @@ export async function POST(req: Request) {
   // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
   let plan: string = "year";
   if (supabase && user) {
+    const wait = await tooFast(user.id);
+    if (wait) return wait;
     const status = await getPlanStatus(supabase, user);
     plan = status.plan;
     if (status.used >= status.limit) {

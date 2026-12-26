@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { PageShell } from "@/components/ui/PageShell";
 import { PaymentStatus } from "./PaymentStatus";
 
@@ -15,7 +15,7 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
         <>
           <p>Đơn này đã hủy, cậu không cần làm gì thêm. Khi nào muốn mua lại thì chọn gói lần nữa nhé.</p>
           <p className="page-actions">
-            <Link className="btn-pixel" href="/goi">Xem các gói</Link>
+            <PageLink className="btn-pixel" href="/goi">Xem các gói</PageLink>
           </p>
         </>
       ) : order ? (
@@ -25,12 +25,12 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
         <>
           <p>Trang này báo tiền về sau khi cậu thanh toán, mà ta không thấy mã đơn nào đi kèm. Gói cậu đang dùng xem ở trang Gói nhé.</p>
           <p className="page-actions">
-            <Link className="btn-pixel" href="/goi">Xem các gói</Link>
+            <PageLink className="btn-pixel" href="/goi">Xem các gói</PageLink>
           </p>
         </>
       )}
       <p className="page-actions">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
+        <PageLink className="btn-pixel btn-gold" href="/?vao=1">Xem bài</PageLink>
       </p>
     </PageShell>
   );

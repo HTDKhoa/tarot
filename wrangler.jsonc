@@ -10,6 +10,12 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
+  // chép HTML các trang dựng sẵn vào tệp tĩnh trước mỗi lần upload/deploy: mở trang không còn tốn lượt chạy Worker
+  "build": { "command": "node tools/static-pages.mjs" },
+  // mỗi tài khoản 20 lượt gọi AI một phút (src/lib/tooFast.ts); bộ đếm này miễn phí
+  "ratelimits": [
+    { "name": "AI_LIMIT", "namespace_id": "1001", "simple": { "limit": 20, "period": 60 } }
+  ],
   "services": [
     { "binding": "WORKER_SELF_REFERENCE", "service": "nguyet-tarot" }
   ],

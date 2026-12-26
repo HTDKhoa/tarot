@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { usePathname } from "next/navigation";
 import { assetUrl } from "@/lib/assets";
 
@@ -17,8 +17,7 @@ const LINKS = {
 
 export type NavKey = keyof typeof LINKS;
 
-/** `prefetch={false}`: chưa tải trước các trang này (bìa rừng đang nạp cảnh, xem TopBar.tsx). */
-export function NavLinks({ show, prefetch }: { show: NavKey[]; prefetch?: false }) {
+export function NavLinks({ show }: { show: NavKey[] }) {
   const path = usePathname();
   return (
     <>
@@ -27,10 +26,10 @@ export function NavLinks({ show, prefetch }: { show: NavKey[]; prefetch?: false 
         const base = l.href.split("?")[0];
         const current = k !== "home" && !!path && (path === base || path.startsWith(`${base}/`));
         return (
-          <Link key={k} href={l.href} prefetch={prefetch} className="nav-sign" aria-current={current ? "page" : undefined}>
+          <PageLink key={k} href={l.href} className="nav-sign" aria-current={current ? "page" : undefined}>
             <img src={assetUrl(l.icon)} alt="" className={`nav-icon is-${k}`} />
             {l.label}
-          </Link>
+          </PageLink>
         );
       })}
     </>

@@ -42,6 +42,29 @@ export async function getPlanStatus(supabase: SupabaseClient, user: { id: string
   return devUnlimited(user.email) ? { ...status, plan: "year", limit: Number.MAX_SAFE_INTEGER, dev: true } : status;
 }
 
+/**
+ * Ghi lượt TRƯỚC khi gọi AI rồi mới đếm lại: gửi nhiều câu cùng một lúc thì câu nào cũng thấy các lượt kia, không câu nào
+ * lọt quá hạn mức. Trả về mã lượt để hoàn khi trải bài không thành; null là đã hết lượt. `admin`: client secret key.
+ */
+export async function takeTurn(admin: SupabaseClient, userId: string, limit: number): Promise<number | null> {
+  const { data, error } = await admin.from("reading_usage").insert({ user_id: userId }).select("id").single();
+  if (error) throw new Error(`không ghi được lượt: ${error.message}`);
+  const { count, error: countError } = await admin
+    .from("reading_usage")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .gte("created_at", vnMonthStart().toISOString());
+  if (!countError && (count ?? 0) <= limit) return data.id;
+  await giveBackTurn(admin, data.id);
+  if (countError) throw new Error(`không đếm được lượt: ${countError.message}`);
+  return null;
+}
+
+export async function giveBackTurn(admin: SupabaseClient, id: number) {
+  const { error } = await admin.from("reading_usage").delete().eq("id", id);
+  if (error) console.error("[lượt] không hoàn được", error.message);
+}
+
 /** Lời Nguyệt khi khách đã dùng hết lượt tháng này (dùng chung cho gợi ý kiểu trải và rút lá). */
 export function quotaMessage(status: PlanStatus): string {
   return status.plan === "free"

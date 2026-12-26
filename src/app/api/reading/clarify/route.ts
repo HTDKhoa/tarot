@@ -12,6 +12,7 @@ import { sensitiveKind } from "@/lib/safety";
 import type { Topic } from "@/lib/tarot/types";
 import { saveLines, toDrawnCards } from "@/lib/readings";
 import { streamParts } from "@/lib/ndjson";
+import { tooFast } from "@/lib/tooFast";
 import type { ReaderLine } from "@/lib/tarot/types";
 
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
@@ -73,6 +74,9 @@ export async function POST(req: Request) {
   // Thập tự Celtic đã đủ mười lá, không bốc thêm lá làm rõ
   if (!spread.clarifiers) return NextResponse.json({ error: "Cách trải này không bốc thêm lá." }, { status: 409 });
   if (clarifiers.length >= MAX_CLARIFIERS) return NextResponse.json({ error: "Đã rút thêm đủ 3 lá rồi." }, { status: 409 });
+
+  const wait = await tooFast(user?.id, 503);
+  if (wait) return wait;
 
   const [d] = drawCards(1, [...draws, ...clarifiers].map((x) => x.cardId));
   const position = draws.length + clarifiers.length;

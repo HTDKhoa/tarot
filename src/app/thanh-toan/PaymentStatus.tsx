@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Status = "pending" | "paid" | "slow" | "unknown" | "login";
@@ -68,9 +68,9 @@ export function PaymentStatus({ order }: { order: string }) {
       )}
       {status !== "paid" && status !== "pending" && (
         <p className="page-actions">
-          <Link className="btn-pixel" href="/goi">
+          <PageLink className="btn-pixel" href="/goi">
             Xem gói của mình
-          </Link>
+          </PageLink>
         </p>
       )}
     </div>

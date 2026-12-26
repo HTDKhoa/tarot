@@ -1,26 +1,17 @@
 import { PageShell } from "@/components/ui/PageShell";
 import { BuyButton } from "./BuyButton";
 import { PLANS, type PlanId, formatVnd } from "@/lib/plans";
-import { getUser } from "@/lib/supabase/server";
-import { getPlanStatus } from "@/lib/readings";
+import { PlanNow } from "./PlanNow";
 
-export const dynamic = "force-dynamic";
 export const metadata = { title: "Gói · Ngôi Nhà Bên Gốc Liễu" };
 
-export default async function PricingPage() {
-  const { supabase, user } = await getUser();
-  const status = supabase && user ? await getPlanStatus(supabase, user) : null;
+export default function PricingPage() {
   const perMonth = Math.round(PLANS.year.price / 12 / 1000) * 1000;
   const saving = Math.round((1 - PLANS.year.price / (PLANS.month.price * 12)) * 100);
 
   return (
     <PageShell title="Các gói" lead="Xem thỉnh thoảng thì cứ dùng miễn phí. Muốn xem nhiều hơn thì có gói tháng và gói năm.">
-      {status?.dev && <p className="pixel-frame plan-current">Tài khoản này đang ở chế độ phát triển: trải bài không giới hạn, mở mọi cách trải.</p>}
-      {status && !status.dev && status.plan !== "free" && (
-        <p className="pixel-frame plan-current">
-          Cậu đang dùng <b>{PLANS[status.plan].name}</b>, còn hạn tới {new Date(status.expiresAt!).toLocaleDateString("vi-VN")}. Mua thêm sẽ cộng dồn ngày.
-        </p>
-      )}
+      <PlanNow />
       <div className="plan-grid">
         <PlanCard tier="free" name={PLANS.free.name} price="0đ" note="Không hết hạn" features={["Lá bài của ngày, không giới hạn", `${PLANS.free.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu mọi lần trải bài"]} />
         <PlanCard
@@ -29,7 +20,7 @@ export default async function PricingPage() {
           price={formatVnd(PLANS.month.price)}
           note="30 ngày"
           features={[`${PLANS.month.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu mọi lần trải bài", "Nguyệt nhớ chuyện cũ của cậu (sắp có)"]}
-          action={<BuyButton plan="month" loggedIn={!!user} />}
+          action={<BuyButton plan="month" />}
         />
         <PlanCard
           tier="year"
@@ -37,7 +28,7 @@ export default async function PricingPage() {
           price={formatVnd(PLANS.year.price)}
           note={`≈ ${formatVnd(perMonth)}/tháng · tiết kiệm ${saving}%`}
           features={["Có đủ mọi thứ của gói tháng", "Thập tự Celtic (10 lá) cho câu hỏi cần đọc sâu", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Mẫu bộ bài riêng (sắp có)"]}
-          action={<BuyButton plan="year" loggedIn={!!user} />}
+          action={<BuyButton plan="year" />}
         />
       </div>
       <div className="prose-dark plan-faq">

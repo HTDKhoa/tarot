@@ -508,12 +508,15 @@ async function ask<S extends z.ZodType>(
         model: NGUYET_MODEL,
         max_tokens: maxTokens + THINKING_ROOM,
         output_config: { effort: "low", format: zodOutputFormat(schema) },
-        system,
+        // lời dặn dài và giống hệt nhau giữa các khách: để Claude giữ sẵn 5 phút. Đọc lại phần giữ sẵn rẻ hơn nhiều và
+        // không tính vào giới hạn token mỗi phút, nên đông khách cùng lúc không bị nghẽn ở đây
+        system: [{ type: "text", text: system, cache_control: { type: "ephemeral" } }],
         messages: [{ role: "user", content }],
         stream: true,
       },
-      // thời gian chờ của SDK chỉ tính tới lúc nối được; đây là cho cả lượt viết
-      { signal: AbortSignal.timeout(timeoutMs) },
+      // thời gian chờ của SDK chỉ tính tới lúc nối được; đây là cho cả lượt viết. Lúc Claude quá tải (429, 529) thì thử
+      // lại một lần trong khoảng ấy, trước khi phải ghép câu từ dữ liệu
+      { signal: AbortSignal.timeout(timeoutMs), maxRetries: 1 },
     );
     let raw = "";
     let stop: string | null = null;

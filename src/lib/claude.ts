@@ -10,7 +10,7 @@ let client: Anthropic | null = null;
 
 /**
  * Client Claude dùng chung phía máy chủ. Chưa đặt ANTHROPIC_API_KEY thì trả về null: mọi chỗ gọi AI phải có đường lui.
- * Không thử lại (khách đang chờ); mỗi lời gọi tự đặt thời gian chờ.
+ * Mặc định không thử lại (khách đang chờ); mỗi lời gọi tự đặt thời gian chờ, lời đọc bài thì thử lại một lần.
  */
 export function claude(): Anthropic | null {
   const apiKey = process.env.ANTHROPIC_API_KEY;

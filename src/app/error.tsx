@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 
 /** Lỗi không lường trước (kể cả máy chủ thiếu cấu hình). Chi tiết chỉ ghi ở log máy chủ, không lộ ra trình duyệt. */
 export default function Error({ error, retry }: { error: unknown; retry: () => void }) {
@@ -16,9 +16,9 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
           <button type="button" className="btn-pixel btn-gold" onClick={() => retry()}>
             Thử lại
           </button>
-          <Link className="btn-pixel btn-ghost" href="/">
+          <PageLink className="btn-pixel btn-ghost" href="/">
             Về trang chủ
-          </Link>
+          </PageLink>
         </p>
       </main>
     </div>

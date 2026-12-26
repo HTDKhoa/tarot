@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { assetUrl } from "@/lib/assets";
 import { nightOf, toJournalCards, type SavedCard } from "@/lib/journal";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
@@ -40,9 +40,9 @@ export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
       {!rows.length && (
         <div className="journal-empty">
           <p>Sổ còn trắng. Cậu hỏi Nguyệt một câu, Bấc sẽ chép lại vào đây.</p>
-          <Link className="notebook-close journal-enter" href="/?vao=1">
+          <PageLink className="notebook-close journal-enter" href="/?vao=1">
             Xem bài
-          </Link>
+          </PageLink>
         </div>
       )}
       {months.map((m) => (
@@ -54,7 +54,7 @@ export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
               const cards = toJournalCards(r.spread, r.reading_cards).filter((c) => !c.clarifier);
               return (
                 <li key={r.id}>
-                  <Link href={`/nhat-ky/${r.id}`} className="journal-row">
+                  <PageLink href={`/nhat-ky/${r.id}`} className="journal-row">
                     <span className="journal-when">
                       <b>{night.replace(/ tháng \d+$/, "")}</b>
                       <span>{time}</span>
@@ -73,7 +73,7 @@ export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
                       </span>
                     )}
                     {r.happened !== null && <span className="journal-stamp">{r.happened ? "Đã xảy ra" : "Chưa xảy ra"}</span>}
-                  </Link>
+                  </PageLink>
                 </li>
               );
             })}

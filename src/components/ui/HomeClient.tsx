@@ -4,7 +4,7 @@ import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
 import { placeExtra, rearrange, rememberTalk, slideTalk, widenBook } from "@/lib/placeCards";
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { BootSplash } from "./BootSplash";
@@ -35,6 +35,7 @@ import { tableCards } from "@/lib/tableCards";
 import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
+import { isStranger } from "@/lib/supabase/session";
 import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, PROPOSE, SHUFFLED, greeting, vary } from "@/lib/tarot/greeting";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
@@ -260,8 +261,6 @@ const CRISIS_STAY: ReaderLine[] = [
 export default function HomeClient() {
   const stage = useScene((s) => s.stage);
   const fade = useScene((s) => s.fade);
-  // như TopBar: cảnh hiện xong mới tải trước các trang khác
-  const prefetch = useScene((s) => s.loaded) ? undefined : false;
   const [leavingTable, setLeavingTable] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [visited, setVisited] = useState(false);
@@ -348,6 +347,12 @@ export default function HomeClient() {
   const spreadList = useRef<HTMLDivElement>(null);
 
   const loadMe = useCallback(async () => {
+    // khách lạ (đa số lượt mở trang): không có gì để hỏi máy chủ, lời chào soạn ngay ở đây
+    if (isStranger()) {
+      const j: Me = { configured: true, user: null, name: null, askName: false, status: null, greeting: greeting({ hour: vnHour(), returning: false }) };
+      setMe(j);
+      return j;
+    }
     const r = await fetch("/api/me", { cache: "no-store" }).catch(() => null);
     if (!r?.ok) {
       setClosed(r?.status === 503);
@@ -638,9 +643,9 @@ export default function HomeClient() {
       if (j.refused && Array.isArray(j.lines)) return say(j.lines, "message");
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
-      // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
+      // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá), 429 là hỏi dồn dập; còn lại là trục trặc phía máy chủ
       if (!r.ok || !SPREADS[j.spread as SpreadId]) {
-        return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
+        return say([{ tag: "concern", text: (r.status === 400 || r.status === 429) && j.error ? j.error : FAIL.askServer }], "message");
       }
       const text = proposalText(j.spread, typeof j.reason === "string" ? j.reason : null);
       setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free", text });
@@ -705,8 +710,8 @@ export default function HomeClient() {
         setCelticAsked(true);
         return say([{ tag: "tease", text: j.message }], "choosing");
       }
-      // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá); còn lại là trục trặc phía máy chủ
-      if (!r.ok) return say([{ tag: "concern", text: r.status === 400 && j.error ? j.error : FAIL.askServer }], "message");
+      // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá), 429 là hỏi dồn dập; còn lại là trục trặc phía máy chủ
+      if (!r.ok) return say([{ tag: "concern", text: (r.status === 400 || r.status === 429) && j.error ? j.error : FAIL.askServer }], "message");
       // xào xong đặt cả bộ xuống khăn ngay trong cùng cảnh cận, rồi dải bài mới trải ra
       await layDeck();
       setCtx({ question, readingId: j.readingId, demo: j.demo, topic: j.topic, spread: j.spread, draws: j.draws ?? [], clarifiers: [], clarifiersLeft: j.clarifiersLeft });
@@ -1256,7 +1261,7 @@ export default function HomeClient() {
             </div>
           )}
           <p className="hero-note">
-            Xem bài để giải trí và nghĩ lại chuyện của mình, không thay lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai" prefetch={prefetch}>Bộ bài</Link> · <Link href="/dieu-khoan" prefetch={prefetch}>Điều khoản</Link> · <Link href="/rieng-tu" prefetch={prefetch}>Quyền riêng tư</Link>
+            Xem bài để giải trí và nghĩ lại chuyện của mình, không thay lời khuyên y tế, pháp lý hay tài chính. <PageLink href="/la-bai">Bộ bài</PageLink> · <PageLink href="/dieu-khoan">Điều khoản</PageLink> · <PageLink href="/rieng-tu">Quyền riêng tư</PageLink>
           </p>
         </section>
       )}
@@ -1375,7 +1380,7 @@ export default function HomeClient() {
                   <>
                     <button className="btn-pixel btn-gold" onClick={startReading}>Trải bài</button>
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
-                    {me?.user && <Link className="btn-pixel" href="/nhat-ky">Nhật ký</Link>}
+                    {me?.user && <PageLink className="btn-pixel" href="/nhat-ky">Nhật ký</PageLink>}
                     {(me?.user || me?.configured === false) && (
                       <button className="btn-pixel btn-ghost" onClick={() => setPhase("naming")}>Đổi tên gọi</button>
                     )}
@@ -1445,9 +1450,9 @@ export default function HomeClient() {
                       </button>
                     )}
                     {celticAsked && (
-                      <Link className="btn-pixel btn-gold" href="/goi">
+                      <PageLink className="btn-pixel btn-gold" href="/goi">
                         Xem gói năm
-                      </Link>
+                      </PageLink>
                     )}
                     <button className="btn-pixel btn-ghost" onClick={backToProposal} aria-keyshortcuts="Escape">
                       Quay lại
@@ -1516,7 +1521,7 @@ export default function HomeClient() {
                 {phase === "done" && (
                   <>
                     <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi chuyện khác</button>
-                    {me?.user && <Link className="btn-pixel" href="/nhat-ky">Xem nhật ký</Link>}
+                    {me?.user && <PageLink className="btn-pixel" href="/nhat-ky">Xem nhật ký</PageLink>}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
                   </>
                 )}
@@ -1529,7 +1534,7 @@ export default function HomeClient() {
                 {phase === "quota" && (
                   <>
                     {/* chỉ mời xem gói khi đang là khách miễn phí; ai cũng còn lá bài của ngày */}
-                    {(!me?.status || me.status.plan === "free") && <Link className="btn-pixel btn-gold" href="/goi">Xem các gói</Link>}
+                    {(!me?.status || me.status.plan === "free") && <PageLink className="btn-pixel btn-gold" href="/goi">Xem các gói</PageLink>}
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>
@@ -1554,9 +1559,9 @@ export default function HomeClient() {
                       </button>
                     )}
                     {retry === "diary" && ctx?.readingId && (
-                      <Link className="btn-pixel btn-gold" href={`/nhat-ky/${ctx.readingId}`}>
+                      <PageLink className="btn-pixel btn-gold" href={`/nhat-ky/${ctx.readingId}`}>
                         Mở nhật ký
-                      </Link>
+                      </PageLink>
                     )}
                     <button className={`btn-pixel ${retry ? "btn-ghost" : "btn-gold"}`} onClick={backToMenu}>
                       Quay lại
@@ -1688,7 +1693,7 @@ function QuestionForm({
       {/* câu hỏi tarot thường riêng tư: nói rõ ngay tại chỗ viết là nó được giữ ở đâu (PRODUCT.md, nguyên tắc 5) */}
       <p id="form-rieng-tu" className="form-privacy">
         {saved ? "Câu hỏi được lưu vào nhật ký, cậu xóa lúc nào cũng được. " : "Cậu chưa ghi tên nên câu hỏi này không được lưu lại. "}
-        <Link href="/rieng-tu">Ta lưu những gì</Link>
+        <PageLink href="/rieng-tu">Ta lưu những gì</PageLink>
       </p>
       <div className="dialogue-actions">
         <button className="btn-pixel btn-gold" type="submit" disabled={busy || tooShort || tooLong} aria-describedby="form-goi-y">

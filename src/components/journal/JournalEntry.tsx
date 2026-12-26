@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { assetUrl } from "@/lib/assets";
 import { buildJournal, nightOf, type JournalLine, type SavedCard, type SavedMessage } from "@/lib/journal";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
@@ -28,9 +28,9 @@ function EntryHead({ c }: { c: DrawnCard }) {
       <MiniCard c={c} />
       <h4>
         <span className="nb-pos">{c.positionLabel}</span>
-        <Link className="nb-name" lang="en" href={`/la-bai/${c.card.slug}`}>
+        <PageLink className="nb-name" lang="en" href={`/la-bai/${c.card.slug}`}>
           {c.card.name_en}
-        </Link>
+        </PageLink>
         {c.reversed && <span className="nb-rev">ngược</span>}
       </h4>
     </div>
@@ -73,7 +73,7 @@ export function JournalEntry({ r }: { r: SavedReading }) {
   return (
     <PageShell title={night} lead={`${spread?.name ?? r.spread} · lúc ${time}`}>
       <nav className="deck-crumb" aria-label="Đường dẫn">
-        <Link href="/nhat-ky">← Cả nhật ký</Link>
+        <PageLink href="/nhat-ky">← Cả nhật ký</PageLink>
       </nav>
       <div className={`journal-sheet ${main.length ? "" : "is-bare"}`}>
         {main.length > 0 && (
@@ -81,7 +81,7 @@ export function JournalEntry({ r }: { r: SavedReading }) {
             {/* hình trải vẽ lại như trên bàn đêm ấy (cùng lưới với trang tổng kết trong sổ); mỗi lá mở trang tra cứu của nó */}
             <div className={`nb-spread journal-spread ${r.spread === "situation_obstacle_advice" ? "is-triangle" : ""} ${celtic ? "is-celtic" : ""}`}>
               {main.map((c, i) => (
-                <Link
+                <PageLink
                   key={c.position}
                   href={`/la-bai/${c.card.slug}`}
                   className="nb-spread-slot"
@@ -90,16 +90,16 @@ export function JournalEntry({ r }: { r: SavedReading }) {
                 >
                   <Thumb c={c} />
                   {!celtic && <span className="journal-pos">{c.positionLabel}</span>}
-                </Link>
+                </PageLink>
               ))}
             </div>
             {extra.length > 0 && (
               <div className="nb-spread is-clarifiers journal-spread">
                 {extra.map((c) => (
-                  <Link key={c.position} href={`/la-bai/${c.card.slug}`} className="nb-spread-slot" aria-label={`${c.positionLabel}: ${c.card.name_en}${c.reversed ? ", ngược" : ""}`}>
+                  <PageLink key={c.position} href={`/la-bai/${c.card.slug}`} className="nb-spread-slot" aria-label={`${c.positionLabel}: ${c.card.name_en}${c.reversed ? ", ngược" : ""}`}>
                     <Thumb c={c} />
                     <span className="journal-pos">{c.positionLabel}</span>
-                  </Link>
+                  </PageLink>
                 ))}
               </div>
             )}
@@ -150,9 +150,9 @@ export function JournalEntry({ r }: { r: SavedReading }) {
       </div>
 
       <footer className="journal-foot">
-        <Link href="/nhat-ky" className="btn-pixel">
+        <PageLink href="/nhat-ky" className="btn-pixel">
           Về nhật ký
-        </Link>
+        </PageLink>
         <DeleteButton
           label="Xóa lần xem này"
           warning="Câu hỏi, các lá, lời của Nguyệt và ghi chú của lần này sẽ bị xóa hẳn, không lấy lại được. Lượt trải bài đã dùng trong tháng vẫn được tính."

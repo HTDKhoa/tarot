@@ -11,7 +11,8 @@ import { writeReadingWithAI } from "@/lib/tarot/readAI";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
-import { getPlanStatus, quotaMessage, saveLines, toDrawnCards } from "@/lib/readings";
+import { getPlanStatus, giveBackTurn, quotaMessage, saveLines, takeTurn, toDrawnCards, type PlanStatus } from "@/lib/readings";
+import { tooFast } from "@/lib/tooFast";
 import { streamParts } from "@/lib/ndjson";
 import type { ReaderLine } from "@/lib/tarot/types";
 
@@ -49,8 +50,11 @@ export async function POST(req: Request) {
 
   // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
   let plan: string = "year";
+  let status: PlanStatus | null = null;
   if (supabase && user) {
-    const status = await getPlanStatus(supabase, user);
+    const wait = await tooFast(user.id);
+    if (wait) return wait;
+    status = await getPlanStatus(supabase, user);
     plan = status.plan;
     if (status.used >= status.limit) {
       return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
@@ -63,6 +67,17 @@ export async function POST(req: Request) {
       ? NextResponse.json({ error: "locked", message: CELTIC_LOCKED }, { status: 403 })
       : NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
   }
+  const admin = supabase && user ? createAdminClient() : null;
+  let turn: number | null = null;
+  if (admin && user && status) {
+    try {
+      turn = await takeTurn(admin, user.id, status.limit);
+    } catch (e) {
+      console.error("[reading]", e instanceof Error ? e.message : e);
+      return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
+    }
+    if (turn === null) return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
+  }
   // Gọi AI sau khi đã qua kiểm tra khủng hoảng và hạn mức, để không tốn lượt gọi cho phiên sẽ bị chặn.
   const choice = asked ? { spread: asked, reason: null, by: "client" } : await chooseSpreadWithAI(question, { allowCeltic: plan === "year" });
   const spreadId = choice.spread;
@@ -72,8 +87,7 @@ export async function POST(req: Request) {
   const cards = toDrawnCards(draws, spread.positions);
 
   let readingId: string | null = null;
-  const admin = supabase && user ? createAdminClient() : null;
-  if (supabase && user && admin) {
+  if (supabase && user && admin && turn !== null) {
     const { data, error } = await supabase
       .from("readings")
       .insert({ user_id: user.id, question, topic, spread: spreadId })
@@ -81,17 +95,19 @@ export async function POST(req: Request) {
       .single();
     if (error) {
       console.error("[reading] không tạo được phiên", error.message);
+      await giveBackTurn(admin, turn);
       return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
     }
     const id: string = data.id;
     // Lá bài và lời thoại chỉ server được ghi (RLS chặn khách), nên dùng client secret key.
-    const failed =
-      (await admin.from("reading_cards").insert(draws.map((d, i) => ({ reading_id: id, position: i, card_id: d.cardId, reversed: d.reversed })))).error ??
-      (await admin.from("messages").insert({ reading_id: id, role: "user", text: question })).error ??
-      (await admin.from("reading_usage").insert({ user_id: user.id })).error;
+    const saved = await Promise.all([
+      admin.from("reading_cards").insert(draws.map((d, i) => ({ reading_id: id, position: i, card_id: d.cardId, reversed: d.reversed }))),
+      admin.from("messages").insert({ reading_id: id, role: "user", text: question }),
+    ]);
+    const failed = saved.find((r) => r.error)?.error;
     if (failed) {
       console.error("[reading] không lưu được lá bài", failed.message);
-      await admin.from("readings").delete().eq("id", id);
+      await Promise.all([admin.from("readings").delete().eq("id", id), giveBackTurn(admin, turn)]);
       return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
     }
     readingId = id;

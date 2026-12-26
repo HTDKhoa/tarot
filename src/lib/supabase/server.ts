@@ -21,9 +21,22 @@ export async function createClient() {
   });
 }
 
+export interface AppUser {
+  id: string;
+  email?: string;
+  user_metadata?: Record<string, unknown>;
+}
+
+/**
+ * Khách đang ghi tên. Kiểm chữ ký phiên ngay tại máy chủ bằng khóa công khai của Supabase (giữ sẵn trong bộ nhớ), không
+ * gọi Supabase Auth mỗi lượt như auth.getUser(). Database cũng tin phiên theo đúng cách này (RLS), nên không nới gì thêm.
+ * Đổi user_metadata xong phải refreshSession(): dữ liệu ở đây nằm trong phiên, không đọc lại từ máy chủ Auth.
+ */
 export async function getUser() {
   const supabase = await createClient();
   if (!supabase) return { supabase: null, user: null };
-  const { data } = await supabase.auth.getUser();
-  return { supabase, user: data.user };
+  const { data } = await supabase.auth.getClaims();
+  const c = data?.claims;
+  const user: AppUser | null = c?.sub ? { id: c.sub, email: c.email, user_metadata: c.user_metadata } : null;
+  return { supabase, user };
 }

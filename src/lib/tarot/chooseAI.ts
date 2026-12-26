@@ -95,7 +95,7 @@ export async function chooseSpreadWithAI(question: string, opts: { allowCeltic: 
       // việc chọn nhanh và đơn giản: tắt suy nghĩ, effort thấp để khách không phải chờ
       thinking: { type: "disabled" },
       output_config: { effort: "low", format: zodOutputFormat(Choice) },
-      system: system(ids),
+      system: [{ type: "text", text: system(ids), cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: `<cau_hoi>${question}</cau_hoi>` }],
     }, { timeout: TIMEOUT_MS });
     if (res.stop_reason !== "end_turn" || !res.parsed_output) {

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { getUser } from "@/lib/supabase/server";
 import { getPlanStatus } from "@/lib/readings";
 import { MissingConfigError, vnHour } from "@/lib/config";
@@ -24,23 +25,34 @@ export async function GET() {
   if (!user) {
     return NextResponse.json({ configured: true, user: null, name: null, askName: false, status: null, greeting: greeting({ hour: vnHour(), returning: false }) });
   }
-  const [{ data: profile }, status, { count }] = await Promise.all([
-    supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
-    getPlanStatus(supabase, user),
-    supabase.from("readings").select("id", { count: "exact", head: true }).eq("user_id", user.id),
-  ]);
-  // chưa hỏi lần nào thì lấy tên trong tài khoản Google (chữ cuối) để điền sẵn vào ô
   const chosen = chosenName(user);
   const askName = chosen === undefined;
-  const name = (chosen ?? cleanName(profile?.display_name?.split(" ").at(-1) ?? "")) || null;
+  // chưa hỏi lần nào thì lấy tên trong tài khoản Google (chữ cuối) để điền sẵn vào ô, và xem khách đã từng trải bài chưa;
+  // hỏi rồi thì không cần hai truy vấn này nữa
+  const [status, first] = await Promise.all([
+    getPlanStatus(supabase, user),
+    askName
+      ? Promise.all([
+          supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
+          supabase.from("readings").select("id").eq("user_id", user.id).limit(1),
+        ])
+      : null,
+  ]);
+  const name = (chosen ?? cleanName(first?.[0].data?.display_name?.split(" ").at(-1) ?? "")) || null;
   return NextResponse.json({
     configured: true,
     user: { id: user.id, email: user.email },
     name,
     askName,
     status,
-    greeting: greeting({ name, hour: vnHour(), returning: !askName || (count ?? 0) > 0, askName }),
+    greeting: greeting({ name, hour: vnHour(), returning: !askName || !!first?.[1].data?.length, askName }),
   });
+}
+
+/** Tên gọi nằm trong phiên (getUser): đổi xong phải lấy phiên mới, không thì tới một giờ sau Nguyệt vẫn gọi tên cũ. */
+async function renewSession(supabase: SupabaseClient) {
+  const { error } = await supabase.auth.refreshSession();
+  if (error) console.error("[tên gọi] không làm mới được phiên", error.message);
 }
 
 /** Khách chọn tên Nguyệt gọi mình (chuỗi rỗng: cứ gọi "cậu"). Lưu trong tài khoản, đăng nhập máy khác vẫn còn. */
@@ -55,6 +67,7 @@ export async function PATCH(req: Request) {
     console.error("[tên gọi] không lưu được", error.message);
     return NextResponse.json({ error: "Chưa lưu được tên." }, { status: 500 });
   }
+  await renewSession(supabase);
   return NextResponse.json({ ok: true });
 }
 
@@ -79,5 +92,6 @@ export async function DELETE() {
     console.error("[xóa dữ liệu] tên gọi", error.message);
     return NextResponse.json({ error: "Chưa xóa xong. Cậu thử lại nhé, phần còn lại sẽ được xóa tiếp." }, { status: 500 });
   }
+  await renewSession(supabase);
   return NextResponse.json({ ok: true });
 }

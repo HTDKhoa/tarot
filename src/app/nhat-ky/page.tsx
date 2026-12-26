@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { PageShell } from "@/components/ui/PageShell";
 import { getUser } from "@/lib/supabase/server";
 import { JournalIndex } from "@/components/journal/JournalIndex";
@@ -12,14 +12,14 @@ export default async function JournalPage() {
   if (!supabase) {
     return (
       <PageShell title="Nhật ký" lead="Lúc này nhật ký chưa mở, nên những lần cậu xem bài chưa được lưu lại.">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
+        <PageLink className="btn-pixel btn-gold" href="/?vao=1">Xem bài</PageLink>
       </PageShell>
     );
   }
   if (!user) {
     return (
       <PageShell title="Nhật ký" lead="Cậu ghi tên (đăng nhập) để xem lại những lần trước nhé.">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
+        <PageLink className="btn-pixel btn-gold" href="/?vao=1">Xem bài</PageLink>
       </PageShell>
     );
   }

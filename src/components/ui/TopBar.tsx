@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import { PageLink } from "@/components/ui/PageLink";
 import { useEffect, useRef, useState } from "react";
 import { storageSet } from "@/lib/storage";
 import { sceneStore, useScene } from "@/lib/store";
@@ -27,8 +27,6 @@ export function TopBar({ me }: { me: Me | null }) {
   const quality = useScene((s) => s.quality);
   // đang ở bàn trải bài thì không mời sang trang tra cứu: khách cần tập trung vào buổi đọc
   const reading = useScene((s) => s.stage === "table");
-  // các trang khác chỉ tải trước khi cảnh đã hiện, để lúc mở trang mạng dành hết cho cảnh
-  const prefetch = useScene((s) => s.loaded) ? undefined : false;
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -63,7 +61,7 @@ export function TopBar({ me }: { me: Me | null }) {
   const items = (compact: boolean) => (
     <>
       {/* ở bàn trải bài không mời sang Bộ bài hay Gói: khách đang tập trung, và Nguyệt không chào gói giữa lúc giải bài */}
-      <NavLinks prefetch={prefetch} show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
+      <NavLinks show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
       {/* cài đặt, không phải lối đi: chữ nhỏ, mờ, đứng sau các biển */}
       {/* thanh ngang ở bàn bỏ cài đặt cho gọn; trong Menu điện thoại vẫn giữ, phòng khi máy chậm giữa buổi đọc */}
@@ -84,9 +82,9 @@ export function TopBar({ me }: { me: Me | null }) {
   );
   return (
     <header className="topbar">
-      <Link href="/" prefetch={prefetch} className="brand">
+      <PageLink href="/" className="brand">
         <span className="brand-moon" aria-hidden>☾</span> Ngôi Nhà Bên Gốc Liễu
-      </Link>
+      </PageLink>
       <nav className="topnav topnav-wide">
         {items(false)}
       </nav>

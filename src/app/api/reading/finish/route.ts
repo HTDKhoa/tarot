@@ -12,6 +12,7 @@ import { sensitiveKind } from "@/lib/safety";
 import type { Topic } from "@/lib/tarot/types";
 import { saveLines } from "@/lib/readings";
 import { streamParts } from "@/lib/ndjson";
+import { tooFast } from "@/lib/tooFast";
 import type { ReaderLine } from "@/lib/tarot/types";
 
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
@@ -67,6 +68,9 @@ export async function POST(req: Request) {
     said = allSaid(script ? { script, history: history ?? [] } : null);
     spreadId = parsed.data.demo.spread;
   }
+
+  const wait = await tooFast(user?.id, 503);
+  if (wait) return wait;
 
   // Claude gom cả bàn lại thành lời kết và lời dặn; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const spread = spreadId ? SPREADS[spreadId as SpreadId] : undefined;

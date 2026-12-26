@@ -36,10 +36,21 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+/**
+ * Trỏ hay chạm vào một lối thì trình duyệt tải trước trang ấy (Chrome, Edge; trình duyệt khác bỏ qua). Chỉ các trang dựng
+ * sẵn: chúng là tệp tĩnh, không tốn lượt máy chủ. Nhật ký và thanh toán phải chạy máy chủ nên không tải trước.
+ */
+const PREFETCH = JSON.stringify({
+  prefetch: [{ where: { or: ["/", "/\\?*", "/la-bai", "/la-bai/*", "/goi", "/rieng-tu", "/dieu-khoan"].map((href_matches) => ({ href_matches })) }, eagerness: "moderate" }],
+});
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${vt323.variable} ${beVietnam.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <script type="speculationrules" dangerouslySetInnerHTML={{ __html: PREFETCH }} />
+      </body>
     </html>
   );
 }

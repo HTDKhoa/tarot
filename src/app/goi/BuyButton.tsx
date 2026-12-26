@@ -1,14 +1,19 @@
 "use client";
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
+import { useState, useSyncExternalStore } from "react";
+import { hasSession } from "@/lib/supabase/session";
 
-export function BuyButton({ plan, loggedIn }: { plan: "month" | "year"; loggedIn: boolean }) {
+const never = () => () => {};
+
+export function BuyButton({ plan }: { plan: "month" | "year" }) {
+  // trang dựng sẵn chưa biết khách là ai; máy chủ kiểm lại khi tạo đơn
+  const loggedIn = useSyncExternalStore(never, hasSession, () => false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const buy = async () => {
     setErr(null);
     if (!loggedIn) {
-      const supabase = createClient();
+      // thư viện Supabase chỉ tải khi khách bấm ghi tên, như ở trang chủ
+      const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
       if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa mua được gói. Cậu quay lại sau nhé.");
       await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
       return;
