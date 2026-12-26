@@ -9,7 +9,10 @@ import type { PlanId } from "@/lib/plans";
 
 export interface Me {
   configured: boolean;
-  user: { id: string; email?: string; name: string | null } | null;
+  user: { id: string; email?: string } | null;
+  /** tên Nguyệt gọi khách; askName: chưa hỏi lần nào (name khi ấy là tên trong tài khoản Google) */
+  name: string | null;
+  askName: boolean;
   status: { plan: PlanId; expiresAt: string | null; used: number; limit: number; dev?: boolean } | null;
   greeting: ReaderLine[];
 }
@@ -73,7 +76,7 @@ export function TopBar({ me }: { me: Me | null }) {
       {me?.user && (
         <form action="/auth/signout" method="post">
           <button type="submit" title={me.user.email}>
-            {me.user.name ?? "Tài khoản"} · Thoát
+            {me.name ?? "Tài khoản"} · Thoát
           </button>
         </form>
       )}

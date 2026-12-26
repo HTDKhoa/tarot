@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
+import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
 import { closingVoice, composeClosing } from "@/lib/tarot/reader";
@@ -75,7 +76,7 @@ export async function POST(req: Request) {
     const spoken: ReaderLine[] = [];
     const ai =
       question && spread
-        ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question), said }, async (sentence) => {
+        ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question), name: chosenName(user), said }, async (sentence) => {
             const lines = voice.add(sentence);
             spoken.push(...lines);
             if (lines.length) send({ lines });
@@ -83,7 +84,7 @@ export async function POST(req: Request) {
         : null;
     const sent = spoken.length;
     spoken.push(...voice.end());
-    const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai: ai && { ...ai, lines: spoken }, saved: !!readingId });
+    const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai: ai && { ...ai, lines: spoken }, saved: !!readingId, name: chosenName(user) });
 
     if (readingId) {
       // Khách chỉ được sửa note/happened; trạng thái và tóm tắt do server ghi bằng client secret key.

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
+import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
 import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
@@ -150,7 +151,7 @@ export async function POST(req: Request) {
       // không có chỗ dựng lại lời đã nói thì đọc một mạch: bỏ điểm dừng, lời nói tiếp nối liền vào
       return { lines: talk ? lines : defaultFlow(lines), talk };
     };
-    const ai = await writeReadingWithAI({ question, spread, draws, sensitive }, async (i, card) => {
+    const ai = await writeReadingWithAI({ question, spread, draws, sensitive, name: chosenName(user) }, async (i, card) => {
       send(await speak([...(i ? [] : openingLines(input, true)), ...cardLines(input, i, card)]));
     });
     if (!ai) {

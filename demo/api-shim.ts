@@ -4,7 +4,8 @@
  */
 import { drawCards, dailyDraw, type Draw } from "@/lib/tarot/draw";
 import { SPREADS, MAX_CLARIFIERS, type SpreadId } from "@/lib/tarot/spreads";
-import { composeClarifier, composeClosing, composeDaily, composeReading, crisisLines, greeting, refusalLines } from "@/lib/tarot/reader";
+import { composeClarifier, composeClosing, composeDaily, composeReading, crisisLines, refusalLines } from "@/lib/tarot/reader";
+import { greeting } from "@/lib/tarot/greeting";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseSpread, chooseTopic } from "@/lib/tarot/choose";
 import { toDrawnCards } from "@/lib/readings";

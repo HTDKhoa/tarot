@@ -472,6 +472,7 @@ Vùng chạm trên cảm ứng cao tối thiểu 44 px. Chữ bấm nhỏ hơn t
 ### Chips
 - **Style:** VT323 1.15rem, viền khói sương mờ 40%, nền đêm mờ 40%.
 - **State:** khi bật (`role="radio"`, `aria-checked`): viền ngọn lửa, nền than trầm, chữ kem ánh nến. Dùng cho trạng thái "đã xảy ra chưa" trong nhật ký.
+- **Ô hỏi tên gọi:** cùng khung với ô đáp giữa buổi (`.reply-form`): câu "Cậu muốn ta gọi là gì?" đứng trên ô gõ, tên từ tài khoản điền sẵn và bôi đen, Enter gửi; "Gọi vậy nhé" (vàng), "Cứ gọi “cậu”" (ghost), khi đổi tên có thêm "Thôi".
 - **Form câu hỏi:** vẫn là lượt nói của Nguyệt: thẻ tên "Nguyệt", lời mời của nàng làm nhãn ô nhập ("… Cách trải, ta sẽ gợi ý."), dưới ô nhập một dòng Be Vietnam Pro 0.8rem khói sương nói câu hỏi được giữ ở đâu ("Ta ghi câu hỏi vào nhật ký của cậu, cậu xóa được bất cứ lúc nào." khi đã ghi tên; "Cậu chưa ghi tên nên ta không lưu câu hỏi này." khi chưa) kèm liên kết "Ta giữ những gì" sang /rieng-tu, rồi nút "Gửi Nguyệt" (chữ "xào bài" chỉ dùng cho lúc rút lá thật). Khách chỉ viết câu hỏi; Nguyệt gợi ý cách trải từ câu hỏi (`src/lib/tarot/chooseAI.ts`; không có AI thì đoán theo từ khóa ở `choose.ts`, chuyện tình cảm luôn ra Tình yêu ba lá). Câu đang gõ được giữ trong bộ nhớ của trang (không ghi ra máy khách): sang "Ta giữ những gì" rồi quay lại thì form mở sẵn với đúng câu ấy; bấm "Thôi", gửi đi hoặc tải lại trang thì hết. Nút bị khóa thì gợi ý nói lý do ("Viết vài chữ trước đã"); đã đăng nhập thì báo trước "Tốn 1 lượt". Màn cảm ứng không tự bật bàn phím ảo.
 
 ### Cards / Containers

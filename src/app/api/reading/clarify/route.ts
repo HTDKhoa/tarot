@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
+import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards, type Draw } from "@/lib/tarot/draw";
 import { SPREADS, MAX_CLARIFIERS, type SpreadId } from "@/lib/tarot/spreads";
@@ -102,7 +103,7 @@ export async function POST(req: Request) {
     };
     const ok =
       !!question &&
-      (await writeClarifierWithAI({ question, spread, draws, clarifiers, card: d, sensitive: sensitiveKind(question), said }, async (sentence) => {
+      (await writeClarifierWithAI({ question, spread, draws, clarifiers, card: d, sensitive: sensitiveKind(question), name: chosenName(user), said }, async (sentence) => {
         const ls = voice.add(sentence);
         if (ls.length) send(speak(ls));
       }));

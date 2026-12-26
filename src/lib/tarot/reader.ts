@@ -125,24 +125,6 @@ function revealWith(title: string, speech: string, tag: EmotionTag, revealPositi
   return turns(speech, tag, undefined, say).map((l, i) => (i === 0 ? { ...l, text: `${speak(title)} ${l.text}`, tag: "reveal", revealPosition } : l));
 }
 
-export function greeting(opts: { name?: string | null; hour: number; returning: boolean }): ReaderLine[] {
-  const hello = opts.name ? `${opts.name} đấy à.` : "Lại gặp cậu rồi.";
-  const time =
-    opts.hour < 5 ? "Khuya vậy rồi mà cậu còn chưa ngủ à." :
-    opts.hour < 11 ? "Chào buổi sáng. Cậu ngồi đi." :
-    opts.hour < 17 ? "Chào cậu. Ngồi xuống đây." :
-    opts.hour < 21 ? "Tối rồi, cậu ăn gì chưa?" :
-    "Khuya rồi, cậu ngồi đi. Không vội đâu.";
-  const lines: ReaderLine[] = [{ tag: "greet", text: opts.returning ? `${hello} ${time}` : time }];
-  lines.push({
-    tag: "neutral",
-    text: opts.returning
-      ? "Hôm nay cậu muốn hỏi chuyện gì?"
-      : "Ta là Nguyệt. Còn con cú trên vai là Bấc, nó không cắn đâu. Cậu muốn hỏi chuyện gì?",
-  });
-  return lines;
-}
-
 export function crisisLines(): ReaderLine[] {
   return [
     {
@@ -360,6 +342,8 @@ export function composeClosing(input: {
   ai?: { lines: ReaderLine[]; synthesis: string; advice: string | null; themes: string[] } | null;
   /** phiên được lưu vào nhật ký (khách đã ghi tên): chỉ khi đó Nguyệt mới được nói Bấc ghi lại hôm nay */
   saved?: boolean;
+  /** tên khách muốn được gọi (callName.ts) */
+  name?: string;
 }): { lines: ReaderLine[]; summary: string; advice: string; themes: string[] } {
   // tối đa bốn từ khóa (Thập tự Celtic mười lá thành mười con dấu chỉ là liệt kê): lá đầu, lá hai và lá cuối của
   // hình trải chính trước, rồi lá làm rõ, rồi các lá còn lại; bỏ từ trùng
@@ -386,7 +370,7 @@ export function composeClosing(input: {
     {
       tag: "farewell",
       text: pick([
-        "Vậy nhé. Khi nào cần thì cứ quay lại tìm ta.",
+        `Vậy nhé${input.name ? `, ${input.name}` : ""}. Khi nào cần thì cứ quay lại tìm ta.`,
         ...(input.saved ? ["Bấc sẽ chép hôm nay vào sổ. Khi nào muốn xem lại, cậu cứ mở ra."] : []),
       ]),
     },

@@ -28,11 +28,14 @@ const Notebook = lazy(loadNotebook);
 import { TIGHT, useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { TypeBox } from "./TypeBox";
+import { NameForm } from "./NameForm";
 import { sceneStore, useScene, whenPainted } from "@/lib/store";
 import { calm } from "@/lib/motion";
 import { tableCards } from "@/lib/tableCards";
 import { tableRig } from "@/lib/tableRig";
-import { isSupabaseConfigured } from "@/lib/config";
+import { isSupabaseConfigured, vnHour } from "@/lib/config";
+import { NAME_KEY } from "@/lib/callName";
+import { greeting } from "@/lib/tarot/greeting";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
@@ -43,6 +46,8 @@ const SceneStage = dynamic(() => import("../scene/SceneStage"), { ssr: false });
 
 type Phase =
   | "menu"
+  // Nguyệt hỏi khách muốn được gọi là gì: ngay sau lời chào đầu tiên, hay khi khách bấm "Đổi tên gọi"
+  | "naming"
   | "form"
   // Nguyệt đọc câu hỏi, gợi ý cách trải; khách đồng ý (proposing) hay tự chọn (choosing) rồi mới rút lá
   | "suggesting"
@@ -206,6 +211,7 @@ const FORM_INVITE = "Cậu đang nghĩ chuyện gì, kể ta nghe. Kể càng c�
 const FAIL = {
   askNetwork: "Mạng vừa chập chờn nên ta chưa xào bài được. Câu hỏi của cậu vẫn còn đây, cậu gửi lại nhé.",
   askServer: "Ta chưa xào bài được, lỗi ở phía ta chứ không phải do cậu. Câu hỏi vẫn còn đây, cậu gửi lại nhé.",
+  name: "Mạng vừa chập chờn nên ta chưa ghi được tên cậu. Lát nữa cậu nói lại ta nghe nhé.",
   daily: "Mạng vừa chập chờn nên ta chưa rút được lá hôm nay. Cậu thử lại nhé.",
   clarify: "Mạng vừa chập chờn nên chưa rút thêm được. Cậu rút lại, hoặc để ta tóm lại luôn cũng được.",
   finish: "Mạng vừa chập chờn nên ta chưa tóm lại được. Bài vẫn còn nguyên trên bàn, cậu bấm lại nhé.",
@@ -215,7 +221,9 @@ const FAIL = {
   linesLost: "Bài đã rút rồi nhưng mạng vừa chập chờn, lời ta chưa tới đủ. Câu hỏi vẫn còn đây, cậu gửi lại nhé.",
 };
 /** Chờ mỗi phần lâu hơn chừng này thì coi như đường đã đứt, Nguyệt báo và cho hỏi lại (không để sương trôi mãi). */
-const WAIT = { suggest: 25000, draw: 30000, lines: 90000, turn: 35000 };
+const WAIT = { name: 15000, suggest: 25000, draw: 30000, lines: 90000, turn: 35000 };
+
+const ASK_NAME = "Cậu muốn ta gọi là gì?";
 
 /** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi (máy chủ giữ cùng con số, api/reading/turn) */
 const MAX_TYPED = 3;
@@ -349,6 +357,13 @@ export default function HomeClient() {
       return null;
     }
     const j = (await r.json()) as Me;
+    if (!j.configured) {
+      // không có sổ khách: tên nằm trong trình duyệt, nên lời chào cũng soạn ở đây
+      const saved = storageGet(NAME_KEY);
+      j.name = saved || null;
+      j.askName = saved === null;
+      j.greeting = greeting({ name: j.name, hour: vnHour(), returning: !j.askName, askName: j.askName });
+    }
     setMe(j);
     return j;
   }, []);
@@ -408,6 +423,8 @@ export default function HomeClient() {
   // vừa vào nhà mà chưa nói gì thì Nguyệt chào
   const greetingNow = stage === "inside" && phase === "menu" && script.lines.length === 0 && me ? me.greeting : null;
   const lines = greetingNow ?? script.lines;
+  /** lời chào kết bằng câu hỏi tên: nói xong thì mở ô gõ tên, chưa hiện menu */
+  const askingName = !!greetingNow && !!me?.askName;
 
   const enterHouse = async (skip = false) => {
     // Sổ khách đã mở mà khách chưa ghi tên: đi tới trước thềm rồi dừng, người trong nhà hỏi tên.
@@ -531,6 +548,29 @@ export default function HomeClient() {
   const backToForest = () => {
     setGate(null);
     sceneStore.set({ stage: "forest" });
+  };
+
+  // chuỗi rỗng: khách muốn cứ gọi "cậu". Không lưu được thì menu vẫn mở, lần sau vào nhà Nguyệt hỏi lại.
+  const saveName = async (name: string) => {
+    if (isCrisis(name)) return enterCrisis(name);
+    setBusy(true);
+    try {
+      if (me?.configured) {
+        const r = await fetch("/api/me", {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ name }),
+          signal: AbortSignal.timeout(WAIT.name),
+        });
+        if (!r.ok) throw new Error("name");
+      } else storageSet(NAME_KEY, name);
+      await loadMe();
+      say([{ tag: "warm", text: `${name ? `${name} à, ta nhớ rồi.` : "Ừ, vậy ta cứ gọi là cậu."} Hôm nay cậu muốn hỏi chuyện gì?` }], "menu");
+    } catch {
+      say([{ tag: "concern", text: FAIL.name }], "menu");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const startReading = () => {
@@ -806,6 +846,7 @@ export default function HomeClient() {
   };
 
   const onDone = () => {
+    if (askingName) return setPhase("naming");
     if (phase === "reading") {
       const last = lines.at(-1);
       // Nguyệt nói xong câu dừng: chờ khách gõ đáp hay bấm "Nói tiếp đi"
@@ -1297,6 +1338,14 @@ export default function HomeClient() {
           <div className="dialogue-zone" inert={tight && notebookOpen && hasNotebook && onTable}>
             {phase === "form" ? (
               <QuestionForm onSubmit={submitQuestion} onCancel={backToMenu} busy={busy} quotaText={quotaText} initial={prefill} saved={!!me?.user} />
+            ) : phase === "naming" ? (
+              <NameForm
+                prompt={me?.askName ? me.greeting.at(-1)!.text : ASK_NAME}
+                initial={me?.name ?? ""}
+                busy={busy}
+                onSave={saveName}
+                onCancel={me?.askName ? undefined : backToMenu}
+              />
             ) : (phase === "replying" || phase === "asking") && reply ? (
               <ReplyForm
                 key={`${script.id}:${reply.mode}`}
@@ -1324,11 +1373,14 @@ export default function HomeClient() {
                 canInterrupt={canInterrupt}
                 portrait={onTable ? <Portrait onLook={canToggle ? toFace : undefined} /> : undefined}
               >
-                {phase === "menu" && (
+                {phase === "menu" && !askingName && (
                   <>
                     <button className="btn-pixel btn-gold" onClick={startReading}>Trải bài</button>
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     {me?.user && <Link className="btn-pixel" href="/nhat-ky">Nhật ký</Link>}
+                    {(me?.user || me?.configured === false) && (
+                      <button className="btn-pixel btn-ghost" onClick={() => setPhase("naming")}>Đổi tên gọi</button>
+                    )}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
                     {quotaText && <span className="quota-chip">{quotaText.charAt(0).toUpperCase() + quotaText.slice(1)}</span>}
                   </>

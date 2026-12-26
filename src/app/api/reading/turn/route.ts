@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
+import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
 import { writeTurnWithAI } from "@/lib/tarot/readAI";
@@ -161,6 +162,7 @@ export async function POST(req: Request) {
         // chỉ các lá đã lật tới lúc khách gõ
         draws: k < 0 ? draws : draws.slice(0, k + 1),
         sensitive: sensitiveKind(question),
+        name: chosenName(user),
         mode,
         said: saidBefore(script, history, upto),
         planned: mode === "dung" ? card!.tiep.join(" ") : undefined,

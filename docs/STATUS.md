@@ -17,7 +17,8 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Cảnh HD-2D: bìa rừng parallax (sương, đom đóm, trăng) → đi tới cửa → trong nhà (ánh nến chập chờn, bloom, vignette). Nguyệt thở (ngực trước, đầu sau, cả khi đang nói), chớp mắt, nói; mắt và mặt dây chuyền đổi màu theo tag; Bấc chớp mắt, nghiêng đầu; tự hạ đồ họa khi FPS < 38. Không có WebGL thì hiện ảnh tĩnh (`public/assets/fallback/`).
 - Đợt audit hình ảnh 2026-12-22 (`docs/visual/AUDIT_NGUYET_2026-12.md`): bàn có phối cảnh và sàn, lá đã trải nằm trên bàn ở cả hai góc, đầu ngón chỉ đúng lá đang đọc bằng tay gần nhất, tay vẽ lại phẳng, đèn trong nhà bớt đỏ, hơi trà, viền sáng theo nến.
 - Từ 2026-12-23 cảnh trong nhà vẽ 2D trên khung phối cảnh dựng bằng Blender (`art/blender/canh/`): phòng, bàn, đồ vật chung một điểm tụ; Nguyệt và Bấc giữ nét vẽ đã duyệt; tay có 21 dáng (nghỉ, nhấc, treo, chạm) vẽ theo động tác soi trong Blender. Chưa có chủ dự án duyệt, chưa commit.
-- Trước thềm nhà: khách lạ dừng trước cửa, "Giọng sau cửa" hỏi tên (ghi tên bằng Google).
+- Trước thềm nhà: khách lạ dừng trước cửa, Nguyệt mời ghi tên (bằng Google).
+- Tên gọi: lần đầu vào nhà Nguyệt hỏi khách muốn được gọi là gì (`NameForm`), lưu ở `user_metadata.goi_la` của tài khoản (chế độ demo: localStorage); đổi bằng "Đổi tên gọi" ở menu.
 - Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`; cảnh trong nhà: `ve_phong.py`, `ve_vat.py`, `anh_tinh.py` ở `art/blender/canh/` và `art/nguyet_v2/vao_phong.py`; bộ cũ `art/nguyet_v2/build_web.py` chỉ còn dùng cho bìa rừng và chân dung, ảnh cũ ở `art/nguyet_v2/web_cu/`).
 
 **Lá bài**
