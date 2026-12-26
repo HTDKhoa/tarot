@@ -236,7 +236,7 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
             )}
             {recap && (
               <section ref={recapRef} className="notebook-recap" aria-label="Trang tổng kết">
-                <h3>Bàn hôm nay</h3>
+                <h3>Bài hôm nay</h3>
                 {/* lời dặn đứng đầu trang: điều khách mang về, thấy ngay không cần cuộn */}
                 {recap.advice && (
                   <div className="notebook-advice">

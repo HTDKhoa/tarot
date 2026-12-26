@@ -73,7 +73,7 @@ export async function POST(req: Request) {
       .eq("id", readingId)
       .single();
     if (!reading) return fail("Không tìm thấy phiên", 404);
-    if (reading.status !== "open") return fail("Phiên này đã khép lại.", 409);
+    if (reading.status !== "open") return fail("Lần xem này đã khép lại rồi.", 409);
     const saved = savedTalk(reading.messages);
     if (!saved) return fail("Phiên này không trò chuyện được.", 409);
     question = reading.question;

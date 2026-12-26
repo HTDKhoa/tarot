@@ -539,18 +539,8 @@ img {
 .boot-glint {
   filter: drop-shadow(0 0 2px #ffc46b) drop-shadow(0 0 5px rgba(255, 196, 107, 0.55));
 }
-.boot-name {
-  margin: 1.2rem 0 0;
-  font-family: var(--font-pixel);
-  font-size: var(--text-title);
-  line-height: 1;
-  color: var(--gold-hi);
-  text-shadow:
-    0 3px 0 var(--ink-dark),
-    0 0 22px rgba(255, 196, 107, 0.35);
-}
 .boot-line {
-  margin: 0.45rem 0 0;
+  margin: 1.2rem 0 0;
   font-family: var(--font-body);
   font-size: var(--text-sm);
   font-style: italic;
@@ -631,7 +621,7 @@ img {
   text-align: center;
   transition: opacity 0.4s ease-out;
 }
-/* bấm "Đi theo lối mòn": chữ lui đi để khách nhìn theo máy về phía cửa */
+/* bấm "Gặp Nguyệt": chữ lui đi để khách nhìn theo máy về phía cửa */
 .forest-hero.is-leaving {
   opacity: 0;
 }

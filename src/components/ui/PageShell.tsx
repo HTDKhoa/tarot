@@ -6,7 +6,7 @@ export function PageShell({ title, lead, children }: { title: string; lead?: str
     <div className="page-wrap">
       <header className="topbar">
         <Link href="/" className="brand">
-          <span className="brand-moon" aria-hidden="true">☾</span> Ngôi Nhà Trong Rừng
+          <span className="brand-moon" aria-hidden="true">☾</span> Ngôi Nhà Bên Gốc Liễu
         </Link>
         <nav className="topnav">
           <NavLinks show={["home", "deck", "plans", "journal"]} />

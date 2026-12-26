@@ -111,7 +111,7 @@ export function JournalEntry({ r }: { r: SavedReading }) {
             <img src={assetUrl("/assets/characters/owl_icon.png")} alt="" />
             <span>
               Sổ của Bấc
-              <b>Bàn đêm ấy</b>
+              <b>Bài đêm ấy</b>
             </span>
           </header>
           <section className="nb-ask">
@@ -141,7 +141,7 @@ export function JournalEntry({ r }: { r: SavedReading }) {
           )}
           {page.closing.length > 0 && (
             <section className="journal-closing">
-              <h3>Gom lại</h3>
+              <h3>Tóm lại</h3>
               <Lines lines={page.closing} />
             </section>
           )}
@@ -154,8 +154,8 @@ export function JournalEntry({ r }: { r: SavedReading }) {
           Về nhật ký
         </Link>
         <DeleteButton
-          label="Xóa phiên này"
-          warning="Câu hỏi, các lá, lời của Nguyệt và ghi chú của phiên này sẽ bị xóa hẳn, không lấy lại được. Lượt trải bài đã dùng trong tháng vẫn được tính."
+          label="Xóa lần xem này"
+          warning="Câu hỏi, các lá, lời của Nguyệt và ghi chú của lần này sẽ bị xóa hẳn, không lấy lại được. Lượt trải bài đã dùng trong tháng vẫn được tính."
           endpoint={`/api/reading/${r.id}`}
           redirectTo="/nhat-ky"
         />

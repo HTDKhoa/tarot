@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const card = getCardBySlug((await params).slug);
   if (!card) return {};
   return {
-    title: `${card.name_vi} (${card.name_en}) · Bộ bài · Ngôi Nhà Trong Rừng`,
+    title: `${card.name_vi} (${card.name_en}) · Bộ bài · Ngôi Nhà Bên Gốc Liễu`,
     description: card.y_nghia.xuoi,
   };
 }

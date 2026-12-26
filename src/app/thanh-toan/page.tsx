@@ -2,7 +2,7 @@ import Link from "next/link";
 import { PageShell } from "@/components/ui/PageShell";
 import { PaymentStatus } from "./PaymentStatus";
 
-export const metadata = { title: "Thanh toán · Ngôi Nhà Trong Rừng" };
+export const metadata = { title: "Thanh toán · Ngôi Nhà Bên Gốc Liễu" };
 
 /** Trang khách quay về sau payOS: đã hủy, hoặc chờ tiền về (tiêu đề không cảm ơn khi tiền chưa về). */
 export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-toan">) {
@@ -13,7 +13,7 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
     <PageShell title={cancelled ? "Đã hủy đơn" : "Thanh toán gói"}>
       {cancelled ? (
         <>
-          <p>Đơn này đã hủy, cậu không cần làm gì thêm. Ngọn đèn vẫn sáng cho khách ghé chơi; muốn mua lại thì chọn gói lần nữa nhé.</p>
+          <p>Đơn này đã hủy, cậu không cần làm gì thêm. Khi nào muốn mua lại thì chọn gói lần nữa nhé.</p>
           <p className="page-actions">
             <Link className="btn-pixel" href="/goi">Xem các gói</Link>
           </p>
@@ -30,7 +30,7 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
         </>
       )}
       <p className="page-actions">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Vào nhà</Link>
+        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
       </p>
     </PageShell>
   );

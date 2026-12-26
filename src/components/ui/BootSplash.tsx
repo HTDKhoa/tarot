@@ -34,8 +34,7 @@ export function BootSplash() {
           </span>
         ))}
       </div>
-      <p className="boot-name">Ngôi Nhà Trong Rừng</p>
-      <p className="boot-line">Bấc đang khêu đèn…</p>
+      <p className="boot-line">Đợi một chút nhé…</p>
     </div>
   );
 }

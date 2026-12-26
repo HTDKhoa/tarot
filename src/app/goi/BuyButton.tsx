@@ -9,7 +9,7 @@ export function BuyButton({ plan, loggedIn }: { plan: "month" | "year"; loggedIn
     setErr(null);
     if (!loggedIn) {
       const supabase = createClient();
-      if (!supabase) return setErr("Ngôi nhà chưa nhận ghi tên lúc này nên chưa mua được gói. Cậu quay lại sau nhé.");
+      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa mua được gói. Cậu quay lại sau nhé.");
       await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
       return;
     }
@@ -19,7 +19,7 @@ export function BuyButton({ plan, loggedIn }: { plan: "month" | "year"; loggedIn
     try {
       r = await fetch("/api/payments/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
     } catch {
-      setErr("Chưa kết nối được tới ngôi nhà. Cậu kiểm tra mạng rồi bấm lại nhé.");
+      setErr("Chưa kết nối được. Cậu kiểm tra mạng rồi bấm lại nhé.");
       return setBusy(false);
     }
     const j = await r.json().catch(() => ({}));

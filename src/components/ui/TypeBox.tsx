@@ -3,7 +3,7 @@ import { memo, useEffect } from "react";
 import { sceneStore } from "@/lib/store";
 
 /**
- * Ô khách gõ chữ (có `rows` thì là ô nhiều dòng).
+ * Ô khách gõ chữ (có `rows` thì là ô nhiều dòng; thêm `enterKeyHint="send"` thì Enter gửi, Shift+Enter mới xuống dòng).
  *
  * Bàn phím Telex/VNI trên điện thoại ghép dấu bằng cách xóa rồi gõ lại chữ vừa gõ, dựa vào những gì nó đang thấy trong ô.
  * Trang mà động vào ô giữa hai phím, hay trả lời chậm vì đang bận vẽ cảnh 3D, là chữ bị loạn. Nên ở đây: không ghi ngược
@@ -46,5 +46,11 @@ export const TypeBox = memo(function TypeBox({
     onFocus: () => sceneStore.set({ typing: true }),
     onBlur: () => sceneStore.set({ typing: false }),
   };
-  return rows ? <textarea {...common} rows={rows} /> : <input {...common} type={type} enterKeyHint={enterKeyHint} />;
+  const send = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    // Enter lúc đang ghép dấu là của bộ gõ (Safari không báo isComposing, chỉ có mã 229)
+    if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing || e.keyCode === 229) return;
+    e.preventDefault();
+    if (!e.repeat) e.currentTarget.form?.requestSubmit();
+  };
+  return rows ? <textarea {...common} rows={rows} enterKeyHint={enterKeyHint} onKeyDown={enterKeyHint === "send" ? send : undefined} /> : <input {...common} type={type} enterKeyHint={enterKeyHint} />;
 });

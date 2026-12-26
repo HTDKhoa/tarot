@@ -126,19 +126,19 @@ function revealWith(title: string, speech: string, tag: EmotionTag, revealPositi
 }
 
 export function greeting(opts: { name?: string | null; hour: number; returning: boolean }): ReaderLine[] {
-  const who = opts.name ? `${opts.name}` : "cậu";
+  const hello = opts.name ? `${opts.name} đấy à.` : "Lại gặp cậu rồi.";
   const time =
-    opts.hour < 5 ? "Khuya thế này mà cậu vẫn tìm được đường tới đây." :
-    opts.hour < 11 ? "Sương sớm còn chưa tan, cậu đã gõ cửa rồi." :
-    opts.hour < 17 ? "Giữa ban ngày mà rừng vẫn tối, cậu đi đường có lạc không?" :
-    opts.hour < 21 ? "Trời vừa sập tối, đèn ta cũng vừa thắp." :
-    "Đêm xuống rồi. Ngồi đi, bàn này chưa từng đuổi ai.";
-  const lines: ReaderLine[] = [{ tag: "greet", text: opts.returning ? `Lại là ${who}. ${time}` : time }];
+    opts.hour < 5 ? "Khuya vậy rồi mà cậu còn chưa ngủ à." :
+    opts.hour < 11 ? "Chào buổi sáng. Cậu ngồi đi." :
+    opts.hour < 17 ? "Chào cậu. Ngồi xuống đây." :
+    opts.hour < 21 ? "Tối rồi, cậu ăn gì chưa?" :
+    "Khuya rồi, cậu ngồi đi. Không vội đâu.";
+  const lines: ReaderLine[] = [{ tag: "greet", text: opts.returning ? `${hello} ${time}` : time }];
   lines.push({
     tag: "neutral",
     text: opts.returning
-      ? "Hôm nay cậu mang theo câu hỏi gì?"
-      : "Ta là Nguyệt, người giữ đèn ở đây. Còn con cú trên vai là Bấc, nó không cắn đâu. Cậu mang theo câu hỏi gì?",
+      ? "Hôm nay cậu muốn hỏi chuyện gì?"
+      : "Ta là Nguyệt. Còn con cú trên vai là Bấc, nó không cắn đâu. Cậu muốn hỏi chuyện gì?",
   });
   return lines;
 }
@@ -162,7 +162,7 @@ export function refusalLines(kind: RefuseKind): ReaderLine[] {
   const first = {
     medical: "Chuyện bệnh tật và thuốc men thì ta không trải bài. Lá bài nói sai một câu ở đây, người trả giá là cơ thể cậu.",
     fetal: "Đứa nhỏ là trai hay gái thì ta không xem. Bài không biết chuyện ấy, và ta không muốn cậu chờ con theo lời ta.",
-    death: "Chuyện sống chết và tuổi thọ thì ta không bao giờ đặt lên bàn này.",
+    death: "Chuyện sống chết và tuổi thọ thì ta không xem.",
   }[kind];
   const second = {
     medical: "Cậu hỏi bác sĩ nhé. Lượt này không tính. Còn chuyện gì khác, ta vẫn ngồi đây.",
@@ -205,7 +205,7 @@ export function openingLines(input: ComposeInput, byAI: boolean): ReaderLine[] {
   const lines: ReaderLine[] = input.sensitive ? [sensitiveCaveat(input.sensitive)] : [];
   if (byAI) return lines;
   const n = spread.positions.length;
-  const calm = () => pick(["Đừng vội. Nến còn dài.", "Cậu thở chậm lại một chút.", "Bấc, ngồi yên nào."]);
+  const calm = () => pick(["Cứ từ từ nhé.", "Cậu thở chậm lại một chút.", "Bấc, ngồi yên nào."]);
   lines.push({
     tag: "shuffle",
     text: input.byAI
@@ -321,7 +321,7 @@ export function turnRefusal(kind: RefuseKind): ReaderLine[] {
   const text = {
     medical: "Chuyện bệnh tật và thuốc men thì ta không đọc qua lá bài. Cậu hỏi bác sĩ nhé.",
     fetal: "Đứa nhỏ là trai hay gái thì ta không xem. Bác sĩ siêu âm sẽ trả lời cậu đúng hơn ta.",
-    death: "Chuyện sống chết và tuổi thọ thì ta không bao giờ đặt lên bàn này.",
+    death: "Chuyện sống chết và tuổi thọ thì ta không xem.",
   }[kind];
   return [{ tag: "solemn", text }];
 }
@@ -329,21 +329,21 @@ export function turnRefusal(kind: RefuseKind): ReaderLine[] {
 /** Lời AI về lá làm rõ, gom dần thành lượt; lượt đầu gọi tên lá và lật nó. */
 export function clarifierVoice(d: Draw) {
   const card = getCard(d.cardId);
-  const title = speak(`Lá làm rõ: ${cardTitle(card, d.reversed)}.`);
+  const title = speak(`Lá rút thêm: ${cardTitle(card, d.reversed)}.`);
   const tag = tagFor(card, d.reversed);
   return gatherAI((text, i) => (i === 0 ? { tag: "reveal", text: `${title} ${text}`, revealPosition: -1, kind: "meaning" } : { tag, text, kind: "meaning" }));
 }
 
 /** Lá làm rõ không tự mời thêm lá nữa; hết lượt thì nói rõ vì sao dừng. */
 export const clarifierEnd = (index: number): ReaderLine[] =>
-  index + 1 >= MAX_CLARIFIERS ? [{ tag: "neutral", text: "Bàn đã đủ chật rồi. Rút thêm chỉ làm nó rối hơn. Để ta gom lại cho cậu nghe." }] : [];
+  index + 1 >= MAX_CLARIFIERS ? [{ tag: "neutral", text: "Rút vậy là đủ rồi, thêm nữa chỉ rối. Để ta tóm lại cho cậu nghe." }] : [];
 
 /** Lá làm rõ ghép từ dữ liệu, khi không có lời AI. */
 export function composeClarifier(d: Draw, topic: Topic, index: number): ReaderLine[] {
   const card = getCard(d.cardId);
   const o = orient(d);
   return [
-    ...kind(revealWith(`Lá làm rõ: ${cardTitle(card, d.reversed)}.`, card.hinh_anh, "reveal", -1), "image"),
+    ...kind(revealWith(`Lá rút thêm: ${cardTitle(card, d.reversed)}.`, card.hinh_anh, "reveal", -1), "image"),
     ...kind(turns(`${card.chu_de[topic][o]} ${card.loi_khuyen[o]}`, tagFor(card, d.reversed)), "meaning"),
     ...clarifierEnd(index),
   ];
@@ -380,14 +380,14 @@ export function composeClosing(input: {
     ...(ai
       ? ai.lines
       : [
-          { tag: "think" as const, text: `Gom lại thì bàn này nói về ${words.slice(0, -1).join(", ")}${words.length > 1 ? " và " : ""}${words.at(-1)}.` },
+          { tag: "think" as const, text: `Tóm lại, mấy lá này nói về ${words.slice(0, -1).join(", ")}${words.length > 1 ? " và " : ""}${words.at(-1)}.` },
           ...turns(`Nếu cậu chỉ nhớ một điều, thì hãy nhớ: ${advice.charAt(0).toLowerCase()}${advice.slice(1)}`, "warm"),
         ]),
     {
       tag: "farewell",
       text: pick([
-        "Đường về vẫn sáng. Ta để đèn chờ.",
-        ...(input.saved ? ["Bấc sẽ ghi lại hôm nay vào cuốn sổ của ta. Khi nào cần thì quay lại."] : []),
+        "Vậy nhé. Khi nào cần thì cứ quay lại tìm ta.",
+        ...(input.saved ? ["Bấc sẽ chép hôm nay vào sổ. Khi nào muốn xem lại, cậu cứ mở ra."] : []),
       ]),
     },
   ];

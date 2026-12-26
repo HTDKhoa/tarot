@@ -9,7 +9,7 @@ import { assetUrl } from "@/lib/assets";
  * thì biển sáng viền vàng (aria-current).
  */
 const LINKS = {
-  home: { href: "/?vao=1", label: "Vào nhà", icon: "/assets/interior/candle.png" },
+  home: { href: "/?vao=1", label: "Xem bài", icon: "/assets/interior/candle.png" },
   deck: { href: "/la-bai", label: "Bộ bài", icon: "/assets/cards/card_back.png" },
   plans: { href: "/goi", label: "Gói", icon: "/assets/cards/suit_pentacles.png" },
   journal: { href: "/nhat-ky", label: "Nhật ký", icon: "/assets/table/book.png" },

@@ -82,7 +82,7 @@ export function TopBar({ me }: { me: Me | null }) {
   return (
     <header className="topbar">
       <Link href="/" prefetch={prefetch} className="brand">
-        <span className="brand-moon" aria-hidden>☾</span> Ngôi Nhà Trong Rừng
+        <span className="brand-moon" aria-hidden>☾</span> Ngôi Nhà Bên Gốc Liễu
       </Link>
       <nav className="topnav topnav-wide">
         {items(false)}

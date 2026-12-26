@@ -13,8 +13,8 @@ export async function DELETE(_req: Request, { params }: RouteContext<"/api/readi
   const { data, error } = await supabase.from("readings").delete().eq("id", id).select("id");
   if (error) {
     console.error("[xóa phiên]", error.message);
-    return NextResponse.json({ error: "Không xóa được phiên này. Cậu thử lại nhé." }, { status: 500 });
+    return NextResponse.json({ error: "Chưa xóa được lần xem này. Cậu thử lại nhé." }, { status: 500 });
   }
-  if (!data.length) return NextResponse.json({ error: "Không tìm thấy phiên này." }, { status: 404 });
+  if (!data.length) return NextResponse.json({ error: "Không tìm thấy lần xem này." }, { status: 404 });
   return NextResponse.json({ ok: true });
 }

@@ -117,8 +117,8 @@ export function GoogleSignIn({
   return (
     <div className="gsi-slot" aria-busy={state !== "ready"}>
       <div ref={slot} hidden={state === "busy"} />
-      {state === "loading" && <span className="hint">Đang mở sổ khách…</span>}
-      {state === "busy" && <span className="hint">Bấc đang ghi tên cậu vào sổ…</span>}
+      {state === "loading" && <span className="hint">Đợi chút nhé…</span>}
+      {state === "busy" && <span className="hint">Đang ghi tên cậu…</span>}
     </div>
   );
 }

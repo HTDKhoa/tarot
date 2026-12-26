@@ -45,14 +45,14 @@ export async function getPlanStatus(supabase: SupabaseClient, user: { id: string
 /** Lời Nguyệt khi khách đã dùng hết lượt tháng này (dùng chung cho gợi ý kiểu trải và rút lá). */
 export function quotaMessage(status: PlanStatus): string {
   return status.plan === "free"
-    ? `Tháng này cậu đã dùng hết ${status.limit} lượt trải bài của khách ghé chơi. Ngày 1 tháng sau lượt mới sẽ có. Lá bài của ngày thì vẫn rút được, còn nếu muốn ghé thường xuyên, cậu xem các gói nhé.`
-    : `Tháng này ta đã đọc cho cậu đủ ${status.limit} lần rồi. Nến cũng cần nghỉ. Ngày 1 tháng sau cậu quay lại nhé, lá bài của ngày thì vẫn rút được.`;
+    ? `Tháng này cậu đã dùng hết ${status.limit} lượt trải bài miễn phí. Ngày 1 tháng sau sẽ có lượt mới. Lá bài của ngày thì vẫn rút được, còn nếu muốn xem nhiều hơn, cậu xem các gói nhé.`
+    : `Tháng này ta đã đọc cho cậu đủ ${status.limit} lần rồi. Ngày 1 tháng sau sẽ có lượt mới, còn lá bài của ngày thì vẫn rút được.`;
 }
 
 export function toDrawnCards(draws: Draw[], labels: string[], clarifier = false, offset = 0): DrawnCard[] {
   return draws.map((d, i) => ({
     position: offset + i,
-    positionLabel: clarifier ? `Làm rõ ${offset + i - labels.length + 1}` : labels[i],
+    positionLabel: clarifier ? `Rút thêm ${offset + i - labels.length + 1}` : labels[i],
     card: toPublic(getCard(d.cardId), d.reversed ? "nguoc" : "xuoi"),
     reversed: d.reversed,
     clarifier,

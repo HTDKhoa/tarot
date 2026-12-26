@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       .eq("id", parsed.data.readingId)
       .single();
     if (!reading) return NextResponse.json({ error: "Không tìm thấy phiên" }, { status: 404 });
-    if (reading.status !== "open") return NextResponse.json({ error: "Phiên này đã khép lại." }, { status: 409 });
+    if (reading.status !== "open") return NextResponse.json({ error: "Lần xem này đã khép lại rồi." }, { status: 409 });
     question = reading.question;
     spreadId = reading.spread;
     topic = reading.topic as Topic;

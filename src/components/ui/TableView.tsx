@@ -381,7 +381,7 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
         ))}
       </div>
       {extra.length > 0 && (
-        <div className="table-spread spread-clarifiers" role="group" aria-label="Lá làm rõ">
+        <div className="table-spread spread-clarifiers" role="group" aria-label="Lá rút thêm">
           {extra.map(({ c, i }) => (
             // hàng làm rõ nằm sát dưới chú thích hàng trên: tay đưa vào sẽ che chữ, nên chỉ thắp lá bằng ánh nến
             <Slot key={`${c.card.id}-${i}`} c={c} i={i} revealed={revealed.has(i)} still={initiallyRevealed.has(i)} active={active === i} onZoom={setZoom} />

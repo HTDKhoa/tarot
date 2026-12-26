@@ -78,7 +78,7 @@ const rankSpreads = (first: SpreadId) => {
   return [...SELECTABLE_SPREADS].sort((a, b) => rank(a) - rank(b));
 };
 const SHORT_LIST = 3;
-const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cách nào ta cũng đọc kỹ.";
+const CHOOSE_INVITE = "Cậu muốn trải theo cách nào? Cứ chọn cách cậu thấy hợp.";
 interface Draw { cardId: number; reversed: boolean }
 interface Ctx {
   question: string;
@@ -99,12 +99,11 @@ interface Ctx {
 type Gate = "stranger" | "retry";
 const GATE_LINES: Record<Gate, ReaderLine[]> = {
   stranger: [
-    { tag: "surprise", text: "Ai đứng ngoài cửa đấy? Giọng lạ quá, ta chưa gặp cậu bao giờ." },
-    { tag: "warm", text: "Cửa nhà này không khóa với ai. Có điều người mới tới thì ghi tên vào sổ khách trước đã, để lần sau Bấc còn nhận ra cậu." },
+    { tag: "warm", text: "Lần đầu cậu tới đây nhỉ. Cho ta xin cái tên, để lần sau còn nhớ." },
   ],
   retry: [
-    { tag: "concern", text: "Sổ chưa ghi được tên cậu. Lỗi ở phía ta, không phải ở cậu." },
-    { tag: "warm", text: "Cậu thử ghi tên lại nhé. Đèn trong nhà vẫn sáng." },
+    { tag: "concern", text: "Ta chưa ghi được tên cậu. Lỗi ở phía ta, không phải do cậu." },
+    { tag: "warm", text: "Cậu thử lại giúp ta nhé." },
   ],
 };
 
@@ -200,20 +199,20 @@ async function* partsOf(r: Response, wait: number): AsyncGenerator<Part, void> {
 
 /** Đã dừng vì khủng hoảng thì khóa trải bài tới hết phiên (đóng tab). */
 const CRISIS_KEY = "nguyet_crisis";
-const CRISIS_RETURN: ReaderLine[] = [{ tag: "gentle", text: "Đèn vẫn sáng. Hôm nay ta cất bài rồi. Ta chỉ muốn biết cậu đang an toàn." }];
+const CRISIS_RETURN: ReaderLine[] = [{ tag: "gentle", text: "Ta vẫn ở đây. Hôm nay ta cất bài rồi. Ta chỉ muốn biết cậu đang an toàn." }];
 /** Lời mời viết câu hỏi: Nguyệt nói câu này ngay trên ô nhập, form không thay giọng của nàng bằng tiêu đề. */
-const FORM_INVITE = "Kể ta nghe điều cậu đang băn khoăn. Viết thật lòng, càng cụ thể ta càng đọc rõ. Cách trải, ta sẽ gợi ý.";
+const FORM_INVITE = "Cậu đang nghĩ chuyện gì, kể ta nghe. Kể càng cụ thể, ta đọc càng sát. Cách trải thì ta sẽ gợi ý.";
 /** Lời báo lỗi: nói cái gì chưa xong, lỗi ở phía ai, và bước tiếp theo. Không hứa điều máy không biết chắc. */
 const FAIL = {
-  askNetwork: "Ta chưa xào được bài. Đường tới đây vừa chập chờn. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
-  askServer: "Ta chưa xào được bài. Trục trặc ở phía ta, không phải do cậu. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
-  daily: "Ta chưa lấy được lá của hôm nay, đường tới đây vừa chập chờn. Cậu thử lại nhé.",
-  clarify: "Lá làm rõ chưa rút được, đường tới đây vừa chập chờn. Cậu rút lại, hoặc để ta gom lại cũng được.",
-  finish: "Ta chưa gom lại được, đường tới đây vừa chập chờn. Bài vẫn nằm nguyên trên bàn, cậu bấm lại nhé.",
+  askNetwork: "Mạng vừa chập chờn nên ta chưa xào bài được. Câu hỏi của cậu vẫn còn đây, cậu gửi lại nhé.",
+  askServer: "Ta chưa xào bài được, lỗi ở phía ta chứ không phải do cậu. Câu hỏi vẫn còn đây, cậu gửi lại nhé.",
+  daily: "Mạng vừa chập chờn nên ta chưa rút được lá hôm nay. Cậu thử lại nhé.",
+  clarify: "Mạng vừa chập chờn nên chưa rút thêm được. Cậu rút lại, hoặc để ta tóm lại luôn cũng được.",
+  finish: "Mạng vừa chập chờn nên ta chưa tóm lại được. Bài vẫn còn nguyên trên bàn, cậu bấm lại nhé.",
   /** lá đã rút (đã tính lượt) mà lời đọc không tới: khách có sổ thì mở nhật ký, không bắt hỏi lại cho mất thêm lượt */
-  linesSaved: "Lá cậu chọn đã nằm trong nhật ký, nhưng lời ta chưa tới đủ, đường vừa chập chờn. Cậu mở nhật ký xem lại sau một lúc nhé. Lượt này không cần hỏi lại.",
-  clarifyLost: "Lá đã nằm trên bàn, nhưng lời ta chưa tới đủ, đường vừa chập chờn.",
-  linesLost: "Lá đã rút nhưng lời ta chưa tới đủ, đường vừa chập chờn. Câu hỏi ta vẫn giữ, cậu hỏi lại nhé.",
+  linesSaved: "Mạng vừa chập chờn nên lời ta chưa tới đủ. Mấy lá cậu chọn đã có trong nhật ký, lát nữa cậu mở ra xem nhé, không cần hỏi lại đâu.",
+  clarifyLost: "Lá đã nằm trên bàn, nhưng mạng vừa chập chờn nên lời ta chưa tới đủ.",
+  linesLost: "Bài đã rút rồi nhưng mạng vừa chập chờn, lời ta chưa tới đủ. Câu hỏi vẫn còn đây, cậu gửi lại nhé.",
 };
 /** Chờ mỗi phần lâu hơn chừng này thì coi như đường đã đứt, Nguyệt báo và cho hỏi lại (không để sương trôi mãi). */
 const WAIT = { suggest: 25000, draw: 30000, lines: 90000, turn: 35000 };
@@ -237,18 +236,18 @@ interface Reply {
   /** Nguyệt vừa hỏi lại và khách đang đáp: không tính vào số câu được hỏi */
   asked?: boolean;
 }
-const ASK_MORE = "Cậu muốn hỏi thêm điều gì về các lá trên bàn?";
+const ASK_MORE = "Cậu muốn hỏi thêm gì về mấy lá này?";
 const ASK_SKIPPED = "Ừ, cậu không kể cũng không sao.";
 const TURN_LINES = {
-  fail: "Đường tới đây vừa chập chờn, ta nghe không rõ câu cậu vừa nói.",
-  done: "Hôm nay cậu hỏi ta đủ rồi. Mấy lá này cũng nói hết những gì chúng biết.",
+  fail: "Mạng vừa chập chờn, ta chưa nghe được câu cậu vừa nói.",
+  done: "Hôm nay cậu hỏi ta đủ rồi. Mấy lá này cũng chỉ nói được tới đây thôi.",
 };
 /** Hết giờ thì từ chối, để chỗ gọi rơi vào nhánh lỗi mạng sẵn có. */
 const timeout = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("hết giờ")), ms))]);
 /** "Ngồi thêm một lúc": Nguyệt ở lại bầu bạn, không bài, không khuyên; lần lượt từng câu. */
 const CRISIS_STAY: ReaderLine[] = [
-  { tag: "gentle", text: "Ừ, ngồi đi. Ta không cất đèn đâu." },
+  { tag: "gentle", text: "Ừ, cậu cứ ngồi đây. Ta không đi đâu cả." },
   { tag: "gentle", text: "Không cần nói gì cũng được. Ta vẫn ngồi đây với cậu." },
   { tag: "gentle", text: "Nếu thấy nặng quá, gọi cho một người cậu tin. Ta vẫn ở đây khi cậu quay lại." },
 ];
@@ -537,7 +536,7 @@ export default function HomeClient() {
   const startReading = () => {
     if (crisisLocked) return;
     if (me?.configured && !me.user) {
-      say([{ tag: "tease", text: "Khoan đã. Muốn ta trải bài thì cậu ghi tên vào sổ khách trước. Ta cần nhớ ai đã ngồi ở bàn này." }], "login");
+      say([{ tag: "tease", text: "Khoan đã. Cậu cho ta xin cái tên rồi mình trải bài, để lần sau ta còn nhớ." }], "login");
       return;
     }
     resetTable();
@@ -677,7 +676,7 @@ export default function HomeClient() {
       setCards(j.cards);
       void listen(parts, j);
       setPicked([]);
-      say([{ tag: "shuffle", text: `${typeof j.reason === "string" ? j.reason : "Ta xào xong rồi."} Cậu chọn ${j.cards.length === 1 ? "một lá" : `${j.cards.length} lá`} trong dải bài này, theo cảm giác của cậu.` }], "picking");
+      say([{ tag: "shuffle", text: `${typeof j.reason === "string" ? j.reason : "Ta xào xong rồi."} Cậu chọn ${j.cards.length === 1 ? "một lá" : `${j.cards.length} lá`} trong dải bài này nhé, thích lá nào thì chọn lá đó.` }], "picking");
       loadMe();
     } catch {
       // mất mạng giữa chừng: ngẩng lên, Nguyệt báo và cho quay lại
@@ -1020,7 +1019,7 @@ export default function HomeClient() {
       flushSync(() => {
         // gom lại là nói về cả bàn: thôi thắp lá cuối và thu tay chỉ về
         setActive(null);
-        setWaitNote("Nguyệt đang nhìn lại cả bàn…");
+        setWaitNote("Nguyệt đang xem lại mấy lá bài…");
         say([], "closing", true);
       }),
     );
@@ -1102,7 +1101,7 @@ export default function HomeClient() {
   const backToMenu = () => {
     resetTable();
     toFace();
-    say([{ tag: "neutral", text: "Còn điều gì khác không?" }], "menu");
+    say([{ tag: "neutral", text: "Cậu còn muốn hỏi gì nữa không?" }], "menu");
   };
 
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
@@ -1204,33 +1203,33 @@ export default function HomeClient() {
       {/* lúc máy đi tới cửa hay dừng trước thềm, khối chữ mờ dần đi chứ không biến mất ngay; inert để không bấm lại được */}
       {(stage === "forest" || stage === "gate" || stage === "door") && (
         <section className={`forest-hero ${stage !== "forest" ? "is-leaving" : ""}`} inert={stage !== "forest"}>
-          <h1 className="title-pixel">Ngôi Nhà Trong Rừng</h1>
-          <p className="hero-sub">Có một ngọn đèn không bao giờ tắt ở cuối lối mòn. Người giữ đèn đọc bài tarot cho những ai mang theo một câu hỏi.</p>
+          <h1 className="title-pixel">Ngôi Nhà Bên Gốc Liễu</h1>
+          <p className="hero-sub">Chuyện kể rằng bên gốc liễu già có một cô gái biết xem bài. Người ta đồn khách chưa kịp hỏi, cô đã biết họ đang lo chuyện gì.</p>
           {closed ? (
-            <p className="hero-closed" role="status">Ngôi nhà đang tạm đóng cửa để sửa sang. Cậu quay lại sau nhé.</p>
+            <p className="hero-closed" role="status">Nguyệt đang tạm nghỉ. Cậu quay lại sau nhé.</p>
           ) : (
             <div className="hero-actions">
               <button className="btn-pixel btn-gold" onClick={() => enterHouse(false)} disabled={lighting}>
-                {lighting ? "Bấc đang khêu đèn…" : "Đi theo lối mòn"}
+                {lighting ? "Đợi chút nhé…" : "Gặp Nguyệt"}
               </button>
               {visited && (
-                <button className="btn-pixel" onClick={() => enterHouse(true)} disabled={lighting}>Vào thẳng trong nhà</button>
+                <button className="btn-pixel" onClick={() => enterHouse(true)} disabled={lighting}>Vào luôn</button>
               )}
             </div>
           )}
           <p className="hero-note">
-            Dành cho giải trí và tự chiêm nghiệm, không thay thế lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai" prefetch={prefetch}>Bộ bài</Link> · <Link href="/dieu-khoan" prefetch={prefetch}>Điều khoản</Link> · <Link href="/rieng-tu" prefetch={prefetch}>Quyền riêng tư</Link>
+            Xem bài để giải trí và nghĩ lại chuyện của mình, không thay lời khuyên y tế, pháp lý hay tài chính. <Link href="/la-bai" prefetch={prefetch}>Bộ bài</Link> · <Link href="/dieu-khoan" prefetch={prefetch}>Điều khoản</Link> · <Link href="/rieng-tu" prefetch={prefetch}>Quyền riêng tư</Link>
           </p>
         </section>
       )}
 
-      {/* trước thềm: người trong nhà nói qua cánh cửa, khách chưa thấy mặt nên thẻ tên chưa có tên */}
+      {/* trước thềm: Nguyệt nói qua cánh cửa, khách chưa thấy mặt */}
       {/* tiêu đề nằm ngoài vùng chơi, như trong nhà: phần tử đầu của vùng chơi là thứ được dồn xuống đáy */}
-      {stage === "gate" && gate && <h1 className="sr-only">Trước cửa ngôi nhà trong rừng</h1>}
+      {stage === "gate" && gate && <h1 className="sr-only">Trước cửa nhà Nguyệt</h1>}
       {stage === "gate" && gate && (
         <div className="play-zone gate-zone">
           <div className="dialogue-zone">
-            <Dialogue key={gate} speaker="Giọng sau cửa" lines={GATE_LINES[gate]}>
+            <Dialogue key={gate} speaker="Nguyệt" lines={GATE_LINES[gate]}>
               <GoogleSignIn
                 onSignedIn={afterSignIn}
                 onError={signInFailed}
@@ -1241,10 +1240,10 @@ export default function HomeClient() {
                 }
               />
               <button className="btn-pixel btn-ghost" onClick={backToForest}>
-                Quay ra bìa rừng
+                Để sau
               </button>
               {/* VT323 chỉ cho một dòng (Luật Hai Giọng): giữ câu đủ ngắn để không xuống dòng trên điện thoại */}
-              <span className="hint">Sổ chỉ ghi tên và email của cậu.</span>
+              <span className="hint">Ghi tên là đăng nhập, chỉ lưu tên và email.</span>
             </Dialogue>
           </div>
         </div>
@@ -1253,7 +1252,7 @@ export default function HomeClient() {
       {(stage === "inside" || onTable) && (
         // tiêu đề cho trình đọc màn hình; nằm ngoài vùng chơi để không phá cột flex dồn đáy
         <h1 className="sr-only">
-          {onTable ? "Bàn đọc bài của Nguyệt" : "Trong nhà, trước mặt Nguyệt, người giữ đèn, với con cú Bấc trên vai"}
+          {onTable ? "Bàn xem bài của Nguyệt" : "Ngồi trước mặt Nguyệt, con cú Bấc đậu trên vai nàng"}
         </h1>
       )}
       {(stage === "inside" || onTable) && !entering && (
@@ -1337,7 +1336,7 @@ export default function HomeClient() {
                 {phase === "proposing" && proposal && (
                   <>
                     <button className="btn-pixel btn-gold" onClick={() => drawReading(proposal.question, proposal.spread)}>
-                      Trải như vậy
+                      Trải cách này
                     </button>
                     <button
                       className="btn-pixel btn-ghost"
@@ -1414,7 +1413,7 @@ export default function HomeClient() {
                         fallback={<button className="btn-pixel btn-gold" onClick={login}>Ghi tên</button>}
                       />
                     ) : (
-                      <span className="hint">Sổ khách chưa mở lúc này, nên chưa ghi tên được.</span>
+                      <span className="hint">Lúc này chưa ghi tên được, cậu quay lại sau nhé.</span>
                     )}
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Để sau</button>
                   </>
@@ -1425,7 +1424,7 @@ export default function HomeClient() {
                         focus: Enter không được rút thêm lá; Nguyệt chỉ mời rút thêm bằng lời khi có lý do */}
                     {/* Nguyệt vừa hỏi "có muốn rút thêm không" thì hai nút là hai câu trả lời ("Thôi…" / "Ừ…") */}
                     <button className="btn-pixel btn-gold" onClick={finish} disabled={busy}>
-                      {invited && ctx.clarifiersLeft > 0 ? "Thôi, gom lại giúp mình" : "Gom lại giúp mình"}
+                      {invited && ctx.clarifiersLeft > 0 ? "Thôi, tóm lại giúp mình" : "Tóm lại giúp mình"}
                     </button>
                     {talk && turnsLeft > 0 && (
                       <button className="btn-pixel btn-ghost" onClick={askMore} disabled={busy}>
@@ -1458,22 +1457,22 @@ export default function HomeClient() {
                         setBusy(false);
                       }
                       toFace();
-                      say([farewell ?? { tag: "farewell", text: "Đường về vẫn sáng. Ta để đèn chờ." }], "done");
+                      say([farewell ?? { tag: "farewell", text: "Vậy nhé. Khi nào cần thì cứ quay lại tìm ta." }], "done");
                     }}
                   >
-                    Ngẩng lên chào Nguyệt
+                    Chào Nguyệt
                   </button>
                 )}
                 {phase === "done" && (
                   <>
-                    <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi điều khác</button>
+                    <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi chuyện khác</button>
                     {me?.user && <Link className="btn-pixel" href="/nhat-ky">Xem nhật ký</Link>}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
                   </>
                 )}
                 {phase === "daily" && (
                   <>
-                    <button className="btn-pixel btn-gold" onClick={startReading}>Trải bài sâu hơn</button>
+                    <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi một chuyện</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>
                 )}
@@ -1629,13 +1628,14 @@ function QuestionForm({
         initial={initial ?? ""}
         onText={write}
         rows={3}
+        enterKeyHint="send"
         placeholder="Ví dụ: Mình có nên nhận lời chuyển sang công việc mới không?"
         aria-describedby="form-rieng-tu"
       />
       {/* câu hỏi tarot thường riêng tư: nói rõ ngay tại chỗ viết là nó được giữ ở đâu (PRODUCT.md, nguyên tắc 5) */}
       <p id="form-rieng-tu" className="form-privacy">
-        {saved ? "Ta ghi câu hỏi vào nhật ký của cậu, cậu xóa được bất cứ lúc nào. " : "Cậu chưa ghi tên nên ta không lưu câu hỏi này. "}
-        <Link href="/rieng-tu">Ta giữ những gì</Link>
+        {saved ? "Câu hỏi được lưu vào nhật ký, cậu xóa lúc nào cũng được. " : "Cậu chưa ghi tên nên câu hỏi này không được lưu lại. "}
+        <Link href="/rieng-tu">Ta lưu những gì</Link>
       </p>
       <div className="dialogue-actions">
         <button className="btn-pixel btn-gold" type="submit" disabled={busy || tooShort || tooLong} aria-describedby="form-goi-y">

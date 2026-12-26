@@ -45,7 +45,7 @@ export function PaymentStatus({ order }: { order: string }) {
   return (
     <div aria-live="polite">
       {status === "pending" && <p>Đang chờ ngân hàng báo tiền về… Thường chỉ mất vài giây. Mã đơn của cậu là {code}.</p>}
-      {status === "paid" && <p>Tiền đã về, gói của cậu đã kích hoạt. Nguyệt đang chờ trong nhà.</p>}
+      {status === "paid" && <p>Tiền đã về, gói của cậu đã kích hoạt. Nguyệt đang chờ cậu.</p>}
       {status === "slow" && (
         <>
           <p>
@@ -59,7 +59,7 @@ export function PaymentStatus({ order }: { order: string }) {
           </p>
         </>
       )}
-      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu vào nhà ghi tên, rồi quay về trang Gói để xem gói của mình.</p>}
+      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu bấm Xem bài để ghi tên, rồi quay về trang Gói để xem gói của mình.</p>}
       {status === "unknown" && (
         <p>
           Ta không thấy đơn {code} trong tài khoản của cậu. Nếu cậu đã chuyển khoản, gói sẽ tự kích hoạt khi tiền về; cứ giữ

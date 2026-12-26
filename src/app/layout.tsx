@@ -25,8 +25,8 @@ const beVietnam = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "Ngôi Nhà Trong Rừng · Tarot",
-  description: "Đi theo lối mòn, gõ cửa ngôi nhà giữa rừng và ngồi xuống trước người giữ đèn. Một trải nghiệm tarot để tự chiêm nghiệm.",
+  title: "Ngôi Nhà Bên Gốc Liễu · Tarot",
+  description: "Chuyện kể rằng bên gốc liễu già có một cô gái biết xem bài. Người ta đồn khách chưa kịp hỏi, cô đã biết họ đang lo chuyện gì.",
 };
 
 export const viewport: Viewport = {

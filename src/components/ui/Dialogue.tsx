@@ -102,7 +102,7 @@ export function Dialogue({
   // children từ JSX điều kiện có thể là mảng toàn `false` (vẫn truthy): lọc bỏ để không dựng .dialogue-actions rỗng
   const actionItems = Children.toArray(children);
   const hasActions = finished && actionItems.length > 0;
-  // đã đọc xong và hiện nút chọn ("Gom lại giúp mình"...) thì ẩn hàng "Lá 3/3" thừa để khỏi đội cao hộp thoại
+  // đã đọc xong và hiện nút chọn ("Tóm lại giúp mình"...) thì ẩn hàng "Lá 3/3" thừa để khỏi đội cao hộp thoại
   const showSteps = (multi || interruptible) && !hasActions;
 
   useEffect(() => {
@@ -158,7 +158,7 @@ export function Dialogue({
     target?.focus({ preventScroll: true });
   }, [finished, idx, waiting]);
 
-  // Nút hành động có thể hiện sau khi câu đã xong (đọc xong lá cuối thì "Gom lại giúp mình" mới hiện): nếu lúc đó
+  // Nút hành động có thể hiện sau khi câu đã xong (đọc xong lá cuối thì "Tóm lại giúp mình" mới hiện): nếu lúc đó
   // focus đang ở <body> thì đưa tới nút đầu tiên. Chỉ nhặt focus bị rơi, không giành focus của chỗ khác.
   useEffect(() => {
     if (!finished || document.activeElement !== document.body) return;

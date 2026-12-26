@@ -44,7 +44,7 @@ Một người đọc bài có cá tính, ở trong một nơi chốn có thật
 
 ## Brand Commitments
 
-- Tên tạm: "Ngôi Nhà Trong Rừng" (sản phẩm), "Nguyệt" (người giữ đèn), "Bấc" (con cú, không nói, chỉ phản ứng). Đừng khóa chặt thiết kế vào hai tên đầu vì chúng có thể đổi.
+- Tên: "Ngôi Nhà Bên Gốc Liễu" (sản phẩm; chủ dự án đổi 2026-12-26, trước là "Ngôi Nhà Trong Rừng"), "Nguyệt" (người đọc bài), "Bấc" (con cú, không nói, chỉ phản ứng). Đừng khóa chặt thiết kế vào hai tên đầu vì chúng có thể đổi.
 - Giọng Nguyệt theo `docs/PERSONA.md`: xưng "ta–cậu" (khách đổi được), câu ngắn, hình ảnh gần gũi (nến, sương, rễ cây, nước), ấm nhưng không ngọt, hay hỏi hơn giảng. Không emoji, không gạch đầu dòng trong lời thoại, không giọng thầy bói, không giọng trợ lý ảo. Không phán tuyệt đối, không đưa mốc thời gian, không dọa dẫm, không gợi ý cúng giải hay mua vật phẩm, không quảng cáo gói trả phí giữa lúc giải bài.
 - Ràng buộc thị giác đã chốt (CLAUDE.md, bất biến 5): thẩm mỹ HD-2D pixel là cố ý, pixel sắc nét, không "hiện đại hóa" thành giao diện SaaS phẳng.
 - Không dùng tên thương mại "Rider-Waite" khi quảng bá.

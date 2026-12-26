@@ -68,9 +68,9 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 And this is the information of the project:
 
-# Ngôi Nhà Trong Rừng — hướng dẫn cho agent
+# Ngôi Nhà Bên Gốc Liễu — hướng dẫn cho agent
 
-Web tarot trải nghiệm kiểu HD-2D (pixel art trong cảnh 3D có ánh sáng). Khách đi qua rừng, gõ cửa, ngồi trước **Nguyệt** (người giữ đèn, đội mũ trùm, con cú **Bấc** trên vai) để trải bài. Thị trường Việt Nam trước; toàn bộ giao diện và lời thoại bằng tiếng Việt.
+Web tarot trải nghiệm kiểu HD-2D (pixel art trong cảnh 3D có ánh sáng). Khách đi qua rừng, gõ cửa, ngồi trước **Nguyệt** (người đọc bài, đội mũ trùm, con cú **Bấc** trên vai) để trải bài. Thị trường Việt Nam trước; toàn bộ giao diện và lời thoại bằng tiếng Việt.
 
 Đọc thêm trước khi làm: `docs/PLAN.md` (quyết định sản phẩm), `docs/PERSONA.md` (giọng và ranh giới của Nguyệt), `docs/STATUS.md` (đã có / còn thiếu), `README.md` (cài đặt).
 

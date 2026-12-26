@@ -13,7 +13,7 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Không có gói này. Cậu tải lại trang Gói rồi chọn lại nhé." }, { status: 400 });
   const { supabase, user } = await getUser();
   if (!supabase || !user) return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước khi mua gói." }, { status: 401 });
-  if (!isPayOSConfigured()) return NextResponse.json({ error: "Ngôi nhà chưa nhận thanh toán lúc này. Cậu quay lại sau nhé." }, { status: 503 });
+  if (!isPayOSConfigured()) return NextResponse.json({ error: "Lúc này chưa nhận thanh toán được. Cậu quay lại sau nhé." }, { status: 503 });
   const FAILED = "Chưa tạo được mã thanh toán, lỗi ở phía ta. Cậu bấm lại sau ít phút nhé.";
 
   const plan = PLANS[parsed.data.plan];

@@ -5,21 +5,21 @@ import { JournalIndex } from "@/components/journal/JournalIndex";
 import { DeleteButton } from "@/components/ui/DeleteButton";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Nhật ký · Ngôi Nhà Trong Rừng" };
+export const metadata = { title: "Nhật ký · Ngôi Nhà Bên Gốc Liễu" };
 
 export default async function JournalPage() {
   const { supabase, user } = await getUser();
   if (!supabase) {
     return (
-      <PageShell title="Nhật ký" lead="Sổ của Bấc chưa mở lúc này, nên những lần cậu ghé chưa được ghi lại.">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Vào nhà</Link>
+      <PageShell title="Nhật ký" lead="Lúc này nhật ký chưa mở, nên những lần cậu xem bài chưa được lưu lại.">
+        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
       </PageShell>
     );
   }
   if (!user) {
     return (
-      <PageShell title="Nhật ký" lead="Cậu cần đăng nhập để xem những lần đã ghé.">
-        <Link className="btn-pixel btn-gold" href="/?vao=1">Vào nhà</Link>
+      <PageShell title="Nhật ký" lead="Cậu ghi tên (đăng nhập) để xem lại những lần trước nhé.">
+        <Link className="btn-pixel btn-gold" href="/?vao=1">Xem bài</Link>
       </PageShell>
     );
   }
@@ -30,7 +30,7 @@ export default async function JournalPage() {
     .limit(100);
 
   return (
-    <PageShell title="Nhật ký" lead="Những lần cậu đã ngồi ở bàn này. Bấc giữ cuốn sổ cẩn thận lắm.">
+    <PageShell title="Nhật ký" lead="Những lần cậu đã xem bài với Nguyệt. Bấc giữ sổ cẩn thận lắm.">
       <JournalIndex rows={readings ?? []} />
       <section className="prose-dark journal-data">
         <h2>Dữ liệu của cậu</h2>
@@ -39,7 +39,7 @@ export default async function JournalPage() {
         </p>
         <DeleteButton
           label="Xóa toàn bộ dữ liệu của tôi"
-          warning="Mọi phiên trải bài, lời của Nguyệt, ghi chú và hồ sơ của cậu sẽ bị xóa hẳn, không lấy lại được."
+          warning="Mọi lần trải bài, lời của Nguyệt, ghi chú và hồ sơ của cậu sẽ bị xóa hẳn, không lấy lại được."
           endpoint="/api/me"
           redirectTo="/nhat-ky"
         />

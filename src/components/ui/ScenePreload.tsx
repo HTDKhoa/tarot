@@ -9,7 +9,7 @@ const FOREST_LAYERS = ["sky", "sky_glow", "house", "house_glow", "ground", "grou
 
 /**
  * Các thẻ tải trước của bìa rừng. Phải là client component: ở server component, React phát thêm gợi ý tải trước vào dữ
- * liệu trang, và gợi ý đó chạy cả khi trang khác mới chỉ tải trước trang chủ (nút "Vào nhà"), làm mọi trang phụ tải lây
+ * liệu trang, và gợi ý đó chạy cả khi trang khác mới chỉ tải trước trang chủ (nút "Xem bài"), làm mọi trang phụ tải lây
  * cả cảnh rừng.
  */
 export function ScenePreload({ chunks }: { chunks: string[] }) {

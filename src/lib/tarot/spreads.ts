@@ -56,7 +56,7 @@ export const SPREADS: Record<SpreadId, Spread> = {
     id: "love_three",
     name: "Tình yêu, ba lá",
     description: "Cậu, người ấy, và điều giữa hai người.",
-    reason: "Câu hỏi của cậu có hai người trong đó.",
+    reason: "Chuyện này là của cả hai người.",
     positions: ["Cậu", "Người ấy", "Mối quan hệ"],
     selectable: true,
     clarifiers: true,
@@ -110,7 +110,7 @@ export const spreadAllowed = (id: SpreadId, plan: string | null | undefined) =>
 
 /** Lời Nguyệt khi khách chọn Thập tự Celtic mà chưa có gói năm (server trả 403 với đúng câu này). */
 export const CELTIC_LOCKED =
-  "Thập tự Celtic là mười lá, ta chỉ trải cho khách có gói năm. Cậu chọn một cách khác, hay xem gói năm nhé.";
+  "Thập tự Celtic trải tới mười lá, chỉ có trong gói năm. Cậu chọn cách khác, hoặc xem gói năm nhé.";
 
 export const MAX_CLARIFIERS = 3;
 /** Số lá làm rõ còn được bốc ngay khi mở phiên, theo kiểu trải. */

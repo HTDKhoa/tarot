@@ -50,7 +50,7 @@ export async function POST(req: Request) {
       .select("id, question, topic, spread, status, reading_cards(position, card_id, reversed, clarifier), messages(tag, text)")
       .eq("id", parsed.data.readingId)
       .single();
-    if (!reading || reading.status !== "open") return NextResponse.json({ error: "Phiên này đã khép lại." }, { status: 409 });
+    if (!reading || reading.status !== "open") return NextResponse.json({ error: "Lần xem này đã khép lại rồi." }, { status: 409 });
     question = reading.question;
     topic = reading.topic as Topic;
     spreadId = reading.spread as SpreadId;
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   if (!spread) return NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
   // Thập tự Celtic đã đủ mười lá, không bốc thêm lá làm rõ
   if (!spread.clarifiers) return NextResponse.json({ error: "Cách trải này không bốc thêm lá." }, { status: 409 });
-  if (clarifiers.length >= MAX_CLARIFIERS) return NextResponse.json({ error: "Đã đủ 3 lá làm rõ." }, { status: 409 });
+  if (clarifiers.length >= MAX_CLARIFIERS) return NextResponse.json({ error: "Đã rút thêm đủ 3 lá rồi." }, { status: 409 });
 
   const [d] = drawCards(1, [...draws, ...clarifiers].map((x) => x.cardId));
   const position = draws.length + clarifiers.length;
@@ -87,7 +87,7 @@ export async function POST(req: Request) {
     // Trùng vị trí nghĩa là một yêu cầu bốc thêm khác vừa ghi trước: không trả lá chưa được lưu.
     if (error) {
       console.error("[clarify] không lưu được lá làm rõ", error.message);
-      return NextResponse.json({ error: "Bàn vừa có thay đổi. Cậu thử lại nhé." }, { status: 409 });
+      return NextResponse.json({ error: "Bài trên bàn vừa thay đổi. Cậu thử lại nhé." }, { status: 409 });
     }
   }
 

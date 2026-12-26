@@ -45,7 +45,7 @@ export function toJournalCards(spread: string, saved: SavedCard[]): DrawnCard[] 
     .sort((a, b) => a.position - b.position)
     .map((c) => ({
       position: c.position,
-      positionLabel: c.clarifier ? `Làm rõ ${++clar}` : positions[c.position] ?? `Lá ${c.position + 1}`,
+      positionLabel: c.clarifier ? `Rút thêm ${++clar}` : positions[c.position] ?? `Lá ${c.position + 1}`,
       card: toPublic(getCard(c.card_id), c.reversed ? "nguoc" : "xuoi"),
       reversed: c.reversed,
       clarifier: c.clarifier,
@@ -66,16 +66,16 @@ export function buildJournal(spread: string, saved: SavedCard[], messages: Saved
 
   // lời gom lại: câu khuôn khi ghép từ dữ liệu, hoặc câu trùng phần đầu của summary khi AI viết
   const head = summary ? fold(summary).slice(0, 40) : "";
-  let closeAt = lines.findIndex((m) => /^Gom lại thì bàn này/.test(m.text) || (head.length > 10 && fold(m.text).startsWith(head)));
+  let closeAt = lines.findIndex((m) => /^(Gom lại thì bàn này|Tóm lại, mấy lá này)/.test(m.text) || (head.length > 10 && fold(m.text).startsWith(head)));
   if (closeAt < 0) closeAt = lines.findIndex((m) => m.tag === "farewell");
   if (closeAt < 0) closeAt = lines.length;
 
-  // mỗi lá bắt đầu ở câu lật mở bằng đúng nhãn vị trí của nó ("Lá làm rõ:" cho lá làm rõ), theo thứ tự rút
+  // mỗi lá bắt đầu ở câu lật mở bằng đúng nhãn vị trí của nó ("Lá rút thêm:" cho lá làm rõ, phiên cũ là "Lá làm rõ:"), theo thứ tự rút
   const starts: number[] = [];
   let from = 0;
   for (const c of cards) {
-    const label = c.clarifier ? "Lá làm rõ" : c.positionLabel;
-    const at = lines.findIndex((m, i) => i >= from && i < closeAt && m.text.startsWith(`${label}: `) && m.text.includes(`(${c.card.name_en})`));
+    const labels = c.clarifier ? ["Lá rút thêm", "Lá làm rõ"] : [c.positionLabel];
+    const at = lines.findIndex((m, i) => i >= from && i < closeAt && labels.some((l) => m.text.startsWith(`${l}: `)) && m.text.includes(`(${c.card.name_en})`));
     starts.push(at);
     if (at >= 0) from = at + 1;
   }

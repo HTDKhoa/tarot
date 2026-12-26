@@ -33,7 +33,7 @@ const WHEN: Record<Exclude<SpreadId, "one">, string> = {
     "10 lá, Thập tự Celtic: câu hỏi lớn, nhiều mặt, khách kể dài hay muốn nhìn toàn cảnh một giai đoạn đời (một ngã rẽ lớn, cả năm tới). Không dùng cho câu hỏi gọn hay câu có hay không.",
 };
 
-const system = (ids: SpreadId[]) => `Cậu là phần chọn cách trải bài cho Nguyệt, người giữ đèn trong một ngôi nhà giữa rừng.
+const system = (ids: SpreadId[]) => `Cậu là phần chọn cách trải bài cho Nguyệt, người đọc tarot.
 Khách viết một câu hỏi về bất cứ chuyện gì trong đời họ. Cậu không đọc bài, không chọn lá, không đoán tương lai.
 Việc duy nhất của cậu là đọc kỹ câu hỏi và chọn cách trải hợp nhất trong các cách dưới đây.
 

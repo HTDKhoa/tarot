@@ -34,7 +34,7 @@ export async function POST(req: Request) {
 
   const { supabase, user } = await getUser();
   if (supabase && !user) {
-    return NextResponse.json({ error: "Cậu cần ghi tên vào sổ khách (đăng nhập) trước đã." }, { status: 401 });
+    return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước đã." }, { status: 401 });
   }
   // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
   let plan: string = "year";

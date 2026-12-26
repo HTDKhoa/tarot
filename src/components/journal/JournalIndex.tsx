@@ -17,7 +17,7 @@ export interface SavedReadingRow {
 const SHOWN = 5;
 
 /**
- * Mục lục cuốn sổ của Bấc: một trang giấy, chia theo tháng, mỗi lần ghé là một dòng mực
+ * Mục lục cuốn sổ của Bấc: một trang giấy, chia theo tháng, mỗi lần xem bài là một dòng mực
  * (đêm nào, kiểu trải, câu hỏi, các lá đêm ấy, và con dấu "đã xảy ra" nếu khách đã đánh).
  */
 export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
@@ -35,13 +35,13 @@ export function JournalIndex({ rows }: { rows: SavedReadingRow[] }) {
           Sổ của Bấc
           <b>Mục lục</b>
         </span>
-        {rows.length > 0 && <span className="journal-count">{rows.length} lần ghé</span>}
+        {rows.length > 0 && <span className="journal-count">{rows.length} lần xem bài</span>}
       </header>
       {!rows.length && (
         <div className="journal-empty">
-          <p>Sổ còn trắng. Lần đầu cậu ngồi xuống bàn và hỏi Nguyệt một câu, Bấc sẽ chép đêm ấy vào đây.</p>
+          <p>Sổ còn trắng. Cậu hỏi Nguyệt một câu, Bấc sẽ chép lại vào đây.</p>
           <Link className="notebook-close journal-enter" href="/?vao=1">
-            Vào nhà
+            Xem bài
           </Link>
         </div>
       )}

@@ -5,7 +5,7 @@ import { getUser } from "@/lib/supabase/server";
 import { getPlanStatus } from "@/lib/readings";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Gói · Ngôi Nhà Trong Rừng" };
+export const metadata = { title: "Gói · Ngôi Nhà Bên Gốc Liễu" };
 
 export default async function PricingPage() {
   const { supabase, user } = await getUser();
@@ -14,7 +14,7 @@ export default async function PricingPage() {
   const saving = Math.round((1 - PLANS.year.price / (PLANS.month.price * 12)) * 100);
 
   return (
-    <PageShell title="Ghé thường xuyên" lead="Ngọn đèn luôn sáng cho khách ghé chơi. Nếu cậu muốn ngồi lâu hơn, đây là các gói.">
+    <PageShell title="Các gói" lead="Xem thỉnh thoảng thì cứ dùng miễn phí. Muốn xem nhiều hơn thì có gói tháng và gói năm.">
       {status?.dev && <p className="pixel-frame plan-current">Tài khoản này đang ở chế độ phát triển: trải bài không giới hạn, mở mọi cách trải.</p>}
       {status && !status.dev && status.plan !== "free" && (
         <p className="pixel-frame plan-current">
@@ -22,13 +22,13 @@ export default async function PricingPage() {
         </p>
       )}
       <div className="plan-grid">
-        <PlanCard tier="free" name={PLANS.free.name} price="0đ" note="Mãi mãi" features={["Lá bài của ngày, không giới hạn", `${PLANS.free.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu các phiên"]} />
+        <PlanCard tier="free" name={PLANS.free.name} price="0đ" note="Không hết hạn" features={["Lá bài của ngày, không giới hạn", `${PLANS.free.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu mọi lần trải bài"]} />
         <PlanCard
           tier="month"
           name={PLANS.month.name}
           price={formatVnd(PLANS.month.price)}
           note="30 ngày"
-          features={[`${PLANS.month.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu các phiên", "Nguyệt nhớ chuyện cũ của cậu (sắp có)"]}
+          features={[`${PLANS.month.readingsPerMonth} lần trải bài mỗi tháng`, "Nhật ký lưu mọi lần trải bài", "Nguyệt nhớ chuyện cũ của cậu (sắp có)"]}
           action={<BuyButton plan="month" loggedIn={!!user} />}
         />
         <PlanCard
@@ -36,15 +36,15 @@ export default async function PricingPage() {
           name={PLANS.year.name}
           price={formatVnd(PLANS.year.price)}
           note={`≈ ${formatVnd(perMonth)}/tháng · tiết kiệm ${saving}%`}
-          features={["Mọi quyền lợi của gói tháng", "Thập tự Celtic (10 lá) cho câu hỏi cần đọc sâu", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Skin bộ bài riêng (sắp có)"]}
+          features={["Có đủ mọi thứ của gói tháng", "Thập tự Celtic (10 lá) cho câu hỏi cần đọc sâu", "Thư tổng kết cuối năm từ Nguyệt (sắp có)", "Mẫu bộ bài riêng (sắp có)"]}
           action={<BuyButton plan="year" loggedIn={!!user} />}
         />
       </div>
       <div className="prose-dark plan-faq">
         <h2>Thanh toán thế nào?</h2>
-        <p>Quét mã VietQR bằng app ngân hàng bất kỳ. Gói kích hoạt ngay khi tiền về, không tự gia hạn, không lưu thẻ. Hết hạn thì cậu tự quay về gói khách ghé chơi, nhật ký vẫn còn nguyên.</p>
+        <p>Quét mã VietQR bằng app ngân hàng bất kỳ. Gói kích hoạt ngay khi tiền về, không tự gia hạn, không lưu thẻ. Hết hạn thì cậu tự quay về gói miễn phí, nhật ký vẫn còn nguyên.</p>
         <h2>Lượt trải bài tính thế nào?</h2>
-        <p>Mỗi lần trải bài tốn một lượt; rút thêm lá làm rõ trong cùng phiên không tốn thêm. Lượt tính theo tháng dương lịch và làm mới vào ngày 1 hằng tháng. Lá bài của ngày không tốn lượt.</p>
+        <p>Mỗi lần trải bài tốn một lượt; rút thêm lá trong lần ấy không tốn thêm. Lượt tính theo tháng dương lịch và làm mới vào ngày 1 hằng tháng. Lá bài của ngày không tốn lượt.</p>
       </div>
     </PageShell>
   );
