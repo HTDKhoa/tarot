@@ -6,8 +6,9 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { CameraRig } from "./CameraRig";
 import { ForestScene } from "./ForestScene";
 import { INSIDE_VIEW } from "./doorSpace";
-import { InteriorScene, preloadInteriorAssets } from "./InteriorScene";
+import { InteriorScene } from "./InteriorScene";
 import { SceneCanvas } from "./SceneCanvas";
+import { WarmQueue, WarmHouse } from "./WarmUp";
 import { CAM_D } from "./pixel";
 import { sceneStore, useScene, type Quality, type Stage } from "@/lib/store";
 
@@ -98,22 +99,6 @@ function Effects({ quality }: { quality: Quality }) {
  */
 const TABLE_VIEW_TOP = -1.26;
 
-function InteriorPreloader({ portrait, eager }: { portrait: boolean; eager: boolean }) {
-  useEffect(() => {
-    if (eager) {
-      preloadInteriorAssets(portrait);
-      return;
-    }
-    if (typeof window.requestIdleCallback === "function") {
-      const id = window.requestIdleCallback(() => preloadInteriorAssets(portrait), { timeout: 3000 });
-      return () => window.cancelIdleCallback(id);
-    }
-    const timer = setTimeout(() => preloadInteriorAssets(portrait), 1800);
-    return () => clearTimeout(timer);
-  }, [portrait, eager]);
-  return null;
-}
-
 function World({ stage }: { stage: Stage }) {
   const { size } = useThree();
   const portrait = size.width / size.height < 0.8;
@@ -126,9 +111,7 @@ function World({ stage }: { stage: Stage }) {
             Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
             cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
         <CameraRig focus={[0, -0.12]} zoom={1} portraitZoom={0.5} portraitFocus={[0, -1.24]} />
-        {/* tải sẵn ảnh trong nhà khi rảnh lúc khách ở bìa rừng (hoặc ngay khi tới cửa) để vào nhà không bị khựng,
-            mà vẫn không cạnh tranh băng thông hay chạy useFrame/setState khi chưa vào nhà. */}
-        <InteriorPreloader portrait={portrait} eager={stage === "gate" || stage === "door"} />
+        <WarmHouse portrait={portrait} eager={stage === "gate" || stage === "door"} />
       </>
     );
   }
@@ -193,6 +176,7 @@ export default function Experience() {
       frameloop="never"
     >
       <FrameCap fps={typing && window.matchMedia("(pointer: coarse)").matches ? TYPING_FPS : quality === "low" ? 30 : 60} />
+      <WarmQueue />
       <Suspense fallback={null}>
         <World stage={stage} />
         <Effects quality={quality} />

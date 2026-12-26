@@ -22,7 +22,7 @@ F, HANG0, MAT_Z, SAN, TRAN = 500.0, 88.0, 64.0, -74.0, 200.0
 rng = np.random.default_rng(7)
 hexa = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
 mo = lambda p: np.array(Image.open(os.path.join(PUB, p)).convert("RGBA"))
-luu = lambda a, n: Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8)).save(os.path.join(RA, n + ".png"), optimize=True)
+luu = lambda a, n, duoi=".png", **k: Image.fromarray(np.clip(np.rint(a), 0, 255).astype(np.uint8)).save(os.path.join(RA, n + duoi), **(k or {"optimize": True}))
 s2l = lambda c: np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 l2s = lambda c: np.where(c <= .0031308, c * 12.92, 1.055 * np.maximum(c, 1e-9) ** (1 / 2.4) - .055)
 hang = lambda z, xa: HANG0 + (MAT_Z - z) * F / xa                      # cao z (cm), xa mắt `xa` cm: hàng trong khung
@@ -209,7 +209,7 @@ for ten, sau in (("khan_ngang", 360), ("khan_doc", 420)):
         al = s[..., 3:] / 255
         m = m * (1 - al) + s[..., :3] * al
         theu = theu * (1 - al[..., 0])
-    luu(np.dstack([m, 255 - theu * 100]), ten)                        # độ đục 155..255 ghi chỗ nét thêu, cho vệt sáng chạy qua
+    luu(np.dstack([m, 255 - theu * 100]), ten, ".webp", lossless=True, quality=100, method=6, exact=True)                        # độ đục 155..255 ghi chỗ nét thêu, cho vệt sáng chạy qua
 
 # ---------------------------------------------------------------- Nguyệt và Bấc: ở mép xa của bàn (cách mắt 200 cm); dưới mặt bàn là bóng váy và chân ghế
 day = int(round(hang(SAN, 200)))

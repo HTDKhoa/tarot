@@ -1,9 +1,7 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
-import { assetUrl } from "@/lib/assets";
 import { memo, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { useTexture } from "@react-three/drei";
 import { PX, PixelSprite, framePos, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
@@ -12,13 +10,12 @@ import { armRig } from "@/lib/armRig";
 import { ELBOWS } from "./CameraRig";
 import { calm } from "@/lib/motion";
 import { poseFor } from "@/lib/armPose";
-import { ROOM_STILL } from "@/lib/doorway";
 import { FACE, NGUYET, OWL, POINT, SHEETS, type FaceKey, type PointPose } from "@/lib/keeperArt";
 import type { Mouth } from "@/lib/mouth";
 import { ROOM } from "@/lib/sceneArt";
 import { tableCards } from "@/lib/tableCards";
 import { project } from "@/lib/tableSpace";
-import { TablePlane, flameAt, tableAssets } from "./TablePlane";
+import { TablePlane, flameAt } from "./TablePlane";
 import { ROOM_LIGHT } from "./roomLight";
 import type { EmotionTag } from "@/lib/tarot/types";
 import { EYE_GLOW, FACE_EXPRESSION } from "@/lib/tarot/emotion";
@@ -457,28 +454,6 @@ function TableDust() {
       <Fireflies count={10} area={[5.4, 2.8, 0.7]} center={[0, -2.55, 0.85]} color="#f6c496" size={2.5} />
     </group>
   );
-}
-
-const preloadedUrls = new Set<string>();
-
-/** Nạp trước ảnh của cảnh trong nhà (chỉ tải texture vào cache, không chạy useFrame/setState khi còn ở ngoài rừng). */
-export function preloadInteriorAssets(portrait: boolean) {
-  const toLoad = [
-    ...["room", "room_glow", "moon_glow", "curtains", "flame_0", "flame_1", "flame_2", "flame_3"].map((n) => `${I}/${n}.png`),
-    ...tableAssets(portrait),
-    `${C}/nguyet_dau.png`,
-    ...Object.values(SHEETS).map((s) => s.src),
-    ...OWL_SRC,
-    ...OWL_GLOW_SRC,
-    `${C}/bac_duoi.png`,
-    portrait ? ROOM_STILL.doc : ROOM_STILL.ngang,
-  ]
-    .map(assetUrl)
-    .filter((u) => !preloadedUrls.has(u));
-  if (toLoad.length) {
-    toLoad.forEach((u) => preloadedUrls.add(u));
-    useTexture.preload(toLoad);
-  }
 }
 
 const StaticInterior = memo(function StaticInterior({ portrait }: { portrait: boolean }) {

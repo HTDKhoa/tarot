@@ -326,13 +326,6 @@ function Steam() {
   );
 }
 
-export const tableAssets = (portrait: boolean) => [
-  portrait ? `${T}/tabletop_doc.png` : `${T}/tabletop.png`,
-  `/assets/interior/${portrait ? "table_wood_doc" : "table_wood"}.png`,
-  `${T}/steam.png`,
-  ...NAMES.flatMap((n) => [`${T}/${n}_face.png`, `${T}/${n}_top.png`]),
-];
-
 /** Thành bàn, diềm và chân bàn ở góc mặt Nguyệt. */
 function Wood({ portrait }: { portrait: boolean }) {
   const g = useRef<THREE.Group>(null);

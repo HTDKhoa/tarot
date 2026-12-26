@@ -1,7 +1,6 @@
 "use client";
-import { useFrame, useThree } from "@react-three/fiber";
-import { useTexture } from "@react-three/drei";
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { assetUrl } from "@/lib/assets";
 import { CUES, doorway, DOOR_OPEN } from "@/lib/doorway";
@@ -12,6 +11,7 @@ import { TABLE_THINGS } from "@/lib/tableThings";
 import { useRadialTexture } from "./pixel";
 import { flameAt } from "./TablePlane";
 import { ROOM_LIGHT } from "./roomLight";
+import { cancelUploads, compile, uploadAll } from "./WarmUp";
 import { CM, DOOR_AT, DOOR_H, DOOR_W, EYE, FOCAL, HORIZON, TO_KEEPER } from "./doorSpace";
 
 const L = "/assets/loi";
@@ -105,7 +105,8 @@ export const doorTurn = () => (sceneStore.get().stage === "door" ? THREE.MathUti
 
 /** Bản riêng của texture: ô pixel vẫn sắc khi tới gần, còn lúc phòng nhỏ xíu ngoài xa thì không nhấp nháy. */
 function useLayer(src: string) {
-  const shared = useTexture(assetUrl(src)) as THREE.Texture;
+  // không dùng useTexture: nó đưa cả bản chung lên GPU, thứ không ai vẽ
+  const shared = useLoader(THREE.TextureLoader, assetUrl(src));
   const tex = useMemo(() => {
     const t = shared.clone();
     t.colorSpace = THREE.SRGBColorSpace;
@@ -289,10 +290,29 @@ export function DoorRoom() {
   const leaf = useRef<THREE.Group>(null);
   const door = useLayer("/assets/forest/door_leaf.png");
 
+  // căn phòng ẩn cho tới khi ảnh đã lên GPU và shader đã biên dịch, để khách đứng ngoài rừng không thấy khựng
+  const all = useRef<THREE.Group>(null);
+  const [ready, setReady] = useState(false);
+  const { gl, camera, scene } = useThree();
   useEffect(() => {
-    doorway.ready = true;
-    return () => void (doorway.ready = false);
-  }, []);
+    const maps = new Set<THREE.Texture>();
+    all.current?.traverse((o) => {
+      const m = (o as THREE.Mesh).material as (THREE.MeshBasicMaterial & Partial<THREE.ShaderMaterial>) | undefined;
+      const map = m?.map ?? m?.uniforms?.map.value;
+      if (map) maps.add(map);
+    });
+    let live = true;
+    void Promise.all([compile(gl, scene, camera), uploadAll(gl, maps)]).then(() => {
+      if (!live) return;
+      setReady(true);
+      doorway.ready = true;
+    });
+    return () => {
+      live = false;
+      cancelUploads(maps);
+      doorway.ready = false;
+    };
+  }, [gl, camera, scene]);
   useLayoutEffect(() => {
     // sau mọi mảng của phòng, trước mọi lớp tranh trong suốt của rừng
     hole.current?.traverse((o) => void (o.renderOrder = 1));
@@ -316,7 +336,7 @@ export function DoorRoom() {
   });
 
   return (
-    <group position={DOOR_AT} scale={CM}>
+    <group ref={all} visible={ready} position={DOOR_AT} scale={CM}>
       <group>
         <Board src={`${L}/vach.png`} x={-73} y={-125} far={318} />
         <Flat src={`${L}/san.png`} y={0} z0={-448} w={500} d={446} />
@@ -326,7 +346,7 @@ export function DoorRoom() {
         <Board src={`${L}/rem.png`} x={-42} y={-164} far={270} />
         <Board src={`${L}/chan_sau.png`} x={87} y={371} far={194} />
         <Board src={`${L}/nguoi.png`} x={200} y={56} far={TO_KEEPER} />
-        <Flat src={`${L}/khan_${kind}.png`} y={74} z0={-330} w={120} d={deep} cloth />
+        <Flat src={`${L}/khan_${kind}.webp`} y={74} z0={-330} w={120} d={deep} cloth />
         <Board src={`${L}/ban_${kind}.png`} x={portrait ? 65 : 87} y={portrait ? 352 : 330} far={TO_KEEPER - deep - 1.5} />
         <OnTable />
         <Omens />
