@@ -1,14 +1,15 @@
 "use client";
 import { useFrame } from "@react-three/fiber";
 import { assetUrl } from "@/lib/assets";
-import { memo, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { memo, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { useTexture } from "@react-three/drei";
-import { PX, PixelSprite, depthScale, framePos, prepPixelTexture, showCell, useRadialTexture } from "./pixel";
+import { PX, PixelSprite, framePos, useRadialTexture } from "./pixel";
 import { Fireflies } from "./Fireflies";
 import { sceneStore, useScene } from "@/lib/store";
 import { tableRig } from "@/lib/tableRig";
 import { armRig } from "@/lib/armRig";
+import { ELBOWS } from "./CameraRig";
 import { calm } from "@/lib/motion";
 import { poseFor } from "@/lib/armPose";
 import { FACE, NGUYET, OWL, POINT, SHEETS, type FaceKey, type PointPose } from "@/lib/keeperArt";
@@ -207,9 +208,9 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
 /**
  * Cánh tay ở góc mặt bàn: khi thân nàng đã trôi khỏi mép trên màn, cũng dáng tay ấy nhìn từ trên xuống thò vào từ mép trên, đầu
  * ngón dừng ngay trên lá đang đọc (armRig.want). Đổi lá thì tay rút khỏi mép trên màn rồi mới vươn xuống lá kia; thôi chỉ cũng rút lên. Đầu ngón hiện tại ghi
- * vào armRig.tip để lớp DOM thắp sáng.
+ * vào armRig.tip để lớp DOM thắp sáng. Lá bài là DOM nằm trên cảnh 3D, nên tay cũng vẽ ở DOM (armRig.hand, Arm.tsx) để đè lên lá;
+ * ở đây chỉ tính chỗ đứng.
  */
-const ARM_Z = 0.004;
 const ARM_WANT = { x: 320, y: 324 };
 /** Hai tay nàng trên bàn hết ở hàng này: mép trên màn qua khỏi đây thì cánh tay góc mặt bàn mới hiện dần (chừng này hàng khung), để
  * không lúc nào có hai bàn tay cùng chỉ. */
@@ -222,33 +223,34 @@ const ARM_TOUCH = 3;
 /** Bóng tay đổ lên khăn, về dưới-trái vì nến ở góc trên phải; tay còn treo thì bóng rời xa hơn. */
 const ARM_SHADOW = { treo: { dx: -9, dy: 7 }, cham: { dx: -4, dy: 3 } };
 
-function placeArm(mesh: THREE.Mesh | null, at: { w: number; h: number; tx: number; ty: number }, tipX: number, tipY: number, z: number, opacity: number) {
-  if (!mesh) return;
-  mesh.visible = opacity > 0.01;
-  if (!mesh.visible) return;
-  (mesh.material as THREE.MeshBasicMaterial).opacity = opacity;
-  const { w, h, tx, ty } = at;
-  const k = depthScale(z) * OVERSCAN;
-  const [wx, wy] = framePos(tipX - tx + w / 2, tipY - ty + h / 2, z);
-  mesh.position.set(wx * OVERSCAN, wy * OVERSCAN, z);
-  mesh.scale.set(w * PX * k, h * PX * k, 1);
+function placeArm(el: HTMLElement | null, frame: number, at: { w: number; h: number; tx: number; ty: number }, tipX: number, tipY: number, opacity: number) {
+  if (!el) return;
+  el.style.visibility = opacity > 0.01 ? "visible" : "hidden";
+  if (opacity <= 0.01) return;
+  const k = armRig.px;
+  const x = armRig.left.x + (tipX - at.tx - ELBOWS.left[0]) * k;
+  const y = armRig.left.y + (tipY - at.ty - ELBOWS.left[1]) * k;
+  el.style.opacity = String(opacity);
+  el.style.width = `${at.w * k}px`;
+  el.style.height = `${at.h * k}px`;
+  el.style.backgroundSize = `${SHEETS.ban.w * k}px auto`;
+  // các khung chồng dọc, cách nhau một hàng trống
+  el.style.backgroundPosition = `0 ${-frame * (SHEETS.ban.h + 1) * k}px`;
+  el.style.transform = `translate(${x}px, ${y}px)`;
 }
 
 function TableArm({ active }: { active: boolean }) {
-  const map = useTexture(assetUrl(SHEETS.ban.src)) as THREE.Texture;
-  useLayoutEffect(() => void prepPixelTexture(map), [map]);
-  const arm = useRef<THREE.Mesh>(null);
-  const shadow = useRef<THREE.Mesh>(null);
   const s = useRef({ pose: "T0" as PointPose, card: null as number | null, slide: 0, x: ARM_WANT.x, y: ARM_WANT.y, on: false });
 
   useFrame((_, dt) => {
     const a = s.current;
+    const { arm, shade } = armRig.hand;
+    const hide = () => [arm, shade].forEach((el) => el && (el.style.visibility = "hidden"));
     armRig.touch = null;
     if (!active && (!a.on || calm())) {
       a.on = false;
       armRig.tip = null;
-      if (arm.current) arm.current.visible = false;
-      if (shadow.current) shadow.current.visible = false;
+      hide();
       return;
     }
     const want = armRig.want ?? ARM_WANT;
@@ -262,6 +264,7 @@ function TableArm({ active }: { active: boolean }) {
     if (!a.on || (leaving && (calm() || a.slide >= clear))) {
       if (!active) {
         a.on = false;
+        hide();
         return;
       }
       Object.assign(a, { on: true, pose: next, card: tableCards.active, x: want.x, y: want.y });
@@ -279,25 +282,14 @@ function TableArm({ active }: { active: boolean }) {
     const y = Math.round(a.y + Math.min(0, armRig.viewTop - armRig.tableTop) - a.slide);
     const phase = a.slide > ARM_TOUCH ? "treo" : "cham";
     const at = POINT[a.pose][phase];
-    showCell(map, SHEETS.ban, SHEETS.ban.frames.indexOf(phase === "treo" ? `treo_${a.pose}` : a.pose), at.w, at.h);
-    placeArm(arm.current, at, x, y, ARM_Z, show);
-    placeArm(shadow.current, at, x + ARM_SHADOW[phase].dx, y + ARM_SHADOW[phase].dy, ARM_Z - 0.001, show * 0.42);
+    const frame = SHEETS.ban.frames.indexOf(phase === "treo" ? `treo_${a.pose}` : a.pose);
+    placeArm(arm, frame, at, x, y, show);
+    placeArm(shade, frame, at, x + ARM_SHADOW[phase].dx, y + ARM_SHADOW[phase].dy, show * 0.42);
     armRig.tip = active ? { x, y } : null;
     if (phase === "cham" && !leaving && show > 0.9) armRig.touch = a.card;
   });
 
-  return (
-    <>
-      <mesh ref={shadow} visible={false}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={map} color="#0b0408" transparent depthWrite={false} toneMapped={false} />
-      </mesh>
-      <mesh ref={arm} visible={false}>
-        <planeGeometry args={[1, 1]} />
-        <meshBasicMaterial map={map} transparent alphaTest={0.01} toneMapped={false} />
-      </mesh>
-    </>
-  );
+  return null;
 }
 
 const OWL_SRC = [0, 1, 2, 3].map((i) => `${C}/bac_${i}.png`);

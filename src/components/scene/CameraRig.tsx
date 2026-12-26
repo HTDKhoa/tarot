@@ -183,15 +183,13 @@ export function CameraRig({
       tableRig.dy = pNow.y - pRest.y;
       tableRig.apply();
 
-      if (stage === "table" && t > 0.88) {
-        const l = project(cam, ELBOWS.left[0], ELBOWS.left[1], size.width, size.height);
-        const r = project(cam, ELBOWS.right[0], ELBOWS.right[1], size.width, size.height);
-        const far = project(cam, ELBOWS.left[0] + 40, ELBOWS.left[1], size.width, size.height);
-        armRig.left = l;
-        armRig.right = r;
-        armRig.px = (far.x - l.x) / 40;
-        armRig.ready = true;
-      } else armRig.ready = false;
+      const l = project(cam, ELBOWS.left[0], ELBOWS.left[1], size.width, size.height);
+      const r = project(cam, ELBOWS.right[0], ELBOWS.right[1], size.width, size.height);
+      const far = project(cam, ELBOWS.left[0] + 40, ELBOWS.left[1], size.width, size.height);
+      armRig.left = l;
+      armRig.right = r;
+      armRig.px = (far.x - l.x) / 40;
+      armRig.ready = stage === "table" && t > 0.88;
 
       ready.current = true;
       return;

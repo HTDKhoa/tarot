@@ -2109,7 +2109,8 @@ img {
 .arm-layer {
   position: fixed;
   inset: 0;
-  z-index: 2;
+  /* trên mọi lá bài: tay đặt lên lá chứ không chui xuống dưới */
+  z-index: 4;
   pointer-events: none;
   overflow: hidden;
 }
@@ -2121,8 +2122,20 @@ img {
   pointer-events: none;
   image-rendering: pixelated;
 }
-/* sổ mở trên điện thoại phủ kín bàn: cất ánh sáng phép */
-.table-field:has(> .notebook.is-open) .arm-magic {
+.arm-hand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+.arm-hand.is-shade {
+  filter: brightness(0);
+}
+/* sổ mở trên điện thoại phủ kín bàn: cất bàn tay và ánh sáng phép */
+.table-field:has(> .notebook.is-open) .arm-layer {
   display: none;
 }
 .table-spread .table-slot {

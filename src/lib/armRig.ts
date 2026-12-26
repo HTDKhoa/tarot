@@ -1,6 +1,6 @@
 /**
  * Cầu nối cánh tay chỉ bài giữa cảnh 3D và lớp DOM. Cánh tay là sprite trong cảnh (InteriorScene): ở góc mặt
- * Nguyệt là chính thân nàng ở dáng chỉ, ở góc mặt bàn thò xuống từ mép trên màn (TableArm); lớp DOM (Arm.tsx) chỉ vẽ ánh sáng ở đầu
+ * Nguyệt là chính thân nàng ở dáng chỉ, ở góc mặt bàn thò xuống từ mép trên màn (TableArm tính chỗ, vẽ ở lớp DOM để nằm trên lá bài); lớp DOM (Arm.tsx) vẽ ánh sáng ở đầu
  * ngón và luồng bụi sáng tới lá. Không phải state React: đọc trong vòng rAF / useFrame, không gây render lại.
  */
 export const armRig = {
@@ -25,4 +25,6 @@ export const armRig = {
   tip: null as null | { x: number; y: number },
   /** Lá mà đầu ngón đang chạm ở góc mặt bàn (cảnh 3D ghi): lá chỉ lật khi ngón tay đã tới. */
   touch: null as number | null,
+  /** Thẻ DOM của bàn tay ở góc mặt bàn và bóng của nó (Arm.tsx gắn, TableArm đặt chỗ mỗi khung) */
+  hand: { arm: null as HTMLElement | null, shade: null as HTMLElement | null },
 };

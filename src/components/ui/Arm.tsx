@@ -2,27 +2,32 @@
 import { useEffect, useRef } from "react";
 import { armRig } from "@/lib/armRig";
 import { ELBOWS } from "@/components/scene/CameraRig";
-import { ARM_REACH } from "@/lib/armPose";
+import { ARM_REACH, poseFor } from "@/lib/armPose";
+import { assetUrl } from "@/lib/assets";
+import { POINT, SHEETS } from "@/lib/keeperArt";
 import { tableCards, type CardSpot } from "@/lib/tableCards";
-import { frameToCloth } from "@/lib/tableSpace";
+import { frameToCloth, project } from "@/lib/tableSpace";
 import { sceneStore } from "@/lib/store";
 
 /**
  * Ánh sáng dẫn hướng từ đầu ngón tay Nguyệt tới lá bài đang được nói.
  *
- * Cánh tay chỉ bài là sprite trong cảnh 3D (InteriorScene): một cánh tay của chính nàng, cùng thang pixel với
- * thân, thấy ở cả góc mặt Nguyệt lẫn góc mặt bàn. Lớp DOM này chỉ làm hai việc ở góc mặt bàn:
+ * Cánh tay chỉ bài cùng thang pixel với thân nàng, thấy ở cả góc mặt Nguyệt lẫn góc mặt bàn. Lớp DOM này làm ba việc ở góc mặt bàn:
+ * - giữ thẻ ảnh của bàn tay, nằm trên lá bài (cảnh 3D ở dưới lá); InteriorScene đặt chỗ mỗi khung qua `armRig.hand`;
  * - đo chỗ nằm của lá đang đọc rồi gửi đích của đầu ngón sang cảnh qua `armRig.want` (tay nào, dáng nào: armPose.ts);
  * - đọc lại đầu ngón thật (`armRig.tip`) để vẽ ánh sáng: lá gần thì đầu ngón sáng vàng dịu và hắt sáng lên lá ngay dưới
  *   tay; lá xa thì luồng bụi sáng pixel mảnh uốn cong nhẹ (7–9 hạt thưa) dẫn từ đầu ngón tới lá, lá phản hồi bằng quầng
  *   viền vàng dịu và đốm phản xạ ấm trên khăn quanh viền lá, rồi lắng êm về độ sáng dịu.
- * Đầu ngón dừng ngay trên mép lá đang đọc và không bao giờ nằm trên một lá khác.
+ * Đầu ngón đặt lên mép trên của lá đang đọc và không bao giờ nằm trên một lá khác.
  */
 
 /** Kích thước một ô điểm ảnh của lớp canvas ánh sáng phép (một điểm ảnh nghệ thuật). */
 const MAGIC_PIXEL = 3;
 const FADE_OUT_MS = 350;
-/** Ở góc mặt bàn đầu ngón dừng cách mép trên của lá chừng này hàng khung; bàn tay rộng chừng ARM_BAND px mỗi bên ngón trỏ. */
+const HAND_SRC = `url(${assetUrl(SHEETS.ban.src)})`;
+/** Ở góc mặt bàn đầu ngón đặt vào trong mép trên của lá chừng này phần bề cao lá; phải dừng trước một lá khác thì cách lá ấy
+ * chừng này hàng khung; bàn tay rộng chừng ARM_BAND px mỗi bên ngón trỏ. */
+const REACH_IN = 0.07;
 const REACH_GAP = 4;
 const ARM_BAND = 22;
 
@@ -84,19 +89,25 @@ function planFor(root: HTMLElement): Plan | null {
   const targetX = (cr.left + cr.right) / 2;
   const targetY = cr.top + Math.min(24, cr.height * 0.14);
 
-  // Đầu ngón dừng ngay trên mép trên của chính lá ấy. Lá khác nằm phía trên trong đúng cột tay đi qua (Thập tự Celtic) thì
-  // dừng trên lá đó, để bàn tay không bao giờ luồn dưới một lá khác. Lá ở hẳn hàng trên thì xét cả ô của nó: năm lá trên
+  // Đầu ngón đặt lên mép trên của chính lá ấy. Lá khác nằm phía trên trong đúng cột tay đi qua (Thập tự Celtic) thì
+  // dừng trên lá đó, để bàn tay không bao giờ che một lá khác. Lá ở hẳn hàng trên thì xét cả ô của nó: năm lá trên
   // màn thấp có lá nhỏ, khe giữa hai lá hàng trên lọt được ngón tay nhưng không lọt được cả bàn tay.
+  captureSpots(root);
   const band = ARM_BAND * armRig.px;
+  // lá nằm hẳn phía trên thì tính cả bề ngang bàn tay của dáng sắp dùng, vì tay đè lên lá
+  const spot = tableCards.spots[Number(slot.dataset.pos)];
+  const hand = POINT[poseFor(spot ? project(spot.u, spot.v, 0).x : 372)].cham;
+  const handL = Math.max(band, hand.tx * armRig.px);
+  const handR = Math.max(band, (hand.w - hand.tx) * armRig.px);
   let stop = cr.top;
   root.querySelectorAll<HTMLElement>(".table-spread:not(.spread-clarifiers) .table-slot .tarot-card").forEach((el) => {
     const r = el.getBoundingClientRect();
-    const col = r.bottom < cr.top ? (el.closest(".table-slot") ?? el).getBoundingClientRect() : r;
-    if (el !== card && r.width > 4 && col.left < targetX + band && col.right > targetX - band) stop = Math.min(stop, r.top);
+    const above = r.bottom < cr.top;
+    const col = above ? (el.closest(".table-slot") ?? el).getBoundingClientRect() : r;
+    if (el !== card && r.width > 4 && col.left < targetX + (above ? handR : band) && col.right > targetX - (above ? handL : band)) stop = Math.min(stop, r.top);
   });
-  captureSpots(root);
   const txFrame = Math.round(clamp(frameX(targetX), frameX(48), frameX(window.innerWidth - 48)));
-  const y = Math.round(Math.min(frameY(stop) - REACH_GAP, frameY(0) + ARM_REACH));
+  const y = Math.round(Math.min(stop < cr.top ? frameY(stop) - REACH_GAP : frameY(cr.top + cr.height * REACH_IN), frameY(0) + ARM_REACH));
   armRig.want = { x: txFrame, y };
 
   const distant = Math.hypot(targetX - screenX(txFrame), cr.top + 8 - screenY(y)) > Math.max(76, 36 * armRig.px);
@@ -496,6 +507,8 @@ export function Arms() {
 
   return (
     <div ref={layer} className="arm-layer" aria-hidden>
+      <div ref={(el) => void (armRig.hand.shade = el)} className="arm-hand is-shade" style={{ backgroundImage: HAND_SRC }} />
+      <div ref={(el) => void (armRig.hand.arm = el)} className="arm-hand" style={{ backgroundImage: HAND_SRC }} />
       <canvas ref={magicRef} className="arm-magic" />
     </div>
   );
