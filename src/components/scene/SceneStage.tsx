@@ -22,7 +22,7 @@ function hasWebGL(): boolean {
  */
 export function SceneFallback() {
   const stage = useScene((s) => s.stage);
-  useEffect(() => sceneStore.set({ loaded: true }), []);
+  useEffect(() => sceneStore.set({ loaded: true, painted: stage === "inside" || stage === "table" ? "house" : "forest" }), [stage]);
   // mặt bàn vốn là một ảnh phẳng nhìn từ trên, dùng thẳng làm ảnh tĩnh
   const [doc, ngang] =
     stage === "table"

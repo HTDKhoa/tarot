@@ -120,6 +120,7 @@ function World({ stage }: { stage: Stage }) {
     return (
       <>
         <ForestScene />
+        <Painted key="forest" place="forest" />
         {/* Nhà và cây liễu rộng gần nửa khung. Desktop hạ tâm khung 0.12 để trăng còn trọn; khối chữ tiêu đề hạ sát đáy (globals.css .forest-hero) nên cửa nhà vẫn nổi.
             Màn dọc lùi máy (0.5) để lọt trọn nhà, cửa sổ và lối đèn, rồi kéo khung lên sát mép trên màn hình:
             cảnh chiếm khoảng 60% phía trên, phần dưới tối dành cho khối chữ và nút */}
@@ -136,9 +137,20 @@ function World({ stage }: { stage: Stage }) {
   return (
     <>
       <InteriorScene portrait={portrait} />
+      <Painted key="house" place="house" />
       <CameraRig focus={[0, -0.25]} portraitFocus={[0, -0.34]} tableTop={TABLE_VIEW_TOP} zoom={1.0} tableZoom={1.15} portraitZoom={0.74} shift={onTable} arrive />
     </>
   );
+}
+
+/** Báo cảnh này đã lên màn: đếm qua khung thứ ba, vì khung đầu còn đang dựng shader. */
+function Painted({ place }: { place: "forest" | "house" }) {
+  const n = useRef(0);
+  useFrame(() => {
+    if (++n.current === 3) sceneStore.set({ painted: place });
+  });
+  useEffect(() => () => sceneStore.set({ painted: null }), []);
+  return null;
 }
 
 /** Cùng Suspense với cảnh nên chỉ chạy khi mọi ảnh đã nạp: khung đầu tiên vẽ xong thì báo màn chờ lui đi. */

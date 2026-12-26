@@ -4,6 +4,7 @@ import type { ReaderLine } from "@/lib/tarot/types";
 import { mouthAt } from "@/lib/mouth";
 import { sceneStore } from "@/lib/store";
 import { useMedia } from "@/lib/useMedia";
+import { Spoken } from "./Spoken";
 
 interface Props {
   lines: ReaderLine[];
@@ -235,7 +236,7 @@ export function Dialogue({
       {/* chữ chạy chỉ để nhìn; chạm vào đâu trong khung cũng là "tiếp" */}
       <div ref={textRef} className="dialogue-text" onClick={advance} onScroll={(e) => markScrolled(e.currentTarget)} aria-hidden>
         {portrait && <span className="portrait-spacer" />}
-        {waiting ? <span className="dialogue-wait">{waitText}</span> : visible}
+        {waiting ? <span className="dialogue-wait">{waitText}</span> : <Spoken text={full} end={visible.length} />}
         {!finished && line && <span className="next-room" />}
       </div>
       {/* trình đọc màn hình nghe trọn câu một lần, kèm tên người nói */}

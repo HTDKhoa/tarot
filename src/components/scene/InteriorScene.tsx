@@ -206,7 +206,7 @@ const Keeper = memo(function Keeper({ onFrame }: { onFrame: (up: boolean) => voi
 
 /**
  * Cánh tay ở góc mặt bàn: khi thân nàng đã trôi khỏi mép trên màn, cũng dáng tay ấy nhìn từ trên xuống thò vào từ mép trên, đầu
- * ngón dừng ngay trên lá đang đọc (armRig.want). Đổi lá hay vừa đưa tay: tay rút lên một chút rồi vươn lại. Đầu ngón hiện tại ghi
+ * ngón dừng ngay trên lá đang đọc (armRig.want). Đổi lá thì tay rút khỏi mép trên màn rồi mới vươn xuống lá kia; thôi chỉ cũng rút lên. Đầu ngón hiện tại ghi
  * vào armRig.tip để lớp DOM thắp sáng.
  */
 const ARM_Z = 0.004;
@@ -215,8 +215,8 @@ const ARM_WANT = { x: 320, y: 324 };
  * không lúc nào có hai bàn tay cùng chỉ. */
 const KEEPER_BOTTOM = 272;
 const ARM_FADE_ROWS = 22;
-/** Quãng rút tay khi đổi hướng (hàng khung). */
-const ARM_SLIDE = 14;
+/** Rút tay lên khỏi mép trên màn chừng này hàng khung nữa mới tính là khuất. */
+const ARM_CLEAR = 14;
 /** Còn cách lá quá chừng này hàng thì là dáng treo; vào trong thì chạm. */
 const ARM_TOUCH = 3;
 /** Bóng tay đổ lên khăn, về dưới-trái vì nến ở góc trên phải; tay còn treo thì bóng rời xa hơn. */
@@ -239,11 +239,12 @@ function TableArm({ active }: { active: boolean }) {
   useLayoutEffect(() => void prepPixelTexture(map), [map]);
   const arm = useRef<THREE.Mesh>(null);
   const shadow = useRef<THREE.Mesh>(null);
-  const s = useRef({ pose: "T0" as PointPose, slide: ARM_SLIDE, x: ARM_WANT.x, y: ARM_WANT.y, on: false });
+  const s = useRef({ pose: "T0" as PointPose, card: null as number | null, slide: 0, x: ARM_WANT.x, y: ARM_WANT.y, on: false });
 
   useFrame((_, dt) => {
     const a = s.current;
-    if (!active) {
+    armRig.touch = null;
+    if (!active && (!a.on || calm())) {
       a.on = false;
       armRig.tip = null;
       if (arm.current) arm.current.visible = false;
@@ -254,17 +255,25 @@ function TableArm({ active }: { active: boolean }) {
     const spot = tableCards.active !== null ? tableCards.spots[tableCards.active] : undefined;
     const next = poseFor(spot ? project(spot.u, spot.v, 0).x : 372);
     const show = THREE.MathUtils.clamp((armRig.viewTop - KEEPER_BOTTOM) / ARM_FADE_ROWS, 0, 1);
-    if (!a.on || next !== a.pose) {
-      a.on = true;
-      a.pose = next;
-      a.slide = ARM_SLIDE;
-      a.x = want.x;
-      a.y = want.y;
+    // tay khuất hẳn khi đầu ngón đã qua mép trên màn; chỉ lúc ấy mới đổi dáng và sang cột của lá khác
+    const clear = Math.max(ARM_CLEAR, a.y - armRig.tableTop + ARM_CLEAR);
+    const leaving = a.on && (!active || a.card !== tableCards.active);
+    if (leaving && !calm()) a.slide = THREE.MathUtils.damp(a.slide, clear * 1.3, 12, dt);
+    if (!a.on || (leaving && (calm() || a.slide >= clear))) {
+      if (!active) {
+        a.on = false;
+        return;
+      }
+      Object.assign(a, { on: true, pose: next, card: tableCards.active, x: want.x, y: want.y });
+      a.slide = Math.max(ARM_CLEAR, want.y - armRig.tableTop + ARM_CLEAR);
+    } else if (!leaving) {
+      // chỗ nằm của lá đo xong sau khi tay đã bắt đầu vươn: còn ở ngoài mép thì theo ngay, đã vào thì trượt tới
+      if (a.slide > clear * 0.6) Object.assign(a, { pose: next, x: want.x, y: want.y });
+      a.slide = THREE.MathUtils.damp(a.slide, 0, 9, dt);
+      a.x = THREE.MathUtils.damp(a.x, want.x, 10, dt);
+      a.y = THREE.MathUtils.damp(a.y, want.y, 10, dt);
     }
     if (calm()) Object.assign(a, { slide: 0, x: want.x, y: want.y });
-    a.slide = THREE.MathUtils.damp(a.slide, 0, 10, dt);
-    a.x = THREE.MathUtils.damp(a.x, want.x, 10, dt);
-    a.y = THREE.MathUtils.damp(a.y, want.y, 10, dt);
     const x = Math.round(a.x);
     // bám mép trên màn khi máy còn đang hạ; tới góc mặt bàn thì đúng hàng lớp DOM chọn
     const y = Math.round(a.y + Math.min(0, armRig.viewTop - armRig.tableTop) - a.slide);
@@ -273,7 +282,8 @@ function TableArm({ active }: { active: boolean }) {
     showCell(map, SHEETS.ban, SHEETS.ban.frames.indexOf(phase === "treo" ? `treo_${a.pose}` : a.pose), at.w, at.h);
     placeArm(arm.current, at, x, y, ARM_Z, show);
     placeArm(shadow.current, at, x + ARM_SHADOW[phase].dx, y + ARM_SHADOW[phase].dy, ARM_Z - 0.001, show * 0.42);
-    armRig.tip = { x, y };
+    armRig.tip = active ? { x, y } : null;
+    if (phase === "cham" && !leaving && show > 0.9) armRig.touch = a.card;
   });
 
   return (

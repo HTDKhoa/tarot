@@ -23,4 +23,6 @@ export const armRig = {
   want: null as null | { x: number; y: number },
   /** Đầu ngón trỏ hiện tại theo pixel khung (cảnh 3D ghi mỗi khung khi đang chỉ bài), null khi tay đang đan. */
   tip: null as null | { x: number; y: number },
+  /** Lá mà đầu ngón đang chạm ở góc mặt bàn (cảnh 3D ghi): lá chỉ lật khi ngón tay đã tới. */
+  touch: null as number | null,
 };

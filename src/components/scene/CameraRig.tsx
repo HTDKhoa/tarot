@@ -15,7 +15,7 @@ import { sceneStore } from "@/lib/store";
  * đồng thời áp toạ độ chiếu xuống `tableRig` ngay trong cùng khung vẽ để lá bài DOM bám chặt 1:1 vào mặt khăn.
  *
  * Đi vào nhà là một chuyển động liền: ở bìa rừng máy tăng tốc dần về phía cửa và vẫn đang tiến khi chìm vào
- * bóng tối; vào trong (`arrive`) máy mở ra hơi gần rồi lùi nhẹ về khung nghỉ, như mắt vừa quen ánh nến.
+ * ánh đèn trong cửa; vào trong (`arrive`) máy mở ra hơi xa rồi tiến nốt về khung nghỉ, cùng một chiều đi, không giật lùi.
  */
 /**
  * Khuỷu tay Nguyệt ở mép xa của bàn (pixel khung 640×360, mặt bàn z = 0, overscan 1.08): ngay sau hai bàn tay
@@ -53,11 +53,13 @@ function stepSpring(t: number, v: number, target: number, omega: number, dt: num
 }
 
 /** Thời gian máy đi tới cửa (giây), khớp với lịch mờ đen trong HomeClient.enterHouse. */
-const DOOR_WALK = 2.4;
+const DOOR_WALK = 2.6;
+/** đi tới sát cửa, để khoảng sáng trong cửa nuốt trọn khung hình */
+const DOOR_DOLLY = 1.42;
 /** khách lạ đi chừng nửa lối mòn rồi dừng trước thềm, chờ người trong nhà lên tiếng (1.2 là sát cửa) */
 const GATE_DOLLY = 0.6;
-/** Độ gần lúc mở cảnh trong nhà (cùng thang với dolly ra cửa: 1 = 4.6 đơn vị). */
-const ARRIVE_FROM = 0.14;
+/** Lùi lại lúc mở cảnh trong nhà (cùng thang với dolly ra cửa: 1 = 4.6 đơn vị); xa hơn nữa thì lộ mép tranh. */
+const ARRIVE_FROM = -0.1;
 
 export function CameraRig({
   focus = [0, 0] as [number, number],
@@ -81,7 +83,7 @@ export function CameraRig({
   frame?: [number, number];
   /** đọc sceneStore.shiftX để lệch khung ngang (cảnh bàn có sổ mở bên phải) */
   shift?: boolean;
-  /** vừa bước vào: bắt đầu hơi gần rồi lùi về khung nghỉ */
+  /** vừa bước vào: bắt đầu hơi xa rồi tiến về khung nghỉ */
   arrive?: boolean;
   /** mép trên khung ở góc mặt bàn (toạ độ thế giới) */
   tableTop?: number;
@@ -117,9 +119,9 @@ export function CameraRig({
       cam.updateProjectionMatrix();
     }
     if (stage === "door") {
-      // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc bóng tối phủ (khoảng 1.4–1.9 giây) vẫn đang đi
+      // đường sin vào-ra trên DOOR_WALK giây: khởi bước êm, lúc ánh đèn phủ (khoảng 1.75–2.3 giây) vẫn đang đi
       doorT.current = Math.min(DOOR_WALK, doorT.current + dt);
-      dolly.current = (1.2 * (1 - Math.cos((Math.PI * doorT.current) / DOOR_WALK))) / 2;
+      dolly.current = Math.max(dolly.current, (DOOR_DOLLY * (1 - Math.cos((Math.PI * doorT.current) / DOOR_WALK))) / 2);
     } else if (stage === "gate") {
       doorT.current = 0;
       dolly.current = reduce ? GATE_DOLLY : THREE.MathUtils.damp(dolly.current, GATE_DOLLY, 1.4, dt);
@@ -210,7 +212,7 @@ export function CameraRig({
     const offset = shift ? shiftX * visH * aspect : 0;
     const tx = THREE.MathUtils.clamp(fc[0] + px, -maxX - 0.12, maxX + 0.12) + offset;
     // độ lệch tâm khung mờ dần khi máy tiến vào cửa, để điểm đến vẫn là cánh cửa như cũ
-    const ty = fc[1] * Math.max(0, 1 - d) + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? d * 0.75 : 0);
+    const ty = fc[1] * Math.max(0, 1 - d) + pointer.y * 0.05 * still - (stage === "door" || stage === "gate" ? Math.min(d * 0.75, 0.82) : 0);
     cam.position.x = snap ? tx : THREE.MathUtils.damp(cam.position.x, tx, 4, dt);
     cam.position.y = snap ? ty : THREE.MathUtils.damp(cam.position.y, ty, 3.2, dt);
     cam.position.z = CAM_D - d * 4.6;

@@ -28,9 +28,11 @@ export interface SceneState {
   typing: boolean;
   /** cảnh đã vẽ xong khung đầu (hoặc đã hiện ảnh tĩnh): màn chờ lúc mở trang lui đi */
   loaded: boolean;
+  /** cảnh nào đã thật sự vẽ lên màn: lớp tối lúc chuyển cảnh chỉ lui khi cảnh mới đã ở đây, không lui trên khung hình cũ */
+  painted: "forest" | "house" | null;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouth: "kep", quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouth: "kep", quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false, painted: null };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {
@@ -52,6 +54,19 @@ export const sceneStore = {
     return () => listeners.delete(l);
   },
 };
+
+/** Chờ cảnh vẽ xong rồi mới mở màn; máy quá chậm thì sau 4 giây cũng mở, không để khách đứng trong bóng tối. */
+export const whenPainted = (place: "forest" | "house") =>
+  new Promise<void>((done) => {
+    const finish = () => {
+      clearTimeout(late);
+      off();
+      done();
+    };
+    const late = setTimeout(finish, 4000);
+    const off = sceneStore.subscribe(() => state.painted === place && finish());
+    if (state.painted === place) finish();
+  });
 
 const serverSnapshot = state;
 export function useScene<T>(select: (s: SceneState) => T): T {

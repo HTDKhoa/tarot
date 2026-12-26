@@ -4,6 +4,7 @@ import { assetUrl } from "@/lib/assets";
 import type { DrawnCard, ReaderLine } from "@/lib/tarot/types";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import { TIGHT } from "@/lib/useMedia";
+import { Spoken } from "./Spoken";
 
 /** Một dòng Nguyệt đã nói, gắn với lá đang được lật lúc đó (null: lời mở đầu hoặc gom lại). */
 export interface LogEntry {
@@ -202,7 +203,7 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
                       <div key={e.key} data-entry className="nb-entry">
                         <CardHead c={cards[e.card]} />
                         {/* phần sau tên lá: lời tả tranh (ghép câu) in nghiêng, lời Nguyệt (AI, đã gộp tên) in thường */}
-                        {withoutTitle(e.line.text) && <p className={k === "image" ? "nb-image" : undefined}>{withoutTitle(e.line.text)}</p>}
+                        {withoutTitle(e.line.text) && <p className={k === "image" ? "nb-image" : undefined}><Spoken text={withoutTitle(e.line.text)} /></p>}
                       </div>
                     );
                   }
@@ -219,13 +220,13 @@ export const Notebook = memo(function Notebook({ question, cards, log, recap, op
                     return (
                       <p key={e.key} data-entry className={`nb-opinion ${first ? "is-first" : ""}`}>
                         {first && <span className="nb-opinion-label">Nguyệt nói riêng</span>}
-                        {e.line.text.replace(OPINION_OPEN, "")}
+                        <Spoken text={e.line.text.replace(OPINION_OPEN, "")} />
                       </p>
                     );
                   }
                   return (
                     <p key={e.key} data-entry className={k === "image" ? "nb-image" : k === "meaning" ? undefined : "nb-aside"}>
-                      {e.line.text}
+                      <Spoken text={e.line.text} />
                     </p>
                   );
                 })}

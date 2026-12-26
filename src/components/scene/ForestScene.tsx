@@ -57,6 +57,40 @@ function DoorLight() {
   return <pointLight ref={ref} position={[x, y, -1.0]} color="#ffb85c" intensity={1.2} distance={3.5} decay={1.4} />;
 }
 
+/** Mép trái (bản lề), bề ngang và cạnh dưới của cánh cửa trong khung 640×360 (cắt từ house.png: art/nguyet_v2/tay_dat.py). */
+const DOOR = { x: 309, w: 22, bottom: 260 };
+/** Cửa bắt đầu mở và mở xong lúc nào kể từ khi khách bước đi (giây): xong ngay trước khi ánh đèn phủ kín. */
+const DOOR_OPEN = [0.85, 1.75] as const;
+
+/** Cánh cửa mở vào trong, quay quanh bản lề bên trái, để lộ khoảng sáng ấm phía sau. */
+function Door({ z }: { z: number }) {
+  const leaf = useRef<THREE.Group>(null);
+  const inside = useRef<THREE.Group>(null);
+  const t = useRef(0);
+  const [hx] = framePos(DOOR.x, 0, z);
+  const at = { x: DOOR.x + DOOR.w / 2, bottom: DOOR.bottom };
+  useFrame((_, dt) => {
+    t.current = sceneStore.get().stage === "door" ? t.current + dt : 0;
+    const u = THREE.MathUtils.smootherstep(t.current, DOOR_OPEN[0], DOOR_OPEN[1]);
+    if (inside.current) inside.current.visible = u > 0;
+    if (!leaf.current) return;
+    leaf.current.visible = u > 0;
+    leaf.current.scale.x = Math.cos(u * 1.3);
+  });
+  return (
+    <>
+      <group ref={inside} visible={false}>
+        <PixelSprite src={`${A}/door_in.png`} position={[0, 0, z]} at={at} overscan={OVERSCAN} mode="flat" />
+      </group>
+      <group ref={leaf} position={[hx * OVERSCAN, 0, 0]} visible={false}>
+        <group position={[-hx * OVERSCAN, 0, 0]}>
+          <PixelSprite src={`${A}/door_leaf.png`} position={[0, 0, z + 0.005]} at={at} overscan={OVERSCAN} />
+        </group>
+      </group>
+    </>
+  );
+}
+
 /**
  * Vũng ánh nến từ cửa và các ô kính loang xuống đất và sương trước nhà: chỗ "ngọn đèn cuối lối mòn" thắp vào khu rừng,
  * ấm đối lại sương và trăng lạnh. Cộng sáng, chập chờn cùng nhịp đèn cửa, bừng lên khi khách bước tới cửa.
@@ -97,6 +131,7 @@ export function ForestScene() {
       <FrameLayer src={`${A}/sky_glow.png`} z={-3.99} mode="glow" glowStrength={1.8} />
       <FrameLayer src={`${A}/house.png`} z={houseZ} />
       <PixelSprite src={`${A}/house_glow.png`} position={[0, 0, houseZ + 0.01]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} mode="glow" glowStrength={0.55} glowColor="#ffd2a0" />
+      <Door z={houseZ + 0.02} />
       <Mist />
       {/* vũng sáng sau chân nhà (trên sương xa), rồi vệt sáng nhạt hơn trên mặt đất trước cửa (trên lớp đất, dưới cây gần) */}
       <WarmSpill py={262} z={houseZ + 0.08} w={3.4} h={1.1} alpha={0.2} />

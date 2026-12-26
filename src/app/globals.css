@@ -259,6 +259,20 @@ img {
   transition: opacity 0.55s cubic-bezier(0.65, 0, 0.35, 1);
   z-index: 5;
 }
+/* bước qua cửa: ánh đèn trong nhà phủ kín mắt rồi lui dần, thay cho một nhịp tối đen */
+.stage-fade.is-lamp {
+  background: radial-gradient(ellipse 75% 85% at 50% 56%, #f0b873, #b96a43 38%, #5a2c33 74%, #241320);
+  /* quầng đèn cứ nở ra như thể khách vẫn đang bước tới, để lúc cảnh trong nhà dựng không thành một khung đứng yên */
+  animation: lamp-near 4.5s linear both;
+}
+@keyframes lamp-near {
+  to { transform: scale(2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage-fade.is-lamp {
+    animation: none;
+  }
+}
 
 .topbar {
   position: absolute;
@@ -905,6 +919,16 @@ img {
 .dialogue-wait {
   color: var(--muted);
   font-style: italic;
+}
+/* câu Nguyệt nói với con cú (Spoken.tsx): nghiêng, nhỏ và mờ hơn, như lời buông sang bên cạnh */
+.to-bac {
+  color: var(--muted);
+  font-size: 0.9em;
+  font-style: italic;
+}
+.notebook .to-bac {
+  color: inherit;
+  opacity: 0.72;
 }
 /* nút ▼ "Câu tiếp": góc dưới phải khung, vùng chạm 44px; mờ khi chữ còn đang chạy */
 .dialogue-next {
@@ -2118,7 +2142,7 @@ img {
   padding: 0.2rem 0.8rem 0.25rem;
 }
 /* ---------- cảnh cận bàn tay Nguyệt (Cinema.tsx) ---------- */
-/* Ba dải hình 200×432 vẽ trong Aseprite, mỗi điểm ảnh phóng --k lần. Màn hẹp: một khung giữa bàn, trên hộp thoại. Màn có sổ ghim
+/* Hai dải hình 200×432 vẽ trong Aseprite, mỗi điểm ảnh phóng --k lần. Màn hẹp: một khung giữa bàn, trên hộp thoại. Màn có sổ ghim
    (cùng điều kiện với `docked`): dải dọc cao hết màn ở mép trái, cả bàn lia sang phải nửa bề ngang dải để nhường chỗ. */
 .cinema {
   --k: 2;
@@ -2139,10 +2163,6 @@ img {
   /* khung mở theo nấc, như một ô truyện tranh vừa được kéo ra */
   --shut: inset(0 0 100% 0);
   animation: cinema-open 0.3s steps(6) backwards;
-}
-.cinema.is-place {
-  --py: 58%;
-  background: #26172c;
 }
 /* tối dần lên đỉnh để tên trang luôn đọc được, kể cả khi tay áo sáng màu đi qua */
 .cinema::after {
@@ -2169,9 +2189,6 @@ img {
     border-right: 3px solid var(--gold);
     box-shadow: 3px 0 0 #1a0f16, 14px 0 40px rgba(4, 1, 10, 0.75);
     --shut: inset(0 100% 0 0);
-  }
-  .cinema.is-place {
-    --py: 52%;
   }
   .stage-root {
     --pan: 200px;
@@ -2210,23 +2227,17 @@ img {
 .cinema-strip {
   margin-left: min(0px, calc(100vw - 200px * var(--k)));
 }
-/* xào bài mười hai khung, một vòng một giây; đặt từng lá mười sáu khung, nhịp, số vòng và lúc bắt đầu do Cinema.tsx đặt theo số lá
-   (lib/cinema.ts) */
+/* xào bài mười hai khung, một vòng một giây */
 .cinema > .cinema-strip {
   background-size: calc(2400px * var(--k)) calc(432px * var(--k));
   animation: cinema-frames 1s steps(12, jump-none) infinite;
 }
-.is-place > .cinema-strip {
-  background-size: calc(3200px * var(--k)) calc(432px * var(--k));
-  animation-timing-function: steps(16, jump-none);
-  animation-fill-mode: both;
-}
-/* xào xong đặt cả bộ xuống: hai mươi bốn khung nằm chồng lên vòng xào, chỉ hiện khi layDeck() chạy */
+/* xào xong đặt cả bộ xuống: hai mươi bốn khung, thêm một khung cuối chỉ còn khăn, nằm chồng lên vòng xào, chỉ hiện khi layDeck() chạy */
 .cinema > .is-down {
   position: absolute;
   inset: 0;
   opacity: 0;
-  background-size: calc(4800px * var(--k)) calc(432px * var(--k));
+  background-size: calc(5000px * var(--k)) calc(432px * var(--k));
   animation: none;
 }
 @keyframes cinema-frames {
@@ -2244,6 +2255,41 @@ img {
 @keyframes cinema-shut {
   from { clip-path: inset(0 -60px -60px 0); visibility: visible; }
   to { clip-path: var(--shut); visibility: visible; }
+}
+/* bộ bài nhấc từ ô cận ra giữa bàn (Cinema.tsx liftDeck): trên ô cận, dưới hộp thoại; hai lớp bóng cứng làm bề dày của cả bộ */
+.deck-lift {
+  position: fixed;
+  z-index: 6;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  background-size: 100% 100%;
+  box-shadow: -2px 3px 0 #c9b48c, -4px 6px 0 #8f7a5c, -10px 14px 18px rgba(4, 1, 10, 0.6);
+}
+/* tay Nguyệt cầm từng lá đặt xuống bàn (lib/placeCards.ts) */
+.place-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.place-hand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  background-size: 900% 200%;
+  background-position: -100vw 0;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+.place-hand.is-shade {
+  opacity: 0.45;
+}
+/* chú thích chỉ hiện khi lá đã nằm xuống */
+.table-slot[data-placing] .tarot-caption,
+.spread-celtic .table-slot[data-placing]::after {
+  visibility: hidden;
 }
 /* vòng bụi quanh lá vừa chạm khăn hay vừa lật (lib/burst.ts) */
 .burst {
@@ -2269,6 +2315,9 @@ img {
 .fan-zone.is-veiled .fan-card,
 .table-count.is-veiled {
   visibility: hidden;
+}
+.fan-zone.is-dealing .tarot-face {
+  box-shadow: none;
 }
 /* thanh cuộn vàng của dải cũng ẩn, không thì một vệt vàng nằm trơ giữa khăn */
 .fan-zone.is-veiled {

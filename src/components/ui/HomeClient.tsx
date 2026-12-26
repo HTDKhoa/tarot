@@ -3,11 +3,11 @@ import dynamic from "next/dynamic";
 import { sessionGet, sessionSet, storageGet, storageSet } from "@/lib/storage";
 import { EMERGENCY, SUPPORT_LINES, isCrisis } from "@/lib/safety";
 import { captureFlight } from "@/lib/cardFlight";
-import { placeMs } from "@/lib/cinema";
 import Link from "next/link";
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { BootSplash } from "./BootSplash";
-import { Cinema, layDeck } from "./Cinema";
+import { Cinema, layDeck, sweepRibbon } from "./Cinema";
+import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
 import type { LogEntry } from "./Notebook";
@@ -23,7 +23,7 @@ const Notebook = lazy(loadNotebook);
 import { TIGHT, useMedia } from "@/lib/useMedia";
 import { TopBar, type Me } from "./TopBar";
 import { TypeBox } from "./TypeBox";
-import { sceneStore, useScene } from "@/lib/store";
+import { sceneStore, useScene, whenPainted } from "@/lib/store";
 import { tableCards } from "@/lib/tableCards";
 import { isSupabaseConfigured } from "@/lib/config";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
@@ -127,8 +127,10 @@ const shuffleTime = () => new Promise((r) => setTimeout(r, window.matchMedia?.("
 /** Vuốt / cuộn bắt đầu trên một nút, ô nhập hay vùng cuộn thì không tính là đổi góc máy. */
 const isInteractive = (t: EventTarget | null) => t instanceof Element && !!t.closest("button, a, textarea, input, select, [data-scrollable]");
 
-/** Thời gian lớp đen mờ vào/ra (khớp transition của .stage-fade). */
+/** Thời gian lớp phủ mờ vào/ra (khớp transition của .stage-fade). */
 const FADE_MS = 550;
+/** Bước đi chừng này thì cửa mở xong và ánh đèn bắt đầu phủ. */
+const DOOR_MS = 1700;
 
 /** Một phần trả lời của máy chủ; `more` là còn phần nữa đang tới. Các ô khác tùy tuyến API. */
 interface Part {
@@ -259,8 +261,9 @@ export default function HomeClient() {
   const addLines = (lines: ReaderLine[], more: boolean) => setScript((s) => ({ id: s.id, lines: [...s.lines, ...lines], more }));
   const [cards, setCards] = useState<DrawnCard[]>([]);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
-  /** Nguyệt đang đặt các lá khách vừa chọn xuống khăn (cảnh cận Cinema) */
-  const [placing, setPlacing] = useState(false);
+  /** đang bước qua cửa: hộp thoại chờ tới khi thấy mặt Nguyệt; lamp: lớp phủ là ánh đèn trong nhà, không phải bóng tối */
+  const [entering, setEntering] = useState(false);
+  const [lamp, setLamp] = useState(false);
   // lá Nguyệt đang nói tới: tay chỉ vào, ánh nến thắp
   const [active, setActive] = useState<number | null>(null);
   const [ctx, setCtx] = useState<Ctx | null>(null);
@@ -407,11 +410,16 @@ export default function HomeClient() {
       return;
     }
     storageSet("nguyet_visited", "1");
-    // chờ cảnh trong nhà vẽ xong vài khung (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
-    // để lớp đen không lui đi trên một khung hình cũ của bìa rừng
+    setEntering(true);
+    setLamp(true);
+    // chờ cảnh trong nhà thật sự lên màn (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
+    // để lớp phủ không lui đi trên một khung hình cũ của bìa rừng; hộp thoại cũng chờ tới lúc ấy
     const arrive = () => {
       sceneStore.set({ stage: "inside" });
-      requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(() => sceneStore.set({ fade: 0 }))));
+      void whenPainted("house").then(() => {
+        setEntering(false);
+        sceneStore.set({ fade: 0 });
+      });
     };
     // giảm chuyển động: bỏ cảnh máy tiến tới cửa, chỉ mờ đen rồi vào nhà
     if (skip || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
@@ -419,25 +427,26 @@ export default function HomeClient() {
       setTimeout(arrive, FADE_MS);
       return;
     }
-    // Một nhịp liền: máy đi tới cửa (CameraRig, 2.4 giây), bóng tối phủ lên khi máy vẫn đang đi,
-    // đổi cảnh lúc đã tối hẳn, rồi trong nhà sáng dần lên.
+    // Một nhịp liền: máy đi tới cửa (CameraRig, 2.6 giây), cửa mở (ForestScene), ánh đèn bên trong phủ kín khung
+    // khi máy vẫn đang đi, đổi cảnh lúc ấy, rồi ánh đèn lui đi trên mặt Nguyệt.
     sceneStore.set({ stage: "door" });
-    setTimeout(() => sceneStore.set({ fade: 1 }), 1350);
-    setTimeout(arrive, 1350 + FADE_MS + 60);
+    setTimeout(() => sceneStore.set({ fade: 1 }), DOOR_MS);
+    setTimeout(arrive, DOOR_MS + FADE_MS + 60);
   };
 
   const leave = () => {
+    setLamp(false);
     sceneStore.set({ fade: 1 });
     setTimeout(() => {
       resetTable();
       setLines(crisisLocked ? CRISIS_RETURN : []);
       setPhase(crisisLocked ? "crisis" : "menu");
-      sceneStore.set({ stage: "forest", fade: 0, tag: "neutral" });
+      sceneStore.set({ stage: "forest", tag: "neutral" });
+      void whenPainted("forest").then(() => sceneStore.set({ fade: 0 }));
     }, FADE_MS);
   };
 
   const resetTable = () => {
-    setPlacing(false);
     setInvited(false);
     setCards([]);
     setRevealed(new Set());
@@ -707,7 +716,7 @@ export default function HomeClient() {
     if (picked.includes(i) || picked.length >= cards.length) return;
     const next = [...picked, i];
     setPicked(next);
-    if (next.length === cards.length) setTimeout(() => showReading(next), 500);
+    if (next.length === cards.length) setTimeout(() => showReading(next), 320);
   };
 
   /** Chọn đủ lá: đọc bài ngay nếu lời đã tới; chưa thì Nguyệt nhìn bài một lúc rồi mới đọc. */
@@ -721,14 +730,12 @@ export default function HomeClient() {
       setBusy(false);
     }
     if (!v.lines.length) return cutOff();
-    // ghi chỗ các lá đã chọn trong dải ngay trước khi dải nhường chỗ cho hình trải, để lá bay về đúng ô
+    // phần còn lại của bộ bài được gạt khỏi bàn, chỉ còn các lá đã chọn
+    await sweepRibbon(pickedOrder);
+    if (voice.current !== v) return;
+    // ghi chỗ các lá đã chọn ngay trước khi dải nhường chỗ cho hình trải; Nguyệt cầm từng lá đặt vào ô (placeCards), lời dẫn vẫn chạy
     captureFlight(pickedOrder);
     setWaitNote("…");
-    // Nguyệt đặt từng lá xuống khăn (cảnh cận); lời dẫn vẫn chạy, khách nói tiếp thì cảnh khép ngay (onLine)
-    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setPlacing(true);
-      setTimeout(() => setPlacing(false), placeMs(pickedOrder.length));
-    }
     play();
   };
 
@@ -744,7 +751,6 @@ export default function HomeClient() {
 
   const onLine = (line: ReaderLine) => {
     if (line.revealPosition !== undefined) {
-      setPlacing(false);
       const pos = line.revealPosition === -1 ? cards.length - 1 : line.revealPosition;
       setRevealed((s) => new Set(s).add(pos));
       setActive(pos);
@@ -1120,15 +1126,15 @@ export default function HomeClient() {
     : null;
 
   const shuffling = busy && cards.length === 0;
-  const cinema = onTable && (shuffling || placing);
+  const cinema = onTable && shuffling;
   return (
     <main className={`stage-root ${cinema ? "is-cinema" : ""}`} {...gestures}>
       {/* cảnh 3D là trang trí; nội dung đọc được nằm ở các lớp DOM bên trên */}
       <div className="stage-canvas" aria-hidden>
         <SceneStage />
       </div>
-      {(stage === "inside" || onTable) && <Cinema shuffling={onTable && shuffling} placing={onTable && placing} n={Math.max(1, cards.length)} />}
-      <div className="stage-fade" style={{ opacity: fade }} />
+      {(stage === "inside" || onTable) && <Cinema shuffling={cinema} />}
+      <div className={`stage-fade ${lamp ? "is-lamp" : ""}`} style={{ opacity: fade }} />
       <BootSplash />
       <TopBar me={me} />
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại
@@ -1192,7 +1198,7 @@ export default function HomeClient() {
           {onTable ? "Bàn đọc bài của Nguyệt" : "Trong nhà, trước mặt Nguyệt, người giữ đèn, với con cú Bấc trên vai"}
         </h1>
       )}
-      {(stage === "inside" || onTable) && (
+      {(stage === "inside" || onTable) && !entering && (
         <div className={`play-zone ${showTable ? "is-table" : ""} ${phase === "summary" ? "is-recap" : ""}`}>
           {showTable && (
             // mỗi phần một Suspense riêng: bàn hiện ngay khi mã của nó về, không chờ mã của sổ
@@ -1654,7 +1660,7 @@ function ReplyForm({
       {portrait}
       <p id="dap-loi" className="reply-prompt">
         {portrait && <span className="portrait-spacer" />}
-        {reply.prompt}
+        <Spoken text={reply.prompt} />
       </p>
       <TypeBox
         ref={inputRef}
