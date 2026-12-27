@@ -33,8 +33,8 @@ interface Props {
 /** cuộn mượt, trừ khi người dùng chọn giảm chuyển động */
 const smooth = (): ScrollBehavior => (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth");
 
-/** Câu lật lá mở đầu bằng "Vị trí: Tên lá." đã có ở đề mục ngay trên, nên bỏ phần đó cho khỏi lặp. */
-const withoutTitle = (text: string) => text.replace(/^[^:.]+: [^.]+\.\s*/, "");
+/** Câu lật lá mở đầu bằng câu gọi tên lá (reader.ts, `NAMING`), tên ấy đã có ở đề mục ngay trên, nên bỏ phần đó cho khỏi lặp. */
+const withoutTitle = (text: string) => text.replace(/^[^.]*\([A-Z][A-Za-z ]+\)[^.]*\.\s*/, "");
 
 /** "Còn đây là ý riêng của ta." đã thành nhãn của khối ý riêng trong sổ. */
 const OPINION_OPEN = /^Còn đây là ý riêng của ta\.\s*/;

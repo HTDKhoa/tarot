@@ -116,8 +116,6 @@ export const recallAnswer = (reply?: Recall["replies"][number]): ReaderLine[] =>
     : [{ tag: "gentle", text: `${vary(SKIPPED)} ${vary(ASK_TODAY)}` }];
 /** Lời mời viết câu hỏi, nằm ngay trên ô nhập. Hỏi thẳng một câu, không dặn cách hỏi hay cách trải (gửi xong Nguyệt mới gợi ý cách trải). */
 export const FORM_INVITES = ["Cậu muốn hỏi chuyện gì?", "Cậu muốn hỏi gì?", "Cậu muốn hỏi ta chuyện gì?", "Cậu định hỏi chuyện gì?"];
-/** Nguyệt gợi ý cách trải, đứng sau câu lý do. `what`: tên cách trải và số lá. */
-export const PROPOSE = [(what: string) => `Ta muốn trải theo cách ${what}.`, (what: string) => `Ta nghĩ nên trải theo cách ${what}.`, (what: string) => `Vậy ta trải theo cách ${what} nhé.`];
 export const CHOOSE_INVITES = ["Cậu muốn trải theo cách nào? Cứ chọn cách cậu thấy hợp.", "Vậy cậu chọn đi, thích cách nào cũng được.", "Được, cậu xem thử thích cách nào."];
 /** Xào xong, mời khách chọn lá trong dải bài. `n`: "một lá", "3 lá". */
 export const SHUFFLED = ["Ta xào xong rồi.", "Xong rồi đây.", "Rồi, bài đây."];

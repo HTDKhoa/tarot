@@ -5,7 +5,7 @@ import type { DrawnCard } from "./tarot/types";
 /**
  * Dựng lại trang sổ của một phiên đã lưu. Bảng `messages` chỉ giữ lời và tag cảm xúc, không giữ lá nào đang được nói
  * hay câu thuộc phần nào; nên trang nhật ký chia lại theo những gì chắc chắn có trong lời: câu lật lá luôn mở bằng
- * "Vị trí: Tên lá (Tên Anh)" (reader.ts, `revealWith`), lời gom lại trùng với `readings.summary`.
+ * câu gọi tên có "(Tên Anh)" (reader.ts, `NAMING`), lời gom lại trùng với `readings.summary`.
  */
 
 export interface SavedCard {
@@ -52,8 +52,8 @@ export function toJournalCards(spread: string, saved: SavedCard[]): DrawnCard[] 
     }));
 }
 
-/** "Vị trí: Tên lá (Tên Anh)[, lá ngược]." đã có ở đầu mục, nên bỏ cho khỏi lặp (cùng quy tắc với sổ trên bàn). */
-export const withoutTitle = (text: string) => text.replace(/^[^:.]+: [^.]+\.\s*/, "");
+/** Câu gọi tên lá ("Giữa hai người là lá … (Tên Anh)."; phiên cũ là "Vị trí: Tên lá (Tên Anh).") đã có ở đầu mục, nên bỏ cho khỏi lặp (cùng quy tắc với sổ trên bàn). */
+export const withoutTitle = (text: string) => text.replace(/^[^.]*\([A-Z][A-Za-z ]+\)[^.]*\.\s*/, "");
 const OPINION_OPEN = /^Còn đây là ý riêng của ta\.\s*/;
 /** câu thủ tục và câu nối giữa các lá, không thuộc lời về lá nào */
 const ASIDE = /^(Bàn này còn lưỡng lự|Các lá đang kéo hai ngả|\S+ lá đã lật cả\.|Bàn đã đủ chật)/;
@@ -70,12 +70,11 @@ export function buildJournal(spread: string, saved: SavedCard[], messages: Saved
   if (closeAt < 0) closeAt = lines.findIndex((m) => m.tag === "farewell");
   if (closeAt < 0) closeAt = lines.length;
 
-  // mỗi lá bắt đầu ở câu lật mở bằng đúng nhãn vị trí của nó ("Lá rút thêm:" cho lá làm rõ, phiên cũ là "Lá làm rõ:"), theo thứ tự rút
+  // mỗi lá bắt đầu ở lượt mà câu đầu gọi đúng tên Anh của nó trong ngoặc (reader.ts, cardTitle), theo thứ tự rút
   const starts: number[] = [];
   let from = 0;
   for (const c of cards) {
-    const labels = c.clarifier ? ["Lá rút thêm", "Lá làm rõ"] : [c.positionLabel];
-    const at = lines.findIndex((m, i) => i >= from && i < closeAt && labels.some((l) => m.text.startsWith(`${l}: `)) && m.text.includes(`(${c.card.name_en})`));
+    const at = lines.findIndex((m, i) => i >= from && i < closeAt && m.text.split(".")[0].includes(`(${c.card.name_en})`));
     starts.push(at);
     if (at >= 0) from = at + 1;
   }

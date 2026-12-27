@@ -36,7 +36,7 @@ import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
 import { isStranger } from "@/lib/supabase/session";
-import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, PROPOSE, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, recallAnswer, recallAsk, vary, type Recall } from "@/lib/tarot/greeting";
+import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, recallAnswer, recallAsk, vary, type Recall } from "@/lib/tarot/greeting";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
@@ -75,7 +75,7 @@ type Phase =
 const countWords = (n: number) => (n === 1 ? "một lá" : `${n} lá`);
 /** Lời Nguyệt gợi ý cách trải: câu lý do (AI viết theo câu hỏi; không có thì câu viết sẵn của cách ấy) rồi tên và số lá. */
 const proposalText = (id: SpreadId, reason: string | null) =>
-  `${reason ?? SPREADS[id].reason} ${vary(PROPOSE)(`“${SPREADS[id].name}”, ${countWords(SPREADS[id].positions.length)}`)}`;
+  reason ?? SPREADS[id].reason;
 /**
  * Thứ tự trong danh sách chọn: cách Nguyệt gợi ý, rồi những cách cùng chuyện với nó (hai cách trải tình yêu đi với nhau),
  * rồi các cách còn lại. Điện thoại chỉ hiện SHORT_LIST cách đầu, phần sau nằm sau một nút (globals.css .spread-choices).
@@ -1536,7 +1536,7 @@ export default function HomeClient() {
                         focus: Enter không được rút thêm lá; Nguyệt chỉ mời rút thêm bằng lời khi có lý do */}
                     {/* Nguyệt vừa hỏi "có muốn rút thêm không" thì hai nút là hai câu trả lời ("Thôi…" / "Ừ…") */}
                     <button className="btn-pixel btn-gold" onClick={finish} disabled={busy}>
-                      {invited && ctx.clarifiersLeft > 0 ? "Thôi, tóm lại giúp mình" : "Tóm lại giúp mình"}
+                      {invited && ctx.clarifiersLeft > 0 ? "Thôi, vậy tóm lại là sao?" : "Vậy tóm lại là sao?"}
                     </button>
                     {talk && turnsLeft > 0 && (
                       <button className="btn-pixel btn-ghost" onClick={askMore} disabled={busy}>

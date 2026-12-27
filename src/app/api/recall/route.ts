@@ -9,8 +9,6 @@ const none = () => NextResponse.json({ recall: null });
 
 /** Lâu quá thì khách cũng quên mất mình từng hỏi gì. */
 const MAX_DAYS = 60;
-const agoText = (days: number) =>
-  days === 1 ? "hôm qua" : days < 7 ? "mấy hôm trước" : days < 14 ? "tuần trước" : days < 30 ? "mấy tuần trước" : "hơn một tháng trước";
 
 /**
  * Câu hỏi thăm chuyện lần trước, gọi lúc khách quen đang đi vào nhà. Chỉ xét lần trải bài gần nhất, từ hôm trước trở về, và mỗi
@@ -42,5 +40,5 @@ export async function POST() {
     return none();
   }
   if (!recallable(last.question)) return none();
-  return NextResponse.json({ recall: await recallWithAI(last.question, agoText(days)) });
+  return NextResponse.json({ recall: await recallWithAI(last.question, created, days) });
 }

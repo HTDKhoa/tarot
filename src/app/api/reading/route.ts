@@ -128,7 +128,7 @@ export async function POST(req: Request) {
 
   const sensitive = sensitiveKind(question);
   // khách đã nghe Nguyệt nói vì sao trải như vậy (gợi ý bằng AI, hay tự chọn sau gợi ý): câu mở không đoán chủ đề
-  const input = { question, topic, spread, draws, sensitive, byAI: choice.by !== "keywords" };
+  const input = { question, topic, spread, draws, sensitive };
 
   // Ghi lời vào sổ như khi khách bấm "Nói tiếp đi" ở mọi điểm dừng.
   const log = async (lines: ReaderLine[]) => {

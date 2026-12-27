@@ -8,7 +8,6 @@ import { getCard } from "./cards";
 import { randomInt, type Draw } from "./draw";
 import type { CardData, EmotionTag, Orientation, ReaderLine, Topic } from "./types";
 import type { AICard } from "./readAI";
-import { TOPIC_LABELS } from "./types";
 import type { Spread } from "./spreads";
 import { LEAN_TEXT, yesNoLean } from "./yesNo";
 import type { RefuseKind } from "@/lib/safety";
@@ -31,8 +30,32 @@ function tagFor(card: CardData, reversed: boolean): EmotionTag {
 
 /** Nguyệt gọi tên Việt (cách gọi phổ biến, xem cards.ts) kèm tên Anh để khách đối chiếu với lá trên bàn. */
 function cardTitle(card: CardData, reversed: boolean) {
-  return `${card.name_vi} (${card.name_en})${reversed ? ", lá ngược" : ""}`;
+  return `lá ${card.name_vi} (${card.name_en})${reversed ? ", nằm ngược" : ""}`;
 }
+
+/** Câu Nguyệt nói lúc lật lá ở từng vị trí, theo sau là tên lá: nói như trò chuyện, không đọc nhãn "Tình huống: …". */
+const NAMING: Record<string, string> = {
+  "Quá khứ": "Về chuyện trước đây, cậu có",
+  "Hiện tại": "Lúc này, cậu có",
+  "Hướng đi": "Còn sắp tới, cậu có",
+  "Tình huống": "Chuyện của cậu lúc này là",
+  "Thử thách": "Điều đang làm khó cậu là",
+  "Lời khuyên": "Còn đây là lời khuyên cho cậu,",
+  "Cậu": "Đây là lá của cậu,",
+  "Người ấy": "Còn đây là lá của người ấy,",
+  "Mối quan hệ": "Giữa hai người là",
+  "Điều nối hai người": "Điều giữ hai người lại với nhau là",
+  "Điều cản trở": "Điều làm khó hai người là",
+  "Gốc rễ": "Gốc của chuyện này là",
+  "Quá khứ gần": "Chuyện vừa qua là",
+  "Điều có thể đến": "Nếu cứ như bây giờ, cậu sẽ gặp",
+  "Tương lai gần": "Ít lâu nữa, cậu có",
+  "Bản thân": "Đây là cách cậu đang nhìn chính mình,",
+  "Người và việc quanh cậu": "Còn đây là lá của những người quanh cậu,",
+  "Hy vọng và nỗi sợ": "Đây là điều cậu vừa mong vừa sợ,",
+  "Kết cục": "Và cuối cùng, chuyện sẽ đi tới",
+};
+const naming = (position: string, card: CardData, reversed: boolean) => `${NAMING[position] ?? "Cậu rút được"} ${cardTitle(card, reversed)}.`;
 
 /**
  * Dữ liệu lá (tarot_vi.json) cố ý viết giọng trung tính, gọi khách là "người hỏi", để AI dùng sau này.
@@ -171,8 +194,6 @@ export interface ComposeInput {
   spread: Spread;
   draws: Draw[];
   sensitive: "legal" | "money" | null;
-  /** Cách trải do AI chọn theo đúng câu hỏi (chooseAI.ts): lý do đã nói lúc mời chọn lá, nên câu mở không nhắc chủ đề đoán từ khóa. */
-  byAI?: boolean;
 }
 
 /** Có hay không: hướng nghiêng lấy cố định từ lá (yesNo.ts), nói ngay sau tên lá, không để AI tự quyết. */
@@ -183,20 +204,11 @@ const leanOf = ({ spread, draws }: ComposeInput) => (spread.id === "yes_no" && d
  * cuối (endingLines). `byAI`: lời do Claude viết, khi ấy Nguyệt vào thẳng lá đầu, vì lời mời chọn lá đã nói vì sao trải như vậy.
  */
 export function openingLines(input: ComposeInput, byAI: boolean): ReaderLine[] {
-  const { topic, spread } = input;
   const lines: ReaderLine[] = input.sensitive ? [sensitiveCaveat(input.sensitive)] : [];
   if (byAI) return lines;
-  const n = spread.positions.length;
-  const calm = () => pick(["Cứ từ từ nhé.", "Cậu thở chậm lại một chút.", "Bấc, ngồi yên nào."]);
   lines.push({
     tag: "shuffle",
-    text: input.byAI
-      ? n === 1
-        ? "Một lá. Để ta xem."
-        : `${spread.positions[0]}, ${spread.positions.slice(1).join(", ").toLowerCase()}. ${calm()}`
-      : n === 1
-        ? `Một câu hỏi về ${TOPIC_LABELS[topic].toLowerCase()}, một lá. Để ta xem.`
-        : `${TOPIC_LABELS[topic]}, trải ${n} lá: ${spread.positions.join(", ").toLowerCase()}. ${calm()}`,
+    text: `Để ta xem nhé. ${pick(["Cứ từ từ thôi.", "Cậu thở chậm lại một chút.", "Bấc, ngồi yên nào."])}`,
   });
   return lines;
 }
@@ -207,7 +219,7 @@ export function cardLines(input: ComposeInput, i: number, ai: AICard | null): Re
   const card = getCard(d.cardId);
   const o = orient(d);
   const lean = leanOf(input);
-  const title = `${input.spread.positions[i]}: ${cardTitle(card, d.reversed)}.${lean ? ` ${LEAN_TEXT[lean]}` : ""}`;
+  const title = `${naming(input.spread.positions[i], card, d.reversed)}${lean ? ` ${LEAN_TEXT[lean]}` : ""}`;
   const forCard = (ls: ReaderLine[]) => ls.map((l) => ({ ...l, card: i }));
   const tag = tagFor(card, d.reversed);
   if (!ai) {
@@ -311,7 +323,7 @@ export function turnRefusal(kind: RefuseKind): ReaderLine[] {
 /** Lời AI về lá làm rõ, gom dần thành lượt; lượt đầu gọi tên lá và lật nó. */
 export function clarifierVoice(d: Draw) {
   const card = getCard(d.cardId);
-  const title = speak(`Lá rút thêm: ${cardTitle(card, d.reversed)}.`);
+  const title = speak(`Cậu rút thêm được ${cardTitle(card, d.reversed)}.`);
   const tag = tagFor(card, d.reversed);
   return gatherAI((text, i) => (i === 0 ? { tag: "reveal", text: `${title} ${text}`, revealPosition: -1, kind: "meaning" } : { tag, text, kind: "meaning" }));
 }
@@ -325,7 +337,7 @@ export function composeClarifier(d: Draw, topic: Topic, index: number): ReaderLi
   const card = getCard(d.cardId);
   const o = orient(d);
   return [
-    ...kind(revealWith(`Lá rút thêm: ${cardTitle(card, d.reversed)}.`, card.hinh_anh, "reveal", -1), "image"),
+    ...kind(revealWith(`Cậu rút thêm được ${cardTitle(card, d.reversed)}.`, card.hinh_anh, "reveal", -1), "image"),
     ...kind(turns(`${card.chu_de[topic][o]} ${card.loi_khuyen[o]}`, tagFor(card, d.reversed)), "meaning"),
     ...clarifierEnd(index),
   ];
@@ -382,7 +394,7 @@ export function composeDaily(d: Draw): ReaderLine[] {
   const card = getCard(d.cardId);
   const o = orient(d);
   return [
-    ...turns(`Lá của cậu hôm nay: ${cardTitle(card, d.reversed)}. ${card.hinh_anh}`, "reveal", { revealPosition: 0 }),
+    ...turns(`Hôm nay cậu rút được ${cardTitle(card, d.reversed)}. ${card.hinh_anh}`, "reveal", { revealPosition: 0 }),
     ...turns(`${card.y_nghia[o]} ${card.loi_khuyen[o]}`, tagFor(card, d.reversed)),
   ];
 }
