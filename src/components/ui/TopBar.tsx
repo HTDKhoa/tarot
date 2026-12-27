@@ -27,6 +27,8 @@ export function TopBar({ me }: { me: Me | null }) {
   const quality = useScene((s) => s.quality);
   // đang ở bàn trải bài thì không mời sang trang tra cứu: khách cần tập trung vào buổi đọc
   const reading = useScene((s) => s.stage === "table");
+  // đã bước qua cửa thì biển tên là căn phòng, không còn là ngôi nhà nhìn từ ngoài
+  const indoors = useScene((s) => s.stage === "inside" || s.stage === "table");
   const [open, setOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -83,7 +85,7 @@ export function TopBar({ me }: { me: Me | null }) {
   return (
     <header className="topbar">
       <PageLink href="/" className="brand">
-        <span className="brand-moon" aria-hidden>☾</span> Ngôi Nhà Bên Gốc Liễu
+        <span className="brand-moon" aria-hidden>☾</span> {indoors ? "Phòng Của Nguyệt" : "Ngôi Nhà Bên Gốc Liễu"}
       </PageLink>
       <nav className="topnav topnav-wide">
         {items(false)}
