@@ -351,6 +351,8 @@ export default function HomeClient() {
   const [allSpreads, setAllSpreads] = useState(false);
   const spreadList = useRef<HTMLDivElement>(null);
 
+  /** lần hỏi "khách là ai" lúc mở trang: khách bấm vào nhà sớm thì chờ đúng lần này, không hỏi lại từ đầu */
+  const firstMe = useRef<Promise<Me | null> | null>(null);
   const loadMe = useCallback(async () => {
     // khách lạ (đa số lượt mở trang): không có gì để hỏi máy chủ, lời chào soạn ngay ở đây
     if (isStranger()) {
@@ -378,7 +380,7 @@ export default function HomeClient() {
   useEffect(() => {
     // Đọc trạng thái đăng nhập và localStorage (chỉ có ở trình duyệt) sau khi mount.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    loadMe();
+    firstMe.current = loadMe();
     setVisited(storageGet("nguyet_visited") === "1");
     if (sessionGet(CRISIS_KEY) === "1") {
       setCrisisLocked(true);
@@ -436,21 +438,21 @@ export default function HomeClient() {
   const enterHouse = async (skip = false) => {
     // Sổ khách đã mở mà khách chưa ghi tên: đi tới trước thềm rồi dừng, người trong nhà hỏi tên.
     // Đã ghi tên (phiên còn lưu) thì vào thẳng như cũ. Chưa biết trạng thái thì hỏi máy chủ trước.
-    const who = me ?? (await loadMe());
+    const who = me ?? (await firstMe.current) ?? (await loadMe());
     if (who?.configured && !who.user) {
       setGate("stranger");
       sceneStore.set({ stage: "gate" });
       return;
     }
-    await walkIn(skip);
+    await walkIn(who, skip);
   };
 
   /**
    * Khách quen: xin máy chủ câu hỏi thăm chuyện lần trước trong lúc khách còn đang đi vào. Trả về hàm gọi khi tới ghế: có câu rồi
    * thì Nguyệt hỏi thăm thay lời chào; chưa có thì chào như thường, không bắt khách chờ.
    */
-  const fetchRecall = () => {
-    if (!me?.user || me.askName || crisisLocked || phase !== "menu" || script.lines.length || recallAsked.current) return () => {};
+  const fetchRecall = (who: Me | null) => {
+    if (!who?.user || who.askName || crisisLocked || phase !== "menu" || script.lines.length || recallAsked.current) return () => {};
     recallAsked.current = true;
     if (!feelsLikeAsking()) return () => {};
     let got: Recall | null = null;
@@ -461,13 +463,13 @@ export default function HomeClient() {
     return () => {
       if (!got) return;
       setRecall(got);
-      say(recallAsk(got, me.name), "recalling");
+      say(recallAsk(got, who.name), "recalling");
     };
   };
 
-  const walkIn = async (skip = false) => {
+  const walkIn = async (who: Me | null, skip = false) => {
     storageSet("nguyet_visited", "1");
-    const meet = fetchRecall();
+    const meet = fetchRecall(who);
     // máy yếu: khách bấm khi mới có ảnh tĩnh, chờ cảnh thật rồi mới cất bước; cảnh kẹt mạng thì 8 giây sau vẫn vào
     if (sceneStore.get().painted !== "forest") {
       setLighting(true);
@@ -566,10 +568,10 @@ export default function HomeClient() {
   const afterSignIn = async () => {
     setSigningIn(false);
     setGate(null);
-    await loadMe();
+    const who = await loadMe();
     say([], "menu");
     // đang đứng trước thềm: cửa mở và khách bước vào như mọi lần
-    if (sceneStore.get().stage !== "inside") await walkIn();
+    if (sceneStore.get().stage !== "inside") await walkIn(who);
   };
   const signInFailed = () => {
     setSigningIn(false);

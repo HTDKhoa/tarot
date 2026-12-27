@@ -19,12 +19,10 @@ const HELLO_NAME = [
   (n: string) => `${n} đấy à.`,
   (n: string) => `Chào ${n}.`,
   (n: string) => `${n} tới rồi à.`,
-  (n: string) => `A, ${n} đây rồi.`,
-  (n: string) => `Ơ, ${n}.`,
-  (n: string) => `Ta đoán ngay là ${n} mà.`,
-  (n: string) => `Lại gặp ${n} rồi.`,
+  (n: string) => `A, ${n} tới rồi.`,
+  (n: string) => `${n} vào đi.`,
 ];
-const HELLO = ["Lại gặp cậu rồi.", "Cậu tới rồi à.", "Chào cậu.", "A, cậu đây rồi.", "Ơ, cậu đấy à.", "Ta đoán ngay là cậu mà."];
+const HELLO = ["Cậu đấy à.", "Chào cậu.", "Cậu tới rồi à.", "A, cậu tới rồi.", "Cậu vào đi."];
 /** Khách lần đầu tới. */
 const HELLO_NEW = ["Chào cậu.", "Chào cậu, mời cậu vào.", "Cậu vào đi, đừng ngại."];
 const INTRO = [
@@ -35,66 +33,58 @@ const INTRO = [
 /** Theo giờ Việt Nam: [trước giờ này, các cách nói]. */
 const BY_HOUR: [number, string[]][] = [
   [5, [
-    "Khuya vậy rồi mà cậu còn chưa ngủ sao?",
-    "Giờ này còn thức, chắc cậu đang nghĩ chuyện gì.",
-    "Cậu không ngủ được sao? Ngồi đây với ta một lát.",
-    "Giờ này chắc chỉ còn cậu, ta với Bấc là còn thức.",
-    "Thức khuya vậy, mai cậu có phải dậy sớm không?",
-    "Cậu chưa ngủ, ta cũng chưa. Ngồi xuống đây.",
+    "Khuya rồi mà cậu chưa ngủ sao?",
+    "Cậu không ngủ được hả?",
+    "Sao giờ này cậu còn thức?",
+    "Mai cậu có phải dậy sớm không?",
+    "Cậu ngồi đi, ta cũng chưa ngủ.",
   ]],
   [11, [
-    "Mới sáng mà cậu đã tới tìm ta rồi.",
-    "Cậu ăn sáng chưa? Ngồi xuống đây.",
-    "Sáng nay ta cũng đang rảnh. Cậu ngồi đi.",
+    "Cậu ăn sáng chưa?",
     "Đêm qua cậu ngủ ngon không?",
-    "Buổi sáng Bấc hay buồn ngủ lắm, cậu đừng để ý nó.",
-    "Ta vừa pha trà xong, cậu tới đúng lúc lắm.",
+    "Cậu uống trà không? Ta mới pha.",
+    "Sáng nay cậu không bận gì hả?",
+    "Cậu ngồi đi.",
   ]],
   [17, [
-    "Cậu ngồi xuống đây.",
-    "Cậu ngồi nghỉ một lát đi.",
-    "Cậu uống trà không? Ta vừa pha xong.",
-    "Cậu trốn việc ra đây đấy à?",
-    "Bấc đang ngủ gật, mình nói nhỏ thôi nhé.",
-    "Hôm nay của cậu tới giờ thế nào?",
-    "Cậu ăn trưa chưa đấy?",
+    "Cậu ăn trưa chưa?",
+    "Cậu uống trà không? Ta mới pha.",
+    "Hôm nay cậu có mệt không?",
+    "Chiều nay cậu rảnh hả?",
+    "Cậu ngồi đi.",
   ]],
   [21, [
-    "Tối rồi, cậu ăn gì chưa?",
-    "Hết một ngày rồi, cậu ngồi nghỉ chút đi.",
-    "Cậu ngồi đi, trà vẫn còn nóng.",
-    "Cả ngày nay cậu có mệt không?",
-    "Giờ này Bấc mới tỉnh ngủ, cậu tới đúng lúc đấy.",
-    "Tối nay cậu rảnh à? Ngồi chơi với ta một lát.",
+    "Cậu ăn tối chưa?",
+    "Hôm nay cậu có mệt không?",
+    "Cậu ngồi đi, trà còn nóng đấy.",
+    "Tối nay cậu rảnh hả?",
+    "Hôm nay của cậu thế nào?",
   ]],
   [24, [
-    "Khuya rồi, cậu ngồi đi. Không vội đâu.",
-    "Cũng khuya rồi, cậu chưa ngủ sao?",
-    "Giờ này yên tĩnh rồi, cậu cứ thong thả.",
-    "Cậu xong việc rồi hả? Ngồi nghỉ đi.",
-    "Giờ này là Bấc tỉnh nhất, nó đang nhìn cậu kìa.",
-    "Sắp hết ngày rồi, hôm nay cậu thế nào?",
+    "Khuya rồi, cậu chưa ngủ sao?",
+    "Hôm nay của cậu thế nào?",
+    "Cậu ngồi đi, uống trà không?",
+    "Hôm nay cậu có mệt không?",
+    "Cậu chưa buồn ngủ hả?",
   ]],
 ];
 /** Chỉ nói với khách quen, giờ nào cũng được. */
 const ANYTIME = [
   "Dạo này cậu sao rồi?",
-  "Ta với Bấc vừa nhắc tới cậu xong.",
-  "Bấc nghe tiếng chân là biết cậu rồi.",
-  "Ngồi đi, chỗ của cậu vẫn còn đây.",
-  "Hôm nay cậu vui hay buồn đây?",
+  "Dạo này cậu khỏe không?",
+  "Dạo này có gì vui không?",
+  "Ta với Bấc vừa nhắc cậu xong.",
+  "Bấc nhớ cậu lắm đấy.",
 ];
-/** Câu mời ở menu (Trải bài, Lá bài của ngày). */
+/** Câu mời ở menu (Trải bài, Lá bài của ngày): hỏi muốn xem gì. "Muốn hỏi chuyện gì" để dành cho ô nhập (FORM_INVITES), khỏi hỏi trùng. */
 export const ASK_TODAY = [
-  "Hôm nay cậu muốn hỏi chuyện gì?",
-  "Cậu đang có chuyện gì muốn hỏi không?",
-  "Cậu muốn trải bài, hay xem lá của ngày thôi?",
-  "Hôm nay cậu muốn xem chuyện gì?",
-  "Có chuyện gì thì kể ta nghe xem nào.",
-  "Cậu muốn ta xem giúp chuyện gì?",
-  "Nào, hôm nay cậu muốn xem gì đây?",
+  "Cậu muốn xem chuyện gì?",
+  "Cậu muốn ta xem bài cho không?",
+  "Để ta xem bài cho cậu nhé?",
+  "Cậu tới xem bài hả?",
+  "Cậu muốn xem bài không?",
 ];
-export const ASK_AGAIN = ["Cậu còn muốn hỏi gì nữa không?", "Cậu muốn xem gì nữa không?", "Còn chuyện gì thì cậu cứ hỏi nhé.", "Còn gì trong lòng thì cậu hỏi luôn đi."];
+export const ASK_AGAIN = ["Cậu còn muốn hỏi gì nữa không?", "Cậu muốn xem gì nữa không?", "Cậu muốn hỏi thêm gì không?", "Còn gì nữa thì cậu cứ hỏi nhé."];
 
 /** Nguyệt hỏi thăm chuyện lần trước (recallAI.ts soạn): một câu hỏi, và các câu khách có thể đáp kèm lời nàng đáp lại. */
 export interface Recall {
@@ -124,13 +114,8 @@ export const recallAnswer = (reply?: Recall["replies"][number]): ReaderLine[] =>
   reply
     ? [{ tag: "warm", text: reply.reader }, { tag: "neutral", text: vary(TODAY_AFTER) }]
     : [{ tag: "gentle", text: `${vary(SKIPPED)} ${vary(ASK_TODAY)}` }];
-/** Lời mời viết câu hỏi, nằm ngay trên ô nhập. Cách nào cũng phải nói: kể cho cụ thể, và Nguyệt gợi ý cách trải. */
-export const FORM_INVITES = [
-  "Cậu đang nghĩ chuyện gì, kể ta nghe. Kể càng cụ thể, ta đọc càng sát. Cách trải thì ta sẽ gợi ý.",
-  "Có chuyện gì thì cậu cứ kể. Kể rõ một chút để ta đọc cho sát, còn cách trải thì ta gợi ý cho.",
-  "Cậu muốn hỏi chuyện gì? Chuyện thế nào, với ai, cậu cứ viết ra đây. Cách trải thì để ta gợi ý.",
-  "Dạo này cậu hay nghĩ tới chuyện gì nhất? Cậu kể càng rõ, ta càng dễ đọc. Trải kiểu nào thì ta gợi ý sau.",
-];
+/** Lời mời viết câu hỏi, nằm ngay trên ô nhập. Hỏi thẳng một câu, không dặn cách hỏi hay cách trải (gửi xong Nguyệt mới gợi ý cách trải). */
+export const FORM_INVITES = ["Cậu muốn hỏi chuyện gì?", "Cậu muốn hỏi gì?", "Cậu muốn hỏi ta chuyện gì?", "Cậu định hỏi chuyện gì?"];
 /** Nguyệt gợi ý cách trải, đứng sau câu lý do. `what`: tên cách trải và số lá. */
 export const PROPOSE = [(what: string) => `Ta muốn trải theo cách ${what}.`, (what: string) => `Ta nghĩ nên trải theo cách ${what}.`, (what: string) => `Vậy ta trải theo cách ${what} nhé.`];
 export const CHOOSE_INVITES = ["Cậu muốn trải theo cách nào? Cứ chọn cách cậu thấy hợp.", "Vậy cậu chọn đi, thích cách nào cũng được.", "Được, cậu xem thử thích cách nào."];
@@ -151,7 +136,7 @@ export function greeting(opts: { name?: string | null; hour: number; returning: 
   // khách quen: đôi lúc thay câu theo giờ bằng một câu riêng cho người đã quen
   const time = vary(opts.returning && Math.random() < 0.35 ? ANYTIME : byHour);
   const intro = opts.returning ? "" : `${vary(INTRO)} `;
-  const ask = opts.askName ? `${opts.returning ? "Lần trước ta quên chưa hỏi. " : ""}Cậu muốn ta gọi là gì?` : opts.returning ? vary(ASK_TODAY) : "Cậu muốn hỏi chuyện gì?";
+  const ask = opts.askName ? `${opts.returning ? "Lần trước ta quên chưa hỏi. " : ""}Cậu muốn ta gọi là gì?` : vary(ASK_TODAY);
   return [
     { tag: "greet", text: `${hello} ${time}` },
     { tag: "neutral", text: intro + ask },
