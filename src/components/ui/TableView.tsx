@@ -5,6 +5,7 @@ import { burst } from "@/lib/burst";
 import { armRig } from "@/lib/armRig";
 import { calm } from "@/lib/motion";
 import { hurryCards, placeCards, settleTable } from "@/lib/placeCards";
+import { playSound } from "@/lib/sound";
 import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
@@ -259,7 +260,9 @@ const Slot = memo(function Slot({ c, i, revealed, still, active, onZoom }: { c: 
   }, [revealed, open, c, i]);
   // lật xong nửa vòng thì mặt lá loé lên và vòng bụi bung ra sau lá; lá đã lật từ trước (mở lại góc bàn) thì nằm im
   useEffect(() => {
-    if (open && !still && ref.current) return burst(ref.current, "reveal", mood === "moon" ? "moon" : (c.card.suit ?? "candle"));
+    if (!open || still || !ref.current) return;
+    playSound("lat");
+    return burst(ref.current, "reveal", mood === "moon" ? "moon" : (c.card.suit ?? "candle"));
   }, [open, still, mood, c]);
   return (
     // data-num: số thứ tự hiện trên lá ở hình trải đông lá (Thập tự Celtic), nơi không đủ chỗ cho chú thích

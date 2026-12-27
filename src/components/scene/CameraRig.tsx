@@ -8,6 +8,7 @@ import { DOOR_OPEN, DOOR_WALK, doorway, passedDoor } from "@/lib/doorway";
 import { CM, DOOR_AT, EYE, TO_KEEPER, fovFor, seatLens, viewHeight } from "./doorSpace";
 import { calm } from "@/lib/motion";
 import { tableRig } from "@/lib/tableRig";
+import { walkSounds } from "@/lib/sound";
 import { sceneStore } from "@/lib/store";
 import { project as clothAt } from "@/lib/tableSpace";
 
@@ -123,8 +124,10 @@ export function CameraRig({
     if (stage === "door") {
       const from = walkFrom.current;
       if (doorway.t === 0) Object.assign(from, { x: cam.position.x, y: cam.position.y, z: cam.position.z, fov: cam.fov });
+      const before = doorway.t;
       doorway.t += Math.min(dt, 0.1);
       if (!doorway.ready) doorway.t = Math.min(doorway.t, DOOR_OPEN[0]);
+      walkSounds(before, doorway.t);
       // khoảng cách tới Nguyệt rút theo cấp số nhân, nên trên màn mọi thứ lớn lên đều tay; rời chỗ êm, qua cửa rồi thì chậm dần tới ghế
       const e = smoothstep(doorway.t / DOOR_WALK, 0, 1);
       const far = from.z - KEEPER_Z;

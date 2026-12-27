@@ -1,6 +1,7 @@
 "use client";
 import { PageLink } from "@/components/ui/PageLink";
 import { useEffect, useRef, useState } from "react";
+import { toggleSound } from "@/lib/sound";
 import { storageSet } from "@/lib/storage";
 import { sceneStore, useScene } from "@/lib/store";
 import { NavLinks } from "./NavLinks";
@@ -25,6 +26,7 @@ export interface Me {
  */
 export function TopBar({ me }: { me: Me | null }) {
   const quality = useScene((s) => s.quality);
+  const sound = useScene((s) => s.sound);
   // đang ở bàn trải bài thì không mời sang trang tra cứu: khách cần tập trung vào buổi đọc
   const reading = useScene((s) => s.stage === "table");
   // đã bước qua cửa thì biển tên là căn phòng, không còn là ngôi nhà nhìn từ ngoài
@@ -66,7 +68,11 @@ export function TopBar({ me }: { me: Me | null }) {
       <NavLinks show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
       {/* cài đặt, không phải lối đi: chữ nhỏ, mờ, đứng sau các biển */}
-      {/* thanh ngang ở bàn bỏ cài đặt cho gọn; trong Menu điện thoại vẫn giữ, phòng khi máy chậm giữa buổi đọc */}
+      {/* tắt tiếng thì lúc nào cũng phải với tới được, kể cả ở bàn */}
+      <button type="button" className="nav-setting" data-sound-toggle onClick={toggleSound} title="Bật hay tắt tiếng">
+        {sound ? "Tiếng: bật" : "Tiếng: tắt"}
+      </button>
+      {/* thanh ngang ở bàn bỏ mức đồ họa cho gọn; trong Menu điện thoại vẫn giữ, phòng khi máy chậm giữa buổi đọc */}
       {!(reading && !compact) && (
         <button type="button" className="nav-setting" onClick={toggleQuality} title="Đổi mức đồ họa">
           {quality === "high" ? "Đồ họa: cao" : "Đồ họa: nhẹ"}

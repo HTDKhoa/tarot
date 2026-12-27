@@ -3,6 +3,7 @@ import { burst } from "./burst";
 import { cardFlight } from "./cardFlight";
 import { calm } from "./motion";
 import { clamp, createHand, GRIP_CARD, mix, smooth } from "./nguyetHand";
+import { playSound } from "./sound";
 import { tableRig } from "./tableRig";
 
 /**
@@ -139,7 +140,10 @@ export function placeExtra(change: () => void): Promise<void> {
       } else if (t >= BRING_MS && t < BRING_MS + LAY_MS) {
         const w = (t - BRING_MS) / LAY_MS;
         if (w > 0.46) {
-          if (!landed) burst(slot, "land", "candle");
+          if (!landed) {
+            burst(slot, "land", "candle");
+            playSound("datLa");
+          }
           land();
         } else shell.style.transform = `scale(1, ${mix(0.94, 1, clamp(w * 2.2)).toFixed(3)})`;
         hand.show({ x, y, k, frame: w < 0.24 ? 3 : w < 0.46 ? 4 : w < 0.74 ? 5 : 6, lift: 0 });
@@ -301,6 +305,7 @@ export function placeCards(field: HTMLElement) {
     c.slot.style.zIndex = "";
     delete c.slot.dataset.placing;
     burst(c.slot, "land", "candle");
+    playSound("datLa");
   };
   hurry = () => (rate = HURRY / p);
   finish = () => {

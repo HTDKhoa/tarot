@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
 import { CARD_BACK_NIGHT } from "./TarotCard";
 import { clamp, createHand, GRIP_CARD, mix, preloadHand, smooth } from "@/lib/nguyetHand";
+import { playSound, startShuffle, stopShuffle } from "@/lib/sound";
 
 const SHEET = { shuffle: "/assets/table/shuffle.webp", down: "/assets/table/laydown.webp" };
 
@@ -19,6 +20,13 @@ export function Cinema({ shuffling }: { shuffling: boolean }) {
     for (const src of [...Object.values(SHEET), CARD_BACK_NIGHT]) new Image().src = assetUrl(src);
     preloadHand();
   }, []);
+  // tiếng xào chạy cùng nhịp với tranh; không có cảnh xào (giảm chuyển động) thì không có tiếng
+  useEffect(() => {
+    const loop = shuffling && document.querySelector(".cinema.is-shuffle .cinema-strip")?.getAnimations()[0];
+    if (!loop) return;
+    startShuffle((Number(loop.currentTime) % LOOP_MS) / 1000);
+    return () => stopShuffle();
+  }, [shuffling]);
   if (shuffling && !opened) setOpened(true);
   if (!opened) return null;
   return (
@@ -33,6 +41,8 @@ export function Cinema({ shuffling }: { shuffling: boolean }) {
 const LOOP_MS = 1000;
 const LAY_FRAMES = 24;
 const LAY_MS = 1500;
+/** Bộ bài chạm khăn ở khung thứ mười sáu của dải. */
+const LAND_MS = (15 / LAY_FRAMES) * LAY_MS;
 /** Tới đây tay đã rút khỏi khung: nhấc bộ bài đi luôn, không để khách nhìn một ô đứng yên. */
 const LAY_DONE = 0.82;
 
@@ -52,6 +62,8 @@ export async function layDeck() {
     ],
     { duration: LAY_MS, delay, easing: `steps(${LAY_FRAMES}, jump-none)`, fill: "forwards" },
   );
+  stopShuffle(delay / 1000);
+  playSound("datBo", (delay + LAND_MS) / 1000);
   await new Promise((r) => setTimeout(r, delay + LAY_MS * LAY_DONE));
   // giữ khung cuối tới khi ô cận khép hẳn, rồi trả về vòng xào cho lần sau
   setTimeout(() => lay.cancel(), LAY_MS);
@@ -141,6 +153,7 @@ export function dealRibbon(zone: HTMLElement) {
   // rời ánh sáng của ô cận sang ánh nến trên bàn: bộ bài sẫm dần về đúng màu lá trong dải
   deck.animate([{ opacity: 0 }, { opacity: 1 }], { duration: DRAG_MS, delay: drag, fill: "both", pseudoElement: "::after" });
   setTimeout(() => deck.remove(), deal + 40);
+  playSound("trai", deal / 1000);
 
   // Đừng cất bóng của lá lúc trải rồi trả lại: đổi 78 cái bóng nhòe giữa chừng là khựng hình.
   // Dòng đếm lá chờ tới lúc dải bung ra.
@@ -209,6 +222,7 @@ export async function gatherRibbon(picked: number[]) {
   if (!zone || still()) return;
   const m = measure(zone);
   const REACH = 360;
+  playSound("gom", REACH / 1000);
   const sweep = (u: number) => mix(m.end, m.left, smooth(u));
   const N = 20;
   zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" });

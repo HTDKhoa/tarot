@@ -12,6 +12,7 @@ import { Cinema, layDeck, gatherRibbon } from "./Cinema";
 import { Doorway } from "./Doorway";
 import { ForestStill } from "./ForestStill";
 import { doorway, meltDoorway, walkThrough } from "@/lib/doorway";
+import { playSound, setHush, setupSound } from "@/lib/sound";
 import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
@@ -116,6 +117,8 @@ const GATE_LINES: Record<Gate, ReaderLine[]> = {
 
 /** Các bước diễn ra trên mặt bàn: máy tự hạ xuống bàn khi bắt đầu, khách đổi góc được bất cứ lúc nào. */
 const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "replying", "deciding", "closing", "summary", "daily"];
+/** Từ lúc Nguyệt luận bài: tiếng nền lùi lại một nửa. */
+const READING_PHASES: Phase[] = ["reading", "replying", "deciding", "closing", "summary", "daily"];
 const toTable = () => {
   rememberTalk();
   sceneStore.set({ stage: "table" });
@@ -834,6 +837,7 @@ export default function HomeClient() {
   const pickFromFan = (i: number) => {
     if (picked.includes(i) || picked.length >= cards.length) return;
     const next = [...picked, i];
+    playSound("chon");
     setPicked(next);
     if (next.length === cards.length) setTimeout(() => showReading(next), 420);
   };
@@ -1200,6 +1204,10 @@ export default function HomeClient() {
     toFace();
     say([{ tag: "neutral", text: vary(ASK_AGAIN) }], "menu");
   };
+
+  useEffect(setupSound, []);
+  // khủng hoảng: im hẳn tới khi khách ra về; từ lúc Nguyệt luận thì nền lùi lại một nửa
+  useEffect(() => setHush(phase === "crisis" && stage !== "forest" ? "off" : READING_PHASES.includes(phase) ? "half" : "none"), [phase, stage]);
 
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
   const canToggle = TABLE_PHASES.includes(phase) || (phase === "done" && cards.length > 0);
