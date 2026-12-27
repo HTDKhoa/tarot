@@ -4,7 +4,7 @@ import { hasSession } from "@/lib/supabase/session";
 
 const never = () => () => {};
 
-export function BuyButton({ plan }: { plan: "month" | "year" }) {
+export function BuyButton({ amount }: { amount: number }) {
   // trang dựng sẵn chưa biết khách là ai; máy chủ kiểm lại khi tạo đơn
   const loggedIn = useSyncExternalStore(never, hasSession, () => false);
   const [busy, setBusy] = useState(false);
@@ -14,7 +14,7 @@ export function BuyButton({ plan }: { plan: "month" | "year" }) {
     if (!loggedIn) {
       // thư viện Supabase chỉ tải khi khách bấm ghi tên, như ở trang chủ
       const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
-      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa mua được gói. Cậu quay lại sau nhé.");
+      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa nạp được tiền. Cậu quay lại sau nhé.");
       await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
       return;
     }
@@ -22,7 +22,7 @@ export function BuyButton({ plan }: { plan: "month" | "year" }) {
     // lỗi mạng và lỗi máy chủ đều thành một câu khách hiểu được, không lộ lỗi kỹ thuật (tiếng Anh) ra màn hình
     let r: Response;
     try {
-      r = await fetch("/api/payments/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ plan }) });
+      r = await fetch("/api/payments/create", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ amount }) });
     } catch {
       setErr("Chưa kết nối được. Cậu kiểm tra mạng rồi bấm lại nhé.");
       return setBusy(false);
@@ -38,7 +38,7 @@ export function BuyButton({ plan }: { plan: "month" | "year" }) {
   return (
     <div>
       <button className="btn-pixel btn-gold btn-block" onClick={buy} disabled={busy}>
-        {busy ? "Đang tạo mã QR…" : loggedIn ? "Thanh toán bằng VietQR" : "Ghi tên để mua"}
+        {busy ? "Đang tạo mã QR…" : loggedIn ? "Nạp bằng VietQR" : "Ghi tên để nạp"}
       </button>
       {err && (
         <p className="form-error" role="alert">

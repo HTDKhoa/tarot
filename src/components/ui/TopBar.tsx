@@ -5,7 +5,7 @@ import { storageSet } from "@/lib/storage";
 import { sceneStore, useScene } from "@/lib/store";
 import { NavLinks } from "./NavLinks";
 import type { ReaderLine } from "@/lib/tarot/types";
-import type { PlanId } from "@/lib/plans";
+import type { PlanStatus } from "@/lib/plans";
 
 export interface Me {
   configured: boolean;
@@ -13,13 +13,13 @@ export interface Me {
   /** tên Nguyệt gọi khách; askName: chưa hỏi lần nào (name khi ấy là tên trong tài khoản Google) */
   name: string | null;
   askName: boolean;
-  status: { plan: PlanId; expiresAt: string | null; used: number; limit: number; dev?: boolean } | null;
+  status: PlanStatus | null;
   greeting: ReaderLine[];
 }
 
 /**
  * Thanh trên cùng. Màn rộng: các liên kết nằm một hàng. Điện thoại: gộp vào nút "Menu" mở một khung pixel,
- * vì khi đã đăng nhập (Gói, Nhật ký, Đồ họa, Tên · Thoát) một hàng không còn vừa.
+ * vì khi đã đăng nhập (Nạp tiền, Nhật ký, Đồ họa, Tên · Thoát) một hàng không còn vừa.
  * Cả hai dạng cùng có trong HTML và CSS chọn dạng nào hiện (điểm ngắt 640 px), để máy chủ dựng đúng ngay từ đầu:
  * trước đây JS mới quyết định sau khi tải, nên trên điện thoại thanh dựng dạng rộng (2 hàng) rồi co lại.
  */
@@ -62,7 +62,7 @@ export function TopBar({ me }: { me: Me | null }) {
 
   const items = (compact: boolean) => (
     <>
-      {/* ở bàn trải bài không mời sang Bộ bài hay Gói: khách đang tập trung, và Nguyệt không chào gói giữa lúc giải bài */}
+      {/* ở bàn trải bài không mời sang Bộ bài hay Nạp tiền: khách đang tập trung, và Nguyệt không nhắc chuyện tiền giữa lúc giải bài */}
       <NavLinks show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
       {/* cài đặt, không phải lối đi: chữ nhỏ, mờ, đứng sau các biển */}

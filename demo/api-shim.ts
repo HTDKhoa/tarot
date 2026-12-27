@@ -28,7 +28,7 @@ async function handle(path: string, body: Record<string, unknown> | null): Promi
       const refused = refuseKind(question);
       if (refused) return json({ refused: true, lines: refusalLines(refused) });
       const spread = chooseSpread(question);
-      return json({ spread, reason: SPREADS[spread].reason, by: "rules", plan: "year" });
+      return json({ spread, reason: SPREADS[spread].reason, by: "rules", status: null });
     }
 
     case "/api/reading": {

@@ -4,7 +4,9 @@ import { getUser } from "@/lib/supabase/server";
 import { crisisLines, refusalLines } from "@/lib/tarot/reader";
 import { isCrisis, refuseKind } from "@/lib/safety";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
-import { getPlanStatus, quotaMessage } from "@/lib/readings";
+import { getPlanStatus } from "@/lib/readings";
+import { payFor, shortMessage, type PlanStatus } from "@/lib/plans";
+import { SELECTABLE_SPREADS } from "@/lib/tarot/spreads";
 import { tooFast } from "@/lib/tooFast";
 
 const Body = z.object({
@@ -13,8 +15,8 @@ const Body = z.object({
 
 /**
  * Nguyệt gợi ý cách trải cho câu hỏi, trước khi rút lá: khách đồng ý hay tự chọn cách khác rồi mới gọi /api/reading.
- * Không rút lá, không trừ lượt, không lưu gì. Vẫn chặn đúng như lúc rút lá (khủng hoảng, chưa ghi tên, hết lượt) để
- * khách không đi qua bước chọn rồi mới bị dừng. `plan` cho giao diện biết có khoá Thập tự Celtic hay không.
+ * Không rút lá, không trừ tiền, không lưu gì. Vẫn chặn đúng như lúc rút lá (khủng hoảng, chưa ghi tên, thiếu số dư) để
+ * khách không đi qua bước chọn rồi mới bị dừng. `status` cho giao diện biết cách trải nào chưa đủ tiền và báo giá.
  */
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
@@ -37,18 +39,17 @@ export async function POST(req: Request) {
   if (supabase && !user) {
     return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước đã." }, { status: 401 });
   }
-  // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
-  let plan: string = "year";
+  // chế độ demo (không có sổ khách) mở mọi cách trải
+  let status: PlanStatus | null = null;
+  let allow = SELECTABLE_SPREADS;
   if (supabase && user) {
     const wait = await tooFast(user.id);
     if (wait) return wait;
-    const status = await getPlanStatus(supabase, user);
-    plan = status.plan;
-    if (status.used >= status.limit) {
-      return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
-    }
+    const s = (status = await getPlanStatus(user));
+    allow = allow.filter((id) => payFor(s, id));
+    if (!allow.length) return NextResponse.json({ error: "quota", message: shortMessage(s) }, { status: 429 });
   }
 
-  const choice = await chooseSpreadWithAI(question, { allowCeltic: plan === "year" });
-  return NextResponse.json({ spread: choice.spread, reason: choice.reason, by: choice.by, ask: choice.ask, plan });
+  const choice = await chooseSpreadWithAI(question, allow);
+  return NextResponse.json({ spread: choice.spread, reason: choice.reason, by: choice.by, ask: choice.ask, status });
 }

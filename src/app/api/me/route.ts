@@ -30,7 +30,11 @@ export async function GET() {
   // chưa hỏi lần nào thì lấy tên trong tài khoản Google (chữ cuối) để điền sẵn vào ô, và xem khách đã từng trải bài chưa;
   // hỏi rồi thì không cần hai truy vấn này nữa
   const [status, first] = await Promise.all([
-    getPlanStatus(supabase, user),
+    // không đọc được số dư thì khách vẫn vào nhà như thường
+    getPlanStatus(user).catch((e) => {
+      console.error("[me]", e instanceof Error ? e.message : e);
+      return null;
+    }),
     askName
       ? Promise.all([
           supabase.from("profiles").select("display_name").eq("id", user.id).maybeSingle(),
@@ -73,7 +77,7 @@ export async function PATCH(req: Request) {
 
 /**
  * "Xóa toàn bộ dữ liệu của tôi": mọi phiên (kèm lá bài, lời thoại), bộ nhớ, hồ sơ và tên gọi.
- * Giữ lại lịch sử thanh toán (kế toán), gói đang dùng và số lượt đã dùng trong tháng.
+ * Giữ lại lịch sử thanh toán (kế toán), số dư, sổ trừ tiền (không có câu hỏi hay lá bài), gói cũ còn hạn và dấu đã dùng lượt thử.
  */
 export async function DELETE() {
   const { supabase, user } = await getUser();

@@ -5,7 +5,7 @@ import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
 import { closingVoice, composeClosing } from "@/lib/tarot/reader";
-import { writeClosingWithAI } from "@/lib/tarot/readAI";
+import { writeClosingWithAI, type AIClosing } from "@/lib/tarot/readAI";
 import { SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 import { allSaid, HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
 import { sensitiveKind } from "@/lib/safety";
@@ -13,6 +13,8 @@ import type { Topic } from "@/lib/tarot/types";
 import { saveLines } from "@/lib/readings";
 import { streamParts } from "@/lib/ndjson";
 import { tooFast } from "@/lib/tooFast";
+import { HOLD_REPLY, type Pay } from "@/lib/plans";
+import { openBill, readingBill } from "@/lib/wallet";
 import type { ReaderLine } from "@/lib/tarot/types";
 
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
@@ -43,12 +45,13 @@ export async function POST(req: Request) {
   let clarifiers: Draw[];
   // những lời đã nói, kể cả câu khách gõ: để Nguyệt không nói lại điều khách vừa bác
   let said: string[];
+  let pay: Pay = "dev";
 
   if (supabase) {
     if (!user || !parsed.data.readingId) return NextResponse.json({ error: "Cần đăng nhập" }, { status: 401 });
     const { data: reading } = await supabase
       .from("readings")
-      .select("id, question, spread, topic, status, reading_cards(position, card_id, reversed, clarifier), messages(tag, text)")
+      .select("id, question, spread, topic, status, pay, reading_cards(position, card_id, reversed, clarifier), messages(tag, text)")
       .eq("id", parsed.data.readingId)
       .single();
     if (!reading) return NextResponse.json({ error: "Không tìm thấy phiên" }, { status: 404 });
@@ -56,6 +59,7 @@ export async function POST(req: Request) {
     question = reading.question;
     spreadId = reading.spread;
     topic = reading.topic as Topic;
+    pay = reading.pay;
     const rc = [...reading.reading_cards].sort((a, b) => a.position - b.position);
     draws = rc.filter((c) => !c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
     clarifiers = rc.filter((c) => c.clarifier).map((c) => ({ cardId: c.card_id, reversed: c.reversed }));
@@ -75,24 +79,30 @@ export async function POST(req: Request) {
   // Claude gom cả bàn lại thành lời kết và lời dặn; lỗi hay chưa có khóa thì ghép câu từ dữ liệu.
   const spread = spreadId ? SPREADS[spreadId as SpreadId] : undefined;
   const readingId = supabase ? parsed.data.readingId : null;
+  const admin = readingId ? createAdminClient() : null;
+  // lời gom thì lúc nào cũng có, kể cả khi số dư vừa cạn (need 0)
+  const bill = (await openBill(admin, { userId: user?.id, readingId, pay, what: "gom", hold: HOLD_REPLY, need: 0 }))!;
   return streamParts("finish", async (send) => {
     const voice = closingVoice();
     const spoken: ReaderLine[] = [];
-    const ai =
-      question && spread
+    let ai: AIClosing | null = null;
+    try {
+      ai = question && spread
         ? await writeClosingWithAI({ question, spread, draws, clarifiers, sensitive: sensitiveKind(question), name: chosenName(user), said }, async (sentence) => {
             const lines = voice.add(sentence);
             spoken.push(...lines);
             if (lines.length) send({ lines });
-          })
+          }, bill.meter)
         : null;
+    } finally {
+      await bill.close(!!ai);
+    }
     const sent = spoken.length;
     spoken.push(...voice.end());
     const { lines, summary, advice, themes } = composeClosing({ topic, draws, clarifiers, ai: ai && { ...ai, lines: spoken }, saved: !!readingId, name: chosenName(user) });
 
-    if (readingId) {
+    if (admin && readingId) {
       // Khách chỉ được sửa note/happened; trạng thái và tóm tắt do server ghi bằng client secret key.
-      const admin = createAdminClient();
       const { error } = await admin
         .from("readings")
         .update({ status: "closed", summary, advice, closed_at: new Date().toISOString() })
@@ -104,6 +114,7 @@ export async function POST(req: Request) {
       const lineError = await saveLines(admin, readingId, lines);
       if (lineError) console.error("[finish] không lưu được lời thoại", lineError.message);
     }
-    return { lines: lines.slice(sent), summary, advice, themes };
+    const paid = admin && user && readingId && pay === "vi" ? await readingBill(admin, user.id, readingId) : null;
+    return { lines: lines.slice(sent), summary, advice, themes, paid };
   });
 }

@@ -4,23 +4,23 @@ import { getUser } from "@/lib/supabase/server";
 import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Draw } from "@/lib/tarot/draw";
-import { writeTurnWithAI } from "@/lib/tarot/readAI";
+import { writeTurnWithAI, type AITurn } from "@/lib/tarot/readAI";
 import { crisisLines, soonLine, turnFallback, turnRefusal, turnVoice } from "@/lib/tarot/reader";
 import { HistorySchema, savedTalk, ScriptSchema } from "@/lib/tarot/talk";
 import { askedLast, saidBefore, typedCount, type Exchange, type Script } from "@/lib/tarot/script";
-import { SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/spreads";
+import { MAX_TYPED, SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/spreads";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { streamParts } from "@/lib/ndjson";
 import { tooFast } from "@/lib/tooFast";
+import { giveBackTrial } from "@/lib/readings";
+import { HOLD_REPLY, NEED_EXTRA, type Pay } from "@/lib/plans";
+import { openBill } from "@/lib/wallet";
 
 /**
  * Khách gõ chữ giữa buổi đọc: đáp ở điểm dừng (dung), ngắt lời bằng "Khoan đã" (ngat), hỏi thêm khi đã đọc xong (cuoi),
  * hoặc bấm "Nói tiếp đi" ở điểm dừng (tiep: chỉ ghi lại, không gọi AI).
  * Lời đã nói dựng lại từ kịch bản máy chủ lưu lúc đọc bài (tag 'kich_ban') và các lần trao đổi trước (tag 'loi_dap').
  */
-
-/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi; câu đáp ở điểm dừng hay đáp lại điều Nguyệt hỏi thì không tính. */
-const MAX_TYPED = 3;
 
 const DrawSchema = z.object({ cardId: z.number().int().min(0).max(77), reversed: z.boolean() });
 
@@ -64,6 +64,7 @@ export async function POST(req: Request) {
   let history: Exchange[];
   let typed: number;
   let readingCreated: string | null = null;
+  let pay: Pay = "dev";
 
   if (supabase) {
     const readingId = parsed.data.readingId;
@@ -71,7 +72,7 @@ export async function POST(req: Request) {
     // đọc bằng client của khách: RLS chỉ cho thấy phiên của chính họ
     const { data: reading } = await supabase
       .from("readings")
-      .select("id, question, spread, status, created_at, reading_cards(position, card_id, reversed, clarifier), messages(role, tag, text)")
+      .select("id, question, spread, status, pay, created_at, reading_cards(position, card_id, reversed, clarifier), messages(role, tag, text)")
       .eq("id", readingId)
       .single();
     if (!reading) return fail("Không tìm thấy phiên", 404);
@@ -81,6 +82,7 @@ export async function POST(req: Request) {
     question = reading.question;
     spreadId = reading.spread as SpreadId;
     readingCreated = reading.created_at;
+    pay = reading.pay;
     const pick = (clarifier: boolean): Draw[] =>
       reading.reading_cards
         .filter((c) => c.clarifier === clarifier)
@@ -99,6 +101,8 @@ export async function POST(req: Request) {
   }
 
   const spread = SPREADS[spreadId];
+  // lượt thử: chỉ đáp ở điểm dừng, không có câu hỏi thêm
+  const maxTyped = pay === "thu" ? 0 : MAX_TYPED;
   const k = at === "end" ? -1 : at;
   const card = k >= 0 ? script.cards[k] : null;
   if (k >= draws.length || (k >= 0 && !card)) return fail("Dữ liệu không hợp lệ", 400);
@@ -131,57 +135,72 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // An toàn trước hết: khủng hoảng thì dừng buổi đọc và hoàn lượt; ba chuyện không đọc thì từ chối, không tính câu.
+  // An toàn trước hết: khủng hoảng thì dừng buổi đọc và trả lại tiền hay lượt của cả buổi; ba chuyện không đọc thì từ chối, không tính câu.
   if (isCrisis(text)) {
     if (admin && readingId && user && readingCreated) {
       await admin.from("readings").update({ status: "stopped" }).eq("id", readingId);
-      const { data: usage } = await admin
-        .from("reading_usage")
-        .select("id")
-        .eq("user_id", user.id)
-        // lượt được ghi ngay trước khi tạo phiên (takeTurn), nên lùi mốc một phút
-        .gte("created_at", new Date(Date.parse(readingCreated) - 60_000).toISOString())
-        .order("created_at")
-        .limit(1);
-      if (usage?.[0]) await admin.from("reading_usage").delete().eq("id", usage[0].id);
+      if (pay === "vi") {
+        const { error } = await admin.rpc("wallet_refund", { p_user: user.id, p_reading: readingId });
+        if (error) console.error("[turn] không trả lại được tiền", readingId, error.message);
+      } else if (pay === "thu") await giveBackTrial(admin, user.id);
+      else if (pay === "goi") {
+        const { data: usage } = await admin
+          .from("reading_usage")
+          .select("id")
+          .eq("user_id", user.id)
+          // lượt được ghi ngay trước khi tạo phiên (takeTurn), nên lùi mốc một phút
+          .gte("created_at", new Date(Date.parse(readingCreated) - 60_000).toISOString())
+          .order("created_at")
+          .limit(1);
+        if (usage?.[0]) await admin.from("reading_usage").delete().eq("id", usage[0].id);
+      }
     }
     return NextResponse.json({ crisis: true, lines: crisisLines() });
   }
   const refused = refuseKind(text);
-  if (refused) return NextResponse.json({ lines: turnRefusal(refused), refused: true, left: MAX_TYPED - typed });
+  if (refused) return NextResponse.json({ lines: turnRefusal(refused), refused: true, left: maxTyped - typed });
 
   const counted = mode !== "dung" && !asked;
-  if (counted && typed >= MAX_TYPED) return fail("het", 429);
+  if (counted && typed >= maxTyped) return fail("het", 429);
   // 429 ở đường này nghĩa là hết câu được hỏi, nên hỏi dồn dập thì báo 503
   const wait = await tooFast(user?.id, 503);
   if (wait) return wait;
+
+  const bill = await openBill(admin, { userId: user?.id, readingId, pay, what: "dap", hold: HOLD_REPLY, need: counted ? NEED_EXTRA : 0 });
+  if (!bill) return fail("Số dư của cậu chỉ còn đủ để ta gom lại, không hỏi thêm được nữa.", 402);
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
   // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi
   return streamParts("turn", async (send) => {
     const voice = turnVoice();
-    const reply = await writeTurnWithAI(
-      {
-        question,
-        spread,
-        // chỉ các lá đã lật tới lúc khách gõ
-        draws: k < 0 ? draws : draws.slice(0, k + 1),
-        sensitive: sensitiveKind(question),
-        name: chosenName(user),
-        mode,
-        said: saidBefore(script, history, upto),
-        planned: mode === "dung" ? card!.tiep.join(" ") : undefined,
-        branches: mode === "dung" ? card!.nhanh : undefined,
-        unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
-        text,
-        ...(k < 0 ? { clarifiers, canDraw: clarifiers.length < clarifiersFor(spreadId), asked } : {}),
-      },
-      async (sentence) => {
-        const lines = voice.add(sentence);
-        if (lines.length) send({ lines });
-      },
-    );
-    const left = MAX_TYPED - typed - (counted && reply ? 1 : 0);
+    let reply: AITurn | null = null;
+    try {
+      reply = await writeTurnWithAI(
+        {
+          question,
+          spread,
+          // chỉ các lá đã lật tới lúc khách gõ
+          draws: k < 0 ? draws : draws.slice(0, k + 1),
+          sensitive: sensitiveKind(question),
+          name: chosenName(user),
+          mode,
+          said: saidBefore(script, history, upto),
+          planned: mode === "dung" ? card!.tiep.join(" ") : undefined,
+          branches: mode === "dung" ? card!.nhanh : undefined,
+          unsaid: mode === "ngat" ? card!.lines.slice(frame! + 1).join(" ") : undefined,
+          text,
+          ...(k < 0 ? { clarifiers, canDraw: pay !== "thu" && clarifiers.length < clarifiersFor(spreadId), asked } : {}),
+        },
+        async (sentence) => {
+          const lines = voice.add(sentence);
+          if (lines.length) send({ lines });
+        },
+        bill.meter,
+      );
+    } finally {
+      await bill.close(!!reply);
+    }
+    const left = maxTyped - typed - (counted && reply ? 1 : 0);
     if (!reply) {
       // không viết được lời đáp: ở điểm dừng thì Nguyệt nói tiếp như khách bấm "Nói tiếp đi"
       if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });

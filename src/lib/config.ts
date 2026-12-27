@@ -51,6 +51,10 @@ export function vnMonthStart(d = new Date()): Date {
   // 00:00 ngày 1 theo giờ VN (UTC+7) = 17:00 ngày cuối tháng trước theo UTC
   return new Date(Date.UTC(y, m - 1, 1, -7));
 }
+/** 00:00 hôm nay theo giờ VN */
+export function vnDayStart(d = new Date()): Date {
+  return new Date(`${vnDateKey(d)}T00:00:00+07:00`);
+}
 export function vnHour(d = new Date()) {
   return Number(new Intl.DateTimeFormat("en-US", { timeZone: TIMEZONE, hour: "numeric", hourCycle: "h23" }).format(d));
 }

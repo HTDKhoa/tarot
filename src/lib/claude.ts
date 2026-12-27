@@ -6,6 +6,25 @@ export const NGUYET_MODEL = "claude-sonnet-5-6";
 /** Mẫu Claude gợi ý cách trải: Haiku 5.5, vì khách chỉ chờ bước này vài giây và việc này đơn giản. */
 export const CHOOSE_MODEL = "claude-haiku-5-5";
 
+/** Giá mỗi mẫu, USD cho một triệu token (platform.claude.com, tra 2026-12-27). Đổi mẫu ở trên thì phải đổi giá ở đây. */
+const PRICE = {
+  [NGUYET_MODEL]: { in: 2, write: 2.5, read: 0.1, out: 10 },
+};
+
+/** Số token của một lần gọi, theo Claude báo về. */
+export interface Usage {
+  model: keyof typeof PRICE;
+  in: number;
+  /** ghi vào bộ nhớ đệm, đọc từ bộ nhớ đệm */
+  write: number;
+  read: number;
+  out: number;
+}
+export function costUsd(u: Usage): number {
+  const p = PRICE[u.model];
+  return (u.in * p.in + u.write * p.write + u.read * p.read + u.out * p.out) / 1_000_000;
+}
+
 let client: Anthropic | null = null;
 
 /**

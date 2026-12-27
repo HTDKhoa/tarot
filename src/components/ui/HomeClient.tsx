@@ -37,7 +37,8 @@ import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
 import { isStranger } from "@/lib/supabase/session";
 import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, recallAnswer, recallAsk, vary, type Recall } from "@/lib/tarot/greeting";
-import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
+import { MAX_TYPED, SELECTABLE_SPREADS, SPREADS, type SpreadId } from "@/lib/tarot/spreads";
+import { formatVnd, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
 
@@ -96,6 +97,21 @@ interface Ctx {
   draws: Draw[];
   clarifiers: Draw[];
   clarifiersLeft: number;
+  pay?: Pay;
+}
+
+/** "còn 2 lượt tháng này" (gói cũ), "số dư 37.100đ", hay "còn một lượt xem thử". */
+function statusText(s: PlanStatus): string {
+  if (s.dev) return "không giới hạn (chế độ phát triển)";
+  if (s.used < s.limit) return `còn ${s.limit - s.used} lượt tháng này`;
+  return s.trial && s.balance < priceOf("yes_no").need ? "còn một lượt xem thử" : `số dư ${formatVnd(s.balance)}`;
+}
+/** Giá báo cho khách trước khi trải theo cách này. */
+function priceText(s: PlanStatus, id: SpreadId): string {
+  const pay = payFor(s, id);
+  if (pay === "thu") return "Lượt xem thử, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.";
+  if (pay === "vi") return `Khoảng ${formatVnd(priceOf(id).from)}, hỏi thêm nhiều có thể tới ${formatVnd(priceOf(id).to)} · ${statusText(s)}`;
+  return `${pay === "goi" ? "Tốn 1 lượt · " : ""}${statusText(s)}`;
 }
 
 /**
@@ -215,7 +231,7 @@ const FAIL = {
   daily: "Mạng vừa chập chờn nên ta chưa rút được lá hôm nay. Cậu thử lại nhé.",
   clarify: "Mạng vừa chập chờn nên chưa rút thêm được. Cậu rút lại, hoặc để ta tóm lại luôn cũng được.",
   finish: "Mạng vừa chập chờn nên ta chưa tóm lại được. Bài vẫn còn nguyên trên bàn, cậu bấm lại nhé.",
-  /** lá đã rút (đã tính lượt) mà lời đọc không tới: khách có sổ thì mở nhật ký, không bắt hỏi lại cho mất thêm lượt */
+  /** lá đã rút (đã trừ tiền) mà lời đọc không tới: khách có sổ thì mở nhật ký, không bắt hỏi lại cho mất tiền lần nữa */
   linesSaved: "Mạng vừa chập chờn nên lời ta chưa tới đủ. Mấy lá cậu chọn đã có trong nhật ký, lát nữa cậu mở ra xem nhé, không cần hỏi lại đâu.",
   clarifyLost: "Lá đã nằm trên bàn, nhưng mạng vừa chập chờn nên lời ta chưa tới đủ.",
   linesLost: "Bài đã rút rồi nhưng mạng vừa chập chờn, lời ta chưa tới đủ. Câu hỏi vẫn còn đây, cậu gửi lại nhé.",
@@ -225,8 +241,6 @@ const WAIT = { name: 15000, suggest: 25000, draw: 30000, lines: 90000, turn: 350
 
 const ASK_NAME = "Cậu muốn ta gọi là gì?";
 
-/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi (máy chủ giữ cùng con số, api/reading/turn) */
-const MAX_TYPED = 3;
 /**
  * Khách gõ chữ giữa buổi: đáp ở điểm dừng (dung), ngắt lời (ngat), hay hỏi thêm khi đã đọc xong (cuoi);
  * hoặc đáp câu Nguyệt hỏi lại về chính câu hỏi, trước khi trải (truoc: không gửi tới api/reading/turn).
@@ -293,7 +307,7 @@ export default function HomeClient() {
   /** các lần trao đổi, chỉ dùng ở chế độ demo (máy chủ không có sổ để ghi) */
   const exchanges = useRef<Exchange[]>([]);
   // Tổng kết cuối phiên: nằm ở trang cuối cuốn sổ trên bàn.
-  const [recap, setRecap] = useState<{ themes: string[]; advice: string } | null>(null);
+  const [recap, setRecap] = useState<{ themes: string[]; advice: string; paid?: { charged: number; balance: number } | null } | null>(null);
   // Cuốn sổ của Bấc: mọi câu Nguyệt nói trong phiên, gắn với lá đang được lật lúc đó.
   const [log, setLog] = useState<LogEntry[]>([]);
   const [notebookOpen, setNotebookOpen] = useState(false);
@@ -326,9 +340,9 @@ export default function HomeClient() {
   const [gate, setGate] = useState<Gate | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [stayIndex, setStayIndex] = useState(0);
-  // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng gói của khách (để khoá Thập tự Celtic khi chưa có gói năm)
+  // cách trải Nguyệt gợi ý cho câu hỏi vừa gửi, cùng số dư của khách (để báo giá và khoá cách trải chưa đủ tiền)
   // text: lời gợi ý Nguyệt đã nói, để "Quay lại" từ danh sách cách trải nói lại đúng câu ấy mà không hỏi máy chủ lần nữa
-  const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; plan: string; text: string } | null>(null);
+  const [proposal, setProposal] = useState<{ question: string; spread: SpreadId; status: PlanStatus | null; text: string } | null>(null);
 
   useEffect(() => {
     const warm = () => {
@@ -346,7 +360,7 @@ export default function HomeClient() {
     const timer = setTimeout(warm, 2000);
     return () => clearTimeout(timer);
   }, [stage]);
-  const [celticAsked, setCelticAsked] = useState(false);
+  const [shortAsked, setShortAsked] = useState(false);
   /** Điện thoại: khách đã bấm xem đủ các cách trải. */
   const [allSpreads, setAllSpreads] = useState(false);
   const spreadList = useRef<HTMLDivElement>(null);
@@ -658,7 +672,7 @@ export default function HomeClient() {
     setStayIndex((i) => i + 1);
   };
 
-  // Khách gửi câu hỏi: Nguyệt đọc câu hỏi rồi gợi ý cách trải, mặt đối mặt. Chưa rút lá, chưa trừ lượt;
+  // Khách gửi câu hỏi: Nguyệt đọc câu hỏi rồi gợi ý cách trải, mặt đối mặt. Chưa rút lá, chưa trừ tiền;
   // khách đồng ý hay tự chọn cách khác rồi mới rút (drawReading).
   // `asked`: khách đã qua một lần Nguyệt hỏi lại, không hỏi nữa.
   const submitQuestion = async (question: string, asked = false) => {
@@ -668,7 +682,7 @@ export default function HomeClient() {
     setBusy(true);
     setLastAsk(question);
     setRetry("ask");
-    setCelticAsked(false);
+    setShortAsked(false);
     say([], "suggesting");
     try {
       const r = await fetch("/api/reading/suggest", {
@@ -692,7 +706,7 @@ export default function HomeClient() {
         return say([{ tag: "concern", text: (r.status === 400 || r.status === 429) && j.error ? j.error : FAIL.askServer }], "message");
       }
       const text = proposalText(j.spread, typeof j.reason === "string" ? j.reason : null);
-      setProposal({ question, spread: j.spread, plan: typeof j.plan === "string" ? j.plan : "free", text });
+      setProposal({ question, spread: j.spread, status: j.status ?? null, text });
       if (typeof j.ask === "string" && !asked) {
         setReply({ mode: "truoc", at: "end", frame: 0, prompt: j.ask, tiep: [], back: { tag: "shuffle", text }, asked: true });
         return setPhase("asking");
@@ -707,7 +721,7 @@ export default function HomeClient() {
 
   // Rút lá theo cách trải khách đã đồng ý hay tự chọn: máy hạ xuống bàn, sương trôi trong lúc máy chủ rút.
   const drawReading = async (question: string, spread: SpreadId) => {
-    // bấm hai lần liền (hay chạm đúp) không được rút hai lần: mỗi lần rút là một lượt. Dùng ref vì hai cú bấm
+    // bấm hai lần liền (hay chạm đúp) không được rút hai lần: mỗi lần rút là một lần trả tiền. Dùng ref vì hai cú bấm
     // trong cùng một nhịp đều còn thấy `busy` cũ.
     if (drawing.current) return;
     if (isCrisis(question)) return enterCrisis(question);
@@ -749,16 +763,17 @@ export default function HomeClient() {
       if (r.ok) await shuffled;
       if (r.status === 401) return say([{ tag: "tease", text: j.error }], "login");
       if (j.error === "quota") return say([{ tag: "concern", text: j.message }], "quota");
-      // Thập tự Celtic mà chưa có gói năm (máy chủ kiểm lại): về danh sách cách trải, Nguyệt nói rõ
+      // cách trải này chưa đủ số dư (máy chủ kiểm lại): về danh sách cách trải, Nguyệt nói rõ
       if (j.error === "locked") {
-        setCelticAsked(true);
+        setShortAsked(true);
         return say([{ tag: "tease", text: j.message }], "choosing");
       }
       // 400 là lời nhắc về chính câu hỏi (ngắn quá, dài quá), 429 là hỏi dồn dập; còn lại là trục trặc phía máy chủ
       if (!r.ok) return say([{ tag: "concern", text: (r.status === 400 || r.status === 429) && j.error ? j.error : FAIL.askServer }], "message");
       // xào xong đặt cả bộ xuống khăn ngay trong cùng cảnh cận, rồi dải bài mới trải ra
       await layDeck();
-      setCtx({ question, readingId: j.readingId, demo: j.demo, topic: j.topic, spread: j.spread, draws: j.draws ?? [], clarifiers: [], clarifiersLeft: j.clarifiersLeft });
+      setCtx({ question, readingId: j.readingId, demo: j.demo, topic: j.topic, spread: j.spread, draws: j.draws ?? [], clarifiers: [], clarifiersLeft: j.clarifiersLeft, pay: j.pay });
+      setTurnsLeft(j.turnsLeft ?? MAX_TYPED);
       setCards(j.cards);
       void listen(parts, j);
       setPicked([]);
@@ -995,9 +1010,10 @@ export default function HomeClient() {
       // mất mạng: Nguyệt báo (nếu chưa đáp được câu nào) rồi nói tiếp, không bắt khách gõ lại
     }
     if (voice.current !== v) return;
-    // khủng hoảng giữa buổi: máy chủ đã dừng buổi đọc và hoàn lượt; mất mạng thì vẫn dừng ở đây
+    // khủng hoảng giữa buổi: máy chủ đã dừng buổi đọc và trả lại tiền; mất mạng thì vẫn dừng ở đây
     if (last.crisis || isCrisis(text)) return enterCrisis(ctx.question, last.crisis && Array.isArray(last.lines) ? last.lines : CRISIS_RETURN);
-    if (status === 429) setTurnsLeft(0);
+    // 429: hết câu được hỏi; 402: số dư chỉ còn đủ cho lời gom, máy chủ nói rõ
+    if (status === 429 || status === 402) setTurnsLeft(0);
     else if (typeof last.left === "number") setTurnsLeft(last.left);
     const answered = said.length > 0 && !last.fallback && !last.refused;
     if (answered && ctx.demo) {
@@ -1008,7 +1024,7 @@ export default function HomeClient() {
     const [rest, more] = upToStop();
     addLines(
       [
-        ...(said.length ? [] : [{ tag: "concern" as const, text: status === 429 ? TURN_LINES.done : TURN_LINES.fail }]),
+        ...(said.length ? [] : [{ tag: "concern" as const, text: status === 429 ? TURN_LINES.done : status === 402 ? last.error : TURN_LINES.fail }]),
         // ở điểm dừng mà không có lời đáp thật: Nguyệt nói tiếp như khi khách bấm "Nói tiếp đi"
         ...(answered ? [] : r0.tiep),
         ...rest,
@@ -1125,7 +1141,8 @@ export default function HomeClient() {
           setWaitNote("…");
           continue;
         }
-        setRecap({ themes: j.themes ?? [], advice: j.advice ?? "" });
+        setRecap({ themes: j.themes ?? [], advice: j.advice ?? "", paid: j.paid });
+        loadMe();
         // phần gom nói trên bàn; câu chào ra về để dành tới lúc ngẩng lên
         const last = j.lines.at(-1);
         const bye = last?.tag === "farewell" ? last : null;
@@ -1162,7 +1179,7 @@ export default function HomeClient() {
   };
 
   // Lùi một bước trước khi rút lá: từ lời gợi ý về ô câu hỏi (điền sẵn câu cũ), từ danh sách cách trải về lời gợi ý.
-  // Chưa rút lá nên không mất lượt; lời gợi ý nói lại đúng câu cũ, không hỏi máy chủ lần nữa.
+  // Chưa rút lá nên không mất tiền; lời gợi ý nói lại đúng câu cũ, không hỏi máy chủ lần nữa.
   const editQuestion = () => {
     if (!proposal) return;
     setPrefill(proposal.question);
@@ -1170,7 +1187,7 @@ export default function HomeClient() {
   };
   const backToProposal = () => {
     if (!proposal) return;
-    setCelticAsked(false);
+    setShortAsked(false);
     say([{ tag: "shuffle", text: proposal.text }], "proposing");
   };
   useEffect(() => {
@@ -1258,12 +1275,7 @@ export default function HomeClient() {
       }
     : {};
 
-  // "còn 2 lượt tháng này" (không "2/3": khách cần biết còn bao nhiêu, không cần phép chia)
-  const quotaText = me?.status
-    ? me.status.dev
-      ? "không giới hạn (chế độ phát triển)"
-      : `còn ${Math.max(0, me.status.limit - me.status.used)} lượt tháng này`
-    : null;
+  const quotaText = me?.status ? statusText(me.status) : null;
 
   const shuffling = busy && cards.length === 0;
   const cinema = onTable && shuffling;
@@ -1460,15 +1472,17 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-ghost" onClick={editQuestion} aria-keyshortcuts="Escape">
                       Sửa câu hỏi
                     </button>
+                    {proposal.status && <span className="hint price-hint">{priceText(proposal.status, proposal.spread)}</span>}
                   </>
                 )}
                 {phase === "choosing" && proposal && (
                   <>
                     {/* mọi cách trải khách chọn được, mỗi cách một dòng mô tả; cách Nguyệt gợi ý đứng đầu và tô vàng;
-                        Thập tự Celtic khi chưa có gói năm thì màu khói sương. Danh sách viết sẵn, không hỏi AI thêm lần nào. */}
+                        cách nào chưa đủ số dư thì màu khói sương. Danh sách viết sẵn, không hỏi AI thêm lần nào. */}
                     <div ref={spreadList} className={`spread-choices ${allSpreads ? "is-all" : ""}`} role="group" aria-label="Các cách trải">
                       {rankSpreads(proposal.spread).map((id) => {
-                        const locked = !spreadAllowed(id, proposal.plan);
+                        const pay = proposal.status ? payFor(proposal.status, id) : "dev";
+                        const locked = !pay;
                         const suggested = id === proposal.spread;
                         return (
                           <button
@@ -1476,14 +1490,14 @@ export default function HomeClient() {
                             className={`btn-pixel spread-choice ${suggested ? "btn-gold" : ""} ${locked ? "is-locked" : ""}`}
                             onClick={() => {
                               if (!locked) return drawReading(proposal.question, id);
-                              setCelticAsked(true);
-                              say([{ tag: "tease", text: CELTIC_LOCKED }], "choosing");
+                              setShortAsked(true);
+                              say([{ tag: "tease", text: shortMessage(proposal.status!, id) }], "choosing");
                             }}
                           >
                             <span className="spread-choice-head">
                               {/* tên dài chỉ gãy dòng ở dấu gạch, không gãy giữa "Thử thách" */}
                               <span className="spread-choice-name">{SPREADS[id].name.replace(/([^–]) (?=[^–])/g, "$1\u00a0")}</span>
-                              <span className="spread-choice-count">{locked ? "Gói năm" : `${SPREADS[id].positions.length} lá`}</span>
+                              <span className="spread-choice-count">{locked ? `Cần ${formatVnd(priceOf(id).need)}` : pay === "vi" ? `~${formatVnd(priceOf(id).from)}` : `${SPREADS[id].positions.length} lá`}</span>
                             </span>
                             {/* mô tả viết vừa một dòng trên điện thoại (spreads.ts) */}
                             <span className="spread-choice-desc">{SPREADS[id].description}</span>
@@ -1504,9 +1518,9 @@ export default function HomeClient() {
                         Thêm {SELECTABLE_SPREADS.length - SHORT_LIST} cách nữa
                       </button>
                     )}
-                    {celticAsked && (
+                    {shortAsked && (
                       <PageLink className="btn-pixel btn-gold" href="/goi">
-                        Xem gói năm
+                        Nạp tiền
                       </PageLink>
                     )}
                     <button className="btn-pixel btn-ghost" onClick={backToProposal} aria-keyshortcuts="Escape">
@@ -1549,7 +1563,7 @@ export default function HomeClient() {
                           {invited ? "Ừ, rút thêm một lá" : "Rút thêm một lá"} · còn {ctx.clarifiersLeft}
                         </button>
                         <span id="lam-ro-goi-y" className="hint">
-                          Không tính lượt.
+                          {ctx.pay === "vi" ? "Hỏi hay rút thêm, mỗi lần khoảng 4.000đ." : "Không tính lượt."}
                         </span>
                       </>
                     )}
@@ -1580,6 +1594,7 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi chuyện khác</button>
                     {me?.user && <PageLink className="btn-pixel" href="/nhat-ky">Xem nhật ký</PageLink>}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
+                    {recap?.paid && <span className="hint price-hint">Buổi này trừ {formatVnd(recap.paid.charged)} · số dư còn {formatVnd(recap.paid.balance)}</span>}
                   </>
                 )}
                 {phase === "daily" && (
@@ -1590,8 +1605,8 @@ export default function HomeClient() {
                 )}
                 {phase === "quota" && (
                   <>
-                    {/* chỉ mời xem gói khi đang là khách miễn phí; ai cũng còn lá bài của ngày */}
-                    {(!me?.status || me.status.plan === "free") && <PageLink className="btn-pixel btn-gold" href="/goi">Xem các gói</PageLink>}
+                    {/* ai cũng còn lá bài của ngày */}
+                    <PageLink className="btn-pixel btn-gold" href="/goi">Nạp tiền</PageLink>
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>
@@ -1770,7 +1785,7 @@ function QuestionForm({
         <span id="form-goi-y" className="hint">
           {tooShort ? "Viết vài chữ trước đã" : `${q.trim().length}/${QUESTION_MAX}${tooLong ? ", cậu bớt lại chút" : ""}`}
         </span>
-        {quotaText && <span className="quota-chip">Tốn 1 lượt · {quotaText}</span>}
+        {quotaText && <span className="quota-chip">{quotaText.charAt(0).toUpperCase() + quotaText.slice(1)}</span>}
       </div>
     </form>
   );

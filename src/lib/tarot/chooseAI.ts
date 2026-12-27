@@ -4,7 +4,7 @@ import { z } from "zod";
 import { claude, logClaudeError, CHOOSE_MODEL } from "@/lib/claude";
 import { voiceProblem } from "./aiGuard";
 import { chooseSpread } from "./choose";
-import { SPREADS, SELECTABLE_SPREADS, type SpreadId } from "./spreads";
+import { SPREADS, type SpreadId } from "./spreads";
 
 /**
  * Nguyệt gợi ý cách trải bằng Claude: AI đọc đúng câu khách viết, không gom về chủ đề nào, rồi chọn một cách trải
@@ -17,7 +17,7 @@ import { SPREADS, SELECTABLE_SPREADS, type SpreadId } from "./spreads";
 
 const TIMEOUT_MS = 5000;
 
-/** Mỗi cách trải một dòng: khi nào hợp. Thập tự Celtic chỉ có mặt khi khách có gói năm. */
+/** Mỗi cách trải một dòng: khi nào hợp. Chỉ đưa cho AI những cách khách đủ số dư để trải. */
 const WHEN: Record<Exclude<SpreadId, "one">, string> = {
   yes_no:
     "1 lá, nghiêng về có hay không: khách hỏi một việc cụ thể và muốn biết nó nghiêng về phía nào (\"… có … không\", \"liệu …\", \"được không\"). Không dùng khi khách đang cân nhắc giữa nhiều lối hay đang kẹt.",
@@ -98,11 +98,12 @@ function cleanReason(raw: string, id: SpreadId): string | null {
   return said.some((w) => right.test(w)) && said.every((w) => right.test(w) || (n > 1 && w === "một")) ? text : null;
 }
 
-export async function chooseSpreadWithAI(question: string, opts: { allowCeltic: boolean }): Promise<SpreadChoice> {
-  const fallback: SpreadChoice = { spread: chooseSpread(question), reason: null, by: "keywords", ask: null };
+export async function chooseSpreadWithAI(question: string, ids: SpreadId[]): Promise<SpreadChoice> {
+  const guess = chooseSpread(question);
+  // số dư chỉ đủ một lá thì ids chỉ còn cách một lá
+  const fallback: SpreadChoice = { spread: ids.includes(guess) ? guess : ids[0], reason: null, by: "keywords", ask: null };
   const client = claude();
   if (!client) return fallback;
-  const ids = SELECTABLE_SPREADS.filter((id) => opts.allowCeltic || !SPREADS[id].yearOnly);
   const Choice = z.object({ spread: z.enum(ids as [SpreadId, ...SpreadId[]]), reason: z.string(), hoi_lai: z.string() });
 
   try {

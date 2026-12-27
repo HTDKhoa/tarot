@@ -71,7 +71,7 @@ export function chooseTopic(question: string): Topic {
 
 /**
  * Đoán cách trải khi không gọi được AI. Không bao giờ ra Thập tự Celtic: kiểu đó chỉ Nguyệt (AI) gợi ý,
- * hoặc khách gói năm tự chọn.
+ * hoặc khách tự chọn.
  */
 export function chooseSpread(question: string): SpreadId {
   const q = question.normalize("NFC").toLowerCase();

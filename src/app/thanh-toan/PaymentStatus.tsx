@@ -9,7 +9,7 @@ const TRIES = 15;
 
 /**
  * Trạng thái đơn sau khi khách quay về từ trang thanh toán. Mỗi trạng thái nói rõ chuyện gì đang xảy ra và khách
- * làm gì tiếp: tiền chưa về sau ~30 giây thì không để chữ "đang chờ" mãi, mà nói gói sẽ tự kích hoạt và cho kiểm tra lại.
+ * làm gì tiếp: tiền chưa về sau ~30 giây thì không để chữ "đang chờ" mãi, mà nói tiền sẽ tự vào số dư và cho kiểm tra lại.
  */
 export function PaymentStatus({ order }: { order: string }) {
   const [status, setStatus] = useState<Status>("pending");
@@ -45,11 +45,11 @@ export function PaymentStatus({ order }: { order: string }) {
   return (
     <div aria-live="polite">
       {status === "pending" && <p>Đang chờ ngân hàng báo tiền về… Thường chỉ mất vài giây. Mã đơn của cậu là {code}.</p>}
-      {status === "paid" && <p>Tiền đã về, gói của cậu đã kích hoạt. Nguyệt đang chờ cậu.</p>}
+      {status === "paid" && <p>Tiền đã về và đã vào số dư của cậu. Nguyệt đang chờ cậu.</p>}
       {status === "slow" && (
         <>
           <p>
-            Ngân hàng chưa báo tiền về. Nếu cậu đã chuyển khoản, gói sẽ tự kích hoạt ngay khi tiền về, cậu không cần làm gì
+            Ngân hàng chưa báo tiền về. Nếu cậu đã chuyển khoản, tiền sẽ tự vào số dư ngay khi về tới, cậu không cần làm gì
             thêm. Cứ giữ lại mã đơn {code} và ảnh biên lai chuyển khoản.
           </p>
           <p className="page-actions">
@@ -59,17 +59,17 @@ export function PaymentStatus({ order }: { order: string }) {
           </p>
         </>
       )}
-      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu bấm Xem bài để ghi tên, rồi quay về trang Gói để xem gói của mình.</p>}
+      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu bấm Xem bài để ghi tên, rồi quay về trang Nạp tiền để xem số dư.</p>}
       {status === "unknown" && (
         <p>
-          Ta không thấy đơn {code} trong tài khoản của cậu. Nếu cậu đã chuyển khoản, gói sẽ tự kích hoạt khi tiền về; cứ giữ
+          Ta không thấy đơn {code} trong tài khoản của cậu. Nếu cậu đã chuyển khoản, tiền sẽ tự vào số dư khi về tới; cứ giữ
           lại mã đơn và ảnh biên lai chuyển khoản.
         </p>
       )}
       {status !== "paid" && status !== "pending" && (
         <p className="page-actions">
           <PageLink className="btn-pixel" href="/goi">
-            Xem gói của mình
+            Xem số dư
           </PageLink>
         </p>
       )}

@@ -1,17 +1,20 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { chosenName } from "@/lib/callName";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { drawCards } from "@/lib/tarot/draw";
-import { CELTIC_LOCKED, SPREADS, clarifiersFor, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
+import { MAX_TYPED, SELECTABLE_SPREADS, SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/spreads";
 import { cardLines, composeReading, crisisLines, defaultFlow, endingLines, openingLines, refusalLines } from "@/lib/tarot/reader";
 import { scriptOf } from "@/lib/tarot/script";
-import { writeReadingWithAI } from "@/lib/tarot/readAI";
+import { writeReadingWithAI, type AIEnding } from "@/lib/tarot/readAI";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
-import { getPlanStatus, giveBackTurn, quotaMessage, saveLines, takeTurn, toDrawnCards, type PlanStatus } from "@/lib/readings";
+import { getPlanStatus, giveBackTrial, giveBackTurn, saveLines, takeTrial, takeTurn, toDrawnCards, TRIAL_COOKIE } from "@/lib/readings";
+import { payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
+import { openBill, type Bill } from "@/lib/wallet";
 import { tooFast } from "@/lib/tooFast";
 import { streamParts } from "@/lib/ndjson";
 import type { ReaderLine } from "@/lib/tarot/types";
@@ -33,11 +36,11 @@ export async function POST(req: Request) {
   const { question } = parsed.data;
   const topic = parsed.data.topic ?? chooseTopic(question);
 
-  // An toàn trước hết, trước cả AI: không trải bài khi có dấu hiệu khủng hoảng, và không tính vào hạn mức.
+  // An toàn trước hết, trước cả AI: không trải bài khi có dấu hiệu khủng hoảng, và không trừ tiền.
   if (isCrisis(question)) {
     return NextResponse.json({ crisis: true, lines: crisisLines() });
   }
-  // Bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, không tính lượt.
+  // Bệnh tật, giới tính thai nhi, sống chết: Nguyệt không trải bài, không trừ tiền.
   const refused = refuseKind(question);
   if (refused) {
     return NextResponse.json({ refused: true, lines: refusalLines(refused) });
@@ -48,69 +51,81 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước đã." }, { status: 401 });
   }
 
-  // chế độ demo (không có sổ khách) mở mọi cách trải để thử được cả Thập tự Celtic
-  let plan: string = "year";
   let status: PlanStatus | null = null;
+  let allow = SELECTABLE_SPREADS;
   if (supabase && user) {
     const wait = await tooFast(user.id);
     if (wait) return wait;
-    status = await getPlanStatus(supabase, user);
-    plan = status.plan;
-    if (status.used >= status.limit) {
-      return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
-    }
+    const s = (status = await getPlanStatus(user));
+    allow = allow.filter((id) => payFor(s, id));
+    if (!allow.length) return NextResponse.json({ error: "quota", message: shortMessage(s) }, { status: 429 });
   }
 
   const asked = parsed.data.spread;
-  if (asked && !spreadAllowed(asked, plan)) {
-    return SPREADS[asked].yearOnly
-      ? NextResponse.json({ error: "locked", message: CELTIC_LOCKED }, { status: 403 })
-      : NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
+  if (asked && !SPREADS[asked].selectable) return NextResponse.json({ error: "Kiểu trải không hợp lệ" }, { status: 400 });
+  if (asked && status && !allow.includes(asked)) {
+    return NextResponse.json({ error: "locked", message: shortMessage(status, asked) }, { status: 403 });
   }
-  const admin = supabase && user ? createAdminClient() : null;
-  let turn: number | null = null;
-  if (admin && user && status) {
-    try {
-      turn = await takeTurn(admin, user.id, status.limit);
-    } catch (e) {
-      console.error("[reading]", e instanceof Error ? e.message : e);
-      return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
-    }
-    if (turn === null) return NextResponse.json({ error: "quota", message: quotaMessage(status) }, { status: 429 });
-  }
-  // Gọi AI sau khi đã qua kiểm tra khủng hoảng và hạn mức, để không tốn lượt gọi cho phiên sẽ bị chặn.
-  const choice = asked ? { spread: asked, reason: null, by: "client" } : await chooseSpreadWithAI(question, { allowCeltic: plan === "year" });
+  // Gọi AI sau khi đã qua kiểm tra khủng hoảng và số dư, để không tốn lượt gọi cho phiên sẽ bị chặn.
+  const choice = asked ? { spread: asked, reason: null, by: "client" } : await chooseSpreadWithAI(question, allow);
   const spreadId = choice.spread;
-  const spread = SPREADS[spreadId];
+
+  // Trả tiền cho buổi này: lấy lượt hay giữ chỗ tiền trước khi rút lá và gọi AI. `undo` trả lại khi buổi đọc không thành.
+  const pay: Pay = status ? payFor(status, spreadId)! : "dev";
+  const admin = supabase && user ? createAdminClient() : null;
+  const id = crypto.randomUUID();
+  let undo = async () => {};
+  let bill: Bill | null;
+  const FAILED = { error: "Không lưu được phiên đọc bài." };
+  try {
+    if (admin && user && status) {
+      const short = () => NextResponse.json({ error: "quota", message: shortMessage({ ...status, trial: false, used: status.limit }) }, { status: 429 });
+      if (pay === "goi") {
+        const turn = await takeTurn(admin, user.id, status.limit);
+        if (turn === null) return short();
+        undo = () => giveBackTurn(admin, turn);
+      } else if (pay === "thu") {
+        if (!(await takeTrial(admin, user.id))) return short();
+        undo = () => giveBackTrial(admin, user.id);
+      }
+    }
+    const { need, hold } = priceOf(spreadId);
+    bill = await openBill(admin, { userId: user?.id, readingId: id, pay, what: "doc", need, hold });
+    if (!bill) return NextResponse.json({ error: "quota", message: "Số dư của cậu vừa thay đổi, giờ không đủ để trải cách này. Cậu xem lại số dư nhé." }, { status: 429 });
+  } catch (e) {
+    console.error("[reading]", e instanceof Error ? e.message : e);
+    await undo();
+    return NextResponse.json(FAILED, { status: 500 });
+  }
+  const { meter, close } = bill;
+
+  // lượt thử không có lá rút thêm, nên Nguyệt cũng không mời rút
+  const spread = pay === "thu" ? { ...SPREADS[spreadId], clarifiers: false } : SPREADS[spreadId];
   // AI chỉ quyết định số lá qua cách trải; lá vẫn rút ở đây bằng crypto RNG.
   const draws = drawCards(spread.positions.length);
   const cards = toDrawnCards(draws, spread.positions);
 
   let readingId: string | null = null;
-  if (supabase && user && admin && turn !== null) {
-    const { data, error } = await supabase
-      .from("readings")
-      .insert({ user_id: user.id, question, topic, spread: spreadId })
-      .select("id")
-      .single();
-    if (error) {
-      console.error("[reading] không tạo được phiên", error.message);
-      await giveBackTurn(admin, turn);
-      return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
-    }
-    const id: string = data.id;
-    // Lá bài và lời thoại chỉ server được ghi (RLS chặn khách), nên dùng client secret key.
+  if (user && admin) {
+    // Phiên, lá bài và lời thoại chỉ server được ghi (RLS chặn khách), nên dùng client secret key.
+    const fail = async (what: string, message: string) => {
+      console.error("[reading]", what, message);
+      await Promise.all([undo(), close(false)]);
+      return NextResponse.json(FAILED, { status: 500 });
+    };
+    const { error } = await admin.from("readings").insert({ id, user_id: user.id, question, topic, spread: spreadId, pay });
+    if (error) return fail("không tạo được phiên", error.message);
     const saved = await Promise.all([
       admin.from("reading_cards").insert(draws.map((d, i) => ({ reading_id: id, position: i, card_id: d.cardId, reversed: d.reversed }))),
       admin.from("messages").insert({ reading_id: id, role: "user", text: question }),
     ]);
     const failed = saved.find((r) => r.error)?.error;
     if (failed) {
-      console.error("[reading] không lưu được lá bài", failed.message);
-      await Promise.all([admin.from("readings").delete().eq("id", id), giveBackTurn(admin, turn)]);
-      return NextResponse.json({ error: "Không lưu được phiên đọc bài." }, { status: 500 });
+      await admin.from("readings").delete().eq("id", id);
+      return fail("không lưu được lá bài", failed.message);
     }
     readingId = id;
+    if (pay === "thu") (await cookies()).set(TRIAL_COOKIE, user.id, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 365 * 86_400 });
   }
 
   const head = {
@@ -123,7 +138,10 @@ export async function POST(req: Request) {
     // Ở chế độ demo, trình duyệt giữ danh sách lá để gửi lại khi bốc thêm hoặc kết thúc.
     draws: supabase ? undefined : draws,
     cards,
-    clarifiersLeft: clarifiersFor(spreadId),
+    clarifiersLeft: pay === "thu" ? 0 : clarifiersFor(spreadId),
+    pay: status ? pay : undefined,
+    // số câu khách được hỏi thêm; lượt thử không có
+    turnsLeft: pay === "thu" ? 0 : MAX_TYPED,
   };
 
   const sensitive = sensitiveKind(question);
@@ -167,9 +185,16 @@ export async function POST(req: Request) {
       // không có chỗ dựng lại lời đã nói thì đọc một mạch: bỏ điểm dừng, lời nói tiếp nối liền vào
       return { lines: talk ? lines : defaultFlow(lines), talk };
     };
-    const ai = await writeReadingWithAI({ question, spread, draws, sensitive, name: chosenName(user) }, async (i, card) => {
-      send(await speak([...(i ? [] : openingLines(input, true)), ...cardLines(input, i, card)]));
-    });
+    let ai: AIEnding | null = null;
+    try {
+      ai = await writeReadingWithAI({ question, spread, draws, sensitive, name: chosenName(user) }, async (i, card) => {
+        send(await speak([...(i ? [] : openingLines(input, true)), ...cardLines(input, i, card)]));
+      }, meter);
+    } finally {
+      await close(!!ai);
+    }
+    // AI viết dở hay lời ghép từ dữ liệu thì không tính tiền, không tính lượt
+    if (!meter.done) await undo();
     if (!ai) {
       const all = composeReading(input);
       await log(all.lines);

@@ -1152,7 +1152,7 @@ html[data-navigating="true"]::before {
 .spread-choice.btn-gold .spread-choice-desc {
   color: var(--candle-cream);
 }
-/* Thập tự Celtic khi chưa có gói năm: vẫn bấm được (Nguyệt nói rõ vì sao), nhưng lùi lại bằng màu khói sương;
+/* cách trải chưa đủ số dư: vẫn bấm được (Nguyệt nói rõ vì sao), nhưng lùi lại bằng màu khói sương;
    vàng chỉ dành cho cách Nguyệt gợi ý và nút chính (Luật Một Ngọn Nến), nét đứt chỉ dành cho focus */
 .spread-choice.is-locked {
   border-color: rgba(185, 176, 201, 0.4);
@@ -1194,6 +1194,10 @@ html[data-navigating="true"]::before {
 }
 .quota-chip {
   margin-left: auto;
+}
+/* giá báo trước khi trải và số tiền đã trừ: một hàng riêng dưới các nút */
+.price-hint {
+  flex-basis: 100%;
 }
 
 .question-form textarea,
@@ -3213,7 +3217,7 @@ html[data-navigating="true"]::before {
   margin-bottom: 1rem;
 }
 
-/* ---------- trang Gói ---------- */
+/* ---------- trang Nạp tiền ---------- */
 .plan-current {
   max-width: 65ch;
   padding: 0.8rem 1rem;
@@ -3221,7 +3225,7 @@ html[data-navigating="true"]::before {
   line-height: 1.6;
   letter-spacing: 0.008em;
   text-wrap: pretty;
-  /* lần đầu dòng này tới sau bảng gói: mở dần ra, không đẩy bảng tụt xuống một cái */
+  /* lần đầu dòng này tới sau các mức nạp: mở dần ra, không đẩy bảng tụt xuống một cái */
   animation: plan-current 0.4s ease;
 }
 @keyframes plan-current {
@@ -3246,28 +3250,23 @@ html[data-navigating="true"]::before {
   flex-direction: column;
   gap: 0.6rem;
 }
-/* ba ô thắp dần: khách ghé chơi chưa có nến (viền khói sương), gói tháng một ngọn, gói năm sáng nhất */
-.plan-card.is-free {
+/* ba mức nạp thắp dần: mức nhỏ viền khói sương, mức lớn sáng nhất */
+.plan-card.is-small {
   border-color: rgba(185, 176, 201, 0.45);
 }
-.plan-card.is-month {
+.plan-card.is-mid {
   background:
     radial-gradient(ellipse 90% 12rem at 50% 0, rgba(140, 72, 28, 0.42), transparent),
     linear-gradient(180deg, rgba(29, 37, 71, 0.94), rgba(20, 16, 38, 0.96));
 }
-.plan-card.is-year {
+.plan-card.is-big {
   border-color: var(--gold-hi);
   background:
     radial-gradient(ellipse 110% 20rem at 50% 0, rgba(176, 94, 34, 0.62), rgba(116, 56, 30, 0.34) 50%, transparent),
     linear-gradient(180deg, rgba(29, 37, 71, 0.94), rgba(20, 16, 38, 0.96));
 }
-.plan-card:is(.is-month, .is-year) .plan-note {
+.plan-card:is(.is-mid, .is-big) .plan-note {
   color: var(--cream);
-}
-.plan-name {
-  font-size: var(--text-title);
-  line-height: 1.1;
-  text-wrap: balance;
 }
 .plan-price {
   font-family: var(--font-pixel);
@@ -3281,16 +3280,35 @@ html[data-navigating="true"]::before {
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
 }
-.plan-features {
-  list-style: square;
-  padding-left: 1.1rem;
-  flex: 1;
+.wallet-rows {
+  margin-top: 0.5rem;
 }
-.plan-features li {
-  margin: 0.3rem 0;
-  line-height: 1.55;
-  letter-spacing: 0.008em;
-  text-wrap: pretty;
+.wallet-rows li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr auto;
+  gap: 0.8rem;
+  padding: 0.35rem 0;
+  border-top: 1px solid rgba(185, 176, 201, 0.25);
+  font-variant-numeric: tabular-nums;
+}
+.plan-current summary {
+  cursor: pointer;
+  margin-top: 0.4rem;
+}
+.price-table {
+  width: 100%;
+  max-width: 65ch;
+  margin-bottom: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+.price-table :is(th, td) {
+  padding: 0.45rem 0.8rem 0.45rem 0;
+  border-bottom: 1px solid rgba(185, 176, 201, 0.25);
+  text-align: left;
+  font-weight: normal;
+}
+.price-table thead th {
+  color: var(--muted);
 }
 .plan-faq {
   margin-top: 2rem;

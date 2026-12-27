@@ -17,8 +17,6 @@ export interface Spread {
   positions: string[];
   /** khách được chọn kiểu này (hoặc Nguyệt gợi ý); false: chỉ còn để đọc lại phiên cũ */
   selectable: boolean;
-  /** chỉ gói năm dùng được (Thập tự Celtic) */
-  yearOnly?: boolean;
   /** có được bốc thêm lá làm rõ không */
   clarifiers: boolean;
 }
@@ -88,7 +86,6 @@ export const SPREADS: Record<SpreadId, Spread> = {
       "Kết cục",
     ],
     selectable: true,
-    yearOnly: true,
     clarifiers: false,
   },
   one: {
@@ -104,14 +101,8 @@ export const SPREADS: Record<SpreadId, Spread> = {
 
 export const SELECTABLE_SPREADS: SpreadId[] = (Object.keys(SPREADS) as SpreadId[]).filter((id) => SPREADS[id].selectable);
 
-/** Kiểu trải khách dùng được theo gói: Thập tự Celtic chỉ cho gói năm. */
-export const spreadAllowed = (id: SpreadId, plan: string | null | undefined) =>
-  SPREADS[id].selectable && (!SPREADS[id].yearOnly || plan === "year");
-
-/** Lời Nguyệt khi khách chọn Thập tự Celtic mà chưa có gói năm (server trả 403 với đúng câu này). */
-export const CELTIC_LOCKED =
-  "Thập tự Celtic trải tới mười lá, chỉ có trong gói năm. Cậu chọn cách khác, hoặc xem gói năm nhé.";
-
 export const MAX_CLARIFIERS = 3;
+/** "Khoan đã" và "Hỏi Nguyệt thêm" mỗi buổi; câu đáp ở điểm dừng hay đáp lại điều Nguyệt hỏi thì không tính. */
+export const MAX_TYPED = 3;
 /** Số lá làm rõ còn được bốc ngay khi mở phiên, theo kiểu trải. */
 export const clarifiersFor = (id: SpreadId) => (SPREADS[id].clarifiers ? MAX_CLARIFIERS : 0);

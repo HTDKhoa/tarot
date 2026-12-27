@@ -1,7 +1,7 @@
 import "server-only";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { z } from "zod";
-import { claude, logClaudeError, NGUYET_MODEL } from "@/lib/claude";
+import { claude, logClaudeError, NGUYET_MODEL, type Usage } from "@/lib/claude";
 import { voiceProblem } from "./aiGuard";
 import { getCard } from "./cards";
 import type { Draw } from "./draw";
@@ -24,6 +24,12 @@ const TIMEOUT_MS = 45000;
 const THINKING_ROOM = 6000;
 
 type Sensitive = "legal" | "money" | null;
+
+/** Đồng hồ đo một lần gọi: số token đã tốn, và lời có viết trọn không. */
+export interface Meter {
+  usage?: Usage;
+  done?: boolean;
+}
 
 /**
  * Giọng và ranh giới của Nguyệt, chung cho mọi lời AI viết.
@@ -507,6 +513,7 @@ const SCARY = new Set(["death", "the-tower", "the-devil", "three-of-swords", "ni
 /**
  * Một lượt gọi Claude với đầu ra theo schema. `onText` nhận toàn bộ chữ đã viết sau mỗi đợt chữ về.
  * Trả về cả câu trả lời khi viết xong; lỗi, hết giờ, từ chối hay sai khuôn thì null (phần đã đưa ra qua `onText` vẫn dùng được).
+ * `meter` nhận số token của lần gọi, và `done` khi viết trọn: chỉ lời viết trọn mới tính tiền khách (wallet.ts).
  */
 async function ask<S extends z.ZodType>(
   where: string,
@@ -516,6 +523,7 @@ async function ask<S extends z.ZodType>(
   maxTokens: number,
   timeoutMs: number,
   onText: (raw: string) => Promise<void>,
+  meter?: Meter,
 ): Promise<z.infer<S> | null> {
   const client = claude();
   if (!client) return null;
@@ -541,7 +549,13 @@ async function ask<S extends z.ZodType>(
       if (e.type === "content_block_delta" && e.delta.type === "text_delta") {
         raw += e.delta.text;
         await onText(raw);
-      } else if (e.type === "message_delta") stop = e.delta.stop_reason;
+      } else if (e.type === "message_start") {
+        const u = e.message.usage;
+        if (meter) meter.usage = { model: NGUYET_MODEL, in: u.input_tokens, write: u.cache_creation_input_tokens ?? 0, read: u.cache_read_input_tokens ?? 0, out: u.output_tokens };
+      } else if (e.type === "message_delta") {
+        stop = e.delta.stop_reason;
+        if (meter?.usage) meter.usage.out = e.usage.output_tokens;
+      }
     }
     if (stop !== "end_turn") {
       console.warn(`[${where}] viết dở, stop_reason:`, stop);
@@ -552,6 +566,7 @@ async function ask<S extends z.ZodType>(
       console.warn(`[${where}] sai khuôn`);
       return null;
     }
+    if (meter) meter.done = true;
     return parsed.data;
   } catch (err) {
     logClaudeError(where, err);
@@ -660,6 +675,7 @@ const question1 = (raw: string, o: CleanInput) => {
 export async function writeReadingWithAI(
   input: { question: string; spread: Spread; draws: Draw[]; sensitive: Sensitive; name?: string },
   onCard: (index: number, card: AICard | null) => Promise<void>,
+  meter?: Meter,
 ): Promise<AIEnding | null> {
   const { question, spread, draws } = input;
   const n = draws.length;
@@ -719,7 +735,7 @@ export async function writeReadingWithAI(
     else await skipTo(next + 1);
   });
   // bàn nhiều lá (Thập tự Celtic) viết dài hơn: thêm token và thời gian theo số lá
-  const out = await ask("readAI", readingSchema(n), READING_SYSTEM, content, 1500 + n * 900, 60000 + n * 9000, onText);
+  const out = await ask("readAI", readingSchema(n), READING_SYSTEM, content, 1500 + n * 900, 60000 + n * 9000, onText, meter);
   if (!next) return null;
   await skipTo(n);
   // Câu trả lời thẳng đứng đầu lời riêng: để trong phần nghĩ thì mẫu chốt xong lại quên nói ra.
@@ -767,7 +783,7 @@ export async function writeTurnWithAI(input: {
   canDraw?: boolean;
   /** câu Nguyệt vừa hỏi lại mà khách đang đáp: lượt này nàng phải trả lời, không hỏi nữa */
   asked?: string;
-}, onSentence: (s: string) => Promise<void>): Promise<AITurn | null> {
+}, onSentence: (s: string) => Promise<void>, meter?: Meter): Promise<AITurn | null> {
   const { question, spread, draws, mode, clarifiers = [] } = input;
   const content = [
     ...header(input),
@@ -785,7 +801,7 @@ export async function writeTurnWithAI(input: {
   const o: CleanInput = { where: "turnAI", question: `${question} ${input.text}`, ids: [...draws, ...clarifiers].map((d) => d.cardId), hmm: { left: 0 } };
   const feed = speechFeed({ ...o, maxLen: 1100 }, onSentence);
   // khách đang chờ giữa buổi: đáp nhanh hay thôi (ngắn hơn mức trình duyệt chờ, WAIT.turn)
-  const out = await ask("turnAI", Turn, TURN_SYSTEM, content, 1100, 30000, feed.onText);
+  const out = await ask("turnAI", Turn, TURN_SYSTEM, content, 1100, 30000, feed.onText, meter);
   if (!feed.spoken && out && input.unsaid && !tidy(out.speech)) return { speech: "", ask: null, invite: null };
   if (!feed.spoken) return null;
   const end = mode === "cuoi" && out && !out.cau_moi ? out : null;
@@ -828,7 +844,7 @@ export async function writeClarifierWithAI(input: {
   sensitive: Sensitive;
   name?: string;
   said: string[];
-}, onSentence: (s: string) => Promise<void>): Promise<boolean> {
+}, onSentence: (s: string) => Promise<void>, meter?: Meter): Promise<boolean> {
   const { question, spread, draws, clarifiers, card, said } = input;
   const content = [
     ...header(input),
@@ -844,7 +860,7 @@ export async function writeClarifierWithAI(input: {
     { where: "clarifyAI", question: guestWords(question, said), ids: [...others, card].map((d) => d.cardId), hmm: { left: 0 }, maxLen: 1300, card, reject: (s) => describesOtherCard(s, card, others) },
     onSentence,
   );
-  await ask("clarifyAI", Clarify, CLARIFY_SYSTEM, content, 1300, TIMEOUT_MS, feed.onText);
+  await ask("clarifyAI", Clarify, CLARIFY_SYSTEM, content, 1300, TIMEOUT_MS, feed.onText, meter);
   return !!feed.spoken;
 }
 
@@ -877,7 +893,7 @@ export async function writeClosingWithAI(input: {
   sensitive: Sensitive;
   name?: string;
   said: string[];
-}, onSentence: (s: string) => Promise<void>): Promise<AIClosing | null> {
+}, onSentence: (s: string) => Promise<void>, meter?: Meter): Promise<AIClosing | null> {
   const { question, spread, draws, clarifiers, said } = input;
   const all = [...draws, ...clarifiers];
   const content = [
@@ -890,7 +906,7 @@ export async function writeClosingWithAI(input: {
   ].join("\n\n");
   const o: CleanInput = { where: "closingAI", question: guestWords(question, said), ids: all.map((d) => d.cardId), hmm: { left: 0 } };
   const feed = speechFeed({ ...o, maxLen: 1400 }, onSentence);
-  const out = await ask("closingAI", Closing, CLOSING_SYSTEM, content, 1500, TIMEOUT_MS, feed.onText);
+  const out = await ask("closingAI", Closing, CLOSING_SYSTEM, content, 1500, TIMEOUT_MS, feed.onText, meter);
   if (!feed.spoken) return null;
   if (!out) return { synthesis: feed.spoken, advice: null, themes: [] };
   const advice = clean(out.note, o);

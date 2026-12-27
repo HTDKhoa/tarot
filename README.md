@@ -81,12 +81,13 @@ Chạy thử bản build trên runtime của Cloudflare: điền `.dev.vars`, r�
 
 Bản production (`next start`, `npm run preview`, Cloudflare) thiếu biến Supabase sẽ **đóng cửa và ghi log** thay vì lặng lẽ chạy demo. Muốn cố ý chạy demo trên bản build thì đặt `DEMO_MODE=1` (ví dụ `DEMO_MODE=1 npx next start`).
 
-## Hạn mức
+## Giá
 Định nghĩa trong `src/lib/plans.ts`:
-- Free: 3 lần trải bài mỗi tháng.
-- Gói tháng 69.000đ và gói năm 399.000đ: 30 lần mỗi tháng.
+- Khách nạp 50.000đ, 100.000đ hoặc 200.000đ. Mỗi lần gọi AI trừ vào số dư đúng số token đã dùng × giá Claude × 2,5.
+- Mỗi tài khoản có một lượt thử (một lá hoặc ba lá).
+- Khách đã mua gói tháng hay gói năm trước đây dùng tới ngày hết hạn, 30 lần mỗi tháng.
 
-Lá bài của ngày không bị giới hạn.
+Lá bài của ngày miễn phí. Đổi mẫu Claude thì sửa cả bảng giá trong `src/lib/claude.ts`.
 
 ## Việc còn lại
 - Gắn agent Claude (Haiku 5.5 + Sonnet 5.5) thay cho `reader.ts`, kèm bộ phân loại khủng hoảng thay cho `safety.ts`.

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPayOSConfigured, payos } from "@/lib/payos";
-import { PLANS } from "@/lib/plans";
+import { OLD_PLANS } from "@/lib/plans";
 
 const TAG = "[payos-webhook]";
 
@@ -14,8 +14,8 @@ function retryLater(message: string, detail: Record<string, unknown>) {
 /**
  * Webhook payOS. Đăng ký URL https://<domain>/api/payments/webhook trong trang quản trị payOS.
  * Payload hợp lệ đã xử lý xong (kể cả đơn thử của payOS) thì trả 200 để payOS thôi gửi lại.
- * Mọi lỗi ghi DB đều trả 500 để payOS gửi lại; đơn và gói được ghi cùng một transaction
- * trong hàm SQL activate_payment (supabase/migrations/0002_activate_payment.sql).
+ * Mọi lỗi ghi DB đều trả 500 để payOS gửi lại; đơn và số dư được ghi cùng một transaction trong hàm SQL wallet_topup
+ * (supabase/migrations/0005_wallet.sql). Đơn gói cũ tạo trước khi thôi bán vẫn kích hoạt gói (activate_payment).
  */
 export async function POST(req: Request) {
   if (!isPayOSConfigured()) return retryLater("Chưa cấu hình payOS", {});
@@ -55,15 +55,11 @@ export async function POST(req: Request) {
     return NextResponse.json({ success: true, note: "not paid" });
   }
 
-  const plan = PLANS[payment.plan as "month" | "year"];
-  if (!plan) return retryLater("Gói của đơn không hợp lệ", { orderCode, plan: payment.plan });
-
-  const { data: result, error: activateError } = await admin.rpc("activate_payment", {
-    p_order_code: orderCode,
-    p_days: plan.days,
-    p_raw: data,
-  });
-  if (activateError) return retryLater("Kích hoạt gói thất bại", { orderCode, error: activateError.message });
+  const { data: result, error: activateError } =
+    payment.plan === "nap"
+      ? await admin.rpc("wallet_topup", { p_order_code: orderCode, p_raw: data })
+      : await admin.rpc("activate_payment", { p_order_code: orderCode, p_days: OLD_PLANS[payment.plan as "month" | "year"].days, p_raw: data });
+  if (activateError) return retryLater("Không cộng được tiền hay kích hoạt được gói", { orderCode, error: activateError.message });
 
   console.info(TAG, "kết quả", JSON.stringify({ orderCode, result }));
   return NextResponse.json({ success: true, note: result });

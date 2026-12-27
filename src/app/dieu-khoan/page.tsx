@@ -12,10 +12,14 @@ export default function Terms() {
         <p>Nguyệt là một nhân vật hư cấu. Lá bài được rút ngẫu nhiên bằng bộ sinh số ngẫu nhiên mật mã trên máy chủ.</p>
         <h2>Độ tuổi</h2>
         <p>Dịch vụ dành cho người từ 18 tuổi trở lên.</p>
-        <h2>Gói trả phí</h2>
+        <h2>Nạp tiền và trừ tiền</h2>
         <ul>
-          <li>Gói tháng 69.000đ (30 ngày) và gói năm 399.000đ (365 ngày), thanh toán một lần qua VietQR, không tự gia hạn.</li>
-          <li>Mỗi gói có hạn mức 30 lần trải bài mỗi tháng. Lá bài của ngày không giới hạn.</li>
+          <li>Cậu nạp tiền qua VietQR theo các mức ghi ở trang Nạp tiền. Mỗi mức nạp thanh toán một lần, không tự nạp lại.</li>
+          <li>Mỗi lần xem bài trừ vào số dư theo lượng chữ AI đã đọc và viết trong buổi ấy. Giá ước chừng ghi ở trang Nạp tiền; số trừ thật được báo khi buổi xem kết thúc và nằm trong lịch sử.</li>
+          <li>Không trừ tiền khi buổi xem bị từ chối, phải dừng vì lý do an toàn, hoặc khi AI bị lỗi.</li>
+          <li>Số dư không hết hạn, chỉ dùng để xem bài trong web và không chuyển cho người khác được. (Bản nháp: điều kiện hoàn tiền sẽ được bổ sung.)</li>
+          <li>Mỗi người có một lượt xem thử miễn phí. Số lượt thử mỗi ngày của cả web có hạn.</li>
+          <li>Gói tháng và gói năm đã mua trước đây vẫn dùng được tới ngày hết hạn, với 30 lần trải bài mỗi tháng.</li>
         </ul>
         <h2>Khi cậu cần giúp đỡ</h2>
         <p>Nếu cậu đang gặp nguy hiểm hoặc có ý định tự làm hại bản thân, hãy gọi 115 hoặc tới cơ sở y tế gần nhất, và liên hệ một người cậu tin tưởng.</p>

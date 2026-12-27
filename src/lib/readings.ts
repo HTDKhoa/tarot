@@ -1,24 +1,20 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { PLANS, type PlanId } from "./plans";
-import { vnMonthStart } from "./config";
+import { cookies } from "next/headers";
+import { OLD_PLANS, TRIALS_PER_DAY, type PlanId, type PlanStatus } from "./plans";
+import { vnDayStart, vnMonthStart } from "./config";
+import { createAdminClient } from "./supabase/admin";
 import { getCard, toPublic } from "./tarot/cards";
 import type { Draw } from "./tarot/draw";
 import type { DrawnCard, ReaderLine } from "./tarot/types";
 
-export interface PlanStatus {
-  plan: PlanId;
-  expiresAt: string | null;
-  used: number;
-  limit: number;
-  /** chế độ phát triển: tài khoản này trải bài không giới hạn (xem devUnlimited) */
-  dev?: boolean;
-}
+/** Ghi mã tài khoản đã dùng lượt thử trên máy này, để đổi tài khoản không được thử lại. */
+export const TRIAL_COOKIE = "nguyet_thu";
 
 /**
  * Chế độ phát triển, tạm thời (chủ dự án bật 2026-12-09): tài khoản có email trong biến server DEV_UNLIMITED_EMAILS
- * (nhiều email cách nhau bằng dấu phẩy; trên Cloudflare đặt bằng `wrangler secret put`) được tính như gói năm, không giới
- * hạn lượt trải bài. Khách khác vẫn theo hạn mức. Xóa biến là tắt, không cần sửa code. Lượt vẫn được ghi vào reading_usage.
+ * (nhiều email cách nhau bằng dấu phẩy; trên Cloudflare đặt bằng `wrangler secret put`) trải bài không giới hạn, không trừ
+ * tiền. Xóa biến là tắt, không cần sửa code. Số token vẫn được ghi vào wallet_entries.
  */
 function devUnlimited(email: string | undefined): boolean {
   if (!email) return false;
@@ -26,24 +22,33 @@ function devUnlimited(email: string | undefined): boolean {
   return list.includes(email.toLowerCase());
 }
 
-export async function getPlanStatus(supabase: SupabaseClient, user: { id: string; email?: string }): Promise<PlanStatus> {
-  const [{ data: sub }, { count }] = await Promise.all([
-    supabase.from("subscriptions").select("plan, expires_at").eq("user_id", user.id).maybeSingle(),
-    // Đếm ở reading_usage chứ không ở readings: khách xóa phiên thì hạn mức tháng không "hồi" lại.
-    supabase
-      .from("reading_usage")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id)
-      .gte("created_at", vnMonthStart().toISOString()),
-  ]);
-  const active = sub && new Date(sub.expires_at) > new Date();
-  const plan: PlanId = active ? (sub.plan as PlanId) : "free";
-  const status = { plan, expiresAt: active ? sub.expires_at : null, used: count ?? 0, limit: PLANS[plan].readingsPerMonth };
-  return devUnlimited(user.email) ? { ...status, plan: "year", limit: Number.MAX_SAFE_INTEGER, dev: true } : status;
+/** Đọc bằng client secret key trong một truy vấn (hàm SQL wallet_status). */
+export async function getPlanStatus(user: { id: string; email?: string }): Promise<PlanStatus> {
+  const { data, error } = await createAdminClient().rpc("wallet_status", {
+    p_user: user.id,
+    p_month: vnMonthStart().toISOString(),
+    p_day: vnDayStart().toISOString(),
+    p_trials: TRIALS_PER_DAY,
+  });
+  if (error) throw new Error(`không đọc được số dư: ${error.message}`);
+  const plan: PlanId = data.plan ?? "free";
+  // máy này đã dùng lượt thử bằng tài khoản khác thì thôi
+  const device = (await cookies()).get(TRIAL_COOKIE)?.value;
+  const tried = data.tried || (!!device && device !== user.id);
+  return {
+    plan,
+    expiresAt: data.expires_at,
+    used: data.used,
+    limit: plan === "free" ? 0 : OLD_PLANS[plan].readingsPerMonth,
+    balance: data.balance,
+    tried,
+    trial: !tried && data.trials_left,
+    ...(devUnlimited(user.email) ? { dev: true } : {}),
+  };
 }
 
 /**
- * Ghi lượt TRƯỚC khi gọi AI rồi mới đếm lại: gửi nhiều câu cùng một lúc thì câu nào cũng thấy các lượt kia, không câu nào
+ * Lượt của gói cũ. Ghi lượt TRƯỚC khi gọi AI rồi mới đếm lại: gửi nhiều câu cùng một lúc thì câu nào cũng thấy các lượt kia, không câu nào
  * lọt quá hạn mức. Trả về mã lượt để hoàn khi trải bài không thành; null là đã hết lượt. `admin`: client secret key.
  */
 export async function takeTurn(admin: SupabaseClient, userId: string, limit: number): Promise<number | null> {
@@ -65,11 +70,16 @@ export async function giveBackTurn(admin: SupabaseClient, id: number) {
   if (error) console.error("[lượt] không hoàn được", error.message);
 }
 
-/** Lời Nguyệt khi khách đã dùng hết lượt tháng này (dùng chung cho gợi ý kiểu trải và rút lá). */
-export function quotaMessage(status: PlanStatus): string {
-  return status.plan === "free"
-    ? `Tháng này cậu đã dùng hết ${status.limit} lượt trải bài miễn phí. Ngày 1 tháng sau sẽ có lượt mới. Lá bài của ngày thì vẫn rút được, còn nếu muốn xem nhiều hơn, cậu xem các gói nhé.`
-    : `Tháng này ta đã đọc cho cậu đủ ${status.limit} lần rồi. Ngày 1 tháng sau sẽ có lượt mới, còn lá bài của ngày thì vẫn rút được.`;
+/** Lấy lượt thử của khách; false là khách đã dùng hay cả web hết suất hôm nay. */
+export async function takeTrial(admin: SupabaseClient, userId: string): Promise<boolean> {
+  const { data, error } = await admin.rpc("trial_take", { p_user: userId, p_since: vnDayStart().toISOString(), p_max: TRIALS_PER_DAY });
+  if (error) throw new Error(`không lấy được lượt thử: ${error.message}`);
+  return data;
+}
+
+export async function giveBackTrial(admin: SupabaseClient, userId: string) {
+  const { error } = await admin.from("trials").delete().eq("user_id", userId);
+  if (error) console.error("[lượt thử] không hoàn được", error.message);
 }
 
 export function toDrawnCards(draws: Draw[], labels: string[], clarifier = false, offset = 0): DrawnCard[] {
