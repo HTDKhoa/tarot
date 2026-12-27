@@ -19,7 +19,7 @@
    "planet": "Uranus",
    "zodiac": "Aquarius",
    "yes_no": "maybe",
-   "hinh_anh": "Một người trẻ ăn mặc sặc sỡ bước tới mép vực, mắt ngước nhìn trời, tay cầm bông hồng trắng và một túi hành trang nhỏ. Con chó nhỏ nhảy cẫng bên chân, mặt trời rực sáng phía sau.",
+   "hinh_anh": "Một người trẻ ăn mặc sặc sỡ bước tới mép vực, mặt ngước lên trời, tay cầm bông hồng trắng và một túi hành trang nhỏ. Con chó nhỏ nhảy cẫng bên chân, mặt trời rực sáng phía sau.",
    "tu_khoa": {
     "xuoi": [
      "khởi đầu mới",
@@ -190,7 +190,7 @@
    "planet": "Venus",
    "zodiac": "Taurus",
    "yes_no": "yes",
-   "hinh_anh": "Một người phụ nữ đội vương miện mười hai ngôi sao ngả mình trên đệm êm giữa rừng cây, phía trước là cánh đồng lúa mì chín vàng. Bên cạnh là tấm khiên hình trái tim mang biểu tượng sao Kim, xa xa có dòng thác đổ.",
+   "hinh_anh": "Một người phụ nữ đội vương miện vàng ngả mình trên đệm êm giữa rừng cây, phía trước là cánh đồng lúa mì chín vàng. Bên cạnh là tấm khiên trắng mang biểu tượng sao Kim, xa xa có dòng sông uốn lượn.",
    "tu_khoa": {
     "xuoi": [
      "trù phú",
@@ -361,7 +361,7 @@
    "planet": "Mercury",
    "zodiac": "Gemini",
    "yes_no": "yes",
-   "hinh_anh": "Hai con người đứng đối diện nhau dưới bầu trời rực nắng, phía trên là một thiên thần lớn dang tay ban phước. Sau lưng một người là cây trĩu quả có con rắn quấn quanh, sau lưng người kia là cây mang những ngọn lửa nhỏ.",
+   "hinh_anh": "Hai con người đứng hai bên dưới bầu trời rực nắng, người nam quay sang phía người nữ, còn người nữ ngước lên một thiên thần lớn đang dang tay ban phước. Sau lưng một người là cây trĩu quả có con rắn quấn quanh, sau lưng người kia là cây mang những ngọn lửa nhỏ.",
    "tu_khoa": {
     "xuoi": [
      "tình yêu",
@@ -418,7 +418,7 @@
    "planet": "Moon",
    "zodiac": "Cancer",
    "yes_no": "yes",
-   "hinh_anh": "Một chiến binh đội vương miện sao đứng thẳng trên cỗ xe đá, tay cầm vương trượng, trên đầu là tán vải xanh đính đầy sao. Hai con nhân sư, một đen một trắng, nằm phía trước, mỗi con hướng một ngả, sau lưng là thành phố có tường thành.",
+   "hinh_anh": "Một chiến binh đội vương miện sao đứng thẳng trên cỗ xe đá, tay cầm vương trượng, trên đầu là tán vải xanh đính đầy sao. Hai con nhân sư, một đen một trắng, nằm cạnh nhau phía trước, sau lưng là thành phố có tường thành.",
    "tu_khoa": {
     "xuoi": [
      "quyết tâm",
@@ -646,7 +646,7 @@
    "planet": "Venus",
    "zodiac": "Libra",
    "yes_no": "maybe",
-   "hinh_anh": "Một nhân vật khoác áo choàng đỏ ngồi thẳng giữa hai cột đá, tay phải giơ cao thanh kiếm hai lưỡi, tay trái cầm chiếc cân thăng bằng. Sau lưng là tấm màn tím, một bàn chân khẽ lộ ra khỏi vạt áo.",
+   "hinh_anh": "Một nhân vật mặc áo đỏ, khoác áo choàng xanh lục, ngồi thẳng giữa hai cột đá, tay phải giơ cao thanh kiếm hai lưỡi, tay trái cầm chiếc cân thăng bằng. Sau lưng là tấm màn đỏ thẫm, một bàn chân khẽ lộ ra khỏi vạt áo.",
    "tu_khoa": {
     "xuoi": [
      "công bằng",
@@ -703,7 +703,7 @@
    "planet": "Neptune",
    "zodiac": "Pisces",
    "yes_no": "maybe",
-   "hinh_anh": "Một người treo ngược một chân trên cây gỗ còn lá xanh, chân kia gập lại thành hình số bốn, hai tay vòng ra sau lưng. Gương mặt người ấy bình thản lạ thường, quanh đầu tỏa một vầng sáng vàng.",
+   "hinh_anh": "Một người treo ngược một chân trên cây gỗ còn lá xanh, chân kia gập lại thành hình số bốn, hai tay vòng ra sau lưng. Dáng người ấy bình thản lạ thường, quanh đầu tỏa một vầng sáng vàng.",
    "tu_khoa": {
     "xuoi": [
      "buông bỏ",
@@ -760,7 +760,7 @@
    "planet": "Mars",
    "zodiac": "Scorpio",
    "yes_no": "no",
-   "hinh_anh": "Một kỵ sĩ hình bộ xương mặc giáp đen cưỡi ngựa trắng, giương lá cờ đen thêu bông hồng trắng. Trước vó ngựa, người quyền quý lẫn trẻ nhỏ đều cúi mình, còn nơi chân trời, mặt trời đang lên giữa hai ngọn tháp.",
+   "hinh_anh": "Một kỵ sĩ hình bộ xương mặc giáp đen cưỡi ngựa trắng, giương lá cờ đen thêu bông hồng trắng. Trước vó ngựa, một ông vua đã ngã xuống, vị giám mục đứng chắp tay, một cô gái và một đứa trẻ đang quỳ, còn nơi chân trời, mặt trời đang lên giữa hai ngọn tháp.",
    "tu_khoa": {
     "xuoi": [
      "kết thúc",
@@ -874,7 +874,7 @@
    "planet": "Saturn",
    "zodiac": "Capricorn",
    "yes_no": "no",
-   "hinh_anh": "Một sinh vật sừng dê, cánh dơi ngồi chồm hỗm trên bệ đá đen, một tay giơ lên, tay kia cầm ngọn đuốc chúc xuống đất. Hai con người đứng dưới bệ, cổ đeo xích lỏng lẻo, đầu mọc sừng nhỏ và có đuôi.",
+   "hinh_anh": "Một sinh vật sừng dê, cánh dơi ngồi chồm hỗm trên bệ đá đen, một tay giơ lên, tay kia cầm ngọn đuốc chúc xuống đất. Hai con người đứng dưới bệ, đeo xích lỏng lẻo, sau lưng mọc đuôi.",
    "tu_khoa": {
     "xuoi": [
      "ràng buộc",
@@ -931,7 +931,7 @@
    "planet": "Mars",
    "zodiac": "Aries",
    "yes_no": "no",
-   "hinh_anh": "Một tòa tháp đá cao trên đỉnh núi bị tia sét đánh trúng, chiếc vương miện trên nóc bật văng ra, lửa phụt qua các ô cửa. Hai người rơi ngược đầu khỏi tháp giữa bầu trời đen kịt lấm tấm những đốm lửa vàng.",
+   "hinh_anh": "Một tòa tháp đá cao trên đỉnh núi bị tia sét đánh trúng, chiếc vương miện trên nóc bật văng ra, lửa phụt qua các ô cửa. Hai người rơi ngược đầu khỏi tháp giữa bầu trời đêm đầy mây lấm tấm những đốm lửa vàng.",
    "tu_khoa": {
     "xuoi": [
      "biến động bất ngờ",
@@ -988,7 +988,7 @@
    "planet": "Saturn",
    "zodiac": "Aquarius",
    "yes_no": "yes",
-   "hinh_anh": "Một người phụ nữ quỳ bên hồ nước dưới bầu trời đêm, một chân trên đất, một chân chạm mặt nước. Hai tay cô nghiêng hai bình rót nước xuống cả hồ lẫn đất, trên cao là một ngôi sao vàng lớn và bảy ngôi sao nhỏ.",
+   "hinh_anh": "Một người phụ nữ quỳ bên hồ nước dưới bầu trời đầy sao, một chân trên đất, một chân chạm mặt nước. Hai tay cô nghiêng hai bình rót nước xuống cả hồ lẫn đất, trên cao là một ngôi sao vàng lớn và bảy ngôi sao nhỏ.",
    "tu_khoa": {
     "xuoi": [
      "hy vọng",
@@ -1045,7 +1045,7 @@
    "planet": "Jupiter",
    "zodiac": "Pisces",
    "yes_no": "maybe",
-   "hinh_anh": "Mặt trăng tròn mang gương mặt trầm tư tỏa ánh sáng mờ xuống con đường uốn lượn giữa hai ngọn tháp. Một con chó và một con sói ngửa cổ tru lên, còn từ hồ nước phía trước, một con tôm hùm đang bò lên bờ.",
+   "hinh_anh": "Mặt trăng tròn ôm một vành trăng khuyết bên trong, tỏa ánh sáng xuống con đường uốn lượn giữa hai ngọn tháp. Một con chó và một con sói ngửa cổ tru lên, còn từ hồ nước phía trước, một con tôm hùm đang bò lên bờ.",
    "tu_khoa": {
     "xuoi": [
      "ảo ảnh",
@@ -1102,7 +1102,7 @@
    "planet": "Sun",
    "zodiac": "Leo",
    "yes_no": "yes",
-   "hinh_anh": "Một đứa trẻ cài vòng hoa trên tóc ngồi trên lưng ngựa trắng, vui vẻ giương lá cờ đỏ lớn. Phía sau là bức tường đá với hàng hoa hướng dương, trên cao mặt trời rực rỡ mang gương mặt người tỏa nắng khắp nơi.",
+   "hinh_anh": "Một đứa trẻ cài vòng hoa trên tóc ngồi trên lưng ngựa trắng, vui vẻ giương lá cờ đỏ lớn. Phía sau là bức tường đá với hàng hoa hướng dương, trên cao mặt trời rực rỡ tỏa nắng khắp nơi.",
    "tu_khoa": {
     "xuoi": [
      "niềm vui",
@@ -1216,7 +1216,7 @@
    "planet": "Saturn",
    "zodiac": "Capricorn",
    "yes_no": "yes",
-   "hinh_anh": "Một vũ công quấn dải lụa tím lơ lửng giữa vòng nguyệt quế lớn, mỗi tay cầm một cây gậy phép nhỏ. Bốn góc lá bài là bốn gương mặt ẩn trong mây: thiên thần, đại bàng, bò và sư tử.",
+   "hinh_anh": "Một vũ công mặc váy tím lơ lửng giữa vòng nguyệt quế lớn, mỗi tay cầm một cây gậy phép nhỏ. Bốn góc lá bài là bốn gương mặt ẩn trong mây: thiên thần, đại bàng, bò và sư tử.",
    "tu_khoa": {
     "xuoi": [
      "hoàn thành",
@@ -1330,7 +1330,7 @@
    "planet": "Mars",
    "zodiac": "Aries",
    "yes_no": "maybe",
-   "hinh_anh": "Một người đàn ông đứng trên tường thành, tay phải nâng quả địa cầu nhỏ, tay trái giữ cây gậy, cây gậy thứ hai được gắn chặt bên cạnh. Ánh mắt người ấy hướng về biển và vùng đất xa phía trước.",
+   "hinh_anh": "Một người đàn ông đứng trên tường thành, tay phải nâng quả địa cầu nhỏ, tay trái giữ cây gậy, cây gậy thứ hai được gắn chặt bên cạnh. Người ấy hướng mặt về biển và vùng đất xa phía trước.",
    "tu_khoa": {
     "xuoi": [
      "lập kế hoạch",
@@ -1729,7 +1729,7 @@
    "planet": "Moon",
    "zodiac": "Sagittarius",
    "yes_no": "maybe",
-   "hinh_anh": "Một người đứng tựa vào cây gậy, ánh mắt dè chừng ngoái nhìn như đang chờ ai đó tấn công. Sau lưng, tám cây gậy khác dựng thẳng hàng như một hàng rào.",
+   "hinh_anh": "Một người đứng tựa vào cây gậy, ngoái đầu dè chừng như đang chờ ai đó tấn công. Sau lưng, tám cây gậy khác dựng thẳng hàng như một hàng rào.",
    "tu_khoa": {
     "xuoi": [
      "kiên cường",
@@ -2014,7 +2014,7 @@
    "planet": "Mars",
    "zodiac": "Aries",
    "yes_no": "yes",
-   "hinh_anh": "Nhà vua ngồi hơi nghiêng người trên ngai, lưng ngai chạm hình sư tử và kỳ nhông lửa, tay nâng cây gậy đang trổ lá. Bên chân có một con kỳ nhông nhỏ, ánh mắt vua hướng ra xa như đang tính một kế hoạch lớn.",
+   "hinh_anh": "Nhà vua ngồi hơi nghiêng người trên ngai, lưng ngai chạm hình sư tử và kỳ nhông lửa, tay nâng cây gậy đang trổ lá. Bên chân có một con kỳ nhông nhỏ, vua hướng mặt ra xa như đang tính một kế hoạch lớn.",
    "tu_khoa": {
     "xuoi": [
      "tầm nhìn lãnh đạo",
@@ -2242,7 +2242,7 @@
    "planet": "Moon",
    "zodiac": "Cancer",
    "yes_no": "no",
-   "hinh_anh": "Một người trẻ ngồi khoanh tay dưới gốc cây, ánh mắt hờ hững nhìn ba chiếc cốc đặt trên cỏ. Bên cạnh, một bàn tay từ đám mây chìa ra chiếc cốc thứ tư mà người ấy dường như không để ý.",
+   "hinh_anh": "Một người trẻ ngồi khoanh tay dưới gốc cây, hờ hững cúi nhìn ba chiếc cốc đặt trên cỏ. Bên cạnh, một bàn tay từ đám mây chìa ra chiếc cốc thứ tư mà người ấy dường như không để ý.",
    "tu_khoa": {
     "xuoi": [
      "thờ ơ",
@@ -2299,7 +2299,7 @@
    "planet": "Mars",
    "zodiac": "Scorpio",
    "yes_no": "no",
-   "hinh_anh": "Một người khoác áo choàng đen cúi đầu nhìn ba chiếc cốc đổ tràn trên đất, không hay biết hai chiếc cốc vẫn đứng vững sau lưng. Xa xa, dòng sông chảy qua và một cây cầu dẫn về tòa tháp nhỏ.",
+   "hinh_anh": "Một người khoác áo choàng đen cúi đầu nhìn ba chiếc cốc đổ tràn trên đất, không hay biết hai chiếc cốc vẫn đứng vững sau lưng. Xa xa, dòng sông chảy qua và một cây cầu dẫn về tòa lâu đài trên đồi.",
    "tu_khoa": {
     "xuoi": [
      "mất mát",
@@ -2356,7 +2356,7 @@
    "planet": "Sun",
    "zodiac": "Scorpio",
    "yes_no": "yes",
-   "hinh_anh": "Trong một khu vườn cổ, một đứa trẻ nghiêng người trao cho đứa bé hơn chiếc cốc cắm đầy hoa trắng. Quanh chúng là sáu chiếc cốc hoa, phía sau là những mái nhà xưa và một người lính gác đang đi xa.",
+   "hinh_anh": "Trong một khoảng sân cổ lát đá, một đứa trẻ nghiêng người trao cho đứa bé hơn chiếc cốc cắm đầy hoa trắng. Quanh chúng còn năm chiếc cốc hoa nữa, phía sau là những mái nhà xưa và một người lính gác đang đi xa.",
    "tu_khoa": {
     "xuoi": [
      "hoài niệm",
@@ -2470,7 +2470,7 @@
    "planet": "Saturn",
    "zodiac": "Pisces",
    "yes_no": "no",
-   "hinh_anh": "Dưới vầng trăng khuyết, một người chống gậy lặng lẽ quay lưng với tám chiếc cốc xếp chồng, còn hở một chỗ trống. Người ấy đi dọc bờ nước, hướng về những dãy núi đá phía xa.",
+   "hinh_anh": "Dưới vầng trăng, một người chống gậy lặng lẽ quay lưng với tám chiếc cốc xếp chồng, còn hở một chỗ trống. Người ấy đi dọc bờ nước, hướng về những dãy núi đá phía xa.",
    "tu_khoa": {
     "xuoi": [
      "rời đi",
@@ -2527,7 +2527,7 @@
    "planet": "Jupiter",
    "zodiac": "Pisces",
    "yes_no": "yes",
-   "hinh_anh": "Một người đàn ông đầy đặn ngồi trên ghế dài, khoanh tay mỉm cười mãn nguyện. Sau lưng ông, chín chiếc cốc vàng xếp hàng ngay ngắn trên chiếc bàn cong phủ vải xanh.",
+   "hinh_anh": "Một người đàn ông ngồi trên ghế gỗ, khoanh tay, dáng mãn nguyện. Sau lưng ông, chín chiếc cốc vàng xếp hàng ngay ngắn trên chiếc bàn cong phủ vải xanh.",
    "tu_khoa": {
     "xuoi": [
      "ước nguyện thành",
@@ -2584,7 +2584,7 @@
    "planet": "Mars",
    "zodiac": "Pisces",
    "yes_no": "yes",
-   "hinh_anh": "Mười chiếc cốc xếp thành vòng cung trên cầu vồng. Bên dưới, hai người lớn khoác vai nhau giơ tay chào bầu trời, hai đứa trẻ nắm tay nhảy múa. Xa xa là ngôi nhà nhỏ bên dòng sông và đồi xanh.",
+   "hinh_anh": "Mười chiếc cốc xếp thành vòng cung trên cầu vồng. Bên dưới, hai người lớn đứng ôm nhau, giơ tay chào bầu trời, hai đứa trẻ nắm tay nhảy múa. Xa xa là ngôi nhà nhỏ bên dòng sông và đồi xanh.",
    "tu_khoa": {
     "xuoi": [
      "hạnh phúc bền lâu",
@@ -2698,7 +2698,7 @@
    "planet": "Jupiter",
    "zodiac": "Pisces",
    "yes_no": "yes",
-   "hinh_anh": "Một hiệp sĩ đội mũ có cánh cưỡi ngựa trắng bước chậm rãi, tay nâng chiếc cốc về phía trước như dâng một lời mời. Dòng suối nhỏ chảy qua và những ngọn đồi yên ả trải dài phía sau.",
+   "hinh_anh": "Một hiệp sĩ đội mũ có cánh cưỡi ngựa trắng bước chậm rãi, tay nâng chiếc cốc về phía trước như dâng một lời mời. Dòng suối nhỏ chảy qua và vách đá cùng dãy núi xa nằm yên ả phía sau.",
    "tu_khoa": {
     "xuoi": [
      "lãng mạn",
@@ -2869,7 +2869,7 @@
    "planet": null,
    "zodiac": "Gemini, Libra, Aquarius",
    "yes_no": "yes",
-   "hinh_anh": "Một bàn tay từ trong mây vươn ra, nắm chặt thanh kiếm dựng thẳng. Mũi kiếm xuyên qua chiếc vương miện vàng có cành ô liu và lá cọ rủ xuống, phía dưới là những đỉnh núi xám lạnh.",
+   "hinh_anh": "Một bàn tay từ trong mây vươn ra, nắm chặt thanh kiếm dựng thẳng. Mũi kiếm xuyên qua chiếc vương miện vàng có cành ô liu và lá cọ rủ xuống, phía dưới là những đỉnh núi phủ tuyết.",
    "tu_khoa": {
     "xuoi": [
      "sáng tỏ",
@@ -2926,7 +2926,7 @@
    "planet": "Moon",
    "zodiac": "Libra",
    "yes_no": "maybe",
-   "hinh_anh": "Một người phụ nữ bịt mắt ngồi trên ghế đá, hai tay bắt chéo trước ngực giữ hai thanh kiếm dài cân bằng trên vai. Sau lưng là mặt biển lặng lởm chởm đá ngầm và vầng trăng non.",
+   "hinh_anh": "Một người phụ nữ bịt mắt ngồi trên ghế đá, hai tay bắt chéo trước ngực giữ hai thanh kiếm dài cân bằng trên vai. Sau lưng là mặt biển gợn sóng với hai đảo đá, trên trời có vầng trăng non.",
    "tu_khoa": {
     "xuoi": [
      "bế tắc",
@@ -3154,7 +3154,7 @@
    "planet": "Mercury",
    "zodiac": "Aquarius",
    "yes_no": "yes",
-   "hinh_anh": "Một người lái đò chống sào đưa con thuyền nhỏ sang bờ bên kia. Trên thuyền, một người trùm áo choàng ngồi cạnh đứa trẻ, sáu thanh kiếm dựng đứng phía trước; nước sau lưng gợn sóng, phía trước phẳng lặng.",
+   "hinh_anh": "Một người lái đò chống sào đưa con thuyền nhỏ sang bờ bên kia. Trên thuyền, một người trùm áo choàng ngồi cạnh đứa trẻ, sáu thanh kiếm dựng đứng phía trước; nước quanh thuyền còn gợn sóng, phía xa đã phẳng lặng.",
    "tu_khoa": {
     "xuoi": [
      "chuyển tiếp",
@@ -3211,7 +3211,7 @@
    "planet": "Moon",
    "zodiac": "Aquarius",
    "yes_no": "no",
-   "hinh_anh": "Một người nhón chân rời khỏi khu trại, ôm vội năm thanh kiếm, vừa đi vừa ngoái lại với nụ cười ranh mãnh. Hai thanh kiếm còn cắm trên đất, phía sau là những chiếc lều sặc sỡ dưới bầu trời vàng.",
+   "hinh_anh": "Một người nhón chân rời khỏi khu trại, ôm vội năm thanh kiếm, vừa đi vừa ngoái đầu lại. Hai thanh kiếm còn cắm trên đất, phía sau là những chiếc lều vàng dưới bầu trời xanh.",
    "tu_khoa": {
     "xuoi": [
      "lừa dối",
@@ -3268,7 +3268,7 @@
    "planet": "Jupiter",
    "zodiac": "Gemini",
    "yes_no": "no",
-   "hinh_anh": "Một người phụ nữ bị bịt mắt, hai tay bị trói lỏng, đứng giữa tám thanh kiếm cắm quanh mình trên nền đất ẩm. Phía trước vẫn còn một lối hở, xa xa là tòa lâu đài trên vách đá.",
+   "hinh_anh": "Một người phụ nữ bị bịt mắt, người quấn dây, đứng giữa tám thanh kiếm cắm quanh mình trên nền đất ẩm. Phía trước vẫn còn một lối hở, xa xa là tòa lâu đài trên vách đá.",
    "tu_khoa": {
     "xuoi": [
      "cảm thấy mắc kẹt",
@@ -3439,7 +3439,7 @@
    "planet": null,
    "zodiac": "Gemini, Libra, Aquarius",
    "yes_no": "maybe",
-   "hinh_anh": "Một người trẻ dáng nhanh nhẹn đứng trên gò đất lộng gió, hai tay giơ thẳng thanh kiếm. Mây cuộn rối phía sau, chim bay tán loạn, ánh mắt người ấy liếc ngang như đang canh chừng điều gì sắp xuất hiện.",
+   "hinh_anh": "Một người trẻ dáng nhanh nhẹn đứng trên gò đất lộng gió, hai tay giơ cao thanh kiếm. Mây cuộn rối phía sau, chim bay tán loạn, đầu người ấy ngoái sang bên như đang canh chừng điều gì sắp xuất hiện.",
    "tu_khoa": {
     "xuoi": [
      "tò mò",
@@ -3553,7 +3553,7 @@
    "planet": "Venus",
    "zodiac": "Libra",
    "yes_no": "maybe",
-   "hinh_anh": "Một người phụ nữ ngồi nghiêng trên ngai đá, tay phải dựng thẳng thanh kiếm, tay trái đưa ra như đang ra hiệu. Gương mặt nghiêm nghị và từng trải, phía sau là trời xanh với một cánh chim lẻ bay cao.",
+   "hinh_anh": "Một người phụ nữ ngồi nghiêng trên ngai đá, một tay dựng thẳng thanh kiếm, tay kia đưa ra như đang ra hiệu. Dáng bà nghiêm nghị và từng trải, phía sau là trời xanh với một cánh chim lẻ bay cao.",
    "tu_khoa": {
     "xuoi": [
      "sáng suốt",
@@ -3610,7 +3610,7 @@
    "planet": "Saturn",
    "zodiac": "Aquarius",
    "yes_no": "maybe",
-   "hinh_anh": "Một vị vua ngồi thẳng trên ngai, mắt nhìn thẳng về phía trước, tay cầm thanh kiếm tuốt trần hơi nghiêng. Lưng ngai khắc hình bướm và trăng lưỡi liềm, trời xanh lặng với vài cụm mây thấp.",
+   "hinh_anh": "Một vị vua ngồi thẳng trên ngai, mặt hướng thẳng về phía trước, tay cầm thanh kiếm tuốt trần hơi nghiêng. Lưng ngai khắc hình bướm, trời xanh lặng với vài cụm mây thấp.",
    "tu_khoa": {
     "xuoi": [
      "minh bạch",
@@ -3781,7 +3781,7 @@
    "planet": "Mars",
    "zodiac": "Capricorn",
    "yes_no": "yes",
-   "hinh_anh": "Trong một thánh đường bằng đá, người thợ đứng trên băng ghế chạm khắc vòm cửa có ba đồng tiền. Bên dưới, một tu sĩ và một người cầm bản vẽ đang cùng trao đổi về công trình.",
+   "hinh_anh": "Trong một thánh đường bằng đá, người thợ đứng trên băng ghế chạm khắc vòm cửa có ba đồng tiền. Bên dưới, một tu sĩ cầm bản vẽ và một người khoác áo thêu đang cùng trao đổi về công trình.",
    "tu_khoa": {
     "xuoi": [
      "làm việc nhóm",
@@ -3895,7 +3895,7 @@
    "planet": "Mercury",
    "zodiac": "Taurus",
    "yes_no": "no",
-   "hinh_anh": "Hai người áo quần mỏng manh co ro bước qua màn tuyết dày. Ngay bên trên họ là ô cửa kính màu sáng ấm, khắc năm đồng tiền, nhưng cả hai cúi đầu đi qua mà không nhìn lên.",
+   "hinh_anh": "Hai người trùm áo choàng, co ro bước qua màn tuyết dày, một người phải chống nạng. Ngay bên trên họ là ô cửa kính màu sáng ấm, khắc năm đồng tiền, nhưng cả hai cúi đầu đi qua mà không nhìn lên.",
    "tu_khoa": {
     "xuoi": [
      "khó khăn",
@@ -3952,7 +3952,7 @@
    "planet": "Moon",
    "zodiac": "Taurus",
    "yes_no": "yes",
-   "hinh_anh": "Một thương nhân áo choàng đỏ, tay trái cầm cân, tay phải thả những đồng xu cho hai người quỳ dưới chân. Sáu đồng tiền lơ lửng phía trên, như nhắc về sự đong đếm giữa cho và nhận.",
+   "hinh_anh": "Một thương nhân áo choàng đỏ, tay trái cầm cân, tay phải thả những đồng xu cho một trong hai người đang quỳ dưới chân. Sáu đồng tiền lơ lửng phía trên, như nhắc về sự đong đếm giữa cho và nhận.",
    "tu_khoa": {
     "xuoi": [
      "hào phóng",
@@ -4009,7 +4009,7 @@
    "planet": "Saturn",
    "zodiac": "Taurus",
    "yes_no": "maybe",
-   "hinh_anh": "Một người làm vườn tựa cằm lên cán cuốc, lặng lẽ ngắm bụi cây xanh có bảy đồng tiền treo như trái chín. Dáng vẻ vừa mỏi mệt vừa suy tư, như đang nhẩm xem mùa vụ này đáng bao nhiêu công sức.",
+   "hinh_anh": "Một người làm vườn chống hai tay lên cán cuốc, lặng lẽ ngắm bụi cây xanh có sáu đồng tiền treo như trái chín, đồng thứ bảy nằm dưới đất cạnh chân. Dáng vẻ vừa mỏi mệt vừa suy tư, như đang nhẩm xem mùa vụ này đáng bao nhiêu công sức.",
    "tu_khoa": {
     "xuoi": [
      "kiên nhẫn",
@@ -4123,7 +4123,7 @@
    "planet": "Venus",
    "zodiac": "Virgo",
    "yes_no": "yes",
-   "hinh_anh": "Một người phụ nữ mặc áo choàng thêu hoa đứng giữa vườn nho trĩu quả, con chim ưng đội mũ trùm đậu trên bàn tay đeo găng. Chín đồng tiền xếp quanh, phía xa là một trang viên rộng lớn.",
+   "hinh_anh": "Một người phụ nữ mặc áo choàng thêu hoa đứng giữa vườn nho trĩu quả, con chim ưng đội mũ trùm đậu trên bàn tay đeo găng. Chín đồng tiền xếp quanh, phía xa là một ngôi nhà mái đỏ trên đồi.",
    "tu_khoa": {
     "xuoi": [
      "tự chủ",
@@ -4180,7 +4180,7 @@
    "planet": "Mercury",
    "zodiac": "Virgo",
    "yes_no": "yes",
-   "hinh_anh": "Dưới cổng vòm dẫn vào một trang viên, một đôi nam nữ trò chuyện, đứa trẻ bên cạnh tò mò đặt tay lên lưng chú chó. Phía trước, một cụ già mặc áo thêu ngồi nghỉ cùng hai con chó, mười đồng tiền xếp thành hình cây sự sống.",
+   "hinh_anh": "Dưới cổng vòm dẫn vào một trang viên, một đôi nam nữ đứng trò chuyện, bế một đứa trẻ ở giữa. Phía trước, một cụ già mặc áo thêu ngồi nghỉ cùng hai con chó, mười đồng tiền xếp thành hình cây sự sống.",
    "tu_khoa": {
     "xuoi": [
      "di sản",
@@ -4294,7 +4294,7 @@
    "planet": "Saturn",
    "zodiac": "Capricorn",
    "yes_no": "yes",
-   "hinh_anh": "Một hiệp sĩ ngồi yên trên con ngựa đen to khỏe, tay nâng một đồng tiền nhưng ánh mắt hướng về những luống đất phía trước. Sau lưng là cánh đồng đã cày xới gọn gàng, khung cảnh tĩnh lặng và vững chãi.",
+   "hinh_anh": "Một hiệp sĩ ngồi yên trên con ngựa đen to khỏe, tay nâng một đồng tiền mặt hướng thẳng về phía trước. Dưới chân ngựa là cánh đồng đã cày xới gọn gàng, khung cảnh tĩnh lặng và vững chãi.",
    "tu_khoa": {
     "xuoi": [
      "đáng tin cậy",
@@ -4351,7 +4351,7 @@
    "planet": "Mercury",
    "zodiac": "Virgo",
    "yes_no": "yes",
-   "hinh_anh": "Một người phụ nữ ngồi trên ngai đá chạm hoa trái giữa vườn hồng sum suê, nâng niu đồng tiền trong lòng. Bà lặng ngắm nó như thấy cả một thế giới bên trong, dưới chân có chú thỏ nhỏ nhảy trên cỏ.",
+   "hinh_anh": "Một người phụ nữ ngồi trên ngai đá chạm hoa trái giữa vườn hồng sum suê, nâng niu đồng tiền trong lòng. Bà lặng ngắm nó như thấy cả một thế giới bên trong, cạnh ngai có chú thỏ nhỏ ngồi trên cỏ.",
    "tu_khoa": {
     "xuoi": [
      "chăm lo thực tế",
