@@ -68,7 +68,7 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Trang: /goi, /nhat-ky, /nhat-ky/[id], /thanh-toan, /la-bai, /dieu-khoan, /rieng-tu (bản nháp).
 
 ## Còn thiếu / biết là chưa tốt
-- **Nạp tiền, trừ dần (2026-12-27) chưa chạy thật.** Đã thử hàm SQL trên PGlite và cả buổi xem với AI giả; chưa chạy `0005_wallet.sql` trên Supabase thật, chưa nạp tiền thật, chưa so số bị trừ với hóa đơn Claude. Chạy file SQL xong phải deploy ngay: mã cũ không tạo được phiên đọc nữa. Điều kiện hoàn tiền trong `/dieu-khoan` còn là bản nháp.
+- **Nạp tiền, trừ dần (2026-12-27) chưa chạy thật.** Đã thử hàm SQL trên PGlite và cả buổi xem với AI giả; chưa chạy `0005_wallet.sql` trên Supabase thật, chưa nạp tiền thật, chưa so số bị trừ với hóa đơn Claude. Chạy file SQL xong phải deploy ngay: mã cũ không tạo được phiên đọc nữa. Tiền đã nạp không hoàn lại, số dư không hết hạn; chưa tra quy định về tiền nạp trước.
 - **Chưa thử trên máy thật**: mọi kiểm tra đợt này chạy trên Chromium (giả lập cỡ màn và cảm ứng). Chưa thử iPhone Safari, Android thật, vuốt cảm ứng thật trên dải bài, bàn phím ảo lúc gõ câu hỏi; hiệu năng mobile chưa đo trên máy thật.
 - **Luồng đăng nhập thật** (Supabase + Google) chưa được kiểm lại sau đợt này: nút "Mở nhật ký" khi lời đọc không tới, trừ tiền, lượt thử. Kế hoạch sổ lật về trang cũ (`KE_HOACH_DANG_NHAP_VA_SO.md`, giai đoạn 2–4) chưa làm.
 - **Số đường dây hỗ trợ tâm lý VN chưa xác minh** (`SUPPORT_LINES` trong `src/lib/safety.ts` đang rỗng). Cần chủ dự án gọi thử và kiểm giờ hoạt động.

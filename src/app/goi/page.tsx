@@ -53,7 +53,7 @@ export default function PricingPage() {
         <h2>Xem thử thế nào?</h2>
         <p>Mỗi người có một lượt trải một lá hoặc ba lá, chỉ cần ghi tên. Lượt thử có đủ lời luận và lời gom, nhưng chưa có phần hỏi thêm và rút thêm lá. Mỗi ngày web chỉ nhận một số lượt thử, hết thì hôm sau cậu quay lại.</p>
         <h2>Nạp tiền ra sao?</h2>
-        <p>Quét mã VietQR bằng app ngân hàng bất kỳ. Tiền vào số dư ngay khi ngân hàng báo về. Web không lưu thẻ hay tài khoản ngân hàng. Số dư không hết hạn, chỉ dùng để xem bài ở đây và không chuyển cho người khác được.</p>
+        <p>Quét mã VietQR bằng app ngân hàng bất kỳ. Tiền vào số dư ngay khi ngân hàng báo về. Web không lưu thẻ hay tài khoản ngân hàng. Tiền đã nạp không hoàn lại, nhưng số dư không hết hạn, khi nào muốn xem thì cậu dùng. Số dư chỉ để xem bài ở đây và không chuyển cho người khác được.</p>
       </div>
     </PageShell>
   );

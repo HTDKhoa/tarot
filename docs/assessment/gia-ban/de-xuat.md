@@ -149,7 +149,7 @@ Còn phải làm tay, theo thứ tự:
 
 **Khách đang có gói cũ:** giữ nguyên quyền tới ngày hết hạn, dùng hết lượt của gói trước rồi mới trừ số dư. Tôi chưa biết đang có bao nhiêu khách vì không mở cơ sở dữ liệu.
 
-**Điều khoản cần nói rõ:** tiền nạp chỉ dùng để xem bài trong web, không chuyển cho người khác, không hết hạn. Khi nào được hoàn tiền thì bạn quyết. Tôi chưa tra quy định về tiền nạp trước, nên hỏi lại trước khi mở bán.
+**Điều khoản cần nói rõ:** tiền nạp chỉ dùng để xem bài trong web, không chuyển cho người khác, không hết hạn, không hoàn lại (bạn quyết 27/12/2026). Tôi chưa tra quy định về tiền nạp trước, nên hỏi lại trước khi mở bán.
 
 ## 8. Khi nào hết chỗ miễn phí
 
