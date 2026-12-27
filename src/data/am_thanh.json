@@ -2,7 +2,8 @@
   "noi": 0.15,
   "nen": {
     "rung": 24,
-    "phong": 20
+    "phong": 20,
+    "nhac": 48
   },
   "tieng": {
     "buocDa": {

@@ -1223,8 +1223,13 @@ export default function HomeClient() {
   };
 
   useEffect(setupSound, []);
-  // khủng hoảng: im hẳn tới khi khách ra về; từ lúc Nguyệt luận thì nền lùi lại một nửa
-  useEffect(() => setHush(phase === "crisis" && stage !== "forest" ? "off" : READING_PHASES.includes(phase) ? "half" : "none"), [phase, stage]);
+  // khủng hoảng: im hẳn tới khi khách ra về; từ lúc Nguyệt luận thì nền lùi lại một nửa; bài còn trên bàn thì không có nhạc
+  useEffect(() => {
+    if (stage === "forest") setHush("none");
+    else if (phase === "crisis") setHush("off");
+    else if (READING_PHASES.includes(phase)) setHush("half");
+    else setHush(TABLE_PHASES.includes(phase) || phase === "done" ? "table" : "none");
+  }, [phase, stage]);
 
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
   const canToggle = TABLE_PHASES.includes(phase) || (phase === "done" && cards.length > 0);

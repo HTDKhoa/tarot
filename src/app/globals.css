@@ -374,6 +374,15 @@ img {
 .topnav-compact {
   display: none;
 }
+/* đủ biển, nút tiếng, đồ họa và tên khách thì dưới chừng này một hàng không còn vừa */
+@media (max-width: 960px) {
+  .topnav-wide {
+    display: none;
+  }
+  .topnav-compact {
+    display: flex;
+  }
+}
 .topnav a,
 .topnav button {
   color: var(--cream);
@@ -3153,12 +3162,6 @@ html[data-navigating="true"]::before {
   }
   .topnav {
     gap: 0.75rem;
-  }
-  .topnav-wide {
-    display: none;
-  }
-  .topnav-compact {
-    display: flex;
   }
 }
 

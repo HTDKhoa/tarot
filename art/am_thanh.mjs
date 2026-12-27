@@ -1,7 +1,7 @@
 /**
  * Tiếng của ngôi nhà, tính thẳng ra mẫu âm: không tệp ghi âm, không thư viện, không nguồn ngoài. Cùng hạt giống thì ra đúng một tiếng.
  * Chạy `node art/am_thanh.mjs` (cần ffmpeg) để ghi public/assets/tieng/*.mp3 và bảng vị trí src/data/am_thanh.json.
- * Chủ dự án nghe và chọn ở docs/assessment/am-thanh/ (2026-12-27): chỉ tiếng đồ vật, không có nốt nhạc nào.
+ * Chủ dự án nghe và chọn ở docs/assessment/am-thanh/ (2026-12-27): lật lá chỉ có tiếng giấy, ở bàn bài không có nhạc; đệm và sáo trúc ở bìa rừng; Nguyệt nói thì im.
  */
 import { spawnSync } from "node:child_process";
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
@@ -309,10 +309,77 @@ function lat(seed = 0) {
   return chuan(vang(em(ra, 4600), { dai: 0.45, uot: 0.16, toi: 2200 }), -14);
 }
 
+/* ---------- nhạc bìa rừng: 48 giây, nối vòng, bốn hòa âm mỗi cái 12 giây ---------- */
+const VONG = 48;
+const HOA = [["D3", "A3", "F4", "C4"], ["A#2", "F3", "D4", "A3"], ["C3", "F3", "A3", "G4"], ["G2", "D3", "A#3", "F4"]];
+const cao = (n) => { const [, a, o] = n.match(/^([A-G]#?)(\d)$/); return 440 * 2 ** ((["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"].indexOf(a) - 9) / 12 + (+o - 4)); };
+/** Trộn phần vang dư ở cuối vào đầu cho vòng liền. */
+const khepVong = (ra, n) => ra.map((x) => { const y = x.slice(0, n); for (let i = n; i < x.length; i++) y[i - n] += x[i]; return y; });
+/** Đệm: từng nốt dâng lên rất chậm, không nghe ra lúc bắt đầu, như ánh đèn trong nhà. */
+function dem48() {
+  const n = giay(VONG), ra = [new Float32Array(n), new Float32Array(n)], r = hat(77);
+  HOA.forEach((ho, k) => ho.forEach((not, j) => {
+    const f = cao(not), D = 17, m = giay(D), vao = k * 12 - 2.5 + j * 0.7, g0 = [0.9, 0.8, 0.5, 0.42][j];
+    for (let c = 0; c < 2; c++) for (const [h, gh] of [[1, 1], [2, 0.34], [3, 0.12], [4, 0.05]]) {
+      const w = (TAU * f * h * (1 + (c ? 1 : -1) * (0.0009 + 0.0005 * r()))) / SR, p = r() * TAU, wl = (TAU * (0.09 + 0.08 * r())) / SR, pl = r() * TAU;
+      // sin tính bằng phép quay, độ to nội suy từng khúc 64 mẫu: nhanh hơn gọi Math.sin cho từng mẫu cả chục lần
+      const muc = (i) => muot(i / SR / 5) * (1 - muot((i / SR - 9.5) / 7.5)) * g0 * gh * (0.78 + 0.22 * Math.sin(wl * i + pl));
+      const cw = Math.cos(w), sw = Math.sin(w), kenh = ra[c];
+      let s = Math.sin(p), co = Math.cos(p), j = (((giay(vao)) % n) + n) % n;
+      for (let i = 0; i < m; i += 64) {
+        const e0 = muc(i), de = (muc(i + 64) - e0) / 64;
+        for (let q = 0; q < 64; q++) {
+          kenh[j] += s * (e0 + de * q);
+          [s, co] = [s * cw + co * sw, co * cw - s * sw];
+          if (++j === n) j = 0;
+        }
+      }
+    }
+  }));
+  return ra;
+}
+/** Sáo trúc xa: [giây, [nốt, dài]…]; mỗi câu là một hơi, nốt nối nhau bằng luyến. */
+const CAU = [
+  [3, [["A4", 1.7], ["C5", 0.55], ["D5", 2.9]]], [15.2, [["D5", 1.1], ["C5", 0.6], ["A4", 0.8], ["G4", 3]]],
+  [27.4, [["G4", 0.9], ["A4", 0.55], ["C5", 3]]], [39, [["A4", 1], ["G4", 0.65], ["F4", 0.7], ["D4", 3.2]]],
+];
+function sao48() {
+  const n = giay(VONG), ra = [new Float32Array(n), new Float32Array(n)], r = hat(303);
+  for (const [luc, cau] of CAU) {
+    const het = cau.reduce((s, [, d]) => s + d, 0), x = rong(het + 0.6), h1 = loc("dai", 900, 1.4), h2 = loc("cao", 1800), b = loc("thap", 2600);
+    let ph = 0, lf = Math.log2(cao(cau[0][0])) - 0.07, nay = 0, hoi = 0;
+    for (let i = 0; i < x.length; i++) {
+      const t = i / SR;
+      let a = 0, k = 0;
+      while (k < cau.length - 1 && t >= a + cau[k][1]) a += cau[k++][1];
+      const trong = t - a, dich = Math.log2(cao(cau[k][0]));
+      lf += (dich - lf) * (1 - Math.exp(-1 / SR / 0.035));
+      nay += (muot((trong - 0.45) / 0.9) - nay) * (1 - Math.exp(-1 / SR / 0.05));
+      const f = 2 ** (lf + nay * 0.0065 * Math.sin(TAU * 4.7 * t));
+      ph += (TAU * f) / SR;
+      // hơi nhẹ đi một chút ở chỗ luyến; làm mượt để không lụp bụp
+      hoi += ((k && trong < 0.07 ? 0.78 : 1) - hoi) * (1 - Math.exp(-1 / SR / 0.03));
+      const to = muot(t / 0.16) * (1 - muot((t - het + 0.75) / 1.2)) * hoi * (0.9 + 0.1 * nay * Math.sin(TAU * 4.7 * t + 1));
+      const o = r() * 2 - 1;
+      if (i % 128 === 0) h1.set(f, 3);
+      x[i] = b(Math.sin(ph) + 0.2 * Math.sin(2 * ph) + 0.09 * Math.sin(3 * ph) + 0.55 * h1(o) + 0.012 * h2(o)) * to;
+    }
+    dat(ra, x, luc, 1, 0.25, true);
+  }
+  return ra;
+}
+const nhacVong = (ra) => khepVong(vang(ra, { dai: 3.2, uot: 0.42, toi: 1900, duoi: 4 }), giay(VONG));
+/** Đệm và sáo, trộn lại. */
+function nhac() {
+  const a = nhacVong(dem48()), b = nhacVong(sao48());
+  chuan(a, -6, false); chuan(b, -7, false);
+  return a.map((x, c) => x.map((v, i) => v * 0.7 + b[c][i] * 0.75));
+}
+
 /* ---------- xuất tệp ---------- */
 
 /** Độ to của từng tiếng so với nhau (dB), trộn sẵn vào tệp; web chỉ phát. */
-const MUC = { rung: 0, phong: -2, cua: 6, buocDa: 3, buocGo: -1, nen: 5, xao: 7, datBo: 3, trai: 9, gom: 6, chon: 5, datLa: 5, lat: 2 };
+const MUC = { rung: 0, phong: -2, cua: 6, buocDa: 3, buocGo: -1, nen: 5, xao: 7, datBo: 3, trai: 9, gom: 6, chon: 5, datLa: 5, lat: 2, nhac: -11 };
 /** Mỗi tệp là một dải nhiều tiếng nối nhau; mỗi tiếng có vài biến thể [mẫu, to nhỏ riêng]. Tệp vào nhà tải trước, tệp bài tải sau. */
 const DAI = {
   vao_nha: {
@@ -359,10 +426,10 @@ const cat = (ra) => {
 const so3 = (x) => Math.round(x * 1000) / 1000;
 
 const bang = { noi: NOI, nen: {}, tieng: {} };
-for (const [ten, lam] of Object.entries({ rung, phong })) {
+for (const [ten, lam] of Object.entries({ rung, phong, nhac })) {
   const x = to(lam(), db(MUC[ten]));
   bang.nen[ten] = x[0].length / SR;
-  ghi(ten, vong(x), 48);
+  ghi(ten, vong(x), ten === "nhac" ? 64 : 48);
 }
 for (const [tep, cac] of Object.entries(DAI)) {
   const khuc = [];

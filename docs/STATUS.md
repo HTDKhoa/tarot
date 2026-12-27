@@ -26,7 +26,8 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`; cảnh trong nhà: `ve_phong.py`, `ve_vat.py`, `anh_tinh.py` ở `art/blender/canh/` và `art/nguyet_v2/vao_phong.py`; bộ cũ `art/nguyet_v2/build_web.py` chỉ còn dùng cho bìa rừng và chân dung, ảnh cũ ở `art/nguyet_v2/web_cu/`).
 
 **Âm thanh**
-- Tiếng đồ vật, không có nhạc (chủ dự án chọn 2026-12-27): gió ngoài rừng, bước chân, cửa, châm nến, lửa trong phòng, xào bài, trải và gom, chọn lá, đặt lá, lật lá. Tự tổng hợp bằng `node art/am_thanh.mjs` (cần ffmpeg) ra `public/assets/tieng/` (413 KB) và `src/data/am_thanh.json`; web phát qua `src/lib/sound.ts`.
+- Tiếng đồ vật (chủ dự án chọn 2026-12-27): gió ngoài rừng, bước chân, cửa, châm nến, lửa trong phòng, xào bài, trải và gom, chọn lá, đặt lá, lật lá. Tự tổng hợp bằng `node art/am_thanh.mjs` (cần ffmpeg) ra `public/assets/tieng/` (791 KB) và `src/data/am_thanh.json`; web phát qua `src/lib/sound.ts`.
+- Nhạc: đệm và sáo trúc, vòng 48 giây, ở bìa rừng và suốt lối vào; còn chưa tới nửa khi khách ngồi trò chuyện, tắt từ lúc xào bài. Nguyệt nói thì im: chủ dự án đã nghe mẫu rì rầm và thì thầm, thấy ghê nên bỏ.
 - Tiếng bật sẵn nhưng chỉ tải và phát từ cú bấm đầu; nút "Tiếng: bật/tắt" ở thanh trên và Menu, web nhớ lựa chọn. Nguyệt luận thì nền giảm một nửa; hiện hỗ trợ khủng hoảng thì im hẳn tới khi khách ra về; tab ẩn thì nghỉ. Chưa thử trên Safari và loa điện thoại thật.
 
 **Lá bài**

@@ -7,12 +7,12 @@ import { sceneStore } from "./store";
 /**
  * Tiếng của ngôi nhà (tệp do art/am_thanh.mjs xuất). Chưa có cú bấm nào thì không tạo gì, không tải gì: trình duyệt chặn tự phát, và lần
  * mở trang đầu không phải gánh. Tiếng nào chưa tải xong lúc cần thì bỏ qua, cảnh không bao giờ chờ tiếng.
- * Hai nền (rừng, phòng) đi theo sceneStore.stage; tiếng đồ vật do chính chỗ chạy hoạt ảnh gọi playSound().
+ * Ba nền (rừng, phòng, nhạc) đi theo sceneStore.stage; tiếng đồ vật do chính chỗ chạy hoạt ảnh gọi playSound().
  */
 type Name = keyof typeof table.tieng;
 type Bed = keyof typeof table.nen;
-/** "half": Nguyệt đang luận, nền lùi lại cho khách đọc. "off": hiện hỗ trợ khủng hoảng, im hẳn. */
-export type Hush = "none" | "half" | "off";
+/** "table": bài đang ở trên bàn, không có nhạc. "half": Nguyệt đang luận, nền lùi lại cho khách đọc. "off": hiện hỗ trợ khủng hoảng, im hẳn. */
+export type Hush = "none" | "table" | "half" | "off";
 
 const KEY = "nguyet_tieng";
 /** Bộ giải mã mp3 có thể trễ vài chục mili giây: phát dư ra chừng này để không cụt đuôi (giữa hai tiếng trong tệp có 0,12 giây trống). */
@@ -94,6 +94,8 @@ function mix() {
   const to = (p: AudioParam, v: number, tau = FADE) => p.setTargetAtTime(v, ctx!.currentTime, tau);
   to(beds.rung.gain, !open || inside ? 0 : passed ? 0.3 : 1);
   to(beds.phong.gain, !open || !(inside || passed) ? 0 : hush === "half" ? 0.5 : 1);
+  // nhạc: đủ to ngoài rừng và suốt lối vào, khẽ lại khi khách đã ngồi, tắt khi bài lên bàn
+  to(beds.nhac.gain, hush !== "none" ? 0 : inside ? 0.45 : 1, inside && hush === "none" ? 1 : FADE);
   to(wall.frequency, passed || inside ? 320 : 9000);
   to(things.gain, open ? 1 : 0);
 }
@@ -116,18 +118,21 @@ function wake() {
     wall.type = "lowpass";
     wall.frequency.value = 9000;
     wall.connect(master);
-    beds = { rung: gain(0, wall), phong: gain(0, master) };
+    beds = { rung: gain(0, wall), phong: gain(0, master), nhac: gain(0, master) };
   }
   if (ctx.state !== "running") ctx.resume().catch(() => {});
   master.gain.setTargetAtTime(1, ctx.currentTime, 0.05);
-  // cái cần trước tải trước: ngoài rừng là lối vào nhà và gió, trong nhà là lửa nến và bài
+  // cái cần trước tải trước: ngoài rừng là lối vào nhà và gió, trong nhà là lửa nến
   const { stage } = sceneStore.get();
-  const outside = stage === "forest" || stage === "gate";
   void (async () => {
-    if (outside) await load("vao_nha");
-    await startBed(outside ? "rung" : "phong");
+    if (stage === "forest" || stage === "gate") {
+      await load("vao_nha");
+      await startBed("rung");
+    }
+    await startBed("phong");
+    await startBed("nhac");
     await load("bai");
-    await startBed(outside ? "phong" : "rung");
+    await startBed("rung");
     await load("vao_nha");
   })();
 }
