@@ -26,6 +26,8 @@ const SUITS: Record<Suit, typeof EMBER> = {
 };
 const FLASH = [1, 0.82, 0.5, 0.2];
 
+const hexRgb = (h: string): [number, number, number] => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+
 function canvas(slot: HTMLElement, cls: string, w: number, h: number, cx: number, cy: number) {
   const c = document.createElement("canvas");
   c.width = w;
@@ -52,34 +54,63 @@ export function burst(slot: HTMLElement, kind: "land" | "reveal", tone: Suit | "
   const under = canvas(slot, "burst burst-under", side, side, cx, cy);
   const over = kind === "reveal" ? canvas(slot, "burst burst-over", Math.round(w / CELL), Math.round(h / CELL), cx, cy) : null;
   const ink = tone === "moon" ? MOON : tone === "candle" ? EMBER : SUITS[tone];
+  const fills = ink.fill.map(hexRgb);
+  const rim = hexRgb(ink.rim);
+  const underCtx = under.getContext("2d")!;
+  const underImg = underCtx.createImageData(side, side);
+  const underBuf = underImg.data;
+  const overCtx = over?.getContext("2d") ?? null;
+  const half = side / 2;
+  const invR = 1 / R;
   const seed = w * 0.7 + s.left * 0.013;
 
   const ring = (t: number) => {
-    const g = under.getContext("2d")!;
-    g.clearRect(0, 0, side, side);
+    underBuf.fill(0);
     const at = RINGS[kind][t];
-    if (!at) return;
+    if (!at) {
+      underCtx.putImageData(underImg, 0, 0);
+      return;
+    }
     const [r0, r1, gap] = at;
-    const fill = ink.fill[Math.min(ink.fill.length - 1, kind === "land" ? t + 1 : t >> 1)];
-    for (let y = 0; y < side; y++)
-      for (let x = 0; x < side; x++) {
-        const dx = (x + 0.5 - side / 2) / R;
-        const dy = (y + 0.5 - side / 2) / R;
-        const r = Math.hypot(dx, dy);
-        if (r > 1.3) continue;
+    const fill = fills[Math.min(fills.length - 1, kind === "land" ? t + 1 : t >> 1)];
+    const useRim = t < 4;
+    const maxEdge = r1 + 0.06;
+    const minEdge = Math.max(0, r0 - 0.06);
+    const maxR2 = maxEdge * maxEdge;
+    const minR2 = minEdge * minEdge;
+    const yStart = Math.max(0, Math.floor(half - maxEdge * R));
+    const yEnd = Math.min(side, Math.ceil(half + maxEdge * R));
+    const xStart = Math.max(0, Math.floor(half - maxEdge * R));
+    const xEnd = Math.min(side, Math.ceil(half + maxEdge * R));
+    for (let y = yStart; y < yEnd; y++) {
+      const dy = (y + 0.5 - half) * invR;
+      const dy2 = dy * dy;
+      const rowOff = y * side;
+      for (let x = xStart; x < xEnd; x++) {
+        const dx = (x + 0.5 - half) * invR;
+        const r2 = dx * dx + dy2;
+        if (r2 > maxR2 || r2 < minR2) continue;
+        const r = Math.sqrt(r2);
         const a = Math.atan2(dy, dx);
         const edge = r1 + Math.sin(a * 5 + seed) * 0.035 + Math.sin(a * 11 + seed * 2) * 0.02;
+        if (r >= edge) continue;
         const torn = 0.5 + 0.5 * Math.sin(a * 7 + seed + Math.sin(a * 3) * 1.6);
         const thick = (r1 - r0) * (gap ? Math.min(1, Math.max(0, (torn - gap) * 2.4)) : 1);
-        if (r >= edge || r <= edge - thick) continue;
-        g.fillStyle = t < 4 && r > edge - 0.03 ? ink.rim : fill;
-        g.fillRect(x, y, 1, 1);
+        if (r <= edge - thick) continue;
+        const rgb = useRim && r > edge - 0.03 ? rim : fill;
+        const p = (rowOff + x) * 4;
+        underBuf[p] = rgb[0];
+        underBuf[p + 1] = rgb[1];
+        underBuf[p + 2] = rgb[2];
+        underBuf[p + 3] = 255;
       }
+    }
+    underCtx.putImageData(underImg, 0, 0);
   };
 
   const flash = (t: number) => {
-    if (!over) return;
-    const g = over.getContext("2d")!;
+    if (!over || !overCtx) return;
+    const g = overCtx;
     const W = over.width;
     const H = over.height;
     g.clearRect(0, 0, W, H);
@@ -91,14 +122,19 @@ export function burst(slot: HTMLElement, kind: "land" | "reveal", tone: Suit | "
     if (t < 2 || t > 6) return;
     g.fillStyle = t < 4 ? "#fff6e4" : ink.rim;
     const q = W * 0.36;
+    const hw = W / 2;
+    const hh = H / 2;
+    g.beginPath();
     for (let i = 0; i < 240; i++) {
       const a = (i / 240) * Math.PI * 2;
       if (t > 4 && Math.sin(a * 9 + seed) < (t - 5) * 0.9) continue;
-      const dot = (r: number, ox = 0) => g.fillRect(Math.round(W / 2 + ox + Math.cos(a) * r), Math.round(H / 2 + Math.sin(a) * r), 1, 1);
-      dot(q);
-      if (Math.cos(a) < 0.35) dot(q * 0.82, q * 0.3);
-      if (i % 20 === 0) for (let r = q + 2; r < q + 6; r++) dot(r);
+      const ca = Math.cos(a);
+      const sa = Math.sin(a);
+      g.rect(Math.round(hw + ca * q), Math.round(hh + sa * q), 1, 1);
+      if (ca < 0.35) g.rect(Math.round(hw + q * 0.3 + ca * q * 0.82), Math.round(hh + sa * q * 0.82), 1, 1);
+      if (i % 20 === 0) for (let r = q + 2; r < q + 6; r++) g.rect(Math.round(hw + ca * r), Math.round(hh + sa * r), 1, 1);
     }
+    g.fill();
   };
 
   // lật bài co bề ngang về 0 rồi mở ra (card-flip 0,5 s): mặt mới mở ra trong ánh trắng, mảng màu bung khi lá đã gần mở hết

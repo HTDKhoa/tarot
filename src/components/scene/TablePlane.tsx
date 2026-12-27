@@ -228,6 +228,7 @@ function placeFoot(mesh: THREE.Mesh, art: ThingArt, x: number, y: number, s: num
 }
 
 const NAMES: ThingName[] = ["teapot", "cup", "book", "candle_a", "candle_b"];
+const BASE_SCALES = NAMES.map((n) => project(TABLE_THINGS[n].u, TABLE_THINGS[n].v, 0).scale);
 /** Bán kính bóng tiếp xúc dưới chân đồ vật (px khăn); quyển sổ nằm sát khăn nên bóng đã nằm trong ảnh. */
 const CONTACT: Partial<Record<ThingName, number>> = { teapot: 27, cup: 20, candle_a: 15, candle_b: 15 };
 const CONTACTS = NAMES.filter((n) => CONTACT[n]);
@@ -264,7 +265,7 @@ function Things() {
     NAMES.forEach((n, i) => {
       const th = TABLE_THINGS[n];
       const p = project(th.u, th.v, t);
-      const s0 = p.scale / project(th.u, th.v, 0).scale;
+      const s0 = p.scale / BASE_SCALES[i];
       // cây nến đứng gần khách hơn khuỷu tay Nguyệt nên nằm trước nàng
       const z = 0.012 + i * 0.001;
       const set = (mesh: THREE.Mesh | null, art: ThingArt, s: number, a: number) => {
@@ -385,8 +386,9 @@ export function TablePlane({ portrait }: { portrait: boolean }) {
     u.cards.value = cards.tex;
     u.candleI.value = tableRig.candle;
     // ở góc mặt bàn lá là phần tử DOM: lớp lá trên khăn nhường chỗ ngay khi lớp DOM hiện xong (globals.css .is-moving)
-    u.cardsOn.value = t > 0.996 ? 0 : 1;
-    if (t <= 0.996) cards.paint();
+    const hasCards = tableCards.cards.length > 0;
+    u.cardsOn.value = t > 0.996 || !hasCards ? 0 : 1;
+    if (t <= 0.996 && hasCards) cards.paint();
     const spot = tableCards.active !== null && tableCards.revealed.has(tableCards.active) ? tableCards.spots[tableCards.active] : undefined;
     if (spot && t <= 0.996) {
       u.lit.value.set(spot.u, spot.v, spot.w / 2, spot.h / 2);

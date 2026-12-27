@@ -83,6 +83,30 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Sang trang khác: mỗi lối là một lần mở trang riêng (PageLink), không có đoạn này thì trang cũ đứng im rồi trang mới
+   đổi phựt vào. Trình duyệt giữ ảnh trang cũ rồi hòa sang trang mới khi trang ấy đã vẽ xong (Chrome 126, Safari 18.2;
+   trình duyệt cũ hơn thì đổi thẳng như trước). Thanh trên cùng của các trang phụ tách riêng nên đứng yên tại chỗ. */
+@view-transition {
+  navigation: auto;
+}
+.page-wrap .topbar {
+  view-transition-name: topbar;
+}
+::view-transition-group(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 0.22s;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+}
+/* trang ngắn không có thanh cuộn, trang dài thì có: giữ chỗ cho nó ở mọi trang phụ, không thì menu xô ngang 10px */
+html:has(.page-wrap) {
+  overflow-y: scroll;
+}
+
 a {
   color: var(--gold-hi);
   text-underline-offset: 0.2em;
@@ -394,6 +418,39 @@ img {
 .topnav .nav-sign:active {
   transform: translateY(1px);
   box-shadow: 0 1px 0 var(--ink-dark);
+}
+/* phản hồi tức thì khi bấm chuyển trang nội bộ (PageLink), đặc biệt hữu ích với trang SSR như /nhat-ky */
+a[data-navigating="true"] {
+  cursor: progress;
+}
+html[data-navigating="true"]::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 2px;
+  pointer-events: none;
+  background: var(--gold-hi);
+  transform-origin: left center;
+  transform: scaleX(0);
+  /* trang tới trong 0.25s thì khỏi hiện: thanh vừa ló đã tắt chỉ thành một cái nháy */
+  animation: nav-progress 1.4s cubic-bezier(0.16, 1, 0.3, 1) 0.25s forwards;
+}
+@keyframes nav-progress {
+  from {
+    transform: scaleX(0.08);
+  }
+  to {
+    transform: scaleX(0.85);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-navigating="true"]::before {
+    animation: none;
+    transform: scaleX(0.45);
+  }
 }
 .topnav .nav-sign[aria-current="page"] {
   color: var(--gold-hi);
@@ -1302,7 +1359,7 @@ img {
   }
 }
 /* Lật bài: co bề ngang về 0 rồi mở ra, đổi mặt đúng ở giữa (ổn định hơn rotateY trên mọi trình duyệt). */
-.tarot-card.is-revealed {
+.tarot-card.is-revealed:not(.is-still) {
   animation: card-flip 0.5s ease-in-out;
 }
 @keyframes card-flip {
@@ -2573,9 +2630,25 @@ img {
 /* nút ghi tên của Google (GoogleSignIn): khung chiếm đúng chỗ một nút, cao 44px, chữ chờ khói sương bên cạnh */
 .gsi-slot {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.6rem;
   min-height: 44px;
+}
+.gsi-alt {
+  min-height: 44px;
+  padding: 0 0.25rem;
+  font-family: var(--font-body);
+  font-size: var(--text-note);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.gsi-alt:hover {
+  color: var(--gold-hi);
 }
 @media (max-width: 600px) {
   .dialogue-actions > .gsi-slot {
@@ -3148,6 +3221,19 @@ img {
   line-height: 1.6;
   letter-spacing: 0.008em;
   text-wrap: pretty;
+  /* lần đầu dòng này tới sau bảng gói: mở dần ra, không đẩy bảng tụt xuống một cái */
+  animation: plan-current 0.4s ease;
+}
+@keyframes plan-current {
+  from {
+    max-height: 0;
+    padding-block: 0;
+    margin-bottom: 0;
+    opacity: 0;
+  }
+  to {
+    max-height: 8rem;
+  }
 }
 .plan-grid {
   display: grid;
@@ -3824,6 +3910,10 @@ img {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.journal-list > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 96px;
 }
 .journal-list li + li {
   border-top: 2px dashed rgb(var(--ink-rgb) / 0.35);

@@ -33,10 +33,11 @@ const fold = (s: string) =>
 export function DeckIndex({ cards }: { cards: PublicCard[] }) {
   const [q, setQ] = useState("");
   const boxRef = useRef<HTMLTextAreaElement & HTMLInputElement>(null);
+  const indexed = useMemo(() => cards.map((card) => ({ card, hay: fold(`${card.name_vi} ${card.name_en}`) })), [cards]);
   const needle = fold(q.trim());
   const shown = useMemo(
-    () => (needle ? cards.filter((c) => fold(`${c.name_vi} ${c.name_en}`).includes(needle)) : cards),
-    [cards, needle],
+    () => (needle ? indexed.filter((item) => item.hay.includes(needle)).map((item) => item.card) : cards),
+    [indexed, cards, needle],
   );
   return (
     <>

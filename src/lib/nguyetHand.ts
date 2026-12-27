@@ -31,6 +31,9 @@ export function createHand(parent: Element) {
   const parts = [1, 0].map((row) => {
     const el = document.createElement("div");
     el.className = `place-hand ${row ? "is-shade" : ""}`;
+    el.style.width = `${CELL.w}px`;
+    el.style.height = `${CELL.h}px`;
+    el.style.transformOrigin = "0 0";
     el.style.backgroundImage = `url("${assetUrl(SHEET)}")`;
     layer.append(el);
     return { el, row };
@@ -44,28 +47,25 @@ export function createHand(parent: Element) {
     // bóng về dưới-trái vì nến ở góc trên phải; tay càng cao bóng càng rời xa
     const x = p.x - o.left - (sx + HOME.x) * p.k - (row ? (4 + p.lift * 16) * p.k : 0);
     const y = p.y - o.top - (sy + HOME.y) * p.k + (row ? (3 + p.lift * 12) * p.k : 0);
-    return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+    return `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${p.k.toFixed(4)})`;
   };
   const cell = (frame: number, row: number) => `${(frame / (FRAMES - 1)) * 100}% ${row * 100}%`;
-  const size = (el: HTMLElement, k: number) => {
-    el.style.width = `${CELL.w * k}px`;
-    el.style.height = `${CELL.h * k}px`;
-  };
+  let lastFrame = -1;
 
   return {
     show(p: HandAt) {
+      const movedFrame = p.frame !== lastFrame;
       for (const { el, row } of parts) {
-        size(el, p.k);
-        el.style.backgroundPosition = cell(p.frame, row);
+        if (movedFrame) el.style.backgroundPosition = cell(p.frame, row);
         el.style.transform = place(p, row);
       }
+      lastFrame = p.frame;
     },
     /** Chạy cả đường đi bằng hoạt ảnh của trình duyệt, để tay và bài đi cùng một đồng hồ dù trang đang bận. k giữ nguyên suốt đường. */
     play(path: (ms: number) => HandAt, ms: number) {
       const n = Math.ceil(ms / 33);
       const at = Array.from({ length: n + 1 }, (_, i) => path((ms * i) / n));
       for (const { el, row } of parts) {
-        size(el, at[0].k);
         el.animate(at.map((p) => ({ transform: place(p, row) })), { duration: ms, fill: "both" });
         // tranh đổi khung cứng, không trượt giữa hai ô
         el.animate(at.map((p) => ({ backgroundPosition: cell(p.frame, row), easing: "step-end" })), { duration: ms, fill: "both" });

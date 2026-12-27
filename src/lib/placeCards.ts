@@ -75,16 +75,13 @@ export function rearrange(change: () => void): HTMLElement[] {
     const k = card ? a.w / b.w : 1;
     if (Math.abs(x) + Math.abs(y) > 0.5 || Math.abs(k - 1) > 0.005) moves.push([el, { translate: `${x}px ${y}px`, ...(card && { scale: `${k}` }) }]);
   }
-  // phần cao thừa của hộp thoại trừ vào lề trên của nó, nên bàn phía trên không bị xếp lại trong lúc trượt
+  // hộp thoại đổi chiều cao thì trượt bằng translate thuần GPU (tránh animate minHeight/marginTop gây reflow 60fps trên điện thoại)
   const box = talk();
   const extra = box ? tall - box.offsetHeight : 0;
-  if (box?.parentElement && extra > 0.5) {
-    moves.push([box, { minHeight: `${tall}px` }]);
-    // (cao lên thì trồi từ dưới mép màn, xem dưới)
-    moves.push([box.parentElement, { marginTop: `${parseFloat(getComputedStyle(box.parentElement).marginTop) - extra}px` }]);
-  } else if (box?.parentElement && extra < -0.5) moves.push([box.parentElement, { translate: `0 ${-extra}px` }]);
-  const rest = new Map<HTMLElement, Keyframe>(box ? [[box, { minHeight: `${box.offsetHeight}px` }]] : []);
-  shifts = moves.map(([el, from]) => el.animate([from, rest.get(el) ?? {}], { duration: SHIFT_MS, easing: SHIFT_EASE }));
+  if (box?.parentElement && Math.abs(extra) > 0.5) {
+    moves.push([box.parentElement, { translate: `0 ${-extra}px` }]);
+  }
+  shifts = moves.map(([el, from]) => el.animate([from, {}], { duration: SHIFT_MS, easing: SHIFT_EASE }));
   return slots().filter((s) => !old.has(s.querySelector<HTMLElement>(".tarot-card")!));
 }
 
@@ -213,6 +210,7 @@ export function placeCards(field: HTMLElement) {
   settleCards();
   if (!from.length || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
 
+  // Đọc hết kích thước/vị trí trước khi ghi style để tránh buộc trình duyệt reflow theo từng lá (nhất là Thập tự Celtic).
   const plans = from.flatMap((f, i) => {
     const slot = field.querySelector<HTMLElement>(`.table-spread:not(.spread-clarifiers) .table-slot[data-pos="${i}"]`);
     const shell = slot?.querySelector<HTMLElement>(".tarot-slot");
@@ -220,12 +218,11 @@ export function placeCards(field: HTMLElement) {
     if (!f || !slot || !shell || !card) return [];
     const to = card.getBoundingClientRect();
     const box = shell.getBoundingClientRect();
+    const cardW = card.offsetWidth;
     const x = (to.left + to.right) / 2;
-    slot.dataset.placing = "true";
-    shell.style.transformOrigin = `${x - box.left}px ${to.bottom - box.top}px`;
     // lá cuộn khuất khỏi dải thì đi từ mép màn gần nhất, không từ quá xa
     const fx = Math.min(Math.max(f.left + f.width / 2, -f.width), window.innerWidth + f.width);
-    return [{ slot, shell, x, y: to.bottom, k: card.offsetWidth / GRIP_CARD, fx, fy: f.bottom, small: f.width / card.offsetWidth, landed: false }];
+    return [{ slot, shell, x, y: to.bottom, originX: x - box.left, originY: to.bottom - box.top, k: cardW / GRIP_CARD, fx, fy: f.bottom, small: f.width / cardW, landed: false }];
   });
   if (!plans.length) return;
   type Plan = (typeof plans)[number];
@@ -236,7 +233,11 @@ export function placeCards(field: HTMLElement) {
   /** Lá nhỏ trong dải lớn dần lên cỡ lá trên bàn; bàn tay chỉ lớn theo một nửa, để không phồng lên trông thấy. */
   const grip = (c: Plan, scale: number) => c.k * (0.5 + 0.5 * scale);
   const lie = (c: Plan) => (c.shell.style.transform = `translate(${(c.fx - c.x).toFixed(1)}px, ${(c.fy - c.y).toFixed(1)}px) scale(${c.small.toFixed(3)})`);
-  plans.forEach(lie);
+  for (const c of plans) {
+    c.slot.dataset.placing = "true";
+    c.shell.style.transformOrigin = `${c.originX}px ${c.originY}px`;
+    lie(c);
+  }
 
   const step = (i: number, t: number) => {
     const c = plans[i];

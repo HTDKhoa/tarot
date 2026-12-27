@@ -436,14 +436,9 @@ export default function HomeClient() {
   const askingName = !!greetingNow && !!me?.askName;
 
   const enterHouse = async (skip = false) => {
-    // Sổ khách đã mở mà khách chưa ghi tên: đi tới trước thềm rồi dừng, người trong nhà hỏi tên.
-    // Đã ghi tên (phiên còn lưu) thì vào thẳng như cũ. Chưa biết trạng thái thì hỏi máy chủ trước.
+    // Mọi khách đều bước thẳng qua cửa vào gặp Nguyệt và rút được Lá bài của ngày;
+    // chỉ mời ghi tên khi khách bấm "Trải bài" (startReading).
     const who = me ?? (await firstMe.current) ?? (await loadMe());
-    if (who?.configured && !who.user) {
-      setGate("stranger");
-      sceneStore.set({ stage: "gate" });
-      return;
-    }
     await walkIn(who, skip);
   };
 
@@ -544,6 +539,16 @@ export default function HomeClient() {
     setLines(l, more);
   };
 
+  const showSignInRetry = () => {
+    setSigningIn(false);
+    if (sceneStore.get().stage === "inside") {
+      say(GATE_LINES.retry, "login");
+      return;
+    }
+    setGate("retry");
+    sceneStore.set({ stage: "gate" });
+  };
+
   const login = async () => {
     if (!isSupabaseConfigured()) return;
     setSigningIn(true);
@@ -555,29 +560,31 @@ export default function HomeClient() {
           options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
         })
       : { error: true };
-    // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại trước cửa và mời thử lại
-    if (error) {
-      setSigningIn(false);
-      setGate("retry");
-      sceneStore.set({ stage: "gate" });
-    }
+    // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại đúng chỗ và mời thử lại
+    if (error) showSignInRetry();
   };
 
-  // Ghi tên bằng nút Google ngay trên trang: phiên đã mở mà không rời trang, nên tự vào nhà (như khi trở về từ
-  // /auth/callback?next=/?vao=1), hay quay lại menu nếu khách đang ở trong nhà lúc được mời ghi tên.
+  // Ghi tên bằng nút Google ngay trên trang: phiên đã mở mà không rời trang, nên tự vào nhà (nếu đang ngoài thềm),
+  // khách mới thì để Nguyệt chào và hỏi tên gọi; khách quen bấm "Trải bài" thì mở thẳng ô câu hỏi.
   const afterSignIn = async () => {
     setSigningIn(false);
     setGate(null);
     const who = await loadMe();
-    say([], "menu");
-    // đang đứng trước thềm: cửa mở và khách bước vào như mọi lần
-    if (sceneStore.get().stage !== "inside") await walkIn(who);
+    if (sceneStore.get().stage !== "inside") {
+      say([], "menu");
+      await walkIn(who);
+      return;
+    }
+    if (who?.askName) {
+      say([], "menu");
+      return;
+    }
+    resetTable();
+    toFace();
+    setPrefill(null);
+    say([{ tag: "think", text: vary(FORM_INVITES) }], "form");
   };
-  const signInFailed = () => {
-    setSigningIn(false);
-    setGate("retry");
-    sceneStore.set({ stage: "gate" });
-  };
+  const signInFailed = () => showSignInRetry();
 
   const backToForest = () => {
     setGate(null);
@@ -605,6 +612,11 @@ export default function HomeClient() {
     } finally {
       setBusy(false);
     }
+  };
+
+  // Khách chưa ghi tên đã vào tới phòng và chuẩn bị bấm "Trải bài": nạp sẵn gói Supabase lúc rảnh tay để bấm "Ghi tên" không bị khựng mạng.
+  const warmAuth = () => {
+    if (me?.configured && !me.user) void import("@/lib/supabase/client");
   };
 
   const startReading = () => {
@@ -1308,6 +1320,7 @@ export default function HomeClient() {
               <GoogleSignIn
                 onSignedIn={afterSignIn}
                 onError={signInFailed}
+                onFallback={login}
                 fallback={
                   <button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>
                     {signingIn ? "Đang mở trang ghi tên…" : "Ghi tên"}
@@ -1410,7 +1423,7 @@ export default function HomeClient() {
               >
                 {phase === "menu" && !askingName && (
                   <>
-                    <button className="btn-pixel btn-gold" onClick={startReading}>Trải bài</button>
+                    <button className="btn-pixel btn-gold" onClick={startReading} onPointerEnter={warmAuth} onFocus={warmAuth}>Trải bài</button>
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     {me?.user && <PageLink className="btn-pixel" href="/nhat-ky">Nhật ký</PageLink>}
                     {(me?.user || me?.configured === false) && (
@@ -1507,12 +1520,14 @@ export default function HomeClient() {
                       <GoogleSignIn
                         onSignedIn={afterSignIn}
                         onError={signInFailed}
-                        fallback={<button className="btn-pixel btn-gold" onClick={login}>Ghi tên</button>}
+                        onFallback={login}
+                        fallback={<button className="btn-pixel btn-gold" onClick={login} disabled={signingIn}>{signingIn ? "Đang mở trang ghi tên…" : "Ghi tên"}</button>}
                       />
                     ) : (
                       <span className="hint">Lúc này chưa ghi tên được, cậu quay lại sau nhé.</span>
                     )}
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Để sau</button>
+                    <span className="hint">Ghi tên là đăng nhập, chỉ lưu tên và email.</span>
                   </>
                 )}
                 {phase === "deciding" && ctx && (

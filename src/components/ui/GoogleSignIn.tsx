@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 /**
  * Ghi tên bằng Google ngay trên trang (Google Identity Services), không chuyển khách sang trang Supabase:
@@ -53,23 +53,36 @@ async function makeNonce() {
   return { raw, hashed: Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("") };
 }
 
+const noopSubscribe = () => () => {};
+const serverFalse = () => false;
+
+/** Trình duyệt trong app (Facebook, Instagram, Zalo, TikTok, WebView Android…) thường chặn popup/FedCM của Google. */
+function isInAppBrowser() {
+  if (typeof navigator === "undefined") return false;
+  return /FBAN|FBAV|Instagram|Zalo|Line\/|TikTok|BytedanceWebview|musical_ly|MicroMessenger|\bwv\b/i.test(navigator.userAgent);
+}
+
 export function GoogleSignIn({
   onSignedIn,
   onError,
+  onFallback,
   fallback,
 }: {
   /** phiên đã mở (cookie Supabase đã ghi) */
   onSignedIn: () => void;
   /** Google hay Supabase từ chối: người trong nhà nói rõ và mời thử lại */
   onError: () => void;
+  /** lối thoát tay chuyển sang Supabase OAuth khi iframe Google bị chặn im lặng */
+  onFallback?: () => void;
   /** nút cũ (chuyển trang qua Supabase) khi không dùng được nút Google */
   fallback: React.ReactNode;
 }) {
   const slot = useRef<HTMLDivElement>(null);
+  const inApp = useSyncExternalStore(noopSubscribe, isInAppBrowser, serverFalse);
   const [state, setState] = useState<"loading" | "ready" | "busy" | "fallback">(CLIENT_ID ? "loading" : "fallback");
 
   useEffect(() => {
-    if (!CLIENT_ID) return;
+    if (!CLIENT_ID || inApp) return;
     let alive = true;
     (async () => {
       // thư viện Supabase (~67 KB gzip) tải cùng lúc với nút Google, chỉ khi khách được mời ghi tên
@@ -113,12 +126,24 @@ export function GoogleSignIn({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (state === "fallback") return <>{fallback}</>;
+  if (inApp || state === "fallback") {
+    return (
+      <>
+        {fallback}
+        {inApp && <span className="hint">Nếu bị chặn trong app, hãy mở trang bằng Chrome hoặc Safari.</span>}
+      </>
+    );
+  }
   return (
     <div className="gsi-slot" aria-busy={state !== "ready"}>
       <div ref={slot} hidden={state === "busy"} />
       {state === "loading" && <span className="hint">Đợi chút nhé…</span>}
       {state === "busy" && <span className="hint">Đang ghi tên cậu…</span>}
+      {state === "ready" && onFallback && (
+        <button type="button" className="gsi-alt" onClick={onFallback}>
+          Không bấm được? Ghi tên cách khác
+        </button>
+      )}
     </div>
   );
 }

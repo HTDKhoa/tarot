@@ -39,9 +39,12 @@ export const viewport: Viewport = {
 /**
  * Trỏ hay chạm vào một lối thì trình duyệt tải trước trang ấy (Chrome, Edge; trình duyệt khác bỏ qua). Chỉ các trang dựng
  * sẵn: chúng là tệp tĩnh, không tốn lượt máy chủ. Nhật ký và thanh toán phải chạy máy chủ nên không tải trước.
+ * Mấy trang chữ và Bộ bài thì dựng sẵn hẳn (prerender), bấm là có ngay; trang chủ có cảnh 3D nên chỉ tải trước.
  */
+const ready = (...paths: string[]) => [{ where: { or: paths.map((href_matches) => ({ href_matches })) }, eagerness: "moderate" }];
 const PREFETCH = JSON.stringify({
-  prefetch: [{ where: { or: ["/", "/\\?*", "/la-bai", "/la-bai/*", "/goi", "/rieng-tu", "/dieu-khoan"].map((href_matches) => ({ href_matches })) }, eagerness: "moderate" }],
+  prefetch: ready("/", "/\\?*", "/la-bai/*"),
+  prerender: ready("/la-bai", "/goi", "/rieng-tu", "/dieu-khoan"),
 });
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

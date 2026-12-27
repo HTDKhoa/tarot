@@ -2,6 +2,7 @@ import { PageLink } from "@/components/ui/PageLink";
 import { PageShell } from "@/components/ui/PageShell";
 import { getUser } from "@/lib/supabase/server";
 import { JournalIndex } from "@/components/journal/JournalIndex";
+import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { DeleteButton } from "@/components/ui/DeleteButton";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,10 @@ export default async function JournalPage() {
   if (!user) {
     return (
       <PageShell title="Nhật ký" lead="Cậu ghi tên (đăng nhập) để xem lại những lần trước nhé.">
-        <PageLink className="btn-pixel btn-gold" href="/?vao=1">Xem bài</PageLink>
+        <div className="page-actions">
+          <JournalSignIn next="/nhat-ky" />
+          <PageLink className="btn-pixel btn-ghost" href="/?vao=1">Vào phòng Nguyệt</PageLink>
+        </div>
       </PageShell>
     );
   }

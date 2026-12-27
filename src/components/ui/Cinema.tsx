@@ -80,18 +80,20 @@ function measure(zone: HTMLElement) {
   const z = zone.getBoundingClientRect();
   const face = zone.querySelector<HTMLElement>(".tarot-card")!;
   const card = { w: face.offsetWidth, h: face.offsetHeight };
-  const cards = [...zone.querySelectorAll<HTMLElement>(".fan-card")].map((el) => {
+  const cards = [...zone.querySelectorAll<HTMLElement>(".fan-card")].map((el, i) => {
     const r = el.firstElementChild!.getBoundingClientRect();
-    return { el, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, near: r.right >= z.left - card.w && r.left <= z.right + card.w };
+    return { i, el, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2, near: r.right >= z.left - card.w && r.left <= z.right + card.w };
   });
   const near = cards.filter((c) => c.near);
   return { cards, near, card, step: near[1].x - near[0].x, y: near[near.length >> 1].y, left: z.left + z.width * 0.07 + card.w * 0.6, right: z.right - z.width * 0.07 - card.w * 0.5, end: Math.max(...near.map((c) => c.x)) };
 }
 
 /** Kéo lá đi ngang dx px trên màn: lá nằm trong vỏ nghiêng (--tilt), trượt thẳng theo vỏ thì cả xấp lệch lên lệch xuống. */
-function slide(el: HTMLElement, dx: number) {
+function slider(el: HTMLElement) {
   const a = (parseFloat(el.style.getPropertyValue("--tilt")) * Math.PI) / 180;
-  return `translate(${(dx * Math.cos(a)).toFixed(1)}px, ${(-dx * Math.sin(a)).toFixed(1)}px)`;
+  const ca = Math.cos(a);
+  const sa = Math.sin(a);
+  return (dx: number) => `translate(${(dx * ca).toFixed(1)}px, ${(-dx * sa).toFixed(1)}px)`;
 }
 
 /** Cả bộ bài úp, dày cạnh, nằm trên lớp trên cùng để đi qua ô cận và ra khỏi màn. */
@@ -146,17 +148,19 @@ export function dealRibbon(zone: HTMLElement) {
   const sweep = (u: number) => mix(left, end, smooth(u));
   const N = 24;
   const top = m.near[m.near.length - 1];
-  for (const c of m.cards) {
-    const { el, x, near } = c;
+  // chỉ hoạt ảnh các lá trong tầm nhìn: lá ngoài khung đứng sẵn đúng chỗ của nó, bỏ ~56 hoạt ảnh rỗng
+  for (const c of m.near) {
+    const { el, x } = c;
     const own = x - pan;
+    const move = slider(el);
     const frames: Keyframe[] = [{ transform: "none", opacity: 0, easing: "step-start" }];
-    // lá ngoài tầm nhìn đứng sẵn ở chỗ của nó; lá nằm trước chỗ tay đặt thì trượt ra ngay nhịp đầu
+    // lá nằm trước chỗ tay đặt thì trượt ra ngay nhịp đầu
     for (let i = 0; i <= N; i++) {
       const u = i / N;
-      const dx = !near ? 0 : own < left ? (left - own) * (1 - smooth(clamp(u * 3))) : Math.min(0, sweep(u) - own);
+      const dx = own < left ? (left - own) * (1 - smooth(clamp(u * 3))) : Math.min(0, sweep(u) - own);
       // trong xấp chỉ lá trên cùng và mấy lá sắp rơi ra là hiện: ba chục cái bóng chồng một chỗ thành một mảng đen
-      const buried = near && c !== top && own - sweep(u) > BURIED * m.step;
-      frames.push({ offset: 0.001 + 0.999 * u, transform: slide(el, dx), opacity: buried ? 0 : 1 });
+      const buried = c !== top && own - sweep(u) > BURIED * m.step;
+      frames.push({ offset: 0.001 + 0.999 * u, transform: move(dx), opacity: buried ? 0 : 1 });
     }
     el.firstElementChild?.animate(frames, { duration: DEAL_MS, delay: deal, fill: "backwards" });
   }
@@ -207,20 +211,29 @@ export async function gatherRibbon(picked: number[]) {
   const sweep = (u: number) => mix(m.end, m.left, smooth(u));
   const N = 20;
   zone.parentElement?.querySelector(".table-count")?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: "forwards" });
-  const last = m.near.filter((c) => !picked.includes(m.cards.indexOf(c))).pop();
-  m.cards.forEach((c, i) => {
-    const { el, x, near } = c;
-    if (picked.includes(i)) return;
-    const frames: Keyframe[] = [];
-    for (let j = 0; j <= N; j++) {
-      const u = j / N;
-      const dx = !near ? 0 : x < m.left ? (m.left - x) * smooth(clamp(u * 3 - 2)) : Math.min(0, sweep(u) - x);
-      frames.push({ transform: slide(el, dx), opacity: near && c !== last && x - sweep(u) > BURIED * m.step ? 0 : 1 });
+  const pickedSet = new Set(picked);
+  let last: (typeof m.near)[number] | undefined;
+  for (let k = m.near.length - 1; k >= 0; k--) {
+    if (!pickedSet.has(m.near[k].i)) {
+      last = m.near[k];
+      break;
     }
-    el.firstElementChild?.animate(frames, { duration: GATHER_MS, delay: REACH, fill: "both" });
+  }
+  for (const c of m.cards) {
+    if (pickedSet.has(c.i)) continue;
+    if (c.near) {
+      const move = slider(c.el);
+      const frames: Keyframe[] = [];
+      for (let j = 0; j <= N; j++) {
+        const u = j / N;
+        const dx = c.x < m.left ? (m.left - c.x) * smooth(clamp(u * 3 - 2)) : Math.min(0, sweep(u) - c.x);
+        frames.push({ transform: move(dx), opacity: c !== last && c.x - sweep(u) > BURIED * m.step ? 0 : 1 });
+      }
+      c.el.firstElementChild?.animate(frames, { duration: GATHER_MS, delay: REACH, fill: "both" });
+    }
     // gom xong thì xấp bài thật (deckAt) thay chỗ chúng
-    el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: REACH + GATHER_MS, fill: "forwards" });
-  });
+    c.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1, delay: REACH + GATHER_MS, fill: "forwards" });
+  }
   const palm = (m.card.w / GRIP_CARD) * PALM;
   const base = m.y + m.card.h * 0.5;
   const lift = REACH + GATHER_MS;
