@@ -37,6 +37,7 @@ const RibbonCard = memo(function RibbonCard({
     <div className={`fan-card ${isPicked ? "is-picked" : ""}`} style={FAN_VARS[i]} data-i={i}>
       <TarotCard
         revealed={false}
+        night
         size="sm"
         tabIndex={isCur ? 0 : -1}
         onClick={isPicked ? undefined : handleClick}
@@ -139,11 +140,27 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     if (!el) return;
     // mở ra ở giữa bộ bài; hai đầu mờ dần để thấy còn bài ở hai bên
     el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
-    // lăn chuột dọc thì đi ngang trong dải, không lia máy hay cuộn trang
+    // lăn chuột dọc thì đi ngang trong dải, không lia máy hay cuộn trang. Một nấc chuột là cả trăm pixel nên dải trượt tới
+    // chỗ mới chứ không nhảy; có gì khác cuộn dải (kéo chuột, phím mũi tên) thì thôi trượt
+    let glide = { raf: 0, to: 0, at: 0, t: 0 };
+    const slide = (t: number) => {
+      const g = glide;
+      g.raf = 0;
+      if (Math.abs(el.scrollLeft - g.at) > 2) return;
+      const x = g.to + (g.at - g.to) * Math.exp(-Math.min(50, t - g.t) / 70);
+      g.t = t;
+      g.at = Math.abs(x - g.to) < 0.5 ? g.to : x;
+      el.scrollLeft = g.at;
+      if (g.at !== g.to) g.raf = requestAnimationFrame(slide);
+    };
     const onWheel = (e: WheelEvent) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
       e.preventDefault();
-      el.scrollLeft += e.deltaY;
+      const end = el.scrollWidth - el.clientWidth;
+      const to = Math.max(0, Math.min(end, (glide.raf ? glide.to : el.scrollLeft) + e.deltaY));
+      if (calm()) el.scrollLeft = to;
+      else if (glide.raf) glide.to = to;
+      else glide = { raf: requestAnimationFrame(slide), to, at: el.scrollLeft, t: performance.now() };
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     // chuột: giữ và kéo để đi dọc dải như vuốt bằng ngón tay; kéo quá vài pixel thì không tính là chọn lá
@@ -188,6 +205,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     window.addEventListener("blur", cancel);
     return () => {
       el.removeEventListener("wheel", onWheel);
+      cancelAnimationFrame(glide.raf);
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);

@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/assets";
+import { CARD_BACK_NIGHT } from "./TarotCard";
 import { clamp, createHand, GRIP_CARD, mix, preloadHand, smooth } from "@/lib/nguyetHand";
 
 const SHEET = { shuffle: "/assets/table/shuffle.webp", down: "/assets/table/laydown.webp" };
@@ -15,7 +16,7 @@ export function Cinema({ shuffling }: { shuffling: boolean }) {
   const [opened, setOpened] = useState(shuffling);
   // nạp sẵn các dải hình khi vừa vào nhà, để cảnh mở ra là có hình ngay
   useEffect(() => {
-    for (const src of Object.values(SHEET)) new Image().src = assetUrl(src);
+    for (const src of [...Object.values(SHEET), CARD_BACK_NIGHT]) new Image().src = assetUrl(src);
     preloadHand();
   }, []);
   if (shuffling && !opened) setOpened(true);

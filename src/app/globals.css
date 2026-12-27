@@ -1371,8 +1371,7 @@ html[data-navigating="true"]::before {
    1) ::before (multiply) nhuộm ánh sáng phòng tím mận + ánh nến ấm từ góc trên phải, kèm hạt giấy 4px đồng chất pixel với khăn.
    2) ::after (screen) đón ánh nến chập chờn đồng bộ theo ngọn nến 3D (--candle-glow) và phản hồi nhẹ khi đầu ngón tay Nguyệt chỉ tới.
    3) Chỉ giữ bóng đổ mềm tự nhiên trên mặt vải (không vẽ thêm viền sáng hay viền khung kép quanh lá). */
-.table-slot .tarot-card,
-.fan-card .tarot-card {
+.table-slot .tarot-card {
   isolation: isolate;
 }
 .table-slot .tarot-face,
@@ -1394,8 +1393,8 @@ html[data-navigating="true"]::before {
       -16px 20px 34px rgba(6, 2, 14, 0.34);
   }
 }
-.table-slot .tarot-card::before,
-.fan-card .tarot-card::before {
+/* dải 78 lá úp không dùng hai lớp này: ánh nến đã nhuộm sẵn trong card_back_night.webp */
+.table-slot .tarot-card::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -1413,8 +1412,7 @@ html[data-navigating="true"]::before {
     repeating-conic-gradient(rgba(22, 12, 28, 0.04) 0% 25%, transparent 0% 50%),
     linear-gradient(218deg, rgba(255, 228, 198, 0.95) 0%, rgba(212, 176, 194, 0.9) 54%, rgba(128, 96, 146, 0.84) 100%);
 }
-.table-slot .tarot-card::after,
-.fan-card .tarot-card::after {
+.table-slot .tarot-card::after {
   content: "";
   position: absolute;
   inset: 0;
@@ -1428,7 +1426,7 @@ html[data-navigating="true"]::before {
 }
 /* Ánh nến 3D đổi liên tục. tableRig ghi --candle-glow thẳng lên từng lá đang nằm trên khăn; biến đăng ký "không kế
    thừa" nên mỗi lần ghi trình duyệt chỉ tính lại style của lá ấy và lớp sáng, không phải cả cây con của vùng bàn.
-   Dải 78 lá úp không được ghi (nhịp chập chờn ở đó dưới 1 mức màu) và giữ mức nền 0.9 này. */
+   Dải 78 lá úp không được ghi (nhịp chập chờn ở đó dưới 1 mức màu); ảnh lưng lá của dải nhuộm sẵn ở mức 0.9 này. */
 @property --candle-glow {
   syntax: "<number>";
   inherits: false;
@@ -2353,7 +2351,7 @@ html[data-navigating="true"]::before {
   background-size: 100% 100%;
   box-shadow: -2px 3px 0 #c9b48c, -4px 6px 0 #8f7a5c, -10px 14px 18px rgba(4, 1, 10, 0.6);
 }
-/* cùng ánh nến trên bàn với lá trong dải (.fan-card .tarot-card::before) */
+/* cùng ánh nến trên bàn với lá trong dải (card_back_night.webp) */
 .deck-lift::after {
   content: "";
   position: absolute;
