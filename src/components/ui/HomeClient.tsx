@@ -36,7 +36,7 @@ import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
 import { isStranger } from "@/lib/supabase/session";
-import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, PROPOSE, SHUFFLED, greeting, vary } from "@/lib/tarot/greeting";
+import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, PROPOSE, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, recallAnswer, recallAsk, vary, type Recall } from "@/lib/tarot/greeting";
 import { CELTIC_LOCKED, SELECTABLE_SPREADS, SPREADS, spreadAllowed, type SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
@@ -49,6 +49,8 @@ type Phase =
   | "menu"
   // Nguyệt hỏi khách muốn được gọi là gì: ngay sau lời chào đầu tiên, hay khi khách bấm "Đổi tên gọi"
   | "naming"
+  // khách quen: Nguyệt hỏi thăm chuyện lần trước, khách bấm một câu để đáp rồi mới tới menu
+  | "recalling"
   | "form"
   // Nguyệt đọc câu hỏi, gợi ý cách trải; khách đồng ý (proposing) hay tự chọn (choosing) rồi mới rút lá
   | "suggesting"
@@ -318,6 +320,9 @@ export default function HomeClient() {
   // Máy chủ thiếu cấu hình (production): đóng cửa, không cho vào nhà.
   const [closed, setClosed] = useState(false);
   const [crisisLocked, setCrisisLocked] = useState(false);
+  const [recall, setRecall] = useState<Recall | null>(null);
+  /** mỗi lần mở trang chỉ xin câu hỏi thăm một lần */
+  const recallAsked = useRef(false);
   const [gate, setGate] = useState<Gate | null>(null);
   const [signingIn, setSigningIn] = useState(false);
   const [stayIndex, setStayIndex] = useState(0);
@@ -440,8 +445,29 @@ export default function HomeClient() {
     await walkIn(skip);
   };
 
+  /**
+   * Khách quen: xin máy chủ câu hỏi thăm chuyện lần trước trong lúc khách còn đang đi vào. Trả về hàm gọi khi tới ghế: có câu rồi
+   * thì Nguyệt hỏi thăm thay lời chào; chưa có thì chào như thường, không bắt khách chờ.
+   */
+  const fetchRecall = () => {
+    if (!me?.user || me.askName || crisisLocked || phase !== "menu" || script.lines.length || recallAsked.current) return () => {};
+    recallAsked.current = true;
+    if (!feelsLikeAsking()) return () => {};
+    let got: Recall | null = null;
+    void fetch("/api/recall", { method: "POST" })
+      .then((r) => r.json())
+      .then((j) => (got = j.recall ?? null))
+      .catch(() => {});
+    return () => {
+      if (!got) return;
+      setRecall(got);
+      say(recallAsk(got, me.name), "recalling");
+    };
+  };
+
   const walkIn = async (skip = false) => {
     storageSet("nguyet_visited", "1");
+    const meet = fetchRecall();
     // máy yếu: khách bấm khi mới có ảnh tĩnh, chờ cảnh thật rồi mới cất bước; cảnh kẹt mạng thì 8 giây sau vẫn vào
     if (sceneStore.get().painted !== "forest") {
       setLighting(true);
@@ -452,6 +478,7 @@ export default function HomeClient() {
     // chờ cảnh trong nhà thật sự lên màn (dựng shader lần đầu có thể khựng) rồi mới cho sáng lên,
     // để lớp phủ không lui đi trên một khung hình cũ của bìa rừng; hộp thoại cũng chờ tới lúc ấy
     const arrive = () => {
+      meet();
       sceneStore.set({ stage: "inside" });
       void whenPainted("house").then(() => {
         setEntering(false);
@@ -469,6 +496,7 @@ export default function HomeClient() {
     setWalking(true);
     sceneStore.set({ stage: "door" });
     if (await walkThrough()) {
+      meet();
       sceneStore.set({ stage: "inside" });
       await whenPainted("house");
       setEntering(false);
@@ -483,6 +511,8 @@ export default function HomeClient() {
       resetTable();
       setLines(crisisLocked ? CRISIS_RETURN : []);
       setPhase(crisisLocked ? "crisis" : "menu");
+      // ra rồi vào lại thì Nguyệt chào câu khác
+      setMe((m) => m && !m.askName && (m.user || !m.configured) ? { ...m, greeting: greeting({ name: m.name, hour: vnHour(), returning: true }) } : m);
       sceneStore.set({ stage: "forest", tag: "neutral" });
       void whenPainted("forest").then(() => sceneStore.set({ fade: 0 }));
     }, calm() ? 0 : FADE_MS);
@@ -1386,6 +1416,16 @@ export default function HomeClient() {
                     )}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
                     {quotaText && <span className="quota-chip">{quotaText.charAt(0).toUpperCase() + quotaText.slice(1)}</span>}
+                  </>
+                )}
+                {phase === "recalling" && recall && (
+                  <>
+                    {recall.replies.map((r) => (
+                      <button key={r.guest} className="btn-pixel" onClick={() => say(recallAnswer(r), "menu")}>
+                        {r.guest}
+                      </button>
+                    ))}
+                    <button className="btn-pixel btn-ghost" onClick={() => say(recallAnswer(), "menu")}>{RECALL_SKIP}</button>
                   </>
                 )}
                 {phase === "proposing" && proposal && (
