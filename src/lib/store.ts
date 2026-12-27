@@ -18,6 +18,8 @@ export interface SceneState {
   /** khẩu hình theo chữ đang hiện trên hộp thoại; im thì khép */
   mouth: Mouth;
   quality: Quality;
+  /** khách để tiếng bật; tiếng chỉ thật sự phát từ cú bấm đầu tiên (lib/sound.ts) */
+  sound: boolean;
   /** 0..1, dùng cho hiệu ứng mờ dần khi chuyển cảnh */
   fade: number;
   /** cảnh bàn: lệch camera sang phải, tính theo phần bề ngang màn (sổ mở bên phải thì bàn lùi sang trái) */
@@ -34,7 +36,7 @@ export interface SceneState {
   painted: "forest" | "house" | null;
 }
 
-let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouth: "kep", quality: "high", fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false, still: false, painted: null };
+let state: SceneState = { stage: "forest", tag: "neutral", speaking: false, mouth: "kep", quality: "high", sound: true, fade: 0, shiftX: 0, pointing: false, typing: false, loaded: false, still: false, painted: null };
 const listeners = new Set<() => void>();
 
 export const sceneStore = {

@@ -12,6 +12,7 @@ import { Cinema, layDeck, gatherRibbon } from "./Cinema";
 import { Doorway } from "./Doorway";
 import { ForestStill } from "./ForestStill";
 import { doorway, meltDoorway, walkThrough } from "@/lib/doorway";
+import { playSound, setHush, setupSound } from "@/lib/sound";
 import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
@@ -132,6 +133,8 @@ const GATE_LINES: Record<Gate, ReaderLine[]> = {
 
 /** Các bước diễn ra trên mặt bàn: máy tự hạ xuống bàn khi bắt đầu, khách đổi góc được bất cứ lúc nào. */
 const TABLE_PHASES: Phase[] = ["shuffling", "picking", "reading", "replying", "deciding", "closing", "summary", "daily"];
+/** Từ lúc Nguyệt luận bài: tiếng nền lùi lại một nửa. */
+const READING_PHASES: Phase[] = ["reading", "replying", "deciding", "closing", "summary", "daily"];
 const toTable = () => {
   rememberTalk();
   sceneStore.set({ stage: "table" });
@@ -158,6 +161,16 @@ const SHUFFLE_MS = 1700;
 const shuffleTime = () => new Promise((r) => setTimeout(r, window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? 0 : SHUFFLE_MS));
 /** Vuốt / cuộn bắt đầu trên một nút, ô nhập hay vùng cuộn thì không tính là đổi góc máy. */
 const isInteractive = (t: EventTarget | null) => t instanceof Element && !!t.closest("button, a, textarea, input, select, [data-scrollable]");
+/**
+ * Lăn chuột hay vuốt ở đây có được đổi góc máy không. Lá bài và nút thì được (chúng chiếm gần hết mặt bàn, bỏ qua là khách thấy
+ * bàn đứng im); chỗ đang tự cuộn (sổ dài, lời thoại dài, dải bài), ô nhập và lớp phủ xem to lá thì không.
+ */
+const movesCamera = (t: EventTarget, root: Element) => {
+  if (!(t instanceof Element) || !root.contains(t) || t.closest("textarea, input, select, .fan-zone")) return false;
+  for (let el: Element | null = t; el && el !== root; el = el.parentElement)
+    if (el.scrollHeight > el.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(el).overflowY)) return false;
+  return true;
+};
 
 /** Thời gian lớp phủ mờ vào/ra (khớp transition của .stage-fade). */
 const FADE_MS = 550;
@@ -839,6 +852,7 @@ export default function HomeClient() {
   const pickFromFan = (i: number) => {
     if (picked.includes(i) || picked.length >= cards.length) return;
     const next = [...picked, i];
+    playSound("chon");
     setPicked(next);
     if (next.length === cards.length) setTimeout(() => showReading(next), 420);
   };
@@ -1208,13 +1222,18 @@ export default function HomeClient() {
     say([{ tag: "neutral", text: vary(ASK_AGAIN) }], "menu");
   };
 
+  useEffect(setupSound, []);
+  // khủng hoảng: im hẳn tới khi khách ra về; từ lúc Nguyệt luận thì nền lùi lại một nửa
+  useEffect(() => setHush(phase === "crisis" && stage !== "forest" ? "off" : READING_PHASES.includes(phase) ? "half" : "none"), [phase, stage]);
+
   // Đổi góc máy: nút luôn hiện, vuốt dọc trên cảnh, bánh xe chuột, phím ↑/↓.
   const canToggle = TABLE_PHASES.includes(phase) || (phase === "done" && cards.length > 0);
   const onTable = stage === "table";
   const showTable = onTable || (leavingTable && stage === "inside");
   useLayoutEffect(slideTalk, [onTable]);
   const touchY = useRef<number | null>(null);
-  const lastWheel = useRef(0);
+  /** cú lăn đang diễn ra: quãng đã dồn, chiều và lúc đổi góc gần nhất */
+  const wheel = useRef({ sum: 0, at: 0, dir: 0, moved: 0 });
   const hasNotebook = (!!ctx || phase === "shuffling") && phase !== "daily";
   useEffect(() => {
     if (!canToggle) return;
@@ -1255,7 +1274,7 @@ export default function HomeClient() {
   const gestures = canToggle
     ? {
         onTouchStart: (e: React.TouchEvent) => {
-          touchY.current = isInteractive(e.target) ? null : e.touches[0].clientY;
+          touchY.current = movesCamera(e.target, e.currentTarget) ? e.touches[0].clientY : null;
         },
         onTouchEnd: (e: React.TouchEvent) => {
           if (touchY.current === null) return;
@@ -1266,11 +1285,20 @@ export default function HomeClient() {
           else if (dy > 60) verticalStep("down", nav);
         },
         onWheel: (e: React.WheelEvent) => {
-          if (isInteractive(e.target) || Math.abs(e.deltaY) < 30) return;
+          if (!e.deltaY || !movesCamera(e.target, e.currentTarget)) return;
+          const w = wheel.current;
           const now = performance.now();
-          if (now - lastWheel.current < 700) return;
-          lastWheel.current = now;
-          verticalStep(e.deltaY < 0 ? "up" : "down", nav);
+          const pause = now - w.at > 250;
+          w.at = now;
+          // bàn di chuột gửi nhiều quãng nhỏ: dồn lại tới khi đủ một nấc
+          w.sum = pause || w.sum * e.deltaY < 0 ? e.deltaY : w.sum + e.deltaY;
+          if (Math.abs(w.sum) < 30) return;
+          const dir = Math.sign(w.sum);
+          // một cú lăn chỉ đi một bước (đà của bàn di chuột còn kéo dài); đổi chiều thì theo ngay
+          if (dir === w.dir && (!pause || now - w.moved < 700)) return;
+          w.dir = dir;
+          w.moved = now;
+          verticalStep(dir < 0 ? "up" : "down", nav);
         },
       }
     : {};

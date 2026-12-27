@@ -6,6 +6,9 @@ import { assetUrl } from "@/lib/assets";
 // Trên bàn tên lá chỉ dùng tiếng Anh (chủ dự án chốt); tên Việt chỉ có trong lời Nguyệt.
 const SUIT: Record<string, string> = { wands: "Wands", cups: "Cups", swords: "Swords", pentacles: "Pentacles" };
 
+/** art/cards_clean.py back_night() */
+export const CARD_BACK_NIGHT = "/assets/cards/card_back_night.webp";
+
 interface Props {
   drawn?: DrawnCard;
   revealed: boolean;
@@ -22,6 +25,8 @@ interface Props {
   tabIndex?: number;
   /** lá đã lật sẵn từ trước khi quay lại bàn: không chạy lại hoạt ảnh lật lá */
   still?: boolean;
+  /** lưng lá đã nhuộm sẵn ánh nến trong ảnh (dải 78 lá): khỏi hòa màu từng lá lúc vẽ */
+  night?: boolean;
 }
 
 /**
@@ -47,11 +52,11 @@ export const CardFace = memo(function CardFace({ card, size = "md", reversed = f
 });
 
 /** Lá bài DOM: mặt sau / mặt trước pixel, lật bằng CSS 3D. Lá ngược thì xoay 180° mặt trước. */
-export const TarotCard = memo(function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex, still = false }: Props) {
+export const TarotCard = memo(function TarotCard({ drawn, revealed, onClick, selected, label, size = "md", highlight, name, pressed, tabIndex, still = false, night = false }: Props) {
   const c = drawn?.card;
   // tranh lá do art/cards_clean.py xuất, số La Mã đã vẽ sẵn trong tranh
   const art = c ? assetUrl(`/assets/cards/art/${String(c.id).padStart(2, "0")}.png`) : null;
-  const backStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_back.png")}")` }), []);
+  const backStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl(night ? CARD_BACK_NIGHT : "/assets/cards/card_back.png")}")` }), [night]);
   const frameStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }), []);
   return (
     <div className={`tarot-slot tarot-${size}`}>

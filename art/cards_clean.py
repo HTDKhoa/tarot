@@ -445,7 +445,37 @@ def cmd_publish():
         total += os.path.getsize(dest)
     for name in ('card_frame.png', 'card_back.png'):
         Image.open(os.path.join(CLEAN, name)).resize((W * WEB_SCALE, H * WEB_SCALE), Image.NEAREST)             .save(os.path.join(out, name), optimize=True)
+    back_night(out)
     print(f'đã xuất tranh, {total // 1024} KB')
+
+
+def back_night(out):
+    """card_back_night.webp: mặt sau đã nhuộm sẵn ánh nến, cho dải 78 lá úp. Cùng công thức với hai lớp hòa màu
+    .table-slot .tarot-card::before (multiply) và ::after (screen, độ đậm 0.9 × 0.85) trong globals.css; đổi bên ấy thì xuất
+    lại. Hòa màu bằng CSS cho 78 lá làm card đồ họa mất 15–25 ms mỗi lần dải nhích, cả cảnh 3D khựng theo."""
+    im = Image.open(os.path.join(out, 'card_back.png')).convert('RGBA')
+    w, h = im.size
+    base = Image.new('RGBA', im.size, (0x14, 0x1a, 0x33, 255))  # --navy, nền của .tarot-back
+    c = np.asarray(Image.alpha_composite(base, im).convert('RGB'), float) / 255
+    y, x = np.mgrid[0:h, 0:w] + 0.5
+
+    def ramp(t, stops):  # nội suy như CSS: trên màu đã nhân alpha
+        at = [s[0] for s in stops]
+        pm = [[ch / 255 * s[2] for ch in s[1]] + [s[2]] for s in stops]
+        v = np.stack([np.interp(t, at, [p[i] for p in pm]) for i in range(4)], -1)
+        return v[..., :3], v[..., 3:]
+
+    a = np.radians(218)
+    dx, dy = np.sin(a), -np.cos(a)
+    t = ((x - w / 2) * dx + (y - h / 2) * dy) / (abs(w * dx) + abs(h * dy)) + 0.5
+    pm, al = ramp(t, [(0, (246, 206, 184), 0.9), (0.52, (184, 146, 174), 0.84), (1, (96, 70, 118), 0.76)])
+    grain = ((x // 8 + y // 8) % 2 == 0)[..., None] * 0.045  # hạt giấy ô 2 px CSS
+    pm, al = pm * (1 - grain) + np.array([22, 12, 28]) / 255 * grain, al * (1 - grain) + grain
+    c = c * (1 - al) + c * pm
+    r = np.hypot((x - 0.88 * w) / (0.95 * w), (y - 0.08 * h) / (0.85 * h))
+    pm, al = ramp(r, [(0, (255, 196, 120), 0.16), (0.55, (255, 170, 90), 0.04), (0.8, (0, 0, 0), 0)])
+    c = c + (pm - c * pm) * 0.9 * 0.85
+    Image.fromarray((c * 255 + 0.5).astype('uint8')).save(os.path.join(out, 'card_back_night.webp'), quality=90, method=6)
 
 
 NEW_CARDS = os.path.join(HERE, 'aseprite', 'new_cards')

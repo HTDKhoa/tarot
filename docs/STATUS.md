@@ -25,6 +25,10 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Tên gọi: lần đầu vào nhà Nguyệt hỏi khách muốn được gọi là gì (`NameForm`), lưu ở `user_metadata.goi_la` của tài khoản (chế độ demo: localStorage); đổi bằng "Đổi tên gọi" ở menu.
 - Pixel art ở `public/assets`, script vẽ lại ở `art/` (`python art/build_all.py`; cảnh trong nhà: `ve_phong.py`, `ve_vat.py`, `anh_tinh.py` ở `art/blender/canh/` và `art/nguyet_v2/vao_phong.py`; bộ cũ `art/nguyet_v2/build_web.py` chỉ còn dùng cho bìa rừng và chân dung, ảnh cũ ở `art/nguyet_v2/web_cu/`).
 
+**Âm thanh**
+- Tiếng đồ vật, không có nhạc (chủ dự án chọn 2026-12-27): gió ngoài rừng, bước chân, cửa, châm nến, lửa trong phòng, xào bài, trải và gom, chọn lá, đặt lá, lật lá. Tự tổng hợp bằng `node art/am_thanh.mjs` (cần ffmpeg) ra `public/assets/tieng/` (413 KB) và `src/data/am_thanh.json`; web phát qua `src/lib/sound.ts`.
+- Tiếng bật sẵn nhưng chỉ tải và phát từ cú bấm đầu; nút "Tiếng: bật/tắt" ở thanh trên và Menu, web nhớ lựa chọn. Nguyệt luận thì nền giảm một nửa; hiện hỗ trợ khủng hoảng thì im hẳn tới khi khách ra về; tab ẩn thì nghỉ. Chưa thử trên Safari và loa điện thoại thật.
+
 **Lá bài**
 - 78 tranh lá vẽ tay (bộ `art/aseprite/new_cards/`, xuất bằng `python art/cards_clean.py publish-new`, xem `docs/CARD_ART.md`), cỡ 97×181, khung mực–vàng–kem; ảnh phóng sẵn ×4 rồi thu nhỏ mượt.
 - Trang Bộ bài (`/la-bai`, `/la-bai/[slug]`): tra cứu tranh và nghĩa cả 78 lá, lá trên khăn của Nguyệt, nghĩa trên sổ của Bấc.
@@ -80,5 +84,5 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - Lời dặn khi không có AI lấy từ lá cuối của hình trải chính; khi có AI vẫn do AI viết, chưa kiểm lại xem có tổng hợp đủ các lá chính không.
 - `npm run build:demo`: bước Vite cần cài lại `node_modules` trên Windows (thiếu `@rolldown/binding-win32-x64-msvc`).
 - Trang Gói/Nhật ký/Điều khoản dùng layout đơn giản, chưa được chăm chút như cảnh chính.
-- Chưa có âm thanh, tổng kết tháng, bộ nhớ dài hạn, "quên chuyện này", cài đặt xưng hô.
+- Chưa có tổng kết tháng, bộ nhớ dài hạn, "quên chuyện này", cài đặt xưng hô.
 - Điều khoản/quyền riêng tư là bản nháp, cần rà soát pháp lý.
