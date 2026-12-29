@@ -5,6 +5,7 @@ import type { Me } from "@/components/ui/TopBar";
 import { OLD_PLANS, formatVnd } from "@/lib/plans";
 import { sessionGet, sessionSet } from "@/lib/storage";
 import { hasSession } from "@/lib/supabase/session";
+import { TEA_PAID } from "./TeaSlip";
 
 const KEY = "nguyet_so_du";
 const day = (iso: string) => new Date(iso).toLocaleDateString("vi-VN");
@@ -19,17 +20,23 @@ export function WalletNow() {
     const known = sessionGet(KEY);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (known) setStatus(JSON.parse(known));
-    fetch("/api/me", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((me: Me) => {
-        setStatus(me.status ?? null);
-        sessionSet(KEY, JSON.stringify(me.status ?? null));
-      })
-      .catch(() => {});
-    fetch("/api/wallet", { cache: "no-store" })
-      .then((r) => r.json())
-      .then((j: { rows?: WalletRow[] }) => setRows(j.rows ?? []))
-      .catch(() => {});
+    const load = () => {
+      fetch("/api/me", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((me: Me) => {
+          setStatus(me.status ?? null);
+          sessionSet(KEY, JSON.stringify(me.status ?? null));
+        })
+        .catch(() => {});
+      fetch("/api/wallet", { cache: "no-store" })
+        .then((r) => r.json())
+        .then((j: { rows?: WalletRow[] }) => setRows(j.rows ?? []))
+        .catch(() => {});
+    };
+    load();
+    // tiền vừa về trong lúc bảng quét mã đang mở: số dư phía sau đổi theo
+    window.addEventListener(TEA_PAID, load);
+    return () => window.removeEventListener(TEA_PAID, load);
   }, []);
   if (!status) return null;
   return (

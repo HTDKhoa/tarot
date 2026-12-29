@@ -2,6 +2,7 @@
 import { useState, useSyncExternalStore } from "react";
 import { TOPUP_MAX, TOPUP_MIN, formatVnd, isTopup } from "@/lib/plans";
 import { hasSession } from "@/lib/supabase/session";
+import { TeaSlip, type TeaOrder } from "./TeaSlip";
 
 const never = () => () => {};
 
@@ -10,6 +11,9 @@ export function BuyButton({ amount }: { amount: number }) {
   const loggedIn = useSyncExternalStore(never, hasSession, () => false);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
+  // đơn đã tạo mà chưa trả: đóng bảng rồi bấm lại thì mở đúng mã ấy, không tạo đơn mới
+  const [order, setOrder] = useState<TeaOrder | null>(null);
+  const [open, setOpen] = useState(false);
   const buy = async () => {
     setErr(null);
     if (!loggedIn) {
@@ -20,6 +24,7 @@ export function BuyButton({ amount }: { amount: number }) {
       return;
     }
     if (!isTopup(amount)) return setErr(`Cậu gửi từ ${formatVnd(TOPUP_MIN)} tới ${formatVnd(TOPUP_MAX)} nhé.`);
+    if (order?.amount === amount) return setOpen(true);
     setBusy(true);
     // lỗi mạng và lỗi máy chủ đều thành một câu khách hiểu được, không lộ lỗi kỹ thuật (tiếng Anh) ra màn hình
     let r: Response;
@@ -30,12 +35,12 @@ export function BuyButton({ amount }: { amount: number }) {
       return setBusy(false);
     }
     const j = await r.json().catch(() => ({}));
-    if (r.ok && j.checkoutUrl) {
-      location.href = j.checkoutUrl;
-      return;
+    setBusy(false);
+    if (r.ok && j.qrCode) {
+      setOrder(j);
+      return setOpen(true);
     }
     setErr(typeof j.error === "string" ? j.error : "Chưa tạo được mã thanh toán, lỗi ở phía ta. Cậu bấm lại sau ít phút nhé.");
-    setBusy(false);
   };
   return (
     <div>
@@ -46,6 +51,15 @@ export function BuyButton({ amount }: { amount: number }) {
         <p className="form-error" role="alert">
           {err}
         </p>
+      )}
+      {open && order && (
+        <TeaSlip
+          order={order}
+          onClose={(paid) => {
+            setOpen(false);
+            if (paid) setOrder(null);
+          }}
+        />
       )}
     </div>
   );

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { isPayOSConfigured, newOrderCode, payos } from "@/lib/payos";
+import { bankName, isPayOSConfigured, newOrderCode, payos } from "@/lib/payos";
 import { isTopup, TOPUP_MAX, TOPUP_MIN, formatVnd } from "@/lib/plans";
 import { SITE_URL } from "@/lib/config";
 
@@ -45,5 +45,14 @@ export async function POST(req: Request) {
     checkout_url: link.checkoutUrl,
   });
   if (error) return NextResponse.json({ error: FAILED }, { status: 500 });
-  return NextResponse.json({ checkoutUrl: link.checkoutUrl, orderCode });
+  // khách quét mã ngay tại trang Tiền trà (TeaSlip.tsx), không phải sang trang của payOS
+  return NextResponse.json({
+    orderCode,
+    amount,
+    qrCode: link.qrCode,
+    bank: bankName(link.bin),
+    accountNumber: link.accountNumber,
+    accountName: link.accountName,
+    description: link.description,
+  });
 }

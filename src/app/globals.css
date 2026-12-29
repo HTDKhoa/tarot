@@ -730,6 +730,169 @@ html[data-navigating="true"]::before {
   outline: 2px dashed var(--gold-hi);
   outline-offset: 3px;
 }
+/* ---------- lời dẫn cho khách tới lần đầu (Prologue): trời tối, bộ bài tản đi mỗi lá một ngả, rồi màn đêm vén lên và
+   lá còn lại bay vào ngôi nhà ---------- */
+.prologue {
+  --card: clamp(64px, 11vh, 104px);
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  overflow: clip;
+  cursor: pointer;
+}
+.prologue::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 34%, rgba(74, 62, 110, 0.5), transparent 22rem), var(--night);
+  opacity: 0.96;
+  transition: opacity 2.4s ease-in-out;
+}
+/* nền dưới chữ ở lại khi màn đêm đã vén */
+.prologue::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: min(30rem, 66%);
+  background: linear-gradient(180deg, transparent, rgba(8, 6, 13, 0.88) 38%, rgba(8, 6, 13, 0.94));
+}
+.prologue.beat-2::before {
+  opacity: 0;
+}
+.prologue-cards img {
+  position: absolute;
+  z-index: 1;
+  left: calc(50% - var(--card) / 2);
+  top: 33%;
+  width: var(--card);
+  height: auto;
+  translate: 0 -50%;
+  /* ảnh lưng bài phóng sẵn ×4, thu nhỏ mượt như mọi lá bài khác */
+  image-rendering: auto;
+  opacity: 0;
+}
+.prologue-cards img:nth-child(1) {
+  --fan: translateX(-90%) rotate(-20deg);
+  --go: translate(-62vw, -16vh) rotate(-75deg);
+}
+.prologue-cards img:nth-child(2) {
+  --fan: translate(-54%, -7%) rotate(-12deg);
+  --go: translate(46vw, -44vh) rotate(60deg);
+}
+.prologue-cards img:nth-child(3) {
+  --fan: translate(-18%, -11%) rotate(-4deg);
+  --go: translate(-34vw, -52vh) rotate(-40deg);
+}
+.prologue-cards img:nth-child(4) {
+  --fan: translate(18%, -11%) rotate(4deg);
+  --go: translate(64vw, 6vh) rotate(95deg);
+}
+.prologue-cards img:nth-child(5) {
+  --fan: translate(54%, -7%) rotate(12deg);
+  --go: translate(12vw, -62vh) rotate(35deg);
+}
+.prologue-cards img:nth-child(6) {
+  --fan: translateX(90%) rotate(20deg);
+  --go: rotate(-6deg);
+}
+.prologue.is-told .prologue-cards img {
+  animation: prologue-fly 6s cubic-bezier(0.45, 0, 0.55, 1) both;
+}
+.prologue.is-told .prologue-cards img:nth-child(2) {
+  animation-delay: 0.3s;
+}
+.prologue.is-told .prologue-cards img:nth-child(3) {
+  animation-delay: 0.6s;
+}
+.prologue.is-told .prologue-cards img:nth-child(5) {
+  animation-delay: 0.8s;
+}
+.prologue.is-told .prologue-cards img:nth-child(6) {
+  animation-name: prologue-stay;
+}
+@keyframes prologue-fly {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  14%,
+  40% {
+    opacity: 1;
+    transform: var(--fan);
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: var(--go);
+  }
+}
+@keyframes prologue-stay {
+  0% {
+    opacity: 0;
+    transform: none;
+  }
+  14%,
+  50% {
+    opacity: 1;
+    transform: var(--fan);
+  }
+  100% {
+    opacity: 1;
+    transform: var(--go);
+  }
+}
+/* lá ở lại nhỏ dần vào ô cửa sổ sáng của ngôi nhà */
+.prologue.beat-2 .prologue-cards img {
+  animation: none;
+}
+.prologue.beat-2 .prologue-cards img:nth-child(6) {
+  animation: prologue-home 3.2s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+@keyframes prologue-home {
+  0% {
+    opacity: 1;
+    transform: var(--go);
+  }
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(8deg) scale(0.16);
+  }
+}
+.prologue-story {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: max(5vh, 1.5rem, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(100vw - 2.4rem, 36rem);
+  text-align: center;
+}
+.prologue-story p {
+  margin-bottom: 0.9rem;
+  line-height: 1.6;
+  letter-spacing: 0.008em;
+  text-wrap: balance;
+  color: var(--cream);
+  text-shadow: 0 2px 6px #000;
+  opacity: 0;
+  transition: opacity 1.1s ease-out;
+}
+.prologue.is-told .prologue-story p.is-on {
+  opacity: 1;
+}
+.prologue-story .btn-pixel {
+  margin-top: 0.5rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .prologue-cards {
+    display: none;
+  }
+}
 .hero-sub {
   margin: 0.8rem auto 1.2rem;
   max-width: 34rem;
@@ -3351,6 +3514,202 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
 }
 .plan-faq {
   margin-top: 2rem;
+}
+
+/* ---------- tờ giấy tiền trà (TeaSlip): mã quét đặt trên khăn bàn của Nguyệt ---------- */
+.tea-slip {
+  --k: 3; /* cỡ phóng hình ấm, chén */
+  width: min(25rem, calc(100vw - 1.5rem));
+  max-width: none;
+  max-height: calc(100dvh - 1.5rem);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  color: var(--cream);
+  background:
+    radial-gradient(ellipse 85% 13rem at 50% 0, rgba(196, 112, 44, 0.42), transparent),
+    /* sao thêu trên khăn chỉ ở quanh ấm chén, xuống tới chữ thì khăn trơn */
+    linear-gradient(180deg, transparent calc(34px * var(--k)), #32122c calc(34px * var(--k) + 2rem)),
+    url("/assets/table/cloth_tile.png") 0 0 / 192px,
+    #32122c;
+}
+.tea-slip[open] {
+  animation: tea-lay 0.34s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.tea-slip::backdrop {
+  background: rgba(8, 6, 13, 0.82);
+  animation: tea-dim 0.24s ease-out;
+}
+@keyframes tea-lay {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+@keyframes tea-dim {
+  from {
+    opacity: 0;
+  }
+}
+.tea-slip-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.1rem 1.2rem;
+  text-align: center;
+}
+.tea-things {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.9rem;
+  height: calc(34px * var(--k));
+}
+.tea-things img {
+  display: block;
+  height: auto;
+}
+.tea-pot {
+  width: calc(55px * var(--k));
+}
+.tea-cup {
+  position: relative;
+}
+.tea-cup img {
+  width: calc(30px * var(--k));
+}
+/* khói trà: 10 khung 18×46 xếp ngang, chân khói chạm mặt trà */
+.tea-steam {
+  position: absolute;
+  left: calc(4px * var(--k));
+  bottom: calc(12px * var(--k));
+  width: calc(18px * var(--k));
+  height: calc(22px * var(--k));
+  mask-image: linear-gradient(180deg, transparent, #000 70%);
+  background-size: calc(180px * var(--k)) calc(46px * var(--k));
+  background-position: 0 100%;
+  image-rendering: pixelated;
+  opacity: 0.6;
+  animation: tea-steam 1.7s steps(10) infinite;
+}
+@keyframes tea-steam {
+  to {
+    background-position-x: calc(-180px * var(--k));
+  }
+}
+.tea-title {
+  font-family: var(--font-pixel);
+  font-size: 2rem;
+  line-height: 1.05;
+  color: var(--gold-hi);
+  text-wrap: balance;
+  font-variant-numeric: tabular-nums;
+}
+/* giấy kem phẳng và sáng: máy quét cần mực đậm trên nền nhạt, không phủ gì lên mã */
+.tea-paper {
+  padding: 6px;
+  background: var(--candle-cream);
+  box-shadow:
+    0 0 0 2px var(--leather),
+    0 6px 0 rgba(0, 0, 0, 0.45);
+}
+.tea-paper img {
+  display: block;
+}
+.tea-line {
+  max-width: 32ch;
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.tea-line.for-touch {
+  display: none;
+}
+@media (pointer: coarse) {
+  .tea-line.for-mouse {
+    display: none;
+  }
+  .tea-line.for-touch {
+    display: block;
+  }
+}
+.tea-wait {
+  max-width: 38ch;
+  color: #cdbfd0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.tea-wait:empty {
+  display: none;
+}
+.tea-actions {
+  display: grid;
+  gap: 0.6rem;
+  width: 100%;
+  margin-top: 0.2rem;
+}
+.tea-hand {
+  width: 100%;
+  text-align: left;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+.tea-hand summary {
+  padding: 0.5rem 0;
+  text-align: center;
+  cursor: pointer;
+  color: var(--gold-hi);
+}
+.tea-hand summary:focus-visible,
+.tea-copy:focus-visible {
+  outline: 2px dashed var(--gold-hi);
+  outline-offset: 2px;
+}
+.tea-hand dl > div {
+  display: grid;
+  grid-template-columns: 6.6rem 1fr auto;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.75rem;
+  border-top: 1px solid rgba(235, 222, 190, 0.22);
+}
+.tea-hand dt {
+  color: #cdbfd0;
+}
+.tea-hand dd {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.tea-hand p {
+  margin-top: 0.5rem;
+  color: #cdbfd0;
+}
+.tea-copy {
+  min-height: 2.5rem;
+  padding: 0 0.3rem;
+  border: 0;
+  background: none;
+  color: var(--gold-hi);
+  font-family: var(--font-pixel);
+  font-size: var(--text-label-xs);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+/* tiền về: mã cất đi, chén trà rót đầy đứng giữa bàn */
+.tea-things.is-paid {
+  --k: 5;
+  justify-content: center;
+}
+.tea-things.is-paid .tea-pot {
+  display: none;
+}
+/* màn thấp: ấm chén nhỏ lại để mã và nút lưu vẫn trong một màn */
+@media (max-height: 700px) {
+  .tea-slip {
+    --k: 2;
+  }
 }
 
 /* ---------- màn cảm ứng: mọi thứ bấm được có vùng chạm tối thiểu 44px ---------- */

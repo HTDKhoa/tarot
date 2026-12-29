@@ -18,6 +18,7 @@ import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
 import type { LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
+import { Prologue } from "./Prologue";
 
 // Bàn và sổ nạp chậm bằng React.lazy, mỗi phần MỘT lời import dùng chung cho lần làm nóng lúc rảnh (effect bên dưới)
 // và lần dựng thật. next/dynamic tách chunk riêng cho lời import nằm trong nó, nên làm nóng bằng import() rời chỉ tải
@@ -280,6 +281,8 @@ const TURN_LINES = {
 /** Hết giờ thì từ chối, để chỗ gọi rơi vào nhánh lỗi mạng sẵn có. */
 const timeout = <T,>(p: Promise<T>, ms: number) =>
   Promise.race([p, new Promise<never>((_, reject) => setTimeout(() => reject(new Error("hết giờ")), ms))]);
+/** đã nghe chuyện bộ bài đi lạc (Prologue) */
+const STORY_KEY = "nguyet_nghe_chuyen";
 /** "Ngồi thêm một lúc": Nguyệt ở lại bầu bạn, không bài, không khuyên; lần lượt từng câu. */
 const CRISIS_STAY: ReaderLine[] = [
   { tag: "gentle", text: "Ừ, cậu cứ ngồi đây. Ta không đi đâu cả." },
@@ -293,6 +296,8 @@ export default function HomeClient() {
   const [leavingTable, setLeavingTable] = useState(false);
   const [me, setMe] = useState<Me | null>(null);
   const [visited, setVisited] = useState(false);
+  /** khách tới lần đầu: kể chuyện bộ bài đi lạc trước khi hiện bìa rừng */
+  const [prologue, setPrologue] = useState(false);
   const [phase, setPhase] = useState<Phase>("menu");
   // more: lời còn đang tới, hộp thoại đọc hết phần đã có thì chờ chứ chưa khép
   const [script, setScript] = useState<{ id: number; lines: ReaderLine[]; more?: boolean }>({ id: 0, lines: [] });
@@ -427,7 +432,7 @@ export default function HomeClient() {
       setGate("retry");
       sceneStore.set({ stage: "gate" });
       history.replaceState(null, "", "/");
-    }
+    } else if (storageGet("nguyet_visited") !== "1" && storageGet(STORY_KEY) !== "1") setPrologue(true);
   }, [loadMe]);
 
   // Giữ lớp DOM mặt bàn sống thêm một nhịp khi ngẩng lên mặt Nguyệt để lá bài và sổ trượt theo mặt bàn 3D rồi mới gỡ
@@ -1349,7 +1354,17 @@ export default function HomeClient() {
       )}
 
       {/* lúc máy đi tới cửa hay dừng trước thềm, khối chữ mờ dần đi chứ không biến mất ngay; inert để không bấm lại được */}
-      {(stage === "forest" || stage === "gate" || stage === "door") && (
+      {prologue && stage === "forest" && (
+        <Prologue
+          onDone={() => {
+            storageSet(STORY_KEY, "1");
+            setPrologue(false);
+            // nút vừa bấm đã mất: đưa tiêu điểm bàn phím sang nút mời vào nhà
+            requestAnimationFrame(() => document.querySelector<HTMLElement>(".hero-actions button")?.focus());
+          }}
+        />
+      )}
+      {!prologue && (stage === "forest" || stage === "gate" || stage === "door") && (
         <section className={`forest-hero ${stage !== "forest" ? "is-leaving" : ""}`} inert={stage !== "forest"}>
           <h1 className="title-pixel">Ngôi Nhà Bên Gốc Liễu</h1>
           <p className="hero-sub">Chuyện kể rằng bên gốc liễu già có một cô gái biết xem bài. Người ta đồn khách chưa kịp hỏi, cô đã biết họ đang lo chuyện gì.</p>

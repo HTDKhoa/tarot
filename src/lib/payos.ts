@@ -21,3 +21,20 @@ export function newOrderCode() {
   crypto.getRandomValues(rand);
   return Math.floor(Date.now() / 1000) * 1000 + (rand[0] % 1000);
 }
+
+/** Tên ngân hàng theo mã BIN của VietQR, cho khách nhập tay khi không quét được mã. Mã lạ thì trả về null, không đoán. */
+const BANKS: Record<string, string> = {
+  "970403": "Sacombank",
+  "970405": "Agribank",
+  "970407": "Techcombank",
+  "970415": "VietinBank",
+  "970416": "ACB",
+  "970418": "BIDV",
+  "970422": "MB Bank",
+  "970423": "TPBank",
+  "970432": "VPBank",
+  "970436": "Vietcombank",
+  "970448": "OCB",
+  "970452": "KienlongBank",
+};
+export const bankName = (bin: string) => BANKS[bin] ?? null;
