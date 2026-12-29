@@ -5,11 +5,12 @@ import { useScene } from "@/lib/store";
 
 /**
  * Chuyện "bộ bài đi lạc" (cũng là nghĩa của tên miền Stray Cards), chỉ kể cho khách tới lần đầu.
- * Câu cuối dừng ở gốc liễu để nối thẳng vào lời giới thiệu ở bìa rừng; không nói lá đi lạc ấy là lá nào.
+ * Câu cuối dừng ở gốc liễu để nối thẳng vào lời giới thiệu ở bìa rừng; không nói lá đi lạc ấy là lá nào,
+ * cũng không gợi ý các lá kia giờ là ai, làm gì (chủ dự án quyết 2026-12-30).
  */
 const STORY = [
   "Ngày xưa có một bộ bài tarot. Một đêm nọ, các lá bài rủ nhau bỏ đi, mỗi lá một ngả.",
-  "Đi lâu ngày, chúng hóa thành người. Có lá theo một gánh xiếc, có lá lên núi ở một mình.",
+  "Đi lâu ngày, chúng hóa thành người, sống lẫn giữa mọi người mà không ai hay.",
   "Còn một lá đi lạc vào khu rừng này, rồi ở lại bên gốc liễu già.",
 ];
 const LAST = STORY.length - 1;
@@ -55,7 +56,7 @@ export function Prologue({ onDone }: { onDone: () => void }) {
             onDone();
           }}
         >
-          {beat === LAST ? "Ghé ngôi nhà ấy" : "Bỏ qua"}
+          {beat === LAST ? "Tới ngôi nhà ấy" : "Bỏ qua"}
         </button>
       </div>
     </section>

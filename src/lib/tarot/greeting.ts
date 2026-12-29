@@ -79,10 +79,10 @@ const ANYTIME = [
 /** Câu mời ở menu (Trải bài, Lá bài của ngày): hỏi muốn xem gì. "Muốn hỏi chuyện gì" để dành cho ô nhập (FORM_INVITES), khỏi hỏi trùng. */
 export const ASK_TODAY = [
   "Cậu muốn xem chuyện gì?",
-  "Cậu muốn ta xem bài cho không?",
-  "Để ta xem bài cho cậu nhé?",
-  "Cậu tới xem bài hả?",
-  "Cậu muốn xem bài không?",
+  "Hôm nay cậu tới vì chuyện gì?",
+  "Để ta trải bài cho cậu nhé?",
+  "Cậu đang bận lòng chuyện gì à?",
+  "Có chuyện gì khiến cậu cứ nghĩ mãi không?",
 ];
 export const ASK_AGAIN = ["Cậu còn muốn hỏi gì nữa không?", "Cậu muốn xem gì nữa không?", "Cậu muốn hỏi thêm gì không?", "Còn gì nữa thì cậu cứ hỏi nhé."];
 
