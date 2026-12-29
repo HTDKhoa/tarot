@@ -4,6 +4,8 @@ Ngày 27/12/2026. Chủ dự án đã chọn cách **nạp tiền, trừ dần t
 
 **Nhãn:** [Đ] đo từ mã · [T] tra được, có nguồn ở cuối · [G] giả định của tôi. Chưa gọi API thật lần nào, nên mọi chi phí AI dưới đây là **ước lượng**.
 
+**Cập nhật 28/12/2026: gộp lời dặn.** Bốn loại lời gọi Sonnet nay dùng chung một bản dặn và một khuôn trả lời, nên cả buổi chỉ trả đủ tiền lời dặn một lần (khoảng 1.750đ), các lần sau khoảng 70đ. Cùng ngày chủ dự án chọn giữ giá một lá khoảng 10.000đ, nên hệ số lên **3,1** (biên khoảng 68%, sau thuế khoảng 58%). Ước lượng mới, khách trả: 1 lá 10.000đ (nặng 31.000đ), 3 lá 13.000đ (38.000đ), 5 lá 15.000đ (43.000đ), Celtic 21.000đ (43.000đ). Các bảng bên dưới là số trước khi gộp, với hệ số 2,5. Khách dừng quá 5 phút giữa hai lời gọi thì lần sau trả đủ tiền lời dặn lại, thêm khoảng 5.200đ. Ba gói tên Trăng Non, Trăng Khuyết, Trăng Rằm, ô tự nhập tên Tùy Tâm, từ 15.000đ; với khách gọi là "tiền trà".
+
 ## 1. Kết luận
 
 - Khách nạp tiền qua QR. Mỗi buổi xem, web lấy số token thật Claude báo về, tính ra tiền vốn, **nhân 2,5** rồi trừ vào số dư.
@@ -20,7 +22,7 @@ Ngày 27/12/2026. Chủ dự án đã chọn cách **nạp tiền, trừ dần t
 | 5 lá | 14.350đ | 38.700đ | khoảng 3 buổi rưỡi |
 | Celtic 10 lá | 19.300đ | 36.250đ | khoảng 2 buổi rưỡi |
 
-Bản gửi lần đầu ghi 3 lá 10.250đ, vì tính trước một cách giảm chi phí (dùng chung bộ nhớ đệm giữa các loại lời gọi). Tra lại tài liệu của Claude thì cách ấy không dùng được: mỗi loại lời gọi có khuôn trả lời riêng, mà đổi khuôn là mất bộ nhớ đệm. Biên vẫn 60%.
+Bản gửi lần đầu ghi 3 lá 10.250đ, vì tính trước một cách giảm chi phí (dùng chung bộ nhớ đệm giữa các loại lời gọi). Tra lại tài liệu của Claude thì cách ấy không dùng được khi mỗi loại lời gọi có khuôn trả lời riêng, vì đổi khuôn là mất bộ nhớ đệm (đã gỡ bằng khuôn chung ngày 28/12/2026). Biên vẫn 60%.
 
 ## 2. Một lượt xem tốn bao nhiêu
 

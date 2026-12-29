@@ -7,9 +7,9 @@ import { playSound } from "./sound";
 import { tableRig } from "./tableRig";
 
 /**
- * Nguyệt đặt từng lá khách vừa chọn vào ô của nó, ngay trước mắt khách: tay nàng xuống chỗ lá đang nằm, kẹp lấy, nhấc sang ô, chạm cạnh
- * gần khách xuống khăn trước, hạ nốt cạnh kia, mở ngón rồi đi thẳng sang lá kế. Lá chưa tới lượt cứ nằm chờ trên khăn, nên bàn không lúc
- * nào trống. Lá là lá DOM thật; bàn tay ở nguyetHand.ts.
+ * Nguyệt đặt từng lá khách vừa chọn vào ô của nó, ngay trước mắt khách: tay nàng vuốt các lá ấy về một xấp ở chỗ khăn trống (chúng đang
+ * nằm giữa khăn, đúng chỗ các ô sắp đặt), kẹp lấy lá trên cùng, nhấc sang ô, chạm cạnh gần khách xuống khăn trước, hạ nốt cạnh kia, mở ngón
+ * rồi quay lại lấy lá kế. Lá là lá DOM thật; bàn tay ở nguyetHand.ts.
  */
 
 /** Một lá: với tới, kẹp, nhấc sang, đặt xuống (ms); lá cuối xong thì rút tay. Bàn đông lá thì nhanh tay hơn, để khách không phải chờ. */
@@ -19,6 +19,9 @@ const CARRY_MS = 460;
 const LAY_MS = 190;
 const EACH_MS = REACH_MS + GRIP_MS + CARRY_MS + LAY_MS;
 const OUT_MS = 420;
+/** Vuốt các lá đã chọn về một xấp, trước lá đầu; xấp nằm phía trên thì thêm một nhịp đưa lên. */
+const PILE_MS = 460;
+const PILE_UP_MS = 660;
 const pace = (n: number) => (n <= 3 ? 1 : n <= 5 ? 0.8 : 0.5);
 /** Khách nói tiếp trước khi nàng đặt xong: nàng làm nốt nhanh chừng này lần. */
 const HURRY = 4;
@@ -226,7 +229,7 @@ export function placeCards(field: HTMLElement) {
     const x = (to.left + to.right) / 2;
     // lá cuộn khuất khỏi dải thì đi từ mép màn gần nhất, không từ quá xa
     const fx = Math.min(Math.max(f.left + f.width / 2, -f.width), window.innerWidth + f.width);
-    return [{ slot, shell, x, y: to.bottom, originX: x - box.left, originY: to.bottom - box.top, k: cardW / GRIP_CARD, fx, fy: f.bottom, small: f.width / cardW, landed: false }];
+    return [{ slot, shell, x, y: to.bottom, originX: x - box.left, originY: to.bottom - box.top, k: cardW / GRIP_CARD, fx, fy: f.bottom, small: f.width / cardW, to, landed: false }];
   });
   if (!plans.length) return;
   type Plan = (typeof plans)[number];
@@ -236,12 +239,63 @@ export function placeCards(field: HTMLElement) {
   const p = pace(plans.length);
   /** Lá nhỏ trong dải lớn dần lên cỡ lá trên bàn; bàn tay chỉ lớn theo một nửa, để không phồng lên trông thấy. */
   const grip = (c: Plan, scale: number) => c.k * (0.5 + 0.5 * scale);
-  const lie = (c: Plan) => (c.shell.style.transform = `translate(${(c.fx - c.x).toFixed(1)}px, ${(c.fy - c.y).toFixed(1)}px) scale(${c.small.toFixed(3)})`);
+  /** Lá nằm ngang trong ô (thập tự Celtic) thì lúc chờ vẫn nằm dọc như các lá khác, `turn` 1 → 0 là tay nàng xoay nó ngang ra khi đặt. */
+  const pose = (c: Plan, x: number, y: number, scale: number, turn: number, tilt = 0, squash = 1) => {
+    let [dx, dy, angle] = [x - c.x, y - c.y, tilt];
+    if (turn && c.to.width > c.to.height) {
+      const a = (turn * Math.PI) / 2;
+      const low = c.to.height / 2;
+      dx += scale * low * Math.sin(a);
+      dy += scale * (low * Math.cos(a) - mix(low, c.to.width / 2, turn));
+      angle -= turn * 90;
+    }
+    c.shell.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px) rotate(${angle.toFixed(2)}deg) scale(${scale.toFixed(3)}, ${(scale * squash).toFixed(3)})`;
+  };
+  const lie = (c: Plan) => pose(c, c.fx, c.fy, c.small, 1);
   for (const c of plans) {
     c.slot.dataset.placing = "true";
     c.shell.style.transformOrigin = `${c.originX}px ${c.originY}px`;
     lie(c);
   }
+
+  // Xấp chờ: bên trái hình trải nếu còn đủ chỗ, không thì phía Nguyệt ngồi, ngay trên ô nào còn trống nhiều nhất (có thể thò ra mép trên màn).
+  const small = Math.min(...plans.map((c) => c.small));
+  const wide = small * plans[0].k * GRIP_CARD;
+  const beside = Math.min(...plans.map((c) => c.to.left)) - 24 - wide / 2;
+  const above = (x: number) => Math.min(...plans.filter((c) => Math.abs(c.x - x) < (wide + c.to.width) / 2).map((c) => c.to.top)) - 10;
+  const roomy = plans.reduce((a, c) => (above(c.x) > above(a.x) + 1 ? c : a));
+  const pile = beside - wide / 2 >= 10 ? { x: beside, y: plans[0].fy } : { x: roomy.x, y: Math.min(plans[0].fy, above(roomy.x)) };
+  const up = pile.y < plans[0].fy - 20;
+  /** Tay bắt đầu vuốt từ lá xa xấp nhất. */
+  const far = plans.reduce((a, c) => (Math.abs(c.fx - pile.x) > Math.abs(a.fx - pile.x) ? c : a));
+  const [farX, farY] = [far.fx, far.fy];
+  const starts = plans.map((c) => ({ x: c.fx, y: c.fy, small: c.small }));
+  /** Xấp còn từ lá i trở đi: lá sắp đặt nằm trên cùng, mỗi lá bên dưới lệch ra một chút cho thấy bề dày. Sâu hơn bốn lá thì ẩn, kẻo bóng chồng thành mảng đen. */
+  const stack = (i: number) =>
+    plans.slice(i).forEach((c, r, rest) => {
+      const top = Math.min(rest.length, 4) - 1;
+      const high = r ? Math.min(r - 1, top) : top;
+      c.shell.style.opacity = r > top ? "0" : "";
+      Object.assign(c, { fx: pile.x + high, fy: pile.y - high * 1.5, small });
+      c.slot.style.zIndex = r ? "1" : "2";
+      lie(c);
+    });
+  const gather = (u: number) => {
+    // gom đủ lá theo chiều ngang rồi mới đưa cả xấp lên, không lá nào bị bỏ lại
+    const along = smooth(clamp(up ? u * 1.6 : u));
+    const x = mix(farX, pile.x, along);
+    const y = mix(farY, pile.y, smooth(clamp(up ? u * 2 - 1 : along)));
+    const side = Math.sign(farX - pile.x);
+    plans.forEach((c, i) => {
+      const s = starts[i];
+      // tay đi qua lá nào thì lá ấy theo tay; lá nằm bên kia xấp dồn vào ở nhịp cuối
+      const reach = Math.min(wide * 0.7, Math.max(1, (s.x - pile.x) * side * 0.6));
+      const held = Math.max(smooth(clamp(((s.x - x) * side) / reach)), smooth(clamp(along * 5 - 4)));
+      Object.assign(c, { fx: mix(s.x, x, held), fy: mix(s.y, y, held), small: mix(s.small, small, held) });
+      lie(c);
+    });
+    hand.show({ x, y, k: grip(far, small), frame: 5, lift: 0 });
+  };
 
   const step = (i: number, t: number) => {
     const c = plans[i];
@@ -249,11 +303,12 @@ export function placeCards(field: HTMLElement) {
       // từ mép trên màn (lá đầu) hay từ lá vừa đặt
       const u = smooth(t / REACH_MS);
       const q = plans[i - 1];
-      const [x0, y0, k0] = q ? [q.x, q.y, q.k] : [c.fx - 30, -50, grip(c, c.small)];
+      const [x1, y1] = q || plans.length === 1 ? [c.fx, c.fy] : [farX, farY];
+      const [x0, y0, k0] = q ? [q.x, q.y, q.k] : [x1 - 30, -50, grip(c, c.small)];
       const k = mix(k0, grip(c, c.small), u);
       const lift = q ? Math.sin(Math.PI * u) : 1 - u;
       const frame = q && u < 0.12 ? 6 : u < 0.3 ? 7 : u < 0.72 ? 8 : u < 0.92 ? 7 : 6;
-      return hand.show({ x: mix(x0, c.fx, u), y: mix(y0, c.fy, u) - (q ? lift * 34 * k : 0), k, frame, lift });
+      return hand.show({ x: mix(x0, x1, u), y: mix(y0, y1, u) - (q ? lift * 34 * k : 0), k, frame, lift });
     }
     if (t < REACH_MS + GRIP_MS) {
       const u = (t - REACH_MS) / GRIP_MS;
@@ -267,7 +322,7 @@ export function placeCards(field: HTMLElement) {
       const x = mix(c.fx, c.x, u);
       const y = mix(c.fy, c.y, u) - up * 24 * c.k;
       c.slot.style.zIndex = "3"; // trên các lá khác, dưới bàn tay (.place-layer)
-      c.shell.style.transform = `translate(${(x - c.x).toFixed(1)}px, ${(y - c.y).toFixed(1)}px) rotate(${(5 * up).toFixed(2)}deg) scale(${scale.toFixed(3)}, ${(scale * (0.94 - 0.1 * up)).toFixed(3)})`;
+      pose(c, x, y, scale, 1 - u, 5 * up, 0.94 - 0.1 * up);
       return hand.show({ x, y, k: grip(c, scale), frame: v < 0.1 || v > 0.9 ? 3 : v < 0.24 || v > 0.76 ? 2 : 1, lift: up });
     }
     // cạnh kia hạ nốt trong nửa đầu, rồi ngón tay mở ra
@@ -280,17 +335,25 @@ export function placeCards(field: HTMLElement) {
   let raf = 0;
   let last = performance.now();
   let at = 0;
+  let next = -1;
+  const piling = plans.length < 2 ? 0 : up ? PILE_UP_MS : PILE_MS;
   let rate = 1 / p;
   const tick = (now: number) => {
     // trang khựng thì tay đi tiếp từ chỗ cũ, không nhảy cóc
     at += Math.max(0, Math.min(50, now - last)) * rate;
     last = now;
-    const i = Math.floor(at / EACH_MS);
+    const past = at - REACH_MS;
+    const t = past < piling ? Math.min(at, REACH_MS) : at - piling;
+    const i = Math.floor(t / EACH_MS);
     plans.slice(0, i).forEach(land);
-    if (i < plans.length) step(i, at - i * EACH_MS);
+    if (past >= 0 && past < piling) gather(past / piling);
+    else if (i < plans.length) {
+      if (piling && past >= 0 && next !== i) stack((next = i));
+      step(i, t - i * EACH_MS);
+    }
     else {
       const c = plans[plans.length - 1];
-      const u = clamp((at - plans.length * EACH_MS) / OUT_MS);
+      const u = clamp((t - plans.length * EACH_MS) / OUT_MS);
       if (u > 0.55) armRig.busy = false;
       if (u >= 1) return finish?.();
       const e = u * u;

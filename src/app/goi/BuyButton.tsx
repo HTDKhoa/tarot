@@ -1,5 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
+import { TOPUP_MAX, TOPUP_MIN, formatVnd, isTopup } from "@/lib/plans";
 import { hasSession } from "@/lib/supabase/session";
 
 const never = () => () => {};
@@ -14,10 +15,11 @@ export function BuyButton({ amount }: { amount: number }) {
     if (!loggedIn) {
       // thư viện Supabase chỉ tải khi khách bấm ghi tên, như ở trang chủ
       const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
-      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa nạp được tiền. Cậu quay lại sau nhé.");
+      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa gửi được tiền trà. Cậu quay lại sau nhé.");
       await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
       return;
     }
+    if (!isTopup(amount)) return setErr(`Cậu gửi từ ${formatVnd(TOPUP_MIN)} tới ${formatVnd(TOPUP_MAX)} nhé.`);
     setBusy(true);
     // lỗi mạng và lỗi máy chủ đều thành một câu khách hiểu được, không lộ lỗi kỹ thuật (tiếng Anh) ra màn hình
     let r: Response;
@@ -38,7 +40,7 @@ export function BuyButton({ amount }: { amount: number }) {
   return (
     <div>
       <button className="btn-pixel btn-gold btn-block" onClick={buy} disabled={busy}>
-        {busy ? "Đang tạo mã QR…" : loggedIn ? "Nạp bằng VietQR" : "Ghi tên để nạp"}
+        {busy ? "Đợi ta một chút…" : loggedIn ? "Gửi Nguyệt" : "Ghi tên để gửi"}
       </button>
       {err && (
         <p className="form-error" role="alert">

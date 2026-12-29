@@ -3,19 +3,24 @@
   aseprite -b --script-param src=art/aseprite/nguyet_shuffle/<tệp>.aseprite --script-param out=<lớp> --script-param tag=<dat|bo> --script art/nguyet_v2/tach_lop.lua
   python art/nguyet_v2/tay_dat.py <lớp>
 
-- public/assets/table/hand_place.png: khung 1–9 của place.aseprite, chỉ tay và tay áo (nền trong), bỏ nhịp máy lia, tay áo kéo dài lên
-  trên để với tới mép màn ở mọi hàng lá; hàng dưới là bóng của chính dáng ấy. Lá không vẽ: trên bàn là lá DOM thật.
+- public/assets/table/tay_dat.png: khung 1–9 của place.aseprite, chỉ tay và tay áo (nền trong), bỏ nhịp máy lia, tay áo vẽ lại
+  bằng tay_ao.py cho dài tới mép màn ở mọi hàng lá; hàng dưới là bóng của chính dáng ấy. Lá không vẽ: trên bàn là lá DOM thật.
 - public/assets/forest/door_leaf.png: cánh cửa cắt từ house.png."""
 import sys
 
 import numpy as np
 from PIL import Image
 
+import tay_ao
+
 L = sys.argv[1]
 T = "public/assets/table/"
-EXT = 410                     # tay áo dài thêm (px)
-# khung -> số hàng đầu tay áo còn nguyên sọc vải, trước khi tới mép cổ tay
+EXT = 410                     # chỗ cho tay áo dài thêm lên trên (px)
+# khung -> số hàng đầu tay áo cũ còn nguyên sọc vải (đo hướng cẳng tay từ đó)
 FR = {1: 22, 2: 44, 3: 60, 4: 70, 5: 84, 6: 94, 7: 94, 8: 84, 9: 22}
+
+# cửa tay đong đưa theo đà: thu vào lúc hạ xuống, xòe ra lúc chạm khăn (px)
+SWAY = {1: -3, 2: -2, 3: 0, 4: 3, 5: 4, 6: 3, 7: 1, 8: -1, 9: -3}
 
 
 def pan(f):
@@ -32,25 +37,19 @@ def lop(tag, name, f):
 
 cells, held = [], []
 for f, p in FR.items():
-    big = Image.new("RGBA", (460, 432 + EXT))
     arm = lop("dat", "tay", f)
-    ao = lop("dat", "ao", f)
-    arm.alpha_composite(ao)
-    big.paste(arm, (130 + pan(f), EXT))
-    a = np.array(ao)
-    # tay áo nối dài: lấy hàng vải trên cùng, giữ các sọc chạy tiếp theo đúng hai mép áo (áo rộng dần về phía vai)
-    rows = [np.flatnonzero(a[y, :, 3]) for y in range(p)]
-    lo = np.polyfit(range(p), [r[0] for r in rows], 1)
-    hi = np.polyfit(range(p), [r[-1] for r in rows], 1)
-    top = a[0, rows[0][0]:rows[0][-1] + 1]
+    a = np.array(lop("dat", "ao", f))
+    mid = [np.flatnonzero(a[y, :, 3])[[0, -1]].mean() for y in range(p)]
+    lean = np.degrees(np.arctan(np.polyfit(range(p), mid, 1)[0]))
+    # cửa tay nằm ngay trên cổ tay, che mép da
+    skin = np.array(arm)[:, :, 3]
+    y0 = np.flatnonzero(skin.any(1))[0] + 22
+    row = np.flatnonzero(skin[y0])
+    back, front = tay_ao.draw((432 + EXT, 460), (row[[0, -1]].mean() + 130 + pan(f), y0 + EXT), lean, SWAY[f])
+    big = Image.fromarray(back)
+    big.alpha_composite(arm, (130 + pan(f), EXT))
+    big.alpha_composite(Image.fromarray(front))
     b = np.array(big)
-    for n in range(1, EXT + 1):
-        x0 = rows[0][0] - lo[0] * n
-        x1 = rows[0][-1] - hi[0] * n
-        for x in range(round(x0), round(x1) + 1):
-            t = x + 130 + pan(f)
-            if 0 <= t < 460:
-                b[EXT - n, t] = top[min(len(top) - 1, max(0, round((x - x0) / (x1 - x0) * (len(top) - 1))))]
     cells.append(b)
     if f <= 5:
         x0, _, x1, y1 = lop("dat", "bai", f).getbbox()
@@ -67,7 +66,7 @@ for i, c in enumerate(cells):
     s[k[:, :, 3] > 0] = (11, 4, 8, 255)
     sheet[h:, i * w:(i + 1) * w] = s
 im = Image.fromarray(sheet)
-im.quantize(64, method=Image.Quantize.FASTOCTREE).save(T + "hand_place.png", optimize=True)
+im.quantize(64, method=Image.Quantize.FASTOCTREE).save(T + "tay_dat.png", optimize=True)
 print("ô", w, h, "| lá nằm xuống: tâm x", 122.5 + 130 - X0, "đáy y", 332 + EXT)
 for f, x, y, ww in held:
     print("khung", f, "lá cầm lệch", round(x - 122.5 - 130, 1), y - 332 - EXT, "rộng", ww)

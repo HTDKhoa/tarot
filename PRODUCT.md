@@ -35,7 +35,7 @@ Một người đọc bài có cá tính, ở trong một nơi chốn có thật
 ## Capabilities and Constraints
 
 - Rút bài chỉ diễn ra trên server, bằng crypto RNG. Client hay AI không bao giờ chọn lá; tên lá trong lời thoại chỉ lấy từ kết quả rút. Bộ 78 lá Waite-Smith, có lá ngược.
-- Giá: nạp tiền 50.000/100.000/200.000đ rồi trừ dần theo giá Claude thật × 2,5; một lượt thử miễn phí mỗi tài khoản (1 hoặc 3 lá), cả web nhiều nhất 20 lượt thử/ngày; lá của ngày miễn phí.
+- Giá: gửi trước tiền trà 25.000/50.000/100.000đ (Trăng Non, Trăng Khuyết, Trăng Rằm) hoặc Tùy Tâm từ 15.000đ, rồi trừ dần theo giá Claude thật × 3,1; một lượt thử miễn phí mỗi tài khoản (1 hoặc 3 lá), cả web nhiều nhất 20 lượt thử/ngày; lá của ngày miễn phí.
 - An toàn đặt trước vai diễn: câu hỏi có dấu hiệu khủng hoảng thì dừng trải bài, khóa rút bài tới hết phiên, không trừ tiền, hiện thẻ hỗ trợ (115). Câu hỏi y tế / pháp lý / tài chính thì nói rõ giới hạn, không khuyên mua, bán, dùng thuốc hay kiện tụng. Không ghi số đường dây hỗ trợ tâm lý chưa xác minh.
 - Chi phí hạ tầng 0đ: Cloudflare Workers free (bundle < 3 MiB gzip), Supabase free, payOS free. Không thêm dịch vụ trả phí.
 - Lời giải hiện ghép từ dữ liệu 78 lá; agent Claude (Haiku cho hội thoại, Sonnet cho tổng kết) sẽ thay sau, giữ nguyên API.

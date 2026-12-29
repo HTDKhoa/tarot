@@ -101,11 +101,11 @@ interface Ctx {
   pay?: Pay;
 }
 
-/** "còn 2 lượt tháng này" (gói cũ), "số dư 37.100đ", hay "còn một lượt xem thử". */
+/** "còn 2 lượt tháng này" (gói cũ), "tiền trà còn 37.100đ", hay "còn một lượt xem thử". */
 function statusText(s: PlanStatus): string {
   if (s.dev) return "không giới hạn (chế độ phát triển)";
   if (s.used < s.limit) return `còn ${s.limit - s.used} lượt tháng này`;
-  return s.trial && s.balance < priceOf("yes_no").need ? "còn một lượt xem thử" : `số dư ${formatVnd(s.balance)}`;
+  return s.trial && s.balance < priceOf("yes_no").need ? "còn một lượt xem thử" : `tiền trà còn ${formatVnd(s.balance)}`;
 }
 /** Giá báo cho khách trước khi trải theo cách này. */
 function priceText(s: PlanStatus, id: SpreadId): string {
@@ -894,6 +894,7 @@ export default function HomeClient() {
       setActive(pos);
       currentCard.current = pos;
     }
+    if (line.point !== undefined) setActive(line.point);
   };
 
   // "Lá 1/10 · Hiện tại · The Emperor ngược": câu dài cuộn đi (hay bàn đông lá không có chú thích) vẫn biết đang ở lá nào
@@ -1236,6 +1237,21 @@ export default function HomeClient() {
   const onTable = stage === "table";
   const showTable = onTable || (leavingTable && stage === "inside");
   useLayoutEffect(slideTalk, [onTable]);
+  // Khách có đang đi bằng bàn phím không: gửi câu hỏi bằng Enter thì trình duyệt cũng coi là "đang dùng phím" và vẽ khung quanh
+  // lá mà focus tự nhảy tới, nên dải bài (globals.css .fan-zone) chỉ hiện khung khi khách đã bấm phím đi lại
+  useEffect(() => {
+    const root = document.documentElement;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Tab" || (/^(ArrowLeft|ArrowRight|Home|End)$/.test(e.key) && !(e.target instanceof Element && e.target.matches("input, textarea")))) root.dataset.keys = "";
+    };
+    const onPointer = () => delete root.dataset.keys;
+    window.addEventListener("keydown", onKey, true);
+    window.addEventListener("pointerdown", onPointer, true);
+    return () => {
+      window.removeEventListener("keydown", onKey, true);
+      window.removeEventListener("pointerdown", onPointer, true);
+    };
+  }, []);
   const touchY = useRef<number | null>(null);
   /** cú lăn đang diễn ra: quãng đã dồn, chiều và lúc đổi góc gần nhất */
   const wheel = useRef({ sum: 0, at: 0, dir: 0, moved: 0 });
@@ -1245,8 +1261,8 @@ export default function HomeClient() {
     const nav = { notebookOpen, docked, hasNotebook, setNotebookOpen };
     const onKey = (e: KeyboardEvent) => {
       if (isInteractive(e.target) && !(e.target instanceof HTMLButtonElement)) return;
-      // đang đi giữa các lá trong dải bài, hay đang đọc sổ, bằng bàn phím: phím mũi tên không lia máy hay gập mở sổ
-      if (e.target instanceof Element && e.target.closest(".fan-zone, .notebook")) return;
+      // đang đọc sổ bằng bàn phím: phím mũi tên cuộn sổ, không lia máy hay gập mở sổ
+      if (e.target instanceof Element && e.target.closest(".notebook")) return;
       if (e.key === "ArrowUp") verticalStep("up", nav);
       if (e.key === "ArrowDown") verticalStep("down", nav);
     };
@@ -1553,7 +1569,7 @@ export default function HomeClient() {
                     )}
                     {shortAsked && (
                       <PageLink className="btn-pixel btn-gold" href="/goi">
-                        Nạp tiền
+                        Gửi tiền trà
                       </PageLink>
                     )}
                     <button className="btn-pixel btn-ghost" onClick={backToProposal} aria-keyshortcuts="Escape">
@@ -1596,7 +1612,7 @@ export default function HomeClient() {
                           {invited ? "Ừ, rút thêm một lá" : "Rút thêm một lá"} · còn {ctx.clarifiersLeft}
                         </button>
                         <span id="lam-ro-goi-y" className="hint">
-                          {ctx.pay === "vi" ? "Hỏi hay rút thêm, mỗi lần khoảng 4.000đ." : "Không tính lượt."}
+                          {ctx.pay === "vi" ? "Hỏi hay rút thêm, mỗi lần khoảng 4.500đ." : "Không tính lượt."}
                         </span>
                       </>
                     )}
@@ -1627,7 +1643,7 @@ export default function HomeClient() {
                     <button className="btn-pixel btn-gold" onClick={startReading}>Hỏi chuyện khác</button>
                     {me?.user && <PageLink className="btn-pixel" href="/nhat-ky">Xem nhật ký</PageLink>}
                     <button className="btn-pixel btn-ghost" onClick={leave}>Ra về</button>
-                    {recap?.paid && <span className="hint price-hint">Buổi này trừ {formatVnd(recap.paid.charged)} · số dư còn {formatVnd(recap.paid.balance)}</span>}
+                    {recap?.paid && <span className="hint price-hint">Buổi này trừ {formatVnd(recap.paid.charged)} · tiền trà còn {formatVnd(recap.paid.balance)}</span>}
                   </>
                 )}
                 {phase === "daily" && (
@@ -1639,7 +1655,7 @@ export default function HomeClient() {
                 {phase === "quota" && (
                   <>
                     {/* ai cũng còn lá bài của ngày */}
-                    <PageLink className="btn-pixel btn-gold" href="/goi">Nạp tiền</PageLink>
+                    <PageLink className="btn-pixel btn-gold" href="/goi">Gửi tiền trà</PageLink>
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>

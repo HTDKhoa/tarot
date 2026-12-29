@@ -3,7 +3,7 @@
  * Mỗi hàm giữ chỗ đã đọc và chỉ xét phần chữ mới: máy chủ miễn phí có rất ít thời gian CPU cho mỗi yêu cầu.
  */
 
-/** Gọi `onCard` mỗi khi một ô "la_k" trong "cards" đã viết xong (object ở tầng thứ ba). Trả về hàm nhận toàn bộ chữ đã có. */
+/** Gọi `onCard` mỗi khi một ô "la_k" trong "cards" đã viết xong (object ở tầng thứ tư: loi, cards, la_k). Trả về hàm nhận toàn bộ chữ đã có. */
 export function cardReader(onCard: (k: number, value: unknown) => Promise<void>) {
   let pos = 0;
   let depth = 0;
@@ -20,8 +20,8 @@ export function cardReader(onCard: (k: number, value: unknown) => Promise<void>)
         } else if (c === '"') inString = false;
       } else if (c === '"') inString = true;
       else if (c === "{") {
-        if (++depth === 3) start = pos;
-      } else if (c === "}" && depth-- === 3) {
+        if (++depth === 4) start = pos;
+      } else if (c === "}" && depth-- === 4) {
         const name = /"la_(\d+)"\s*:\s*$/.exec(raw.slice(nameFrom, start));
         const body = raw.slice(start, pos + 1);
         nameFrom = pos + 1;
@@ -34,7 +34,7 @@ export function cardReader(onCard: (k: number, value: unknown) => Promise<void>)
   };
 }
 
-/** Đọc dần một ô chữ ở tầng ngoài cùng: trả về phần chữ đã viết của ô `name` và ô ấy đã đóng chưa. */
+/** Đọc dần một ô chữ: trả về phần chữ đã viết của ô `name` và ô ấy đã đóng chưa. */
 export function fieldReader(name: string) {
   const open = new RegExp(`"${name}"\\s*:\\s*"`);
   let pos = -1;

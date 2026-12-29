@@ -12,12 +12,12 @@ export default function Terms() {
         <p>Nguyệt là một nhân vật hư cấu. Lá bài được rút ngẫu nhiên bằng bộ sinh số ngẫu nhiên mật mã trên máy chủ.</p>
         <h2>Độ tuổi</h2>
         <p>Dịch vụ dành cho người từ 18 tuổi trở lên.</p>
-        <h2>Nạp tiền và trừ tiền</h2>
+        <h2>Tiền trà</h2>
         <ul>
-          <li>Cậu nạp tiền qua VietQR theo các mức ghi ở trang Nạp tiền. Mỗi mức nạp thanh toán một lần, không tự nạp lại.</li>
-          <li>Mỗi lần xem bài trừ vào số dư theo lượng chữ AI đã đọc và viết trong buổi ấy. Giá ước chừng ghi ở trang Nạp tiền; số trừ thật được báo khi buổi xem kết thúc và nằm trong lịch sử.</li>
+          <li>Tiền trà là khoản tiền cậu trả trước để xem bài. Cậu gửi bằng cách quét mã qua app ngân hàng, chọn một mức có sẵn hay tự nhập số tiền ở trang Tiền trà. Mỗi lần gửi là một lần thanh toán, web không tự thu thêm.</li>
+          <li>Mỗi lần xem bài trừ vào tiền trà theo lượng chữ AI đã đọc và viết trong buổi ấy. Giá ước chừng được báo trước khi cậu trải bài; số trừ thật được báo khi buổi xem kết thúc và nằm trong lịch sử.</li>
           <li>Không trừ tiền khi buổi xem bị từ chối, phải dừng vì lý do an toàn, hoặc khi AI bị lỗi.</li>
-          <li>Tiền đã nạp không hoàn lại. Số dư không hết hạn, cậu dùng lúc nào cũng được, nhưng chỉ để xem bài trong web và không chuyển cho người khác.</li>
+          <li>Tiền trà đã gửi không hoàn lại, cũng không hết hạn, cậu dùng lúc nào cũng được, nhưng chỉ để xem bài trong web và không chuyển cho người khác.</li>
           <li>Mỗi người có một lượt xem thử miễn phí. Số lượt thử mỗi ngày của cả web có hạn.</li>
           <li>Gói tháng và gói năm đã mua trước đây vẫn dùng được tới ngày hết hạn, với 30 lần trải bài mỗi tháng.</li>
         </ul>

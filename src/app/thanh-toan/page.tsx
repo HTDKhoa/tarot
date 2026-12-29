@@ -10,12 +10,12 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
   const order = typeof sp.order === "string" ? sp.order : "";
   const cancelled = sp.huy === "1";
   return (
-    <PageShell title={cancelled ? "Đã hủy đơn" : "Nạp tiền"}>
+    <PageShell title={cancelled ? "Đã hủy đơn" : "Tiền trà"}>
       {cancelled ? (
         <>
-          <p>Đơn này đã hủy, cậu không cần làm gì thêm. Khi nào muốn nạp lại thì chọn mức nạp lần nữa nhé.</p>
+          <p>Đơn này đã hủy, cậu không cần làm gì thêm. Khi nào muốn gửi tiền trà thì cậu chọn lại nhé.</p>
           <p className="page-actions">
-            <PageLink className="btn-pixel" href="/goi">Về trang Nạp tiền</PageLink>
+            <PageLink className="btn-pixel" href="/goi">Về trang Tiền trà</PageLink>
           </p>
         </>
       ) : order ? (
@@ -23,9 +23,9 @@ export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-
       ) : (
         // mở thẳng trang này, không đi từ payOS về: không có mã đơn để tra
         <>
-          <p>Trang này báo tiền về sau khi cậu thanh toán, mà ta không thấy mã đơn nào đi kèm. Số dư của cậu xem ở trang Nạp tiền nhé.</p>
+          <p>Trang này báo tiền về sau khi cậu thanh toán, mà ta không thấy mã đơn nào đi kèm. Tiền trà còn bao nhiêu thì cậu xem ở trang Tiền trà nhé.</p>
           <p className="page-actions">
-            <PageLink className="btn-pixel" href="/goi">Về trang Nạp tiền</PageLink>
+            <PageLink className="btn-pixel" href="/goi">Về trang Tiền trà</PageLink>
           </p>
         </>
       )}

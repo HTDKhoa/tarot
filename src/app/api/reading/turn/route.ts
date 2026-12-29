@@ -167,7 +167,7 @@ export async function POST(req: Request) {
   if (wait) return wait;
 
   const bill = await openBill(admin, { userId: user?.id, readingId, pay, what: "dap", hold: HOLD_REPLY, need: counted ? NEED_EXTRA : 0 });
-  if (!bill) return fail("Số dư của cậu chỉ còn đủ để ta gom lại, không hỏi thêm được nữa.", 402);
+  if (!bill) return fail("Tiền trà của cậu chỉ còn đủ để ta gom lại, không hỏi thêm được nữa.", 402);
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
   // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi

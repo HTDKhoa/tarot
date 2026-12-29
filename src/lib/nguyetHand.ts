@@ -1,14 +1,14 @@
 import { assetUrl } from "./assets";
 
 /**
- * Bàn tay Nguyệt làm việc trên khăn (kéo bộ bài, vuốt dải, gom bài, đặt từng lá): hand_place.png (art/nguyet_v2/tay_dat.py), chín khung,
+ * Bàn tay Nguyệt làm việc trên khăn (kéo bộ bài, vuốt dải, gom bài, đặt từng lá): tay_dat.png (art/nguyet_v2/tay_dat.py, tay áo ở tay_ao.py), chín khung,
  * hàng dưới là bóng. Mỗi khung vẽ bù phần lệch giữa các dáng, nên tay đi liền chứ không giật theo khung.
  */
-const SHEET = "/assets/table/hand_place.png";
+const SHEET = "/assets/table/tay_dat.png";
 const FRAMES = 9;
-const CELL = { w: 227, h: 738 };
+const CELL = { w: 177, h: 738 };
 /** Giữa cạnh dưới của lá khi đã nằm yên, trong một ô hình; và bề ngang lá mà bàn tay ấy kẹp vừa. */
-const HOME = { x: 177.5, y: 742 };
+const HOME = { x: 127.5, y: 742 };
 export const GRIP_CARD = 67;
 /** Bàn tay ở khung ấy lệch bao nhiêu so với lúc chạm khăn: 0–2 đang cầm lá trên cao, 3–4 cạnh gần đã chạm, 5–6 lá nằm phẳng, 7–8 tay không. */
 const SHIFT: [number, number][] = [[-49, -79], [-27, -41], [-10, -14], [-0.5, 0], [-0.5, 0], [0, 0], [0, 0], [-7, -14], [-15, -40]];
@@ -28,6 +28,8 @@ export function createHand(parent: Element) {
   const layer = document.createElement("div");
   layer.className = "place-layer";
   layer.ariaHidden = "true";
+  // chưa được đặt chỗ thì chưa hiện: lá rút thêm chờ bàn dời chỗ một nhịp, tay từng nằm trơ ở góc màn trong nhịp ấy
+  layer.style.visibility = "hidden";
   const parts = [1, 0].map((row) => {
     const el = document.createElement("div");
     el.className = `place-hand ${row ? "is-shade" : ""}`;
@@ -54,6 +56,7 @@ export function createHand(parent: Element) {
 
   return {
     show(p: HandAt) {
+      layer.style.visibility = "";
       const movedFrame = p.frame !== lastFrame;
       for (const { el, row } of parts) {
         if (movedFrame) el.style.backgroundPosition = cell(p.frame, row);
@@ -63,6 +66,7 @@ export function createHand(parent: Element) {
     },
     /** Chạy cả đường đi bằng hoạt ảnh của trình duyệt, để tay và bài đi cùng một đồng hồ dù trang đang bận. k giữ nguyên suốt đường. */
     play(path: (ms: number) => HandAt, ms: number) {
+      layer.style.visibility = "";
       const n = Math.ceil(ms / 33);
       const at = Array.from({ length: n + 1 }, (_, i) => path((ms * i) / n));
       for (const { el, row } of parts) {

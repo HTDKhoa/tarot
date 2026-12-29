@@ -1,4 +1,5 @@
 import { getCard, toPublic } from "./tarot/cards";
+import { ASK_CLOSE, ASK_MORE, isOldFriend } from "./tarot/endAsk";
 import { SPREADS, type SpreadId } from "./tarot/spreads";
 import type { DrawnCard } from "./tarot/types";
 
@@ -56,13 +57,15 @@ export function toJournalCards(spread: string, saved: SavedCard[]): DrawnCard[] 
 export const withoutTitle = (text: string) => text.replace(/^[^.]*\([A-Z][A-Za-z ]+\)[^.]*\.\s*/, "");
 const OPINION_OPEN = /^Còn đây là ý riêng của ta\.\s*/;
 /** câu thủ tục và câu nối giữa các lá, không thuộc lời về lá nào */
-const ASIDE = /^(Bàn này còn lưỡng lự|Các lá đang kéo hai ngả|\S+ lá đã lật cả\.|Bàn đã đủ chật)/;
+const ASIDE = /^(Bàn này còn lưỡng lự|Các lá đang kéo hai ngả|Bàn đã đủ chật)/;
+/** câu hỏi khách khi vừa đọc hết các lá (câu cũ: "Ba lá đã lật hết rồi."): không ghi vào nhật ký */
+const END_ASK = new Set<string>([...ASK_MORE, ...ASK_CLOSE]);
 const fold = (s: string) => s.normalize("NFC").replace(/\s+/g, " ").trim();
 
 export function buildJournal(spread: string, saved: SavedCard[], messages: SavedMessage[], summary: string | null): JournalPage {
   const cards = toJournalCards(spread, saved);
   // kich_ban, loi_dap: kịch bản và lời trao đổi giữa buổi (api/reading/turn), không phải lời của sổ
-  const lines = [...messages].sort((a, b) => a.id - b.id).filter((m) => m.role === "nguyet" && !["shuffle", "kich_ban", "loi_dap"].includes(m.tag ?? ""));
+  const lines = [...messages].sort((a, b) => a.id - b.id).filter((m) => m.role === "nguyet" && !["shuffle", "kich_ban", "loi_dap"].includes(m.tag ?? "") && !END_ASK.has(m.text) && !/^\S+ lá đã lật (hết rồi|cả)\.$/.test(m.text));
 
   // lời gom lại: câu khuôn khi ghép từ dữ liệu, hoặc câu trùng phần đầu của summary khi AI viết
   const head = summary ? fold(summary).slice(0, 40) : "";
@@ -93,8 +96,8 @@ export function buildJournal(spread: string, saved: SavedCard[], messages: Saved
     for (let i = s; i < next; i++) {
       const m = lines[i];
       const text = i === s ? withoutTitle(m.text) : m.text;
-      if (ASIDE.test(m.text)) {
-        // lời mời rút thêm nằm sau lá cuối của hình trải chính: in riêng như sổ trên bàn
+      if (ASIDE.test(m.text) || isOldFriend(m.text)) {
+        // lời mời rút thêm (hay câu về lá người quen) nằm sau lá cuối của hình trải chính: in riêng như sổ trên bàn
         byCard[ci].push({ key: m.id, text: m.text, kind: "aside" });
         continue;
       }

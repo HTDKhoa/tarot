@@ -62,6 +62,8 @@ export interface ReaderLine {
   text: string;
   /** Lật lá ở vị trí này trước khi nói câu. */
   revealPosition?: number;
+  /** Chỉ tay lại vào lá đã lật này trong lúc nói câu (không tính là lời về lá, nên không dùng `card`). */
+  point?: number;
   /** Câu thuộc phần nào của lời về một lá: tả tranh, nghĩa lá, hay ý riêng của Nguyệt (sổ của Bấc trình bày khác nhau). */
   kind?: "image" | "meaning" | "opinion";
   /** Lá đang được nói (thứ tự trong cách trải); không có ở lời không thuộc riêng lá nào. */

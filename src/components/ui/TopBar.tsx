@@ -64,7 +64,7 @@ export function TopBar({ me }: { me: Me | null }) {
 
   const items = (compact: boolean) => (
     <>
-      {/* ở bàn trải bài không mời sang Bộ bài hay Nạp tiền: khách đang tập trung, và Nguyệt không nhắc chuyện tiền giữa lúc giải bài */}
+      {/* ở bàn trải bài không mời sang Bộ bài hay Tiền trà: khách đang tập trung, và Nguyệt không nhắc chuyện tiền giữa lúc giải bài */}
       <NavLinks show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
       {/* cài đặt, không phải lối đi: chữ nhỏ, mờ, đứng sau các biển */}

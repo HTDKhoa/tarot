@@ -84,6 +84,25 @@ function DarkPane({ z }: { z: number }) {
   );
 }
 
+/** Lâu lâu mới có một đêm thấy đèn rạp xiếc và đốm lửa trên núi: chọn một lần cho mỗi lượt mở trang. */
+const FAR_LIGHTS = Math.random() < 1 / 3;
+/** Đèn ở xa sau nhà (art/den_xa.py), hiện dần từ trong sương. Kiểu "shade": lớp có quầng mờ nên không cắt theo độ đục. */
+function FarLights({ z }: { z: number }) {
+  const g = useRef<THREE.Group>(null);
+  const shown = useRef(0);
+  useFrame((_, dt) => {
+    const m = (g.current?.children[0] as THREE.Mesh | undefined)?.material as THREE.MeshBasicMaterial | undefined;
+    if (!m) return;
+    shown.current = Math.min(1, shown.current + Math.min(dt, 0.1) / 4);
+    m.opacity = shown.current;
+  });
+  return (
+    <group ref={g}>
+      <PixelSprite src={`${A}/den_xa.png`} position={[0, 0, z]} at={{ x: 320, bottom: 360 }} overscan={OVERSCAN} mode="shade" opacity={0} />
+    </group>
+  );
+}
+
 /** Ánh lửa cộng sáng trên ngôi nhà, tắt theo đèn hiên. */
 function HouseGlow({ z }: { z: number }) {
   const g = useRef<THREE.Group>(null);
@@ -157,6 +176,11 @@ export function ForestScene() {
           nhà và cây liễu là lớp khung đầy đủ, cửa chính ở x 320 */}
       <FrameLayer src={`${A}/sky.png`} z={-4} mode="flat" />
       <FrameLayer src={`${A}/sky_glow.png`} z={-3.99} mode="glow" glowStrength={1.8} />
+      {loaded && FAR_LIGHTS && (
+        <Suspense fallback={null}>
+          <FarLights z={-3.98} />
+        </Suspense>
+      )}
       <FrameLayer src={`${A}/house.png`} z={houseZ} />
       <HouseGlow z={houseZ + 0.001} />
       <DarkPane z={houseZ + 0.0015} />

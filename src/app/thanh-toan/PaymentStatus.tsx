@@ -45,11 +45,11 @@ export function PaymentStatus({ order }: { order: string }) {
   return (
     <div aria-live="polite">
       {status === "pending" && <p>Đang chờ ngân hàng báo tiền về… Thường chỉ mất vài giây. Mã đơn của cậu là {code}.</p>}
-      {status === "paid" && <p>Tiền đã về và đã vào số dư của cậu. Nguyệt đang chờ cậu.</p>}
+      {status === "paid" && <p>Tiền đã về và đã cộng vào tiền trà của cậu. Nguyệt đang chờ cậu.</p>}
       {status === "slow" && (
         <>
           <p>
-            Ngân hàng chưa báo tiền về. Nếu cậu đã chuyển khoản, tiền sẽ tự vào số dư ngay khi về tới, cậu không cần làm gì
+            Ngân hàng chưa báo tiền về. Nếu cậu đã chuyển khoản, tiền sẽ tự cộng vào tiền trà ngay khi về tới, cậu không cần làm gì
             thêm. Cứ giữ lại mã đơn {code} và ảnh biên lai chuyển khoản.
           </p>
           <p className="page-actions">
@@ -59,17 +59,17 @@ export function PaymentStatus({ order }: { order: string }) {
           </p>
         </>
       )}
-      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu bấm Xem bài để ghi tên, rồi quay về trang Nạp tiền để xem số dư.</p>}
+      {status === "login" && <p>Cậu cần ghi tên lại (đăng nhập) thì ta mới xem được đơn {code}. Cậu bấm Xem bài để ghi tên, rồi quay về trang Tiền trà để xem lại.</p>}
       {status === "unknown" && (
         <p>
-          Ta không thấy đơn {code} trong tài khoản của cậu. Nếu cậu đã chuyển khoản, tiền sẽ tự vào số dư khi về tới; cứ giữ
+          Ta không thấy đơn {code} trong tài khoản của cậu. Nếu cậu đã chuyển khoản, tiền sẽ tự cộng vào tiền trà khi về tới; cứ giữ
           lại mã đơn và ảnh biên lai chuyển khoản.
         </p>
       )}
       {status !== "paid" && status !== "pending" && (
         <p className="page-actions">
           <PageLink className="btn-pixel" href="/goi">
-            Xem số dư
+            Xem tiền trà
           </PageLink>
         </p>
       )}

@@ -1785,6 +1785,14 @@ html[data-navigating="true"]::before {
   transform: translateY(var(--wave)) rotate(var(--tilt));
   transition: transform 0.3s ease;
 }
+/* focus tự nhảy tới lá giữa dải: chưa bấm phím đi lại thì không vẽ khung (HomeClient đặt data-keys) */
+html:not([data-keys]) .fan-zone .tarot-card:focus-visible {
+  outline: none;
+}
+/* đang đi bằng phím: lá nhấc lên cho dễ thấy, vì các lá sau đè gần hết khung */
+html[data-keys] .fan-zone .tarot-card:focus-visible {
+  transform: translateY(-12px);
+}
 .fan-card:last-child {
   width: auto;
 }
@@ -1845,17 +1853,18 @@ html[data-navigating="true"]::before {
   inherits: false;
   initial-value: 1;
 }
-/* Bàn nghiêng dần khi máy lia nên lá DOM (phẳng) chỉ hiện ở đoạn cuối, lúc khăn đã nằm phẳng; trước đó cảnh 3D vẽ chính các
-   lá ấy lên khăn nghiêng (TablePlane). Hai lớp trùng chỗ nên không thấy đổi tay. */
-.table-field.is-synced.is-moving > :not(.table-mood):not(.arm-layer) {
+/* Bàn nghiêng dần khi máy lia nên lá DOM (phẳng) chỉ hiện ở đoạn cuối, lúc khăn đã gần phẳng; trước đó cảnh 3D vẽ chính các
+   lá ấy lên khăn nghiêng (TablePlane). Hai lớp trùng chỗ, trùng cỡ, cùng một nét vẽ nên không thấy đổi tay: hình trải và dải
+   bài được tableRig ghi thẳng transform (dời và co giãn theo khăn), sửa kiểu lá ở đây thì sửa cả bản vẽ trong TablePlane. */
+.table-field.is-synced[data-moving] > :not(.table-mood):not(.arm-layer) {
   --table-dx: inherit;
   --table-dy: inherit;
   --table-mood-op: inherit;
-  opacity: calc((var(--table-mood-op, 1) - 0.93) * 18);
+  opacity: calc((var(--table-mood-op, 1) - 0.94) * 25);
   transform: translate3d(var(--table-dx, 0px), var(--table-dy, 0px), 0);
   will-change: transform;
 }
-.table-field.is-synced.is-moving > .table-mood[data-on="true"] {
+.table-field.is-synced[data-moving] > .table-mood[data-on="true"] {
   --table-mood-op: inherit;
   opacity: var(--table-mood-op, 1);
 }
@@ -3218,7 +3227,7 @@ html[data-navigating="true"]::before {
   margin-bottom: 1rem;
 }
 
-/* ---------- trang Nạp tiền ---------- */
+/* ---------- trang Tiền trà ---------- */
 .plan-current {
   max-width: 65ch;
   padding: 0.8rem 1rem;
@@ -3251,7 +3260,7 @@ html[data-navigating="true"]::before {
   flex-direction: column;
   gap: 0.6rem;
 }
-/* ba mức nạp thắp dần: mức nhỏ viền khói sương, mức lớn sáng nhất */
+/* ba gói tiền trà thắp dần: mức nhỏ viền khói sương, mức lớn sáng nhất */
 .plan-card.is-small {
   border-color: rgba(185, 176, 201, 0.45);
 }
@@ -3266,9 +3275,6 @@ html[data-navigating="true"]::before {
     radial-gradient(ellipse 110% 20rem at 50% 0, rgba(176, 94, 34, 0.62), rgba(116, 56, 30, 0.34) 50%, transparent),
     linear-gradient(180deg, rgba(29, 37, 71, 0.94), rgba(20, 16, 38, 0.96));
 }
-.plan-card:is(.is-mid, .is-big) .plan-note {
-  color: var(--cream);
-}
 .plan-price {
   font-family: var(--font-pixel);
   font-size: 2.2rem;
@@ -3280,6 +3286,53 @@ html[data-navigating="true"]::before {
   font-size: var(--text-sm);
   line-height: 1.4;
   font-variant-numeric: tabular-nums;
+}
+/* ô Tùy Tâm: nằm trọn một hàng dưới ba mức; màn hẹp thì xếp dọc như ba ô trên */
+.plan-any {
+  grid-column: 1 / -1;
+}
+.plan-name {
+  font-family: var(--font-pixel);
+  font-size: var(--text-title);
+  line-height: 1.15;
+  color: var(--gold-hi);
+}
+.plan-any-box {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  padding: 0.35rem 0.8rem;
+  border: 2px solid rgba(185, 176, 201, 0.45);
+  background: rgba(13, 11, 26, 0.6);
+  font-family: var(--font-pixel);
+  font-size: 2.2rem;
+  line-height: 1;
+}
+.plan-any-box:focus-within {
+  border-color: var(--gold-hi);
+}
+.plan-any-box input {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  border: 0;
+  background: none;
+  color: var(--cream);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  outline: none;
+}
+.plan-any-box input::placeholder {
+  color: var(--muted);
+}
+@media (min-width: 760px) {
+  .plan-any {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr 1fr;
+    align-items: center;
+    gap: 1.2rem;
+  }
 }
 .wallet-rows {
   margin-top: 0.5rem;
@@ -3295,21 +3348,6 @@ html[data-navigating="true"]::before {
 .plan-current summary {
   cursor: pointer;
   margin-top: 0.4rem;
-}
-.price-table {
-  width: 100%;
-  max-width: 65ch;
-  margin-bottom: 0.9rem;
-  font-variant-numeric: tabular-nums;
-}
-.price-table :is(th, td) {
-  padding: 0.45rem 0.8rem 0.45rem 0;
-  border-bottom: 1px solid rgba(185, 176, 201, 0.25);
-  text-align: left;
-  font-weight: normal;
-}
-.price-table thead th {
-  color: var(--muted);
 }
 .plan-faq {
   margin-top: 2rem;

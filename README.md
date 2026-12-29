@@ -83,7 +83,7 @@ Bản production (`next start`, `npm run preview`, Cloudflare) thiếu biến Su
 
 ## Giá
 Định nghĩa trong `src/lib/plans.ts`:
-- Khách nạp 50.000đ, 100.000đ hoặc 200.000đ. Mỗi lần gọi AI trừ vào số dư đúng số token đã dùng × giá Claude × 2,5.
+- Khách gửi trước tiền trà: 25.000đ, 50.000đ, 100.000đ hoặc số tùy ý từ 15.000đ. Mỗi lần gọi AI trừ vào số dư đúng số token đã dùng × giá Claude × 3,1.
 - Mỗi tài khoản có một lượt thử (một lá hoặc ba lá).
 - Khách đã mua gói tháng hay gói năm trước đây dùng tới ngày hết hạn, 30 lần mỗi tháng.
 

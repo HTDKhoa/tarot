@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { isOldFriend } from "./endAsk";
 import { saidBefore, type Exchange, type Script } from "./script";
 
 /** Khuôn của kịch bản và các lần trao đổi: lưu trong messages (tag 'kich_ban', 'loi_dap'), hoặc trình duyệt gửi kèm ở chế độ demo. */
@@ -16,7 +17,7 @@ export const ScriptSchema = z.object({
     )
     .max(10),
   // câu trả lời và ý riêng nói liền nhau: tám chín câu là thường
-  opinion: z.array(z.string().max(600)).max(12),
+  opinion: z.array(z.string().max(600)).max(13),
 });
 export const ExchangeSchema = z.object({
   at: z.number().int().min(-1).max(9),
@@ -42,6 +43,6 @@ export function savedTalk(messages: { tag: string | null; text: string }[]): { s
   }
 }
 
-/** Mọi lời đã nói trong buổi, cho lá làm rõ và lời gom; rỗng khi phiên không trò chuyện được. */
+/** Mọi lời đã nói trong buổi, cho lá làm rõ và lời gom (bỏ câu về lá người quen, không phải chuyện của khách); rỗng khi phiên không trò chuyện được. */
 export const allSaid = (talk: { script: Script; history: Exchange[] } | null): string[] =>
-  talk ? saidBefore(talk.script, talk.history, "end") : [];
+  talk ? saidBefore({ ...talk.script, opinion: talk.script.opinion.filter((t) => !isOldFriend(t)) }, talk.history, "end") : [];

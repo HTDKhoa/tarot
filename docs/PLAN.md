@@ -9,7 +9,7 @@ Bản đầy đủ (Claude Doc): https://claude.ai/artifact/TJAFoKq7V6c8t9CTwjok
 - Tương tác: chat chữ trước, giọng nói sau.
 - Bộ bài: 78 lá Waite-Smith vẽ lại theo style riêng, có lá ngược. Không dùng tên thương mại "Rider-Waite" khi quảng bá.
 - Đăng nhập: chỉ Google (Apple thêm khi làm app iOS).
-- Giá: nạp tiền 50.000/100.000/200.000đ rồi trừ dần theo giá Claude thật × 2,5; một lượt thử miễn phí mỗi tài khoản (1 hoặc 3 lá), cả web nhiều nhất 20 lượt thử/ngày; lá bài của ngày miễn phí. Thay gói tháng/năm từ 2026-12-27 (`docs/assessment/gia-ban/de-xuat.md`).
+- Giá: gửi trước tiền trà 25.000/50.000/100.000đ (Trăng Non, Trăng Khuyết, Trăng Rằm) hoặc Tùy Tâm từ 15.000đ, rồi trừ dần theo giá Claude thật × 3,1; một lượt thử miễn phí mỗi tài khoản (1 hoặc 3 lá), cả web nhiều nhất 20 lượt thử/ngày; lá bài của ngày miễn phí. Thay gói tháng/năm từ 2026-12-27 (`docs/assessment/gia-ban/de-xuat.md`).
 - Nhân vật: Người Giữ Đèn Rừng (tên tạm Nguyệt) bản 2B — mũ trùm xanh đêm thêu tuần trăng, mắt trăng khuyết vàng sáng trong bóng tối, lộ cằm và môi dưới ánh nến, mặt dây chuyền đá xanh ngọc, cú Bấc trên vai trái.
 - AI (giai đoạn sau): Claude Haiku 5.5 cho hội thoại; Claude Sonnet 5.5 cho tổng kết trải bài ≥ 3 lá, Celtic Cross, thư tổng kết. Server rút bài bằng crypto RNG.
 - Ngân sách khởi đầu < 5 triệu đồng; hạ tầng dùng gói miễn phí (Cloudflare, Supabase, payOS).

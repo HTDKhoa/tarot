@@ -91,7 +91,7 @@ export async function POST(req: Request) {
     }
     const { need, hold } = priceOf(spreadId);
     bill = await openBill(admin, { userId: user?.id, readingId: id, pay, what: "doc", need, hold });
-    if (!bill) return NextResponse.json({ error: "quota", message: "Số dư của cậu vừa thay đổi, giờ không đủ để trải cách này. Cậu xem lại số dư nhé." }, { status: 429 });
+    if (!bill) return NextResponse.json({ error: "quota", message: "Tiền trà của cậu vừa thay đổi, giờ không đủ để trải cách này. Cậu xem lại nhé." }, { status: 429 });
   } catch (e) {
     console.error("[reading]", e instanceof Error ? e.message : e);
     await undo();
@@ -200,7 +200,7 @@ export async function POST(req: Request) {
       await log(all.lines);
       return { ...all, talk: false };
     }
-    const end = endingLines(input, ai);
+    const end = endingLines(input, ai, talk && head.turnsLeft > 0);
     return { ...(await speak(end.lines)), offerClarifier: end.offerClarifier };
   });
 }

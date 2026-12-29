@@ -3,16 +3,16 @@ import { z } from "zod";
 import { getUser } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isPayOSConfigured, newOrderCode, payos } from "@/lib/payos";
-import { TOPUPS } from "@/lib/plans";
+import { isTopup, TOPUP_MAX, TOPUP_MIN, formatVnd } from "@/lib/plans";
 import { SITE_URL } from "@/lib/config";
 
-const Body = z.object({ amount: z.literal([...TOPUPS]) });
+const Body = z.object({ amount: z.number().refine(isTopup) });
 
 export async function POST(req: Request) {
   const parsed = Body.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Không có mức nạp này. Cậu tải lại trang rồi chọn lại nhé." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: `Cậu gửi từ ${formatVnd(TOPUP_MIN)} tới ${formatVnd(TOPUP_MAX)} nhé.` }, { status: 400 });
   const { supabase, user } = await getUser();
-  if (!supabase || !user) return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước khi nạp tiền." }, { status: 401 });
+  if (!supabase || !user) return NextResponse.json({ error: "Cậu cần ghi tên (đăng nhập) trước khi gửi tiền trà." }, { status: 401 });
   if (!isPayOSConfigured()) return NextResponse.json({ error: "Lúc này chưa nhận thanh toán được. Cậu quay lại sau nhé." }, { status: 503 });
   const FAILED = "Chưa tạo được mã thanh toán, lỗi ở phía ta. Cậu bấm lại sau ít phút nhé.";
 
@@ -25,8 +25,8 @@ export async function POST(req: Request) {
     link = await payos().paymentRequests.create({
       orderCode,
       amount,
-      description: "NGUYET NAP TIEN", // tối đa 25 ký tự
-      items: [{ name: "Nạp tiền", quantity: 1, price: amount }],
+      description: "NGUYET TIEN TRA", // tối đa 25 ký tự
+      items: [{ name: "Tiền trà", quantity: 1, price: amount }],
       returnUrl: `${origin}/thanh-toan?order=${orderCode}`,
       cancelUrl: `${origin}/thanh-toan?order=${orderCode}&huy=1`,
     });

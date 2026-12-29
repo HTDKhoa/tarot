@@ -217,6 +217,18 @@ export function CameraRig({
       tableRig.progress = t;
       tableRig.dx = pNow.x - pRest.x;
       tableRig.dy = pNow.y - pRest.y;
+      // khăn thu nhỏ dần khi nghiêng đi: đo ở hai điểm cạnh giữa vòng chấm, theo bề ngang và theo chiều sâu
+      const span = (cam: THREE.Camera, at: number, o: { x: number; y: number }) => {
+        const u = clothAt(420, ringV, at);
+        const v = clothAt(320, ringV + 40, at);
+        return [project(cam, u.x, u.y, size.width, size.height).x - o.x, project(cam, v.x, v.y, size.width, size.height).y - o.y];
+      };
+      const now = span(cam, t, pNow);
+      const rest = span(restCam, 1, pRest);
+      tableRig.sx = now[0] / rest[0];
+      tableRig.sy = now[1] / rest[1];
+      tableRig.ringX = pRest.x;
+      tableRig.ringY = pRest.y;
       tableRig.apply();
 
       const l = project(cam, ELBOWS.left[0], ELBOWS.left[1], size.width, size.height);

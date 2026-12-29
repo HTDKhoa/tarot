@@ -5,7 +5,10 @@ import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { assetUrl } from "@/lib/assets";
 import { ambientTime } from "@/lib/motion";
-import { tableCards } from "@/lib/tableCards";
+import { CARD_BACK_NIGHT, bandName } from "@/components/ui/TarotCard";
+import { armRig } from "@/lib/armRig";
+import { tableCards, type CardSpot } from "@/lib/tableCards";
+import { cardMood, type CardMood } from "@/lib/tarot/mood";
 import { tableRig } from "@/lib/tableRig";
 import { TABLE_W, project, tableDepth, tableParams } from "@/lib/tableSpace";
 import { SPOUT, TABLE_WOOD } from "@/lib/sceneArt";
@@ -84,6 +87,7 @@ void main() {
   // nhìn từ trên xuống, sổ nở rộng lúc tổng kết đẩy máy lệch phải quá mép tranh tới 15 px: bàn dài thêm 24 px gỗ (plank)
   if (u < 0.0 || u >= ${TABLE_W}.0 + 24.0 * smoothstep(0.6, 1.0, tilt)) discard;
   vec3 col;
+  vec4 card = vec4(0.0);
   vec2 uv = vec2(u, sc * 360.0);
   if (front) {
     float row = floor(p.y - (view.w + view.z * smax / (1.0 - view.y * smax)));
@@ -115,17 +119,23 @@ void main() {
       col *= 1.0 - 0.55 * (1.0 - smoothstep(things[i].z * 0.7, things[i].z * 1.35, length(d)));
     }
     if (cardsOn > 0.0) {
-      vec2 at = tilt < 0.02 ? uv : vec2(320.0 + (vF.x - 320.0) / (view.x * w), sc * 360.0);
-      vec4 c = vec4(0.0);
+      // máy đứng yên ở góc mặt Nguyệt: lá theo ô điểm ảnh của khung; đang lia thì mịn theo điểm ảnh màn, cho trùng với lá DOM
+      vec2 at = uv;
+      float soft = 1.0;
+      if (tilt >= 0.02) {
+        float yc = vF.y - view.w;
+        float st = min(yc / (view.z + view.y * yc), smax);
+        at = vec2(320.0 + (vF.x - 320.0) * (1.0 - view.y * st) / view.x, st * 360.0);
+        soft = 1.0 - 0.75 * tilt;
+      }
       for (int j = 0; j < 4; j++) {
         for (int i = 0; i < 2; i++) {
-          vec2 q = at + vec2(du * (float(i) * 0.5 - 0.25), dv * (float(j) * 0.25 - 0.375));
+          vec2 q = at + soft * vec2(du * (float(i) * 0.5 - 0.25), dv * (float(j) * 0.25 - 0.375));
           vec4 k = texture2D(cards, vec2(q.x / ${TABLE_W}.0, 1.0 - q.y / depth));
-          c += vec4(k.rgb * k.a, k.a);
+          card += vec4(k.rgb * k.a, k.a);
         }
       }
-      c *= 0.125 * cardsOn;
-      col = col * (1.0 - c.a) + c.rgb;
+      card *= 0.125 * cardsOn;
     }
   }
 
@@ -142,6 +152,9 @@ void main() {
   if (!front) {
     col += vec3(0.105, 0.036, 0.0095) * glow;
     col += vec3(0.006, 0.0085, 0.017) * moon * (1.0 - 0.65 * tilt);
+    // ánh nến trên bàn đã nhuộm sẵn vào lá như lớp DOM: nhìn từ trên thì giữ nguyên, ngẩng lên thì nhận thêm ánh sáng của phòng.
+    // Bóng đổ pha trong không gian màu thẳng nên phải đậm hơn mới bằng bóng của CSS.
+    col = col * pow(1.0 - card.a, 2.2) + card.rgb * mix(light * 1.25, vec3(1.0), smoothstep(0.0, 1.0, tilt));
     // lá đang đọc: quầng vàng thở nhẹ trên khăn quanh viền lá
     if (litI > 0.0) {
       vec2 e = abs(uv - lit.xy) - lit.zw;
@@ -153,9 +166,104 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const RES = 2;
+const RES = 3;
+/** Bài trên bàn đổi xong chừng này mới vẽ sẵn lại lên khăn: không chen vào lúc lá đang lật hay đang được đặt xuống. */
+const PAINT_IDLE_MS = 400;
 
-/** Vẽ các lá đang nằm trên khăn vào một canvas theo toạ độ khăn; lá nghiêng, co lại hay sáng tối là việc của shader. */
+const CARDS = "/assets/cards";
+/** Độ mờ hai đầu dải bài, chép từ mask của .fan-zone trong globals.css. */
+const FAN_FADE = [[0, 0], [0.07, 1], [0.93, 1], [1, 0]];
+/** Ánh sáng phủ mặt lá, chép từ .table-slot .tarot-card::before (nhân) và ::after (hắt) trong globals.css. */
+const NIGHT = ["rgba(246,206,184,0.9)", "rgba(184,146,174,0.84)", "rgba(96,70,118,0.76)"];
+const NIGHT_LIT: Record<CardMood, string[]> = {
+  candle: ["rgba(255,228,198,0.95)", "rgba(212,176,194,0.9)", "rgba(128,96,146,0.84)"],
+  moon: ["rgba(198,206,246,0.92)", "rgba(146,142,194,0.86)", "rgba(88,72,132,0.8)"],
+  warm: ["rgba(255,224,174,0.97)", "rgba(226,182,168,0.92)", "rgba(144,102,132,0.86)"],
+};
+/** linear-gradient(218deg) của CSS trên một lá w × h có tâm ở gốc toạ độ. */
+function nightOver(ctx: CanvasRenderingContext2D, w: number, h: number, stops: string[]) {
+  const r = (218 * Math.PI) / 180;
+  const half = (Math.abs(w * Math.sin(r)) + Math.abs(h * Math.cos(r))) / 2;
+  const [x, y] = [Math.sin(r) * half, -Math.cos(r) * half];
+  const g = ctx.createLinearGradient(-x, -y, x, y);
+  [0, 0.52, 1].forEach((at, i) => g.addColorStop(at, stops[i]));
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = g;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  const glow = ctx.createRadialGradient(w * 0.38, -h * 0.42, 0, w * 0.38, -h * 0.42, h * 0.7);
+  glow.addColorStop(0, "rgba(255,196,120,0.14)");
+  glow.addColorStop(1, "rgba(255,170,90,0)");
+  ctx.globalCompositeOperation = "screen";
+  ctx.fillStyle = glow;
+  ctx.fillRect(-w / 2, -h / 2, w, h);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/** Bóng đổ [x, y, nhòe, đậm] (px CSS), chép từ box-shadow của lá trong dải và lá trên bàn. */
+const FAN_SHADOW = [[-7, 9, 16, 0.6]];
+const CARD_SHADOW = [[-13, 16, 28, 0.38], [-7, 9, 16, 0.68], [-2, 3, 4, 0.9]];
+/** Đặt một lá xuống chỗ của nó kèm bóng đổ, rồi `draw` vẽ mặt lá quanh gốc toạ độ. `css`: một px CSS bằng chừng nào px khăn. */
+function lay(ctx: CanvasRenderingContext2D, css: number, s: CardSpot, shadows: number[][], draw: (w: number, h: number) => void) {
+  ctx.save();
+  ctx.translate(s.u, s.v);
+  ctx.rotate((s.rot * Math.PI) / 180);
+  ctx.fillStyle = "#0d1022";
+  for (const [x, y, blur, a] of shadows) {
+    ctx.shadowColor = `rgba(4,1,10,${a})`;
+    ctx.shadowOffsetX = x * css * RES;
+    ctx.shadowOffsetY = y * css * RES;
+    ctx.shadowBlur = blur * css * RES;
+    ctx.fillRect(-s.w / 2, -s.h / 2, s.w, s.h);
+  }
+  ctx.shadowColor = "transparent";
+  draw(s.w, s.h);
+  ctx.restore();
+}
+/** Hai đầu dải mờ dần, như mask của .fan-zone. */
+function fadeEnds(ctx: CanvasRenderingContext2D, [from, to]: number[], depth: number) {
+  const g = ctx.createLinearGradient(from, 0, to, 0);
+  FAN_FADE.forEach(([at, a]) => g.addColorStop(at, `rgba(0,0,0,${a})`));
+  ctx.globalCompositeOperation = "destination-in";
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, TABLE_W, depth);
+  ctx.globalCompositeOperation = "source-over";
+}
+
+/**
+ * Lần đầu gặp mỗi kiểu nét (bóng nhòe, ảnh xoay, ánh nến nhân, mép mờ) card đồ họa phải dựng bút vẽ, cộng lại hơn 100 ms: vẽ mồi trước
+ * lên một canvas bỏ đi, mỗi việc một khung (hàng chờ của WarmUp), để lần đầu khách ngẩng lên không khựng.
+ */
+export function rehearseCards(gl: THREE.WebGLRenderer, queue: (job: () => void) => void) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 640;
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  const tex = new THREE.CanvasTexture(cv);
+  const css = 640 / window.innerWidth;
+  const s = { u: 100, v: 100, w: 50, h: 93, rot: 1.4 };
+  ctx.setTransform(RES, 0, 0, RES, 0, 0);
+  ctx.imageSmoothingQuality = "high";
+  const job = (draw: () => void) =>
+    queue(() => {
+      draw();
+      tex.needsUpdate = true;
+      gl.initTexture(tex);
+    });
+  const art = new Image();
+  art.onload = () => {
+    for (const b of CARD_SHADOW) job(() => lay(ctx, css, s, [b], () => {}));
+    job(() => lay(ctx, css, s, [], (w, h) => ctx.drawImage(art, -w / 2, -h / 2, w, h)));
+    job(() => lay(ctx, css, s, [], (w, h) => nightOver(ctx, w, h, NIGHT)));
+    job(() => fadeEnds(ctx, [0, 200], 200));
+    queue(() => tex.dispose());
+  };
+  art.src = assetUrl(CARD_BACK_NIGHT);
+}
+
+/**
+ * Vẽ các lá đang nằm trên khăn vào một canvas theo toạ độ khăn; lá nghiêng, co lại là việc của shader. Lá vẽ y như lớp DOM
+ * (TarotCard và .table-slot trong globals.css: khung, tranh, dải tên, bóng, ánh nến) để lúc đổi tay không thấy lá nhảy.
+ */
 function useCardCanvas(depth: number) {
   const tex = useMemo(() => {
     const cv = document.createElement("canvas");
@@ -171,6 +279,8 @@ function useCardCanvas(depth: number) {
   useEffect(() => () => tex.dispose(), [tex]);
   const images = useRef(new Map<string, HTMLImageElement>());
   const drawn = useRef(-1);
+  /** bản bài đang chờ vẽ sẵn, và nó đổi lần cuối lúc nào */
+  const waiting = useRef({ version: -1, since: 0 });
 
   const image = (src: string) => {
     const url = assetUrl(src);
@@ -184,36 +294,60 @@ function useCardCanvas(depth: number) {
     return img.complete && img.naturalWidth ? img : null;
   };
 
-  /** Vẽ lại khi có gì đổi; trả về số lá đang có trên khăn. */
-  const paint = () => {
-    const { spots, cards, revealed, version } = tableCards;
+  /** Vẽ lại khi có gì đổi. `now`: máy đang lia, cần ngay; không thì đợi bài trên bàn nằm yên rồi vẽ sẵn. */
+  const paint = (now: boolean) => {
+    const { spots, fan, fanEdge, cards, revealed, active, version } = tableCards;
     if (drawn.current === version) return;
+    if (!now) {
+      const w = waiting.current;
+      const t = performance.now();
+      if (w.version !== version) Object.assign(w, { version, since: t });
+      if (t - w.since < PAINT_IDLE_MS) return;
+    }
     drawn.current = version;
     const cv = tex.image as HTMLCanvasElement;
     const ctx = cv.getContext("2d");
     if (!ctx) return;
     ctx.setTransform(RES, 0, 0, RES, 0, 0);
     ctx.clearRect(0, 0, TABLE_W, depth);
-    cards.forEach((c, i) => {
+    ctx.imageSmoothingQuality = "high";
+    /** một px CSS của lớp DOM bằng chừng này px khăn */
+    const css = 1 / armRig.px;
+    const night = fan.length ? image(CARD_BACK_NIGHT) : null;
+    for (const s of fan) lay(ctx, css, s, FAN_SHADOW, (w, h) => night && ctx.drawImage(night, -w / 2, -h / 2, w, h));
+    if (fan.length) fadeEnds(ctx, fanEdge, depth);
+
+    const frame = image(`${CARDS}/card_frame.png`);
+    const back = image(`${CARDS}/card_back.png`);
+    const font = getComputedStyle(document.documentElement).getPropertyValue("--font-pixel");
+    // lá đang được nói nằm trên cùng (Thập tự Celtic: lá Hiện tại đè lên lá Thử thách nằm ngang)
+    const order = cards.map((_, i) => i).sort((a, b) => Number(a === active) - Number(b === active));
+    for (const i of order) {
       const s = spots[i];
-      if (!s) return;
+      if (!s) continue;
+      const { card, reversed } = cards[i];
       const up = revealed.has(i);
-      const art = image(up ? `/assets/cards/art/${String(c.card.id).padStart(2, "0")}.png` : "/assets/cards/card_back.png");
-      const x = s.u - s.w / 2;
-      const y = s.v - s.h / 2;
-      ctx.fillStyle = "rgba(6,3,10,0.55)";
-      ctx.fillRect(x - 3, y + 2, s.w + 4, s.h + 4);
-      ctx.fillStyle = up ? "#c9a45c" : "#8a6632";
-      ctx.fillRect(x, y, s.w, s.h);
-      if (!art) return;
-      ctx.save();
-      ctx.translate(s.u, s.v);
-      if (up && c.reversed) ctx.rotate(Math.PI);
-      ctx.imageSmoothingQuality = "high";
-      const m = up ? 1.6 : 0;
-      ctx.drawImage(art, -s.w / 2 + m, -s.h / 2 + m, s.w - 2 * m, s.h - 2 * m);
-      ctx.restore();
-    });
+      const art = image(`${CARDS}/art/${String(card.id).padStart(2, "0")}.png`);
+      lay(ctx, css, s, CARD_SHADOW, (w, h) => {
+        const face = up ? frame : back;
+        if (face) ctx.drawImage(face, -w / 2, -h / 2, w, h);
+        if (up && art) {
+          // ô tranh 89×156 tại (4, 4) trong lá 97×181
+          const [aw, ah] = [(w * 89) / 97, (h * 156) / 181];
+          ctx.save();
+          ctx.translate(0, -h / 2 + (w * 4) / 97 + ah / 2);
+          if (reversed) ctx.rotate(Math.PI);
+          ctx.drawImage(art, -aw / 2, -ah / 2, aw, ah);
+          ctx.restore();
+          ctx.font = `${w * 0.13}px ${font}`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = "#241420";
+          ctx.fillText(bandName(card), 0, h / 2 - (h * 11.5) / 181);
+        }
+        nightOver(ctx, w, h, up && i === active ? NIGHT_LIT[cardMood(card.slug, reversed)] : NIGHT);
+      });
+    }
     tex.needsUpdate = true;
   };
   return { tex, paint };
@@ -385,13 +519,15 @@ export function TablePlane({ portrait }: { portrait: boolean }) {
     u.cloth.value = cloth;
     u.cards.value = cards.tex;
     u.candleI.value = tableRig.candle;
-    // ở góc mặt bàn lá là phần tử DOM: lớp lá trên khăn nhường chỗ ngay khi lớp DOM hiện xong (globals.css .is-moving)
+    // ở góc mặt bàn lá là phần tử DOM: lớp lá trên khăn nhường chỗ khi máy đứng yên, và được vẽ sẵn từ lúc ấy, để vừa ngẩng
+    // lên là có ngay chứ không chờ tải ảnh hay đẩy ảnh lên card đồ họa giữa chừng
     const hasCards = tableCards.cards.length > 0;
     u.cardsOn.value = t > 0.996 || !hasCards ? 0 : 1;
-    if (t <= 0.996 && hasCards) cards.paint();
+    if (hasCards) cards.paint(t <= 0.996);
     const spot = tableCards.active !== null && tableCards.revealed.has(tableCards.active) ? tableCards.spots[tableCards.active] : undefined;
     if (spot && t <= 0.996) {
-      u.lit.value.set(spot.u, spot.v, spot.w / 2, spot.h / 2);
+      const lying = Math.abs(spot.rot) > 45;
+      u.lit.value.set(spot.u, spot.v, (lying ? spot.h : spot.w) / 2, (lying ? spot.w : spot.h) / 2);
       u.litI.value = (0.85 + 0.15 * Math.sin(ambientTime(clock) * 1.7)) * (1 - t);
     } else u.litI.value = 0;
   });

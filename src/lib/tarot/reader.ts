@@ -5,6 +5,7 @@ import "server-only";
  * (readAI.ts) khi có, không thì ghép từ dữ liệu theo các mẫu câu trong persona bible.
  */
 import { getCard } from "./cards";
+import { ASK_CLOSE, ASK_MORE, OLD_FRIENDS } from "./endAsk";
 import { randomInt, type Draw } from "./draw";
 import type { CardData, EmotionTag, Orientation, ReaderLine, Topic } from "./types";
 import type { AICard } from "./readAI";
@@ -241,9 +242,10 @@ export function cardLines(input: ComposeInput, i: number, ai: AICard | null): Re
 
 /**
  * Lời sau lá cuối: ý riêng của Nguyệt, rồi lời mời rút thêm (chỉ khi có lý do) hay một câu khép.
+ * `canAsk`: khách còn hỏi thêm được, nên câu khép hỏi khách còn khúc mắc gì.
  * Ý riêng nói sau khi đã lật hết, nên không đứng trước lá trả lời câu hỏi và không cãi lại điều khách đáp ở điểm dừng.
  */
-export function endingLines(input: ComposeInput, ai: { opinion: string | null; invite: string | null } | null): { lines: ReaderLine[]; offerClarifier: boolean } {
+export function endingLines(input: ComposeInput, ai: { opinion: string | null; invite: string | null } | null, canAsk = false): { lines: ReaderLine[]; offerClarifier: boolean } {
   const { spread, draws } = input;
   const n = spread.positions.length;
   const last = draws[draws.length - 1];
@@ -253,6 +255,10 @@ export function endingLines(input: ComposeInput, ai: { opinion: string | null; i
     ai?.opinion ? turns(ai.opinion, mood, undefined, speakAI) : turns(`Còn đây là ý riêng của ta. ${getCard(last.cardId).nguyet}`, mood),
     "opinion",
   );
+
+  // gặp lá người quen thì nàng buột miệng một câu, sau khi đã nói xong chuyện của khách; chuyện nặng thì thôi
+  const friend = input.sensitive ? undefined : [...OLD_FRIENDS.keys()].find((id) => draws.some((d) => d.cardId === id));
+  if (friend !== undefined) lines.push({ tag: "think", kind: "opinion", text: OLD_FRIENDS.get(friend)!, point: draws.findIndex((d) => d.cardId === friend) });
 
   const single = draws.length === 1 ? getCard(draws[0].cardId) : null;
   // Lá có hay không chưa nghiêng về bên nào thì luôn mời. Còn lại do Nguyệt tự thấy bàn thiếu gì (readAI.ts);
@@ -277,10 +283,9 @@ export function endingLines(input: ComposeInput, ai: { opinion: string | null; i
           ? "Một lá này chưa đủ để ta nói chắc. Cậu có muốn rút thêm một lá để xem nó nghiêng về bên nào không?"
           : "Mấy lá này đang nói ngược nhau. Cậu có muốn rút thêm một lá để ta biết nên nghe bên nào hơn không?"),
     });
-  } else if (n > 1) {
-    // không mời rút thêm thì khép phần đọc từng lá bằng một câu ngắn, để hàng nút không hiện ngay dưới một câu giải nghĩa
-    const COUNT: Record<number, string> = { 2: "Hai", 3: "Ba", 4: "Bốn", 5: "Năm", 10: "Mười" };
-    lines.push({ tag: "neutral", text: `${COUNT[n] ?? n} lá đã lật hết rồi.` });
+  } else {
+    // không mời rút thêm thì khép phần đọc từng lá bằng một câu hỏi khách, để hàng nút không hiện ngay dưới một câu giải nghĩa
+    lines.push({ tag: "neutral", text: pick(canAsk ? ASK_MORE : ASK_CLOSE) });
   }
   return { lines, offerClarifier };
 }

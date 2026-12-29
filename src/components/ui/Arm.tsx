@@ -6,6 +6,7 @@ import { ARM_REACH, poseFor } from "@/lib/armPose";
 import { assetUrl } from "@/lib/assets";
 import { POINT, SHEETS } from "@/lib/keeperArt";
 import { tableCards, type CardSpot } from "@/lib/tableCards";
+import { tableRig } from "@/lib/tableRig";
 import { frameToCloth, project } from "@/lib/tableSpace";
 import { sceneStore } from "@/lib/store";
 
@@ -65,18 +66,39 @@ const screenY = (fy: number) => armRig.left.y + (fy - ELBOWS.left[1]) * armRig.p
 
 /** Đo chỗ nằm của các lá trên khăn (px khăn) lúc máy đứng yên ở góc mặt bàn, để cảnh 3D vẽ tiếp khi ngẩng lên nhìn Nguyệt. */
 export function captureSpots(root: HTMLElement) {
-  if (!armRig.ready) return;
+  // máy còn đang lia thì lá DOM chưa về chỗ: đo lúc này là ghi sai chỗ nằm, lá trên khăn chạy lệch khỏi lá DOM thành hai lá
+  if (!armRig.ready || (!tableRig.still && tableCards.spots.length)) return;
   const spots: (CardSpot | undefined)[] = [];
   root.querySelectorAll<HTMLElement>(".table-slot").forEach((slot) => {
     const card = slot.querySelector<HTMLElement>(".tarot-card");
     if (!card || card.offsetWidth < 4) return;
     const r = card.getBoundingClientRect();
     const at = frameToCloth(frameX((r.left + r.right) / 2), frameY((r.top + r.bottom) / 2));
-    spots[Number(slot.dataset.pos)] = { ...at, w: card.offsetWidth / armRig.px, h: card.offsetHeight / armRig.px };
+    const rot = parseFloat(getComputedStyle(card).rotate) || 0;
+    spots[Number(slot.dataset.pos)] = { ...at, w: card.offsetWidth / armRig.px, h: card.offsetHeight / armRig.px, rot };
   });
   const old = tableCards.spots;
-  const same = spots.length === old.length && spots.every((s, i) => s && old[i] && Math.abs(s.u - old[i].u) + Math.abs(s.v - old[i].v) + Math.abs(s.w - old[i].w) < 0.6);
-  if (!same) tableCards.setSpots(spots);
+  const same = spots.length === old.length && spots.every((s, i) => s && old[i] && Math.abs(s.u - old[i].u) + Math.abs(s.v - old[i].v) + Math.abs(s.w - old[i].w) < 0.2);
+  if (!same || tableCards.fan.length) tableCards.setSpots(spots);
+}
+
+/** Như trên, cho dải bài úp lúc khách còn đang chọn lá: chỉ các lá đang thấy, hai đầu mờ dần như .fan-zone. */
+export function captureFan(root: HTMLElement) {
+  const zone = root.querySelector<HTMLElement>(".fan-zone:not(.is-veiled)");
+  if (!armRig.ready || !zone || (!tableRig.still && tableCards.fan.length)) return;
+  const z = zone.getBoundingClientRect();
+  const fan: CardSpot[] = [];
+  zone.querySelectorAll<HTMLElement>(".fan-card").forEach((el) => {
+    const card = el.querySelector<HTMLElement>(".tarot-card");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    if (r.right < z.left || r.left > z.right) return;
+    const at = frameToCloth(frameX((r.left + r.right) / 2), frameY((r.top + r.bottom) / 2));
+    fan.push({ ...at, w: card.offsetWidth / armRig.px, h: card.offsetHeight / armRig.px, rot: parseFloat(el.style.getPropertyValue("--tilt")) || 0 });
+  });
+  tableCards.fanScroll = zone.scrollLeft;
+  const mid = frameY((z.top + z.bottom) / 2);
+  tableCards.setFan(fan, [z.left, z.right].map((x) => frameToCloth(frameX(x), mid).u));
 }
 
 /** Lá đang đọc: gửi hướng chỉ và tầm vươn sang cánh tay trong cảnh, trả về đích ánh sáng trên lá. */

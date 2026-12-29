@@ -12,6 +12,21 @@ let lastMoving: boolean | null = null;
 let lastDx = "";
 let lastDy = "";
 let lastOp = "";
+/** Lớp nằm trên khăn (hình trải, dải bài): vừa dời vừa co giãn quanh giữa vòng chấm như chính mặt khăn. */
+let onCloth: HTMLElement[] = [];
+let lastCloth = "";
+
+/** Đặt tâm co giãn của từng lớp vào đúng giữa vòng chấm (đọc bố cục một lần, lúc máy bắt đầu rời hay về góc bàn). */
+function pinCloth(el: HTMLElement, x: number, y: number) {
+  const r = el.getBoundingClientRect();
+  onCloth = [...el.querySelectorAll<HTMLElement>(":scope > .table-spread, :scope > .fan-zone")];
+  for (const c of onCloth) c.style.transformOrigin = `${(x - r.left - c.offsetLeft).toFixed(1)}px ${(y - r.top - c.offsetTop).toFixed(1)}px`;
+}
+function freeCloth() {
+  for (const c of onCloth) c.style.transform = c.style.transformOrigin = "";
+  onCloth = [];
+  lastCloth = "";
+}
 /**
  * Bước nhỏ nhất của ánh nến ghi xuống DOM. 0.04 ứng với chừng 1–2 mức màu trên 255 ở điểm sáng nhất của lá, nên mắt
  * không thấy bậc; nhờ vậy lá chỉ được ghi vài lần mỗi giây thay vì mỗi khung hình.
@@ -35,8 +50,18 @@ export const tableRig = {
   /** Độ lệch px CSS của mặt bàn so với vị trí nghỉ ở góc bàn */
   dx: 0,
   dy: 0,
+  /** Khăn đang co giãn chừng nào so với lúc nằm yên ở góc bàn, và giữa vòng chấm lúc ấy ở đâu trên màn (px CSS) */
+  sx: 1,
+  sy: 1,
+  ringX: 0,
+  ringY: 0,
+  /** Máy đã đứng yên ở góc bàn: lớp DOM nằm đúng chỗ, đo được */
+  get still() {
+    return this.progress >= 0.996 && Math.abs(this.dx) <= 0.4 && Math.abs(this.dy) <= 0.4;
+  },
   /** Gắn phần tử `.table-field` và áp ngay toạ độ + ánh nến hiện tại (gọi trong useLayoutEffect trước khi trình duyệt paint) */
   bind(el: HTMLElement | null) {
+    freeCloth();
     targetEl = el;
     // Dải 78 lá úp không nhận nhịp nến: đo 2026-12-12, cả biên độ chập chờn chỉ đổi dưới 1 mức màu trên 99% điểm ảnh
     // của dải, trong khi mỗi lần ghi buộc trình duyệt tính lại style của cả 78 lá.
@@ -58,11 +83,14 @@ export const tableRig = {
   apply() {
     const el = targetEl;
     if (!el) return;
-    const moving = this.progress < 0.996 || Math.abs(this.dx) > 0.4 || Math.abs(this.dy) > 0.4;
+    const moving = !this.still;
     if (!moving && lastMoving === false) return;
     if (moving !== lastMoving) {
-      el.classList.toggle("is-moving", moving);
+      // thuộc tính chứ không phải lớp: React ghi lại className khi khách đổi ý giữa chừng (is-exiting), lớp gắn tay sẽ mất
+      el.toggleAttribute("data-moving", moving);
       lastMoving = moving;
+      if (moving) pinCloth(el, this.ringX, this.ringY);
+      else freeCloth();
     }
     if (moving) {
       const dxStr = `${this.dx.toFixed(1)}px`;
@@ -79,6 +107,11 @@ export const tableRig = {
       if (opStr !== lastOp) {
         lastOp = opStr;
         el.style.setProperty("--table-mood-op", opStr);
+      }
+      const cloth = `translate3d(${dxStr}, ${dyStr}, 0) scale(${this.sx.toFixed(4)}, ${this.sy.toFixed(4)})`;
+      if (cloth !== lastCloth) {
+        lastCloth = cloth;
+        for (const c of onCloth) c.style.transform = cloth;
       }
     } else {
       el.style.removeProperty("--table-dx");

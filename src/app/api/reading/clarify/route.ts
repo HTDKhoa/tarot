@@ -87,7 +87,7 @@ export async function POST(req: Request) {
   // Phiên đã được xác nhận là của khách ở trên (đọc qua RLS); ghi bằng client secret key.
   const admin = supabase && readingId ? createAdminClient() : null;
   const bill = await openBill(admin, { userId: user?.id, readingId, pay, what: "rut", hold: HOLD_REPLY, need: NEED_EXTRA });
-  if (!bill) return NextResponse.json({ error: "Số dư của cậu chỉ còn đủ để ta gom lại, không rút thêm được nữa." }, { status: 409 });
+  if (!bill) return NextResponse.json({ error: "Tiền trà của cậu chỉ còn đủ để ta gom lại, không rút thêm được nữa." }, { status: 409 });
 
   const [d] = drawCards(1, [...draws, ...clarifiers].map((x) => x.cardId));
   const position = draws.length + clarifiers.length;

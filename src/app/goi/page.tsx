@@ -1,59 +1,37 @@
 import { PageShell } from "@/components/ui/PageShell";
+import { AnyAmount } from "./AnyAmount";
 import { BuyButton } from "./BuyButton";
 import { WalletNow } from "./WalletNow";
-import { TOPUPS, formatVnd, priceOf } from "@/lib/plans";
-import type { SpreadId } from "@/lib/tarot/spreads";
+import { TOPUPS, formatVnd } from "@/lib/plans";
 
-export const metadata = { title: "Nạp tiền · Ngôi Nhà Bên Gốc Liễu" };
+export const metadata = { title: "Tiền trà · Ngôi Nhà Bên Gốc Liễu" };
 
 const TIERS = ["small", "mid", "big"] as const;
-const PRICES: [string, SpreadId][] = [
-  ["Một lá", "yes_no"],
-  ["Ba lá", "past_present_path"],
-  ["Năm lá", "love_five"],
-  ["Thập tự Celtic, mười lá", "celtic_cross"],
-];
 
 export default function PricingPage() {
   return (
-    <PageShell title="Nạp tiền" lead="Cậu nạp một khoản, xem tới đâu trừ tới đó. Không có gói tháng, không tự trừ thêm. Lần đầu xem thì có một lượt thử miễn phí.">
+    <PageShell title="Gửi Nguyệt tiền trà" lead="Cậu gửi trước một ít tiền trà, rồi lúc nào có chuyện muốn hỏi thì ghé ngồi với ta. Lần đầu thì cứ vào, ta mời.">
       <WalletNow />
       <div className="plan-grid">
-        {TOPUPS.map((amount, i) => (
+        {TOPUPS.map(({ name, amount }, i) => (
           <section key={amount} className={`pixel-frame plan-card is-${TIERS[i]}`}>
-            <h2 className="plan-price">{formatVnd(amount)}</h2>
-            <div className="plan-note">Đủ cho khoảng {Math.floor(amount / priceOf("past_present_path").from)} lần trải ba lá</div>
+            <h2 className="plan-name">{name}</h2>
+            <div className="plan-price">{formatVnd(amount)}</div>
             <BuyButton amount={amount} />
           </section>
         ))}
+        <AnyAmount />
       </div>
+      {/* lời Nguyệt: không bảng giá, không nhắc AI hay cách tính ở đây (chủ dự án quyết 2026-12-30); phần ấy nằm ở Điều khoản */}
       <div className="prose-dark plan-faq">
-        <h2>Mỗi lần xem hết bao nhiêu?</h2>
-        <table className="price-table">
-          <thead>
-            <tr>
-              <th scope="col">Cách trải</th>
-              <th scope="col">Thường hết</th>
-              <th scope="col">Hỏi thêm nhiều</th>
-            </tr>
-          </thead>
-          <tbody>
-            {PRICES.map(([name, id]) => (
-              <tr key={id}>
-                <th scope="row">{name}</th>
-                <td>khoảng {formatVnd(priceOf(id).from)}</td>
-                <td>tới {formatVnd(priceOf(id).to)}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <p>Đây là giá ước chừng. Nguyệt nói nhiều hay ít thì số tiền khác nhau một chút. Mỗi lần cậu hỏi thêm hay rút thêm một lá thì trừ thêm khoảng 4.000đ. Xem xong, web báo rõ buổi ấy trừ bao nhiêu và còn lại bao nhiêu.</p>
-        <h2>Khi nào không bị trừ tiền?</h2>
-        <p>Lá bài của ngày thì lúc nào cũng miễn phí. Nguyệt từ chối trải bài, buổi xem phải dừng vì cậu đang không ổn, hay web bị lỗi và Nguyệt chỉ nói được lời soạn sẵn, thì cũng không trừ.</p>
-        <h2>Xem thử thế nào?</h2>
-        <p>Mỗi người có một lượt trải một lá hoặc ba lá, chỉ cần ghi tên. Lượt thử có đủ lời luận và lời gom, nhưng chưa có phần hỏi thêm và rút thêm lá. Mỗi ngày web chỉ nhận một số lượt thử, hết thì hôm sau cậu quay lại.</p>
-        <h2>Nạp tiền ra sao?</h2>
-        <p>Quét mã VietQR bằng app ngân hàng bất kỳ. Tiền vào số dư ngay khi ngân hàng báo về. Web không lưu thẻ hay tài khoản ngân hàng. Tiền đã nạp không hoàn lại, nhưng số dư không hết hạn, khi nào muốn xem thì cậu dùng. Số dư chỉ để xem bài ở đây và không chuyển cho người khác được.</p>
+        <h2>Gửi rồi thì sao?</h2>
+        <p>Cậu quét mã bằng app ngân hàng, tiền trà về tới là ghé được ngay. Mỗi lần xem, ta trừ dần vào đó: chuyện ngắn thì ít, ngồi lâu hỏi nhiều thì nhiều hơn một chút. Trước khi rút bài, cậu biết trước khoảng bao nhiêu, xem xong thì thấy còn lại bao nhiêu.</p>
+        <h2>Lần đầu ghé nhà</h2>
+        <p>Lần đầu là ta mời. Cậu ghi tên rồi hỏi một chuyện, ta trải một lá hoặc ba lá và đọc trọn cho cậu nghe. Muốn hỏi thêm hay rút thêm lá thì để lần sau nhé. Mỗi ngày ta chỉ mời được một số người, hôm nào hết thì mai cậu quay lại.</p>
+        <h2>Những lúc ta không lấy tiền</h2>
+        <p>Lá bài của ngày thì cậu cứ vào rút, ngày nào cũng được. Chuyện nào ta không nhận xem, buổi nào phải dừng vì cậu đang không ổn, hay lúc web trục trặc, ta cũng không lấy đồng nào.</p>
+        <h2>Tiền trà để được bao lâu?</h2>
+        <p>Bao lâu cũng được. Tiền trà đã gửi thì ta không hoàn lại, nhưng vẫn để đó cho cậu, khi nào muốn xem thì ghé. Cậu chỉ dùng để xem bài ở đây, không chuyển sang cho người khác được.</p>
       </div>
     </PageShell>
   );

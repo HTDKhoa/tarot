@@ -6,13 +6,14 @@ import { armRig } from "@/lib/armRig";
 import { calm } from "@/lib/motion";
 import { hurryCards, placeCards, settleTable } from "@/lib/placeCards";
 import { playSound } from "@/lib/sound";
+import { tableCards } from "@/lib/tableCards";
 import { tableRig } from "@/lib/tableRig";
 import type { SpreadId } from "@/lib/tarot/spreads";
 import type { DrawnCard } from "@/lib/tarot/types";
 import { cardMood, type CardMood } from "@/lib/tarot/mood";
 import { CardFace, TarotCard } from "./TarotCard";
 import { dealRibbon } from "./Cinema";
-import { Arms, captureSpots } from "./Arm";
+import { Arms, captureFan, captureSpots } from "./Arm";
 
 /** Cả bộ 78 lá úp trải thành một dải dài để khách tự chọn. Chọn ô nào cũng không đổi lá: lá đã rút ở máy chủ. */
 const FAN_SIZE = 78;
@@ -99,10 +100,24 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     for (let i = from + dir; i >= 0 && i < FAN_SIZE; i += dir) if (!taken.includes(i)) return i;
     return null;
   };
-  const onKeyDown = (e: React.KeyboardEvent) => {
+  /** Lá để đi tiếp bằng phím: lá đang giữ chỗ, hoặc lá giữa khung nhìn khi khách đã kéo dải đi chỗ khác. */
+  const inView = () => {
+    const z = zone.current!.getBoundingClientRect();
+    const mid = (i: number) => {
+      const r = zone.current!.querySelector(`.fan-card[data-i="${i}"]`)!.getBoundingClientRect();
+      return r.left + r.width / 2;
+    };
+    if (mid(cur) > z.left + z.width * 0.07 && mid(cur) < z.right - z.width * 0.07) return cur;
+    const goal = z.left + z.width / 2;
+    return FAN_VARS.reduce((a, _, i) => (Math.abs(mid(i) - goal) < Math.abs(mid(a) - goal) ? i : a), 0);
+  };
+  const onKeyDown = (e: KeyboardEvent) => {
+    // Alt+← là lùi trang của trình duyệt
+    if (veiled || e.altKey || e.ctrlKey || e.metaKey || zone.current?.closest("[inert]")) return;
+    if (e.target instanceof Element && e.target.closest("input, textarea, select, .notebook, .topmenu, [role=dialog]")) return;
     const to =
-      e.key === "ArrowRight" ? nearest(cur, 1, picked)
-      : e.key === "ArrowLeft" ? nearest(cur, -1, picked)
+      e.key === "ArrowRight" ? nearest(inView(), 1, picked)
+      : e.key === "ArrowLeft" ? nearest(inView(), -1, picked)
       : e.key === "Home" ? nearest(-1, 1, picked)
       : e.key === "End" ? nearest(FAN_SIZE, -1, picked)
       : undefined;
@@ -112,6 +127,16 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     setCur(to);
     focusCard(to);
   };
+  // nghe ở cửa sổ: bấm chuột ra khăn hay ngẩng lên rồi nhìn xuống lại thì focus đã rời dải, mà ←/→ vẫn phải đi được
+  const onKeyRef = useRef(onKeyDown);
+  useEffect(() => {
+    onKeyRef.current = onKeyDown;
+  });
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => onKeyRef.current(e);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const pickedRef = useRef(picked);
   const onPickRef = useRef(onPick);
   useEffect(() => {
@@ -129,6 +154,8 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     requestAnimationFrame(() => focusCard(to, true));
   }, []);
   const pickedSet = useMemo(() => new Set(picked), [picked]);
+  // nhìn xuống lại giữa chừng chọn lá: dải nằm đúng chỗ khách đã kéo tới
+  const [startAt] = useState(() => (veiled ? null : tableCards.fanScroll));
   const shown = useRef(false);
   // vừa hết ẩn: chồng cả bộ về giữa trước khi trình duyệt kịp vẽ dải trần (không chớp cả dải rồi mới quét)
   useLayoutEffect(() => {
@@ -140,7 +167,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
     const el = zone.current;
     if (!el) return;
     // mở ra ở giữa bộ bài; hai đầu mờ dần để thấy còn bài ở hai bên
-    el.scrollLeft = (el.scrollWidth - el.clientWidth) / 2;
+    el.scrollLeft = startAt ?? (el.scrollWidth - el.clientWidth) / 2;
     // lăn chuột dọc thì đi ngang trong dải, không lia máy hay cuộn trang. Một nấc chuột là cả trăm pixel nên dải trượt tới
     // chỗ mới chứ không nhảy; có gì khác cuộn dải (kéo chuột, phím mũi tên) thì thôi trượt
     let glide = { raf: 0, to: 0, at: 0, t: 0 };
@@ -213,7 +240,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
       window.removeEventListener("pointercancel", cancel);
       window.removeEventListener("blur", cancel);
     };
-  }, []);
+  }, [startAt]);
   return (
     // data-focus-next: hộp thoại nói xong mà không có nút thì focus về lá đầu tiên của dải, không rơi về body
     // data-scrollable: vuốt / lăn trong dải không tính là đổi góc máy
@@ -226,7 +253,7 @@ function Ribbon({ picked, onPick, veiled }: { picked: number[]; onPick: (i: numb
       data-focus-next
       data-scrollable
     >
-      <div className="fan-ribbon" onKeyDown={onKeyDown}>
+      <div className="fan-ribbon">
         {FAN_VARS.map((_, i) => (
           <RibbonCard key={i} i={i} isPicked={pickedSet.has(i)} isCur={i === cur} onPickIndex={pick} />
         ))}
@@ -359,12 +386,30 @@ export function TableView({ spread, cards, revealed, active, shuffling, picking,
     tableRig.bind(fieldRef.current);
     return () => tableRig.bind(null);
   }, [shuffling, picking]);
+  // Ngẩng lên thì hộp thoại thấp lại, vùng bàn cao thêm và cả hình trải tụt xuống theo: giữ vùng bàn cao như lúc còn nhìn bàn
+  const tall = useRef(0);
+  useEffect(() => {
+    const el = fieldRef.current;
+    if (exiting || !el) return;
+    const seen = new ResizeObserver(() => (tall.current = el.offsetHeight));
+    seen.observe(el);
+    return () => seen.disconnect();
+  }, [exiting, settled]);
+  useLayoutEffect(() => {
+    const el = fieldRef.current;
+    if (!exiting || !el) return;
+    if (tall.current) el.style.marginBottom = `${Math.max(0, el.offsetHeight - tall.current)}px`;
+    return () => {
+      el.style.marginBottom = "";
+    };
+  }, [exiting]);
   // vừa ngẩng lên: đo chỗ nằm của các lá trước khi máy rời góc bàn, để cảnh vẽ tiếp đúng chỗ ấy trên khăn nghiêng
   useLayoutEffect(() => {
     if (!exiting || !fieldRef.current) return;
     settleTable();
-    captureSpots(fieldRef.current);
-  }, [exiting]);
+    if (settled) captureSpots(fieldRef.current);
+    else captureFan(fieldRef.current);
+  }, [exiting, settled]);
   const main = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => !c.clarifier), [cards]);
   const extra = useMemo(() => cards.map((c, i) => ({ c, i })).filter(({ c }) => c.clarifier), [cards]);
 

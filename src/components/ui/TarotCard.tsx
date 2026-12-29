@@ -9,6 +9,9 @@ const SUIT: Record<string, string> = { wands: "Wands", cups: "Cups", swords: "Sw
 /** art/cards_clean.py back_night() */
 export const CARD_BACK_NIGHT = "/assets/cards/card_back_night.webp";
 
+/** Chữ in trên dải tên của lá. */
+export const bandName = (c: DrawnCard["card"]) => (c.arcana === "major" ? c.name_en.replace(/^The /, "") : SUIT[c.suit ?? ""]);
+
 interface Props {
   drawn?: DrawnCard;
   revealed: boolean;
@@ -44,7 +47,7 @@ export const CardFace = memo(function CardFace({ card, size = "md", reversed = f
           <span className="tarot-art">
             <img src={art} alt="" width={356} height={624} loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} />
           </span>
-          <span className="tarot-band" lang="en">{card.arcana === "major" ? card.name_en.replace(/^The /, "") : SUIT[card.suit ?? ""]}</span>
+          <span className="tarot-band" lang="en">{bandName(card)}</span>
         </span>
       </span>
     </span>
@@ -74,7 +77,7 @@ export const TarotCard = memo(function TarotCard({ drawn, revealed, onClick, sel
           {c && (
             <>
               <span className="tarot-art">{art && <img src={art} alt="" width={356} height={624} decoding="async" />}</span>
-              <span className="tarot-band" lang="en">{c.arcana === "major" ? c.name_en.replace(/^The /, "") : SUIT[c.suit ?? ""]}</span>
+              <span className="tarot-band" lang="en">{bandName(c)}</span>
             </>
           )}
         </span>

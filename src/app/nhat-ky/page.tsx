@@ -39,7 +39,7 @@ export default async function JournalPage() {
       <section className="prose-dark journal-data">
         <h2>Dữ liệu của cậu</h2>
         <p>
-          Cậu có thể xóa toàn bộ nhật ký, ghi chú và hồ sơ bất kỳ lúc nào. Lịch sử thanh toán được giữ lại theo yêu cầu kế toán; số dư và lịch sử trừ tiền không đổi.
+          Cậu có thể xóa toàn bộ nhật ký, ghi chú và hồ sơ bất kỳ lúc nào. Lịch sử thanh toán được giữ lại theo yêu cầu kế toán; tiền trà còn lại và lịch sử tiền trà không đổi.
         </p>
         <DeleteButton
           label="Xóa toàn bộ dữ liệu của tôi"

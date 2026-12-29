@@ -5,6 +5,7 @@ import * as THREE from "three";
 import { assetUrl } from "@/lib/assets";
 import { ROOM_STILL } from "@/lib/doorway";
 import { InteriorScene } from "./InteriorScene";
+import { rehearseCards } from "./TablePlane";
 
 /*
  * Làm sẵn phần nặng của một cảnh trước khi nó lên màn. Đưa ảnh lên GPU và biên dịch shader đều chặn khung hình; dồn cả vào lúc đổi cảnh
@@ -77,14 +78,15 @@ function Rehearsal({ portrait, onDone }: { portrait: boolean; onDone: () => void
       meshes.push(m);
     });
     // card đồ họa chỉ làm nốt shader ở lần vẽ đầu tiên: vẽ thử từng mảng vào bộ đệm 1×1, sau khi ảnh đã lên hết
-    void compile(gl, copy, camera).then(() =>
+    void compile(gl, copy, camera).then(() => {
       meshes.forEach((m) => {
         if ((m.material as THREE.MeshBasicMaterial).map instanceof THREE.CanvasTexture) return;
         m.visible = true;
         m.frustumCulled = false;
         waiting.set(m, () => intoBuffer(gl, () => gl.render(m, camera)));
-      }),
-    );
+      });
+      rehearseCards(gl, (job) => waiting.set({}, job));
+    });
     onDone();
   }, [gl, camera, scene, portrait, onDone]);
   return createPortal(<InteriorScene portrait={portrait} />, scene, { gl: patient });

@@ -35,20 +35,20 @@ export function WalletNow() {
   return (
     <section className="pixel-frame plan-current">
       <p>
-        Số dư của cậu: <b>{formatVnd(status.balance)}</b>.
+        Tiền trà của cậu còn <b>{formatVnd(status.balance)}</b>.
         {status.dev && " Tài khoản này đang ở chế độ phát triển: trải bài không giới hạn, không trừ tiền."}
         {status.trial && " Cậu còn một lượt xem thử."}
         {status.plan !== "free" &&
-          ` ${OLD_PLANS[status.plan].name} của cậu còn dùng tới ${day(status.expiresAt!)}, tháng này còn ${Math.max(0, status.limit - status.used)} lượt. Hết lượt thì mới trừ vào số dư.`}
+          ` ${OLD_PLANS[status.plan].name} của cậu còn dùng tới ${day(status.expiresAt!)}, tháng này còn ${Math.max(0, status.limit - status.used)} lượt. Hết lượt thì mới trừ vào tiền trà.`}
       </p>
       {rows.length > 0 && (
         <details>
-          <summary>Lịch sử nạp và trừ tiền</summary>
+          <summary>Lịch sử tiền trà</summary>
           <ul className="wallet-rows">
             {rows.map((r) => (
               <li key={r.id}>
                 <span>{day(r.at)}</span>
-                <span>{r.kind === "nap" ? "Nạp tiền" : r.refunded ? "Xem bài, đã trả lại tiền" : "Xem bài"}</span>
+                <span>{r.kind === "nap" ? "Gửi tiền trà" : r.refunded ? "Xem bài, đã trả lại tiền" : "Xem bài"}</span>
                 <b>{r.amount > 0 ? `+${formatVnd(r.amount)}` : formatVnd(r.amount)}</b>
               </li>
             ))}
