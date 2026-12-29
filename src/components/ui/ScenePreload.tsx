@@ -1,26 +1,18 @@
 "use client";
+import { useEffect } from "react";
+import { preload } from "react-dom";
 
-/*
- * Lớp ảnh của cảnh rừng (ForestScene.tsx). Tải trước từ HTML để ảnh về song song với JS: không có dòng này thì
- * three.js phải tải và chạy xong mới bắt đầu xin ảnh, cảnh hiện muộn ~1 s trên 4G chậm. crossOrigin trùng với
- * TextureLoader của three ("anonymous"), không thì trình duyệt tải lại lần nữa. Đổi lớp trong ForestScene thì sửa ở đây.
- */
+/* Lớp ảnh của cảnh rừng (ForestScene.tsx). Đổi lớp trong ForestScene thì sửa ở đây. */
 const FOREST_LAYERS = ["sky", "sky_glow", "house", "house_glow", "ground", "ground_glow", "near"];
 
 /**
- * Các thẻ tải trước của bìa rừng. Phải là client component: ở server component, React phát thêm gợi ý tải trước vào dữ
- * liệu trang, và gợi ý đó chạy cả khi trang khác mới chỉ tải trước trang chủ (nút "Xem bài"), làm mọi trang phụ tải lây
- * cả cảnh rừng.
+ * Tải ảnh bìa rừng cùng lúc với three.js, khỏi đợi three.js chạy xong mới xin. Chỉ bắt đầu khi trang đã bấm được: ảnh tĩnh
+ * ForestStill che trong lúc chờ, còn tải từ HTML thì ảnh và mã 3D (~310 KB) giành đường truyền với mã của các nút, 4G
+ * chậm phải nhìn màn chờ lâu thêm. crossOrigin trùng với TextureLoader của three, không thì trình duyệt tải lại lần nữa.
  */
-export function ScenePreload({ chunks }: { chunks: string[] }) {
-  return (
-    <>
-      {FOREST_LAYERS.map((name) => (
-        <link key={name} rel="preload" as="image" href={`/assets/forest/${name}.png`} crossOrigin="anonymous" />
-      ))}
-      {chunks.map((f) => (
-        <link key={f} rel="preload" as="script" href={`/_next/${f}`} fetchPriority="low" />
-      ))}
-    </>
-  );
+export function ScenePreload() {
+  useEffect(() => {
+    for (const name of FOREST_LAYERS) preload(`/assets/forest/${name}.png`, { as: "image", crossOrigin: "anonymous" });
+  }, []);
+  return null;
 }

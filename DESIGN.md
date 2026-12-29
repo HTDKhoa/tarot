@@ -74,6 +74,9 @@ colors:
   band-plum: "#4a2248"
   band-shine: "#ffe4ba"
   band-emboss: "#ffecc8"
+  tea-ember: "#c4702c"
+  deck-dusk: "#b892ae"
+  deck-dusk-deep: "#604676"
 typography:
   display:
     fontFamily: "VT323, ui-monospace, monospace"

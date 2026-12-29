@@ -1,5 +1,5 @@
 "use client";
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { TOPUP_MAX, TOPUP_MIN, formatVnd, isTopup } from "@/lib/plans";
 import { hasSession } from "@/lib/supabase/session";
 import { TeaSlip, type TeaOrder } from "./TeaSlip";
@@ -14,6 +14,7 @@ export function BuyButton({ amount }: { amount: number }) {
   // đơn đã tạo mà chưa trả: đóng bảng rồi bấm lại thì mở đúng mã ấy, không tạo đơn mới
   const [order, setOrder] = useState<TeaOrder | null>(null);
   const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   const buy = async () => {
     setErr(null);
     if (!loggedIn) {
@@ -44,7 +45,7 @@ export function BuyButton({ amount }: { amount: number }) {
   };
   return (
     <div>
-      <button className="btn-pixel btn-gold btn-block" onClick={buy} disabled={busy}>
+      <button ref={button} className="btn-pixel btn-gold btn-block" onClick={buy} disabled={busy}>
         {busy ? "Đợi ta một chút…" : loggedIn ? "Gửi Nguyệt" : "Ghi tên để gửi"}
       </button>
       {err && (
@@ -58,6 +59,8 @@ export function BuyButton({ amount }: { amount: number }) {
           onClose={(paid) => {
             setOpen(false);
             if (paid) setOrder(null);
+            // nút bị khóa lúc tạo đơn nên trình duyệt không nhớ mà trả tiêu điểm về
+            button.current?.focus({ preventScroll: true });
           }}
         />
       )}

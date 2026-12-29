@@ -59,6 +59,7 @@ function saveQr(e: MouseEvent<HTMLAnchorElement>) {
 /** Tờ giấy tiền trà: mã quét đặt trên khăn bàn của Nguyệt, ngay tại trang. Chén trà bốc khói trong lúc đợi tiền về. */
 export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const title = useRef<HTMLHeadingElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const [qr] = useState(() => drawQr(order.qrCode));
   const [status, setStatus] = useState<Status>("waiting");
@@ -88,9 +89,6 @@ export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: b
   }, [order.orderCode]);
 
   useEffect(() => {
-    if (!dialog.current?.open) dialog.current?.showModal();
-  }, []);
-  useEffect(() => {
     if (status !== "waiting") return;
     const ask = watch();
     // khách sang app ngân hàng rồi quay lại: hỏi ngay, không đợi nhịp sau
@@ -107,6 +105,13 @@ export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: b
   }, [status, watch]);
 
   const paid = status === "paid";
+  // tiêu điểm đặt ở tiêu đề: để mặc trình duyệt thì nó vào nút "Lưu mã về máy" và màn thấp bị cuộn quá mã. Tiền về
+  // thì nút đang đứng mất đi, cũng đưa về tiêu đề.
+  useEffect(() => {
+    if (!dialog.current?.open) dialog.current?.showModal();
+    title.current?.focus({ preventScroll: true });
+    dialog.current?.scrollTo(0, 0);
+  }, [paid]);
   return (
     <dialog
       ref={dialog}
@@ -124,7 +129,7 @@ export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: b
             <img src={assetUrl("/assets/table/cup_face.png")} width={30} height={16} alt="" />
           </span>
         </div>
-        <h2 id="tea-slip-title" className="tea-title">
+        <h2 ref={title} id="tea-slip-title" className="tea-title" tabIndex={-1}>
           {paid ? "Ta nhận được rồi" : `Gửi Nguyệt ${formatVnd(order.amount)}`}
         </h2>
 
@@ -201,12 +206,14 @@ function Row({ name, value, copy }: { name: string; value: string; copy?: boolea
   return (
     <div>
       <dt>{name}</dt>
-      <dd>{value}</dd>
-      {copy && (
-        <button type="button" className="tea-copy" onClick={run} aria-label={`Chép ${name.toLowerCase()}`}>
-          {done ? "Đã chép" : "Chép"}
-        </button>
-      )}
+      <dd>
+        <span>{value}</span>
+        {copy && (
+          <button type="button" className="tea-copy" onClick={run} aria-label={`Chép ${name.toLowerCase()}`}>
+            {done ? "Đã chép" : "Chép"}
+          </button>
+        )}
+      </dd>
     </div>
   );
 }

@@ -136,7 +136,10 @@ Lưu ý đã học (cũng có trong bộ nhớ dự án):
 - Khách quay lại (runtime Cloudflare local): 35 → 2 tệp phải hỏi máy chủ, 1,9s → 1,5s. `headers()` trong `next.config.ts` không áp cho
   static assets của Worker, nên production trước đó chưa từng giữ ảnh và font; nay theo `public/_headers`.
 - Trang phụ không còn tải lây 132 KB ảnh rừng (trang một lá 438 → 306 KB); `/la-bai` không gọi sẵn từng trang lá nữa.
-- `src/app/page.tsx` đọc bảng chunk nội bộ của Next: sau khi nâng Next, kiểm trang chủ còn thẻ preload `/_next/static/chunks/…`.
+
+Đã đo và sửa (2026-12-30, cùng cách giả lập): màn chờ giờ lui khi ảnh tĩnh của bìa rừng bấm được, không đợi cảnh 3D, nên
+`ScenePreload` chỉ xin tranh (và three.js theo `dynamic`) sau khi trang đã bấm được. Màn chờ trên máy: 3,5s → 2,6s, cảnh 3D
+muộn thêm khoảng 0,3s phía sau ảnh tĩnh. `page.tsx` không còn đọc bảng chunk nội bộ của Next.
 
 Còn lại:
 - **Chưa đo trên máy thật** (iPhone Safari, Android tầm trung, màn 120 Hz): đây là chỗ trống lớn nhất.
