@@ -53,7 +53,8 @@ art/preview.png
 art/__pycache__
 
 # impeccable (file làm việc cục bộ)
-.impeccable/
+.impeccable/*
+!.impeccable/design-full.md
 art/src/
 
 # cache xuất PNG và ảnh soát của art/cards_clean.py (sinh lại được)
