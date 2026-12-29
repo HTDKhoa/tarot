@@ -75,6 +75,8 @@ colors:
   band-shine: "#ffe4ba"
   band-emboss: "#ffecc8"
   tea-ember: "#c4702c"
+  card-night: "#1c1422"
+  card-brass: "#87643a"
   deck-dusk: "#b892ae"
   deck-dusk-deep: "#604676"
 typography:
@@ -268,7 +270,7 @@ components:
 
 <!-- impeccable:design-map -->
 Name: Ngôi Nhà Bên Gốc Liễu
-Colors: forest-night #08060d, hood-navy #141a33, hood-navy-light #1d2547, hood-navy-lit #2a3463, plum-dusk #3a1c3a, ink-outline #160c1c, card-face #2a2140, candle-gold #d9ae55, flame-gold #f3d68b, candle-cream #fff4d6, ember-brown #5a3d16 (+61 more in the frontmatter)
+Colors: forest-night #08060d, hood-navy #141a33, hood-navy-light #1d2547, hood-navy-lit #2a3463, plum-dusk #3a1c3a, ink-outline #160c1c, card-face #2a2140, candle-gold #d9ae55, flame-gold #f3d68b, candle-cream #fff4d6, ember-brown #5a3d16 (+63 more in the frontmatter)
 Fonts: VT323 (display, headline, title, label, label-lg, label-md, label-sm, label-xs); Be Vietnam Pro (body, body-dialogue, body-strong, body-notebook, body-sm)
 Type sizes: display clamp(2.6rem, 7vw, 4.4rem), headline clamp(2.2rem, 6vw, 3.2rem), title 1.7rem, label 1.35rem, label-lg 1.45rem, label-md 1.2rem, label-sm 1.15rem, label-xs 1.05rem, body 1rem (+4 more in the frontmatter)
 Spacing: xs 0.4rem, sm 0.6rem, md 0.8rem, lg 1.2rem, xl 2rem

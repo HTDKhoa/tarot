@@ -40,7 +40,7 @@ function drawQr(text: string) {
   g.fillStyle = "#160c1c";
   m.forEach((row, y) => row.forEach((on, x) => on && g.fillRect((x + QUIET) * px, (y + QUIET) * px, px, px)));
   // mỗi ô mã chiếm số điểm nguyên trên màn, để các ô đều nhau và sắc cạnh
-  const size = Math.max(3, Math.floor(Math.min(300, window.innerWidth - 84) / n)) * n;
+  const size = Math.max(3, Math.floor(Math.min(300, window.innerWidth - 88) / n)) * n;
   return { src: canvas.toDataURL("image/png"), size };
 }
 
@@ -56,7 +56,7 @@ function saveQr(e: MouseEvent<HTMLAnchorElement>) {
   navigator.share({ files }).catch(() => {});
 }
 
-/** Tờ giấy tiền trà: mã quét đặt trên khăn bàn của Nguyệt, ngay tại trang. Chén trà bốc khói trong lúc đợi tiền về. */
+/** Lá bài tiền trà: mã quét nằm trong một lá bài lớn cùng bộ với bài của Nguyệt. Trăng khuyết trong lúc đợi, tiền về thì trăng tròn. */
 export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: boolean) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
@@ -115,19 +115,17 @@ export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: b
   return (
     <dialog
       ref={dialog}
-      className="tea-slip pixel-frame"
+      className="tea-slip"
       aria-labelledby="tea-slip-title"
       onClose={() => onClose(paid)}
       // bấm ra ngoài khung thì đóng; mở lại vẫn là đơn này
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
     >
       <div className="tea-slip-body">
-        <div className={`tea-things ${paid ? "is-paid" : ""}`} aria-hidden="true">
-          <img className="tea-pot" src={assetUrl("/assets/table/teapot_face.png")} width={55} height={31} alt="" />
-          <span className="tea-cup">
-            <i className="tea-steam" style={{ backgroundImage: `url(${assetUrl("/assets/table/steam.png")})` }} />
-            <img src={assetUrl("/assets/table/cup_face.png")} width={30} height={16} alt="" />
-          </span>
+        <div className={`tea-moon ${paid ? "is-full" : ""}`} aria-hidden="true">
+          <img src={assetUrl("/assets/tra/canh.png")} width={148} height={64} alt="" />
+          <i style={{ backgroundImage: `url(${assetUrl("/assets/tra/trang.png")})` }} />
+          <img className="tea-stars" src={assetUrl("/assets/tra/sao.png")} width={148} height={64} alt="" />
         </div>
         <h2 ref={title} id="tea-slip-title" className="tea-title" tabIndex={-1}>
           {paid ? "Ta nhận được rồi" : `Gửi Nguyệt ${formatVnd(order.amount)}`}
