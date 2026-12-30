@@ -496,7 +496,7 @@ Vùng chạm trên cảm ứng cao tối thiểu 44 px. Chữ bấm nhỏ hơn t
 - **Bộ đếm:** VT323 khói sương ngay cạnh nút gửi (63/500).
 
 ### Navigation
-- **Thanh trên cùng:** VT323 Label 1.35rem (Label nhỏ 1.15rem trên mobile); thương hiệu màu ngọn lửa kèm biểu tượng trăng ☾; liên kết kem giấy cũ mờ 85%, hover sáng hẳn và chuyển ngọn lửa. Thanh không có nút đăng nhập (ghi tên diễn ra trước thềm nhà); khi đã ghi tên chỉ còn "Tên · Thoát". Dưới 640 px các liên kết gộp vào nút "Menu" (viền khói sương), mở một khung pixel thả xuống với mỗi mục cao 44 px; chạm ra ngoài hoặc Esc để đóng.
+- **Thanh trên cùng:** VT323 Label 1.35rem (Label nhỏ 1.15rem trên mobile); thương hiệu màu ngọn lửa kèm logo "trăng rời lá" (`BrandMark`, bản 16 ô phóng ×2); liên kết kem giấy cũ mờ 85%, hover sáng hẳn và chuyển ngọn lửa. Thanh không có nút đăng nhập (ghi tên diễn ra trước thềm nhà); khi đã ghi tên chỉ còn "Tên · Thoát". Dưới 640 px các liên kết gộp vào nút "Menu" (viền khói sương), mở một khung pixel thả xuống với mỗi mục cao 44 px; chạm ra ngoài hoặc Esc để đóng.
 - **Màn cảm ứng** (`pointer: coarse`): mọi thứ bấm được có vùng chạm tối thiểu 44 px (nút, chip, liên kết và nút trên thanh trên cùng); liên kết nằm giữa câu được nới vùng chạm bằng đệm trong dòng.
 
 ### Hộp thoại (signature)

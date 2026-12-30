@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { toggleSound } from "@/lib/sound";
 import { storageSet } from "@/lib/storage";
 import { sceneStore, useScene } from "@/lib/store";
+import { BrandMark } from "./BrandMark";
 import { NavLinks } from "./NavLinks";
 import type { ReaderLine } from "@/lib/tarot/types";
 import type { PlanStatus } from "@/lib/plans";
@@ -91,7 +92,7 @@ export function TopBar({ me }: { me: Me | null }) {
   return (
     <header className="topbar">
       <PageLink href="/" className="brand">
-        <span className="brand-moon" aria-hidden>☾</span> {indoors ? "Phòng Của Nguyệt" : "Ngôi Nhà Bên Gốc Liễu"}
+        <BrandMark /> {indoors ? "Phòng Của Nguyệt" : "Ngôi Nhà Bên Gốc Liễu"}
       </PageLink>
       <nav className="topnav topnav-wide">
         {items(false)}
