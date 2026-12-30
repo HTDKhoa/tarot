@@ -3555,7 +3555,6 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
 /* ---------- lá bài tiền trà (TeaSlip): mã quét nằm trong một lá bài lớn, khung và trăng lấy từ mặt sau lá bài
    (art/tien_tra.py; ảnh phóng sẵn ×4 rồi thu nhỏ mượt như ảnh lá bài) ---------- */
 .tea-slip {
-  --k: 2; /* cỡ phóng tranh trăng */
   width: min(25rem, calc(100vw - 1.5rem));
   max-width: none;
   max-height: calc(100dvh - 1.5rem);
@@ -3596,61 +3595,37 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   padding: 0.6rem 0.75rem 0.5rem;
   text-align: center;
 }
-.tea-moon {
-  position: relative;
-  width: calc(148px * var(--k));
-  height: calc(64px * var(--k));
+/* Bấc ngó qua mép trên tờ mã: chỉ thấy 34 hàng ảnh đầu, vai khuất sau giấy */
+.tea-owl {
+  --boot-px: 2px;
+  height: calc(34 * var(--boot-px));
+  margin-bottom: -0.75rem; /* bằng gap: mép giấy che ngang vai */
+  overflow: hidden;
 }
-/* quầng trăng */
-.tea-moon::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: calc(28px * var(--k));
-  width: calc(120px * var(--k));
-  height: calc(72px * var(--k));
-  transform: translate(-50%, -50%);
-  background: radial-gradient(closest-side, rgba(243, 214, 139, 0.2), transparent);
-  transition: opacity 1.4s ease-out;
-  opacity: 0.7;
+.tea-owl > .boot-owl {
+  animation: tea-peek 0.5s steps(8) 0.35s both;
 }
-.tea-moon > * {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-/* chín pha trăng 52×52 xếp ngang, từ khuyết tới tròn */
-.tea-moon > i {
-  left: calc(49px * var(--k));
-  top: calc(3px * var(--k));
-  width: calc(52px * var(--k));
-  height: calc(52px * var(--k));
-  background-size: 900% 100%;
-}
-.tea-stars {
-  animation: tea-stars 3.2s steps(4) infinite alternate;
-}
-@keyframes tea-stars {
-  to {
-    opacity: 0.35;
-  }
-}
-/* tiền về: mã cất đi, trăng đầy dần tới tròn */
-.tea-slip-body:has(.is-full) {
-  padding-bottom: 1.6rem; /* nút cuối đứng trên hai góc sao của khung */
-}
-.tea-moon.is-full::before {
-  opacity: 1;
-}
-.tea-moon.is-full > i {
-  background-position-x: 100%;
-  animation: tea-full 1.3s steps(8) both;
-}
-@keyframes tea-full {
+@keyframes tea-peek {
   from {
-    background-position-x: 0;
+    transform: translateY(calc(34 * var(--boot-px)));
   }
+}
+/* tiền về: mã cất đi, Bấc đứng dậy */
+.tea-owl.is-up {
+  order: -1;
+  height: auto;
+  margin: 0.4rem 0 0;
+}
+.tea-owl.is-up > .boot-owl {
+  animation: tea-stand 0.6s steps(8) both;
+}
+@keyframes tea-stand {
+  from {
+    transform: translateY(calc(35 * var(--boot-px)));
+  }
+}
+.tea-slip-body:has(.is-up) {
+  padding-bottom: 1.6rem; /* nút cuối đứng trên hai góc sao của khung */
 }
 .tea-title {
   font-family: var(--font-pixel);
@@ -3663,6 +3638,8 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
 }
 /* giấy kem phẳng và sáng: máy quét cần mực đậm trên nền nhạt, không phủ gì lên mã */
 .tea-paper {
+  position: relative; /* nằm trên Bấc */
+  z-index: 1;
   padding: 6px;
   background: var(--candle-cream);
   box-shadow:
@@ -3758,21 +3735,19 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   text-underline-offset: 0.2em;
   cursor: pointer;
 }
-/* màn thấp: trăng nhỏ lại để mã và nút lưu vẫn trong một màn */
-@media (max-height: 700px) {
-  .tea-slip {
-    --k: 1;
-  }
+/* màn thấp: sít các dòng lại và cất Bấc, để cả bảng vẫn nằm trong một màn */
+@media (max-height: 710px) {
   .tea-slip-body {
     gap: 0.5rem;
     padding-top: 0.3rem;
   }
+  .tea-slip-body:has(.tea-paper) > .tea-owl {
+    display: none;
+  }
 }
-/* điện thoại cầm ngang: mã bên trái, lời và nút bên phải, cất tranh trăng để mã hiện trọn; tiền về thì trăng tròn
-   đứng vào chỗ của mã */
-@media (orientation: landscape) and (max-height: 500px) {
+/* điện thoại cầm ngang và cửa sổ rất thấp: mã bên trái, lời và nút bên phải; tiền về thì Bấc đứng vào chỗ của mã */
+@media (orientation: landscape) and (max-height: 620px) {
   .tea-slip {
-    --k: 2;
     width: min(42rem, calc(100vw - 1.5rem));
   }
   .tea-slip-body {
@@ -3787,11 +3762,8 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   .tea-slip-body > * {
     grid-column: 2;
   }
-  .tea-slip-body:has(.tea-paper) > .tea-moon {
-    display: none;
-  }
   .tea-slip-body > .tea-paper,
-  .tea-slip-body > .tea-moon {
+  .tea-slip-body > .tea-owl {
     grid-area: 1 / 1 / span 6 / 2;
   }
   .tea-slip-body > .tea-paper {

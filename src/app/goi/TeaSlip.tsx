@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
+import { Owl } from "@/components/ui/Owl";
 import { PageLink } from "@/components/ui/PageLink";
-import { assetUrl } from "@/lib/assets";
 import { formatVnd } from "@/lib/plans";
 import { qrMatrix } from "@/lib/qr";
 
@@ -122,14 +122,13 @@ export function TeaSlip({ order, onClose }: { order: TeaOrder; onClose: (paid: b
       onClick={(e) => e.target === e.currentTarget && dialog.current?.close()}
     >
       <div className="tea-slip-body">
-        <div className={`tea-moon ${paid ? "is-full" : ""}`} aria-hidden="true">
-          <img src={assetUrl("/assets/tra/canh.png")} width={148} height={64} alt="" />
-          <i style={{ backgroundImage: `url(${assetUrl("/assets/tra/trang.png")})` }} />
-          <img className="tea-stars" src={assetUrl("/assets/tra/sao.png")} width={148} height={64} alt="" />
-        </div>
         <h2 ref={title} id="tea-slip-title" className="tea-title" tabIndex={-1}>
           {paid ? "Ta nhận được rồi" : `Gửi Nguyệt ${formatVnd(order.amount)}`}
         </h2>
+        {/* Bấc ló đầu sau tờ mã; tiền về thì đứng hẳn dậy, lên trên lời cảm ơn */}
+        <div className={`tea-owl ${paid ? "is-up" : ""}`}>
+          <Owl />
+        </div>
 
         {paid ? (
           <>

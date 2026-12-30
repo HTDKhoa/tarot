@@ -25,17 +25,13 @@ def hx(s):
 
 
 NIGHT, DUSK = hx("#1c1422"), hx("#2c2130")
-BRONZE, BRASS, GOLD, FLAME = hx("#5e442a"), hx("#87643a"), hx("#c7a05c"), hx("#ecd28e")
+BRASS, GOLD, FLAME = hx("#87643a"), hx("#c7a05c"), hx("#ecd28e")
 BONE, PEARL = hx("#d4c9b8"), hx("#e6dfd5")
-LAV, LAV_HI = hx("#453159"), hx("#6a4d8a")
+MARK, MARK_HI = hx("#573f72"), hx("#6a4d8a")  # bản nhỏ cần vết sáng hơn một bậc
 LILAC = hx("#c3b0dc")
 
 N = 48
 yy, xx = np.mgrid[0:N, 0:N].astype(float)
-
-
-def disc(cx, cy, r):
-    return np.hypot(xx - cx, yy - cy) <= r
 
 
 def grow(m):
@@ -47,65 +43,77 @@ def grow(m):
     return q
 
 
-def card(a, x0, y0, x1, y1):
-    """Thân lá: viền vàng hai ô bắt sáng từ trái trên, một đường chỉ đồng bên trong, góc vát."""
+def card(x0, y0, x1, y1):
+    """Thân lá: viền vàng hai ô, ô ngoài bắt sáng từ trái trên; góc vát. Trả về ảnh và vùng viền."""
+    a, edge = np.zeros((N, N, 4), "uint8"), np.zeros((N, N), bool)
     for y in range(y0, y1 + 1):
         for x in range(x0, x1 + 1):
-            left, top = x - x0, y - y0
-            dx, dy = min(left, x1 - x), min(top, y1 - y)
+            left, top, right, low = x - x0, y - y0, x1 - x, y1 - y
+            dx, dy = min(left, right), min(top, low)
             if dx + dy < 2:
                 continue
-            c = NIGHT
-            if min(dx, dy) == 0 or dx + dy == 2:
-                c = FLAME if top == 0 or (left == dx and left <= y1 - y and dy > 0) or (left < 3 and top < 3) else BRASS
-            elif min(dx, dy) == 1 or dx + dy == 3:
-                c = GOLD if left <= 2 or top <= 2 else BRASS
-            elif min(dx, dy) == 3:
-                c = BRONZE
-            a[y, x] = c
+            outer = min(dx, dy) == 0 or dx + dy == 2
+            inner = min(dx, dy) == 1 or dx + dy == 3
+            a[y, x] = (FLAME if min(left, top) <= min(right, low) else BRASS) if outer else GOLD if inner else NIGHT
+            edge[y, x] = outer or inner
+    return a, edge
+
+
+# vầng trăng: đĩa bán kính R, khoét đĩa bán kính HR lệch (HX, HY)
+R, HX, HY, HR = 11.2, 4.75, -2.75, 9.4
+
+
+def crescent(cx, cy):
+    m = (np.hypot(xx - cx, yy - cy) <= R) & (np.hypot(xx - cx - HX, yy - cy - HY) > HR)
+    # đuôi phải gọt tay cho mượt: phép tính để lại một khấc lõm
+    for dx, dy in ((3.5, 6.5), (4.5, 6.5), (5.5, 6.5), (8.5, 5.5)):
+        m[int(cy + dy), int(cx + dx)] = True
+    return m
 
 
 def logo():
-    a = np.zeros((N, N, 4), "uint8")
-    card(a, 4, 7, 31, 46)
-    # vết trăng còn lại trong lá, nằm gọn trong đường chỉ
-    mark = disc(17, 29.5, 9.4) & ~disc(21, 27.2, 7.9) & (xx >= 8) & (xx <= 27) & ~((xx > 25) & (yy < 33))
-    a[mark] = LAV
-    # vầng trăng đã đi: khung hở ra quanh nó, viền tối một ô để còn rõ trên nền sáng
-    cx, cy, r = 32.5, 14.5, 12.2
-    a[disc(cx, cy, r + 2.1)] = 0
+    a, _ = card(3, 5, 33, 46)
+    # vết còn lại trong lá: đúng dáng và cỡ của vầng trăng, để nhìn là hiểu trăng từ đó bước ra
+    a[crescent(17.5, 31.5)] = MARK
+    cx, cy = 32.5, 13.5
     d = np.hypot(xx - cx, yy - cy)
-    moon = disc(cx, cy, r) & ~disc(cx + 5.2, cy - 3, 10.2)
+    hollow = np.hypot(xx - cx - HX, yy - cy - HY)
+    # khung hở ra quanh trăng, nền lá chạy liền tới viền tối của trăng; ngoài lá thì để trong
+    near = (d <= R + 2.9) & (a[..., 3] > 0)
+    a[near] = NIGHT
+    a[(hollow <= HR) | ((d <= R + 1.05) & (xx > cx + 4) & (yy < cy))] = 0
+    moon = crescent(cx, cy)
     a[grow(moon) & ~moon] = NIGHT
     a[moon] = PEARL
-    a[moon & disc(cx + 5.2, cy - 3, 11.5)] = BONE
-    a[moon & (d > r - 1.15)] = GOLD
-    a[moon & (d > r - 1.15) & (yy < cy - 1)] = FLAME
+    a[moon & (hollow <= HR + 1.25)] = BONE
+    rim = moon & (d > R - 1.12)
+    a[rim] = GOLD
+    a[rim & (yy < cy - 1)] = FLAME
     return Image.fromarray(a)
 
 
 SMALL = """
-........fffn....
-.......fppn.....
-fffffnfppn......
-gnnnngppon......
-gnnnngpppn......
-gnnnngpppon..ng.
-gnnvnngppppoopgn
-gnvvnnngppppppn.
-gnvvnnnnggggggn.
-gnvvvnnnnnnnn...
-gnnvvvvnnb......
-gnnnvvvnnb......
-gnnnnnnnnb......
-gnnnnnnnnb......
-.bbbbbbbb.......
+.........fff....
+........fppn....
+fffffffnfppn....
+fgggggnfppn.....
+fgnnnnngppn.....
+fgnnnnngpppn..n.
+fgnnnnngppppnngn
+fgnnvnnnggpppgn.
+fgnvvnnnnngggn..
+fgnvvnnnnnnnn...
+fgnvvvnnnngb....
+fgnnvvvvnngb....
+fgnnnnnnnngb....
+ggggggggggbb....
+.bbbbbbbbbb.....
 ................
 """
 
 
 def small():
-    ink = {".": (0, 0, 0, 0), "f": FLAME, "g": GOLD, "b": BRASS, "n": NIGHT, "p": PEARL, "o": BONE, "v": LAV_HI}
+    ink = {".": (0, 0, 0, 0), "f": FLAME, "g": GOLD, "b": BRASS, "n": NIGHT, "p": PEARL, "v": MARK_HI}
     im = Image.new("RGBA", (16, 16))
     im.putdata([ink[c] for c in SMALL if c != "\n"])
     return im
@@ -174,7 +182,7 @@ def main():
     tiny.save(os.path.join(PUB, "logo", "nho.png"), optimize=True)
     share(big).save(os.path.join(PUB, "logo", "chia-se.png"), optimize=True)
     up(big, 20).save(os.path.join(DOC, "trang-roi-la.png"), optimize=True)
-    on(up(big, 14), 1024, DUSK).save(os.path.join(DOC, "anh-dai-dien.png"), optimize=True)
+    on(up(big, 15), 1024, DUSK).save(os.path.join(DOC, "anh-dai-dien.png"), optimize=True)
 
 
 if __name__ == "__main__":
