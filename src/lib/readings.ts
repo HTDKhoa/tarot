@@ -15,8 +15,9 @@ export const TRIAL_COOKIE = "nguyet_thu";
  * Chế độ phát triển, tạm thời (chủ dự án bật 2026-12-09): tài khoản có email trong biến server DEV_UNLIMITED_EMAILS
  * (nhiều email cách nhau bằng dấu phẩy; trên Cloudflare đặt bằng `wrangler secret put`) trải bài không giới hạn, không trừ
  * tiền. Xóa biến là tắt, không cần sửa code. Số token vẫn được ghi vào wallet_entries.
+ * Cũng chính những email này mở được trang số liệu /so-lieu.
  */
-function devUnlimited(email: string | undefined): boolean {
+export function devUnlimited(email: string | undefined): boolean {
   if (!email) return false;
   const list = (process.env.DEV_UNLIMITED_EMAILS ?? "").split(",").map((e) => e.trim().toLowerCase());
   return list.includes(email.toLowerCase());
