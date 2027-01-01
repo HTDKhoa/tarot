@@ -6,6 +6,7 @@ Tay áo: nền bạc ngà, nếp dài màu tím xám. Mỗi điểm ảnh gồm 
 import os
 
 import numpy as np
+from PIL import Image
 from scipy import ndimage as nd
 
 hexes = lambda *h: np.array([[int(c[i:i + 2], 16) for i in (1, 3, 5)] for c in h], float)
@@ -28,51 +29,38 @@ LOOK = {
         line="#716697", lining=hexes("#352a4a", "#40345a", "#4d4168"), ink=hexes("#5b4582", "#6f5f92"),
     ),
 }
-PLUM = hexes("#0f0915", "#150d1c", "#211630", "#2f2044", "#4c3a72", "#7a67a6", "#a594cf")
-GOLD = hexes("#4a2f22", "#6a4526", "#a97a3c", "#dcb463", "#f8e3a6")
-SILK = hexes("#4b4160", "#665d7f", "#857f9d", "#a6a3b9", "#c6c3d4", "#e2deea", "#f6f3fb")
+# lưng lá: màu lấy thẳng từ card_back.png của web, mỗi chất liệu một dải từ tối lên sáng để bóng đổ đi từng bậc trong đúng chất ấy
+NEN = hexes("#0e0911", "#150f1a", "#1c1422", "#211724", "#2c2130", "#3b3040")
+GOLD = hexes("#3f2c1f", "#5e442a", "#87643a", "#c7a05c", "#ecd28e")
+OAI = hexes("#33264a", "#453159", "#523b6b", "#625678", "#7d5b9e")      # hoa oải hương
+NGA = hexes("#7f7378", "#aa9f98", "#d4c9b8", "#e6dfd5")                 # trăng
 PAPER = hexes("#2b1c28", "#594252", "#8d7468", "#c2ab93", "#e6d3b4")
-PAL = np.concatenate([PLUM, GOLD, SILK, PAPER])           # bảng gộp cho lưng lá: (nhóm, bậc)
-P0, G0, C0, E0 = 0, len(PLUM), len(PLUM) + len(GOLD), len(PLUM) + len(GOLD) + len(SILK)
+NHOM = (NEN, GOLD, OAI, NGA, PAPER)
+PAL = np.concatenate(NHOM)                                # bảng gộp cho lưng lá: (nhóm, bậc)
+DAU = np.cumsum([0, *map(len, NHOM)])
+G0, C0, E0 = DAU[1], DAU[2], DAU[4]
 LO, HI = np.zeros(len(PAL), int), np.zeros(len(PAL), int)
-for a, b in ((P0, G0 - 1), (G0, C0 - 1), (C0, E0 - 1), (E0, len(PAL) - 1)):
-    LO[a:b + 1], HI[a:b + 1] = a, b
+for a, b in zip(DAU[:-1], DAU[1:]):
+    LO[a:b], HI[a:b] = a, b - 1
 
 
-def card_back(u, v, nz, L=94, H=51, along=False):
-    """hoa văn lưng lá như M.cardColor trong hands.lua, trả chỉ số trong PAL; nz: lá quay thẳng về máy là 1, càng nghiêng càng
-    nhỏ. Lá nghiêng thì bỏ chi tiết nhỏ, và viền vàng dày bù theo độ dẹt để nét không đứt. `along`: lá dẹt theo chiều dài
-    (lá dọc nằm trên khăn) chứ không theo chiều ngang"""
-    plain = nz < 0.8 and not along
-    u, v = u * L, v * H
-    ku, kv = (nz, 1) if along else (1, nz)
-    e = np.minimum.reduce([u * ku, v * kv, (L - u) * ku, (H - v) * kv])
-    cu, cv = np.minimum(u, L - u), np.minimum(v, H - v)
-    cd = np.hypot(cu - 3, cv - 3)
-    x, y = u - L / 2, v - H / 2
-    r = np.hypot(x, y)
-    out = np.where((u * 0.6 + v * 1.1) / 60 < 0.62, P0 + 3, P0 + 2)
-    out[r < 15] = P0 + 3
-    if not plain:
-        ax = np.abs(x)
-        stem = np.sin((ax - 20) * 0.22) * 1.6
-        q = (ax - 21) % 4.2
-        band = (ax > 20.5) & (ax < 38)
-        leaf = band & (q < 2.6) & (np.abs(np.abs(y - stem) - (1.4 + q * 0.9)) < 1.05) & (np.abs(y - stem) < (38 - ax) * 0.42 + 1)
-        out[leaf] = np.where(q < 1.3, P0 + 4, P0 + 5)[leaf]
-        out[band & (np.abs(y - stem) < 0.6)] = P0 + 4
-        a = np.arctan2(y, x)
-        out[(r > 17.4) & (r < 19.6) & (np.abs(((a / np.pi * 12) % 1) - 0.5) < 0.17)] = G0 + 3
-        out[np.abs(cu - 5.6) + np.abs(cv - 5.6) < 2] = G0 + 3
-    out[(r > 15) & (r < 16.4 + (1 - nz) * 1.2)] = G0 + 2
-    r2 = np.hypot(x - 1.5, y + 5.6)
-    moon = (r < 12.5) & (r2 > 11.2)
-    out[moon] = np.where(r2 < 12.4, C0 + 3, C0 + 5)[moon]
-    if nz > 0.72 or along:
-        out[(e >= 3.4) & (e < 4.7) & (cd > 9)] = G0 + 2
-        out[(cd > 7.8) & (cd < 9.1) & (cu > 3) & (cv > 3)] = G0 + 2
-    out[(e >= 1.3) & (e < 2.3)] = P0 + 1
-    out[e < 1.3] = G0 + 2
+def _lung_la():
+    """card_back.png ở cỡ gốc 181×97, xoay nằm ngang (đầu lá sang trái, lưng trăng xuống dưới), mỗi điểm là chỉ số trong PAL"""
+    a = np.array(Image.open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../public/assets/cards/card_back.png")).convert("RGB"))[2::4, 2::4]
+    return np.rot90(np.abs(a[:, :, None].astype(float) - PAL[:E0]).sum(-1).argmin(-1))
+
+
+LUNG = _lung_la()
+
+
+def card_back(u, v, nz):
+    """lưng lá đúng như trên web, trả chỉ số trong PAL; nz: lá quay thẳng về máy là 1, càng nghiêng càng nhỏ. Lá nghiêng nhiều thì bỏ
+    lưới mảnh và hoa, chỉ giữ khung và trăng: ép dẹt lại chúng thành nhiễu"""
+    h, w = LUNG.shape
+    out = LUNG[np.clip((v * h).astype(int), 0, h - 1), np.clip((u * w).astype(int), 0, w - 1)]
+    if nz < 0.5:
+        x, y = np.abs(u - 0.5) * w, np.abs(v - 0.5) * h
+        out = np.where((x < 72) & (y < 35) & (out < C0 + len(OAI)) & ((out < G0) | (out >= C0)), 2, out)
     return out
 
 
@@ -103,7 +91,7 @@ SHIFT = ((0, 1), (0, -1), (1, 0), (-1, 0))
 
 
 def paint(src, name, key, view, look="cine", ss=5, skin_cut=(0.20, 0.34, 0.50, 0.80, 0.93), cloth_cut=(0.16, 0.30, 0.42, 0.56, 0.86),
-          sigma=0.9, least=7, cover=0.5, tattoo=None, cards=True, contour=True, cm=7.0, along=False, gap=0.35, scrap=5, goc=None, loc=0):
+          sigma=0.9, least=7, cover=0.5, tattoo=None, cards=True, contour=True, cm=7.0, gap=0.35, scrap=5, goc=None, loc=0):
     """trả về (ảnh RGBA, mã vật từng điểm). view: hướng từ cảnh về máy; tattoo: (hệ trục bàn tay, tâm x, tâm y, bán kính cm); cm: 1 cm
     bằng bao nhiêu đơn vị cảnh; gap: ngón sau thấp hơn ngón trước chừng này (cm) thì kẻ nét kẽ ngón; scrap: bỏ nét ngắn hơn chừng này;
     goc: chỗ ngón nối vào mu bàn tay phải hụt sâu hơn chừng này (cm) mới kẻ nét; loc: trong chừng này điểm quanh mu bàn tay thì không kẻ
@@ -224,7 +212,7 @@ def paint(src, name, key, view, look="cine", ss=5, skin_cut=(0.20, 0.34, 0.50, 0
             m = ids == c
             face = m & (frac < 0.12)
             nz = np.abs(n[face] @ unit(view)).mean() if face.any() else 1
-            ci[face] = card_back(g["code"][..., 0][face], g["code"][..., 1][face], float(nz), along=along)
+            ci[face] = card_back(g["code"][..., 0][face], g["code"][..., 1][face], float(nz))
             edge = m & (frac > 0.12) & (frac < 0.4)
             # cạnh giấy: một dải sáng, một dải tối; kẻ từng lá thì xấp nào xoay nghiêng cũng ra răng cưa
             ci[edge] = np.where(g["code"][..., 1][edge] < 0.6, E0 + 3, E0 + 1)

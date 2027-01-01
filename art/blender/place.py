@@ -127,7 +127,7 @@ if __name__ == "__main__":
     src = geo.render(work, (W, H), CAM, KEY, {f"{f:02d}": scene(f) for f in only}, ao=2.3)
     for f in only:
         name = f"{f:02d}"
-        img, pid = paint.paint(src, name, KEY, (0, -S2, S2), tattoo=(placed(f)[0], 4.9, 0.1, 1.25), cm=1.0, along=True, sigma=1.3, least=10, skin_cut=(0.18, 0.32, 0.54, 0.93, 1.05), cloth_cut=(0.22, 0.38, 0.52, 0.66, 0.80), goc=1.5, loc=4)
+        img, pid = paint.paint(src, name, KEY, (0, -S2, S2), tattoo=(placed(f)[0], 4.9, 0.1, 1.25), cm=1.0, sigma=1.3, least=10, skin_cut=(0.18, 0.32, 0.54, 0.93, 1.05), cloth_cut=(0.22, 0.38, 0.52, 0.66, 0.80), goc=1.5, loc=4)
         da = (pid >= 200) & (pid < 300)
         lab, n = nd.label(da)                                         # cẳng tay thẳng chọc ra khỏi ống tay cong ở mép ảnh: bỏ, chỉ giữ bàn tay
         to = 1 + np.argmax(nd.sum_labels(np.ones_like(lab), lab, range(1, n + 1)))
