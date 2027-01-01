@@ -36,8 +36,9 @@ interface Props {
  * Mặt lá đứng yên (không phải nút, không lật): dùng ở trang tra cứu bộ bài, nằm trong một liên kết.
  * Cùng khung, tranh và dải tên với lá trên bàn. `lazy`: trang bộ bài có 78 lá, chỉ tải tranh khi lá sắp cuộn tới,
  * để tranh không giành băng thông với chữ và CSS lúc mở trang (khung lá có cỡ cố định nên không xô bố cục).
+ * `alt`: chỉ cần khi cạnh lá không có sẵn tên (trang một lá).
  */
-export const CardFace = memo(function CardFace({ card, size = "md", reversed = false, lazy = false }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean; lazy?: boolean }) {
+export const CardFace = memo(function CardFace({ card, size = "md", reversed = false, lazy = false, alt = "" }: { card: DrawnCard["card"]; size?: "sm" | "md" | "lg" | "xl"; reversed?: boolean; lazy?: boolean; alt?: string }) {
   const art = assetUrl(`/assets/cards/art/${String(card.id).padStart(2, "0")}.png`);
   const frameStyle = useMemo(() => ({ backgroundImage: `url("${assetUrl("/assets/cards/card_frame.png")}")` }), []);
   return (
@@ -45,7 +46,7 @@ export const CardFace = memo(function CardFace({ card, size = "md", reversed = f
       <span className="tarot-card is-revealed is-still">
         <span className={`tarot-face tarot-front ${reversed ? "is-reversed" : ""}`} style={frameStyle}>
           <span className="tarot-art">
-            <img src={art} alt="" width={356} height={624} loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} />
+            <img src={art} alt={alt} width={356} height={624} loading={lazy ? "lazy" : undefined} decoding={lazy ? "async" : undefined} />
           </span>
           <span className="tarot-band" lang="en">{bandName(card)}</span>
         </span>

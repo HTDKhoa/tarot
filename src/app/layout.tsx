@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { OPEN_GRAPH, SITE_URL } from "@/lib/seo";
 import "./globals.css";
 
 /*
@@ -25,16 +26,12 @@ const beVietnam = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://straycards.com"),
-  title: "Ngôi Nhà Bên Gốc Liễu · Tarot",
-  description: "Chuyện kể rằng bên gốc liễu già có một cô gái biết xem bài. Người ta đồn khách chưa kịp hỏi, cô đã biết họ đang lo chuyện gì.",
-  // ảnh hiện ra khi chia sẻ link; để ở public chứ không ở src/app để khỏi nằm trong gói máy chủ (giới hạn 3 MiB)
-  openGraph: {
-    type: "website",
-    locale: "vi_VN",
-    siteName: "Ngôi Nhà Bên Gốc Liễu",
-    images: [{ url: "/assets/logo/chia-se.png", width: 1200, height: 630, alt: "Ngôi nhà gỗ sáng đèn bên gốc liễu trong đêm trăng" }],
-  },
+  metadataBase: new URL(SITE_URL),
+  title: "Ngôi Nhà Bên Gốc Liễu · Xem tarot online",
+  description: "Xem tarot online bằng tiếng Việt: hỏi chuyện đang lo, rút bài rồi nghe Nguyệt nói từng lá. Lần đầu không mất tiền, lá bài của ngày thì ngày nào cũng rút được.",
+  // mỗi trang tự nhận địa chỉ chính của nó ở straycards.com: cả web còn mở được ở địa chỉ workers.dev, và link chia sẻ hay kèm đuôi ?fbclid
+  alternates: { canonical: "./" },
+  openGraph: OPEN_GRAPH,
 };
 
 export const viewport: Viewport = {

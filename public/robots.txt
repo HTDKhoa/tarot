@@ -1,0 +1,5 @@
+# Cloudflare tự ghép thêm phần của nó lên đầu tệp này. /nhat-ky và /thanh-toan không chặn ở đây: trang tự gắn noindex, máy tìm kiếm phải mở được mới thấy.
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://straycards.com/sitemap.xml

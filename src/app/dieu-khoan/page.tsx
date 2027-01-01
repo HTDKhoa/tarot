@@ -1,6 +1,9 @@
 import { PageShell } from "@/components/ui/PageShell";
 
-export const metadata = { title: "Điều khoản · Ngôi Nhà Bên Gốc Liễu" };
+export const metadata = {
+  title: "Điều khoản · Ngôi Nhà Bên Gốc Liễu",
+  description: "Điều khoản sử dụng: xem tarot để giải trí và tự chiêm nghiệm, độ tuổi, tiền trà và những lúc không trừ tiền.",
+};
 
 export default function Terms() {
   return (

@@ -3,7 +3,7 @@ import { DeckIndex } from "@/components/ui/DeckIndex";
 import { allCards, toPublic } from "@/lib/tarot/cards";
 
 export const metadata = {
-  title: "Bộ bài · Ngôi Nhà Bên Gốc Liễu",
+  title: "Ý nghĩa 78 lá bài tarot · Ngôi Nhà Bên Gốc Liễu",
   description: "Cả bộ 78 lá tarot: tranh vẽ tay và ý nghĩa từng lá, xuôi và ngược, theo tình cảm, công việc, tài chính và bản thân.",
 };
 

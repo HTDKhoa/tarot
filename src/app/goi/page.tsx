@@ -4,13 +4,15 @@ import { BuyButton } from "./BuyButton";
 import { WalletNow } from "./WalletNow";
 import { TOPUPS, formatVnd } from "@/lib/plans";
 
-export const metadata = { title: "Tiền trà · Ngôi Nhà Bên Gốc Liễu" };
+const LEAD = "Cậu gửi trước một ít tiền trà, rồi lúc nào có chuyện muốn hỏi thì tới ngồi với ta. Lần đầu thì cứ vào, ta mời.";
+
+export const metadata = { title: "Tiền trà · Ngôi Nhà Bên Gốc Liễu", description: LEAD };
 
 const TIERS = ["small", "mid", "big"] as const;
 
 export default function PricingPage() {
   return (
-    <PageShell title="Gửi Nguyệt tiền trà" lead="Cậu gửi trước một ít tiền trà, rồi lúc nào có chuyện muốn hỏi thì tới ngồi với ta. Lần đầu thì cứ vào, ta mời.">
+    <PageShell title="Gửi Nguyệt tiền trà" lead={LEAD}>
       <WalletNow />
       <div className="plan-grid">
         {TOPUPS.map(({ name, amount }, i) => (

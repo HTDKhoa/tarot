@@ -1,6 +1,9 @@
 import { PageShell } from "@/components/ui/PageShell";
 
-export const metadata = { title: "Quyền riêng tư · Ngôi Nhà Bên Gốc Liễu" };
+export const metadata = {
+  title: "Quyền riêng tư · Ngôi Nhà Bên Gốc Liễu",
+  description: "Web lưu những gì khi cậu xem tarot, dùng để làm gì, và cách xóa toàn bộ dữ liệu của cậu.",
+};
 
 export default function Privacy() {
   return (

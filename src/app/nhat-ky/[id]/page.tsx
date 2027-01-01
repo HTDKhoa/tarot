@@ -6,6 +6,7 @@ import { JournalEntry } from "@/components/journal/JournalEntry";
 import { JournalSignIn } from "@/components/journal/JournalSignIn";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Nhật ký · Ngôi Nhà Bên Gốc Liễu", robots: { index: false } };
 
 export default async function JournalEntryPage({ params }: PageProps<"/nhat-ky/[id]">) {
   const { id } = await params;

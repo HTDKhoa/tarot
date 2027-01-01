@@ -6,7 +6,7 @@ import { JournalSignIn } from "@/components/journal/JournalSignIn";
 import { DeleteButton } from "@/components/ui/DeleteButton";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Nhật ký · Ngôi Nhà Bên Gốc Liễu" };
+export const metadata = { title: "Nhật ký · Ngôi Nhà Bên Gốc Liễu", robots: { index: false } };
 
 export default async function JournalPage() {
   const { supabase, user } = await getUser();

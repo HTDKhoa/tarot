@@ -40,6 +40,7 @@ function inlineCss(html, page) {
   return done;
 }
 
+const urls = [];
 let n = 0;
 for (const { file, page } of pages) {
   const { html } = JSON.parse(readFileSync(file, "utf8"));
@@ -50,8 +51,17 @@ for (const { file, page } of pages) {
   const to = join(assets, `${page}.html`);
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, inlineCss(html, page));
+  // địa chỉ chính do chính trang khai; trang gắn noindex thì không vào sơ đồ trang
+  const url = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  if (!url) throw new Error(`Trang /${page} không có thẻ canonical: xem alternates ở src/app/layout.tsx.`);
+  if (!/<meta name="robots" content="[^"]*noindex/.test(html)) urls.push(url);
   n++;
 }
 for (const must of ["index", "la-bai", "la-bai/the-fool", "goi", "rieng-tu", "dieu-khoan"])
   if (!existsSync(join(assets, `${must}.html`))) throw new Error(`Thiếu trang dựng sẵn /${must}: trang này có đang gọi cookies() hay force-dynamic không?`);
+// sơ đồ trang cho máy tìm kiếm (public/robots.txt trỏ tới): đúng những trang vừa đặt vào tệp tĩnh
+writeFileSync(
+  join(assets, "sitemap.xml"),
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.sort().map((u) => `<url><loc>${u}</loc></url>`).join("\n")}\n</urlset>\n`,
+);
 console.log(`[static-pages] ${n} trang HTML đã nằm trong tệp tĩnh`);

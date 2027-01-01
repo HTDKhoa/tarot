@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { PageShell } from "@/components/ui/PageShell";
 import { CardFace } from "@/components/ui/TarotCard";
 import { assetUrl } from "@/lib/assets";
+import { SITE_URL, jsonLd } from "@/lib/seo";
 import { allCards, getCardBySlug, toPublic } from "@/lib/tarot/cards";
 import { clothOf } from "@/lib/tarot/suits";
 import { TOPIC_LABELS, type Topic } from "@/lib/tarot/types";
@@ -14,9 +15,11 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const card = getCardBySlug((await params).slug);
   if (!card) return {};
+  const keys = (k: string[]) => k.slice(0, 3).join(", ");
   return {
-    title: `${card.name_vi} (${card.name_en}) · Bộ bài · Ngôi Nhà Bên Gốc Liễu`,
-    description: card.y_nghia.xuoi,
+    // người ta hay tìm bằng tên tiếng Anh nên để trước; không kèm tên web vì Google đã ghi riêng và cắt tiêu đề ở khoảng 60 chữ
+    title: `Ý nghĩa lá bài tarot ${card.name_en} (${card.name_vi})`,
+    description: `Lá ${card.name_en} (${card.name_vi}) xuôi: ${keys(card.tu_khoa.xuoi)}. Ngược: ${keys(card.tu_khoa.nguoc)}. Ý nghĩa trong tình cảm, công việc, tài chính và bản thân.`,
   };
 }
 
@@ -30,8 +33,16 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
   const prev = deck[(card.id + deck.length - 1) % deck.length];
   const next = deck[(card.id + 1) % deck.length];
   const pub = toPublic(card);
+  const path = jsonLd({
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Bộ bài tarot", item: `${SITE_URL}/la-bai` },
+      { "@type": "ListItem", position: 2, name: `${card.name_en} (${card.name_vi})` },
+    ],
+  });
   return (
     <PageShell title={card.name_vi} lead={card.name_en}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={path} />
       <nav className="deck-crumb" aria-label="Đường dẫn">
         <PageLink href="/la-bai">← Cả bộ bài</PageLink>
       </nav>
@@ -42,7 +53,7 @@ export default async function CardPage({ params }: { params: Promise<{ slug: str
           data-suit={card.suit ?? "major"}
           style={{ backgroundImage: `radial-gradient(ellipse 80% 55% at 70% 8%, rgba(255, 190, 110, 0.22), transparent 70%), ${clothOf(card.suit)}` }}
         >
-          <CardFace card={pub} size="xl" />
+          <CardFace card={pub} size="xl" alt={`Lá bài tarot ${card.name_en} (${card.name_vi})`} />
           <figcaption>{card.hinh_anh}</figcaption>
         </figure>
 

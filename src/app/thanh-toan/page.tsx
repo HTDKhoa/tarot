@@ -2,7 +2,7 @@ import { PageLink } from "@/components/ui/PageLink";
 import { PageShell } from "@/components/ui/PageShell";
 import { PaymentStatus } from "./PaymentStatus";
 
-export const metadata = { title: "Thanh toán · Ngôi Nhà Bên Gốc Liễu" };
+export const metadata = { title: "Thanh toán · Ngôi Nhà Bên Gốc Liễu", robots: { index: false } };
 
 /** Trang khách quay về sau payOS: đã hủy, hoặc chờ tiền về (tiêu đề không cảm ơn khi tiền chưa về). */
 export default async function PaymentReturn({ searchParams }: PageProps<"/thanh-toan">) {
