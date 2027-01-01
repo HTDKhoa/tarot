@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function Privacy() {
   return (
-    <PageShell title="Quyền riêng tư" lead="Bản nháp, cần rà soát theo quy định bảo vệ dữ liệu cá nhân của Việt Nam trước khi ra mắt.">
+    <PageShell title="Quyền riêng tư">
       <div className="prose-dark">
         <h2>Chúng tôi lưu gì</h2>
         <ul>
@@ -21,7 +21,7 @@ export default function Privacy() {
         <h2>Dùng để làm gì</h2>
         <p>Để hiện lại nhật ký cho cậu, để Nguyệt nhớ chuyện cũ khi cậu quay lại, và để tính tiền trà còn lại. Không bán dữ liệu, không dùng để quảng cáo.</p>
         <h2>Bên thứ ba</h2>
-        <p>Dữ liệu được lưu trên Supabase. Khi tính năng AI được bật, câu hỏi và tên gọi của cậu sẽ được xử lý qua dịch vụ AI của Anthropic.</p>
+        <p>Dữ liệu được lưu trên Supabase. Câu hỏi, tên gọi và những câu cậu gõ trong buổi xem được gửi tới dịch vụ AI của Anthropic để viết lời đọc bài. Cậu đăng nhập qua Google, và gửi tiền trà qua payOS.</p>
         <h2>Quyền của cậu</h2>
         <p>Cậu xem và sửa ghi chú trong Nhật ký. Mỗi lần xem có nút &quot;Xóa lần xem này&quot;; cuối trang Nhật ký có nút &quot;Xóa toàn bộ dữ liệu của tôi&quot;, xóa hẳn mọi câu hỏi, lá bài, lời giải, ghi chú, tên gọi và hồ sơ.</p>
         <p>Sau khi xóa, chúng tôi chỉ giữ: lịch sử thanh toán (theo yêu cầu kế toán), số tiền trà còn lại cùng lịch sử trừ tiền (không kèm câu hỏi hay lá bài), gói đã mua trước đây và số lượt đã dùng của gói ấy, việc đã dùng lượt xem thử, và tài khoản đăng nhập Google.</p>

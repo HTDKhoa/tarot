@@ -93,4 +93,6 @@ Demo online (một file HTML, chạy trong trình duyệt): https://claude.ai/ar
 - `npm run build:demo`: bước Vite cần cài lại `node_modules` trên Windows (thiếu `@rolldown/binding-win32-x64-msvc`).
 - Trang Gói/Nhật ký/Điều khoản dùng layout đơn giản, chưa được chăm chút như cảnh chính.
 - Chưa có tổng kết tháng, bộ nhớ dài hạn, "quên chuyện này", cài đặt xưng hô.
-- Điều khoản/quyền riêng tư là bản nháp, cần rà soát pháp lý.
+- Điều khoản/quyền riêng tư chưa ai rành luật rà soát (đã bỏ dòng "Bản nháp" trên trang ngày 2027-01-01). Chưa có chỗ liên hệ cho khách trên web.
+- Bộ lọc khủng hoảng (`CRISIS_PATTERNS`) chỉ bắt theo cách nói đã liệt kê, chưa có AI soát lớp hai.
+- Mở web trong app Facebook, Zalo, TikTok: có nút "Mở bằng trình duyệt" (`LeaveApp`), chưa thử trên máy thật.

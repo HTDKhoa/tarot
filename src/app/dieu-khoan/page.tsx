@@ -7,7 +7,7 @@ export const metadata = {
 
 export default function Terms() {
   return (
-    <PageShell title="Điều khoản sử dụng" lead="Bản nháp, cần rà soát pháp lý trước khi ra mắt.">
+    <PageShell title="Điều khoản sử dụng">
       <div className="prose-dark">
         <h2>Mục đích</h2>
         <p>Ngôi Nhà Bên Gốc Liễu là sản phẩm giải trí và tự chiêm nghiệm. Các lời giải bài không phải lời tiên tri, không phải lời khuyên y tế, pháp lý, tài chính hay tâm lý chuyên môn.</p>

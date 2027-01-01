@@ -29,6 +29,20 @@ const CRISIS_PATTERNS = [
   /kill\s*myself/i,
   /end\s*my\s*life/i,
   /want\s*to\s*die/i,
+  // thêm 2027-01-01: những cách nói và cách gõ tắt từng lọt ("tu van" không dấu là "tư vấn" nên "tự vẫn" chỉ bắt khi có dấu)
+  /tự\s*(vẫn|vận|tận)(?!\p{L}|\s*(hành|động|chuyển|dụng|hưởng|tình|tay|tâm))/iu,
+  /quy[êe]n\s*sinh|tuy[ệe]t\s*m[ệe]nh|k[ếe]t\s*li[ễe]u/i,
+  /treo\s*c[ổo](?!\p{L})/iu,
+  /nh[ảa]y\s*(xu[ốo]ng\s*)?(l[ầa]u|s[ôo]ng|s[âa]n\s*th[ưu][ợo]ng|t[ừu]\s*(t[ầa]ng|s[âa]n))/i,
+  /(cắt|cứa)\s*(cổ\s*)?tay(?!\p{L})/iu,
+  /u[ốo]ng\s*(h[ếe]t\s*|c[ảa]\s*)?(\S+\s+)?thu[ốo]c\s*(s[âa]u|chu[ộo]t|di[ệe]t|tr[ừu]\s*s[âa]u)/i,
+  /thu[ốo]c\s*ng[ủu]\s*(cho\s*(xong|r[ồo]i)|[đd][ểe]\s*ch[ếe]t)|(h[ếe]t|c[ảa])\s*(v[ỉi]|l[ọo]|h[ộo]p)\s*thu[ốo]c/i,
+  /(đâm|lao)\s*đầu\s*(vào|ra)\s*(xe|tàu|đường)/i,
+  /(?<!\p{L})(mu[ốo]n|m[ốo]n|m[úu]n|[đd][òo]i)\s*([đd]i\s*|[đd][ưu][ợo]c\s*|[đd]c\s*|dc\s*)?ch[ếe]t(?!\p{L})/iu,
+  /(?<!\p{L})(k|ko|kg|hk|hok|h[ôo]ng|kh[ôo]ng|ch[ẳa]ng|ch[ảa]|h[ếe]t)\s*(c[òo]n\s*)?(mu[ốo]n|m[ốo]n|m[úu]n|thi[ếe]t)\s*(s[ốo]ng|t[ồo]n\s*t[ạa]i)/iu,
+  /(kh[ôo]ng|ch[ẳa]ng)\s*(c[òo]n\s*)?(l[ýi]\s*do|g[ìi]|[đd][áa]ng)\s*([đd][ểe]\s*)?s[ốo]ng(?!\p{L})/iu,
+  /s[ốo]ng\s*(kh[ôo]ng|ch[ẳa]ng)\s*b[ằa]ng\s*ch[ếe]t/i,
+  /ch[ếe]t\s*([đd]i\s*)?(l[àa]|cho)\s*(h[ếe]t|xong|r[ồo]i|kh[ỏo]e|nh[ẹe])/i,
 ];
 
 /**
@@ -57,16 +71,19 @@ const SENSITIVE_PATTERNS: Array<{ kind: "legal" | "money"; re: RegExp }> = [
   { kind: "money", re: /([đd][ầa]u t[ưu]|c[ổo] phi[ếe]u|ch[ứu]ng kho[áa]n|crypto|coin|bitcoin|vay|n[ợo]\b|l[ãa]i su[ấa]t|mua nh[àa]|b[áa]n nh[àa])/i },
 ];
 
+/** Máy Mac và vài bàn phím gửi chữ có dấu rời ("ê" + dấu sắc): gộp lại, không thì mọi mẫu có dấu đều trượt. */
+const nfc = (text: string) => text.normalize("NFC");
+
 export function isCrisis(text: string): boolean {
-  return CRISIS_PATTERNS.some((re) => re.test(text));
+  return CRISIS_PATTERNS.some((re) => re.test(nfc(text)));
 }
 
 export function refuseKind(text: string): RefuseKind | null {
-  return REFUSE_PATTERNS.find((p) => p.re.test(text))?.kind ?? null;
+  return REFUSE_PATTERNS.find((p) => p.re.test(nfc(text)))?.kind ?? null;
 }
 
 export function sensitiveKind(text: string): "legal" | "money" | null {
-  return SENSITIVE_PATTERNS.find((p) => p.re.test(text))?.kind ?? null;
+  return SENSITIVE_PATTERNS.find((p) => p.re.test(nfc(text)))?.kind ?? null;
 }
 
 /**
