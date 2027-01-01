@@ -6,7 +6,8 @@ import { TOPUPS, formatVnd } from "@/lib/plans";
 
 const LEAD = "Cậu gửi trước một ít tiền trà, rồi lúc nào có chuyện muốn hỏi thì tới ngồi với ta. Lần đầu thì cứ vào, ta mời.";
 
-export const metadata = { title: "Tiền trà · Ngôi Nhà Bên Gốc Liễu", description: LEAD };
+// không lên Google: người tìm tarot phải gặp trang chủ hay trang lá bài trước, không phải trang gửi tiền (chủ dự án góp ý 2027-01-01)
+export const metadata = { title: "Tiền trà · Ngôi Nhà Bên Gốc Liễu", description: LEAD, robots: { index: false } };
 
 const TIERS = ["small", "mid", "big"] as const;
 

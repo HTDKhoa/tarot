@@ -114,6 +114,35 @@ export const recallAnswer = (reply?: Recall["replies"][number]): ReaderLine[] =>
   reply
     ? [{ tag: "warm", text: reply.reader }, { tag: "neutral", text: vary(TODAY_AFTER) }]
     : [{ tag: "gentle", text: `${vary(SKIPPED)} ${vary(ASK_TODAY)}` }];
+/**
+ * Khách vừa ghi tên xong thì được chào đã, chưa hỏi "muốn hỏi gì" (chủ dự án yêu cầu 2027-01-01). `n`: tên khách, hay "cậu"; không đặt đầu câu.
+ * Nàng đã chào và xưng tên lúc khách bước vào, nên ở đây không giới thiệu lại.
+ */
+const WELCOME_BACK = [
+  (n: string) => `Chào ${n}, mừng cậu quay lại. Dạo này cậu khỏe không?`,
+  (n: string) => `A, ${n} đấy à. Nãy giờ ta chưa nhận ra cậu.`,
+  (n: string) => `Chào ${n}. Được gặp lại cậu, ta vui lắm.`,
+  (n: string) => `Ồ, ${n} quay lại rồi. Bấc nhớ cậu lắm đấy.`,
+];
+const THANKS = ["Cảm ơn cậu. Lần sau cậu tới là ta nhận ra ngay.", "Xong rồi, cảm ơn cậu nhé. Từ giờ ta nhớ cậu rồi đấy.", "Ta ghi lại rồi, cảm ơn cậu nhé."];
+const GLAD = ["Được làm quen với cậu, ta vui lắm.", "Ta vui vì được quen cậu.", "Bấc cũng chào cậu đấy."];
+/** Chào xong thì để khách tự chọn ở menu, không hỏi dồn. */
+const SETTLE = ["Cậu ngồi thoải mái nhé, khi nào muốn trải bài thì bảo ta.", "Cậu cứ thong thả, muốn trải bài lúc nào cũng được.", "Cậu ngồi cho thoải mái đã, rồi mình trải bài."];
+/** Khách quen vừa ghi tên. */
+export const welcomeBack = (name: string | null): ReaderLine[] => [
+  { tag: "greet", text: vary(WELCOME_BACK)(name || "cậu") },
+  { tag: "warm", text: vary(SETTLE) },
+];
+/** Khách mới vừa ghi tên: câu cuối hỏi tên gọi, ô gõ tên mở ra ngay sau đó. */
+export const welcomeNew = (): ReaderLine[] => [
+  { tag: "warm", text: vary(THANKS) },
+  { tag: "neutral", text: "Cậu muốn ta gọi là gì?" },
+];
+/** Khách vừa cho biết tên gọi lần đầu (chuỗi rỗng: cứ gọi "cậu"). */
+export const niceToMeet = (name: string): ReaderLine[] => [
+  { tag: "greet", text: `${name ? `Chào ${name}, ta nhớ tên cậu rồi.` : "Ừ, vậy ta cứ gọi là cậu."} ${vary(GLAD)}` },
+  { tag: "warm", text: vary(SETTLE) },
+];
 /** Lời mời viết câu hỏi, nằm ngay trên ô nhập. Hỏi thẳng một câu, không dặn cách hỏi hay cách trải (gửi xong Nguyệt mới gợi ý cách trải). */
 export const FORM_INVITES = ["Cậu muốn hỏi chuyện gì?", "Cậu muốn hỏi gì?", "Cậu muốn hỏi ta chuyện gì?", "Cậu định hỏi chuyện gì?"];
 export const CHOOSE_INVITES = ["Cậu muốn trải theo cách nào? Cứ chọn cách cậu thấy hợp.", "Vậy cậu chọn đi, thích cách nào cũng được.", "Được, cậu xem thử thích cách nào."];

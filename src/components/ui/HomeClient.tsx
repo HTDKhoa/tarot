@@ -38,7 +38,7 @@ import { tableRig } from "@/lib/tableRig";
 import { isSupabaseConfigured, vnHour } from "@/lib/config";
 import { NAME_KEY } from "@/lib/callName";
 import { isStranger } from "@/lib/supabase/session";
-import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, recallAnswer, recallAsk, vary, type Recall } from "@/lib/tarot/greeting";
+import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, niceToMeet, recallAnswer, recallAsk, vary, welcomeBack, welcomeNew, type Recall } from "@/lib/tarot/greeting";
 import { MAX_TYPED, SELECTABLE_SPREADS, SPREADS, type SpreadId } from "@/lib/tarot/spreads";
 import { formatVnd, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
@@ -597,7 +597,7 @@ export default function HomeClient() {
   };
 
   // Ghi tên bằng nút Google ngay trên trang: phiên đã mở mà không rời trang, nên tự vào nhà (nếu đang ngoài thềm),
-  // khách mới thì để Nguyệt chào và hỏi tên gọi; khách quen bấm "Trải bài" thì mở thẳng ô câu hỏi.
+  // Nguyệt chào đã: khách mới thì nàng hỏi tên gọi, khách quen thì về menu để khách tự chọn.
   const afterSignIn = async () => {
     setSigningIn(false);
     setGate(null);
@@ -608,13 +608,12 @@ export default function HomeClient() {
       return;
     }
     if (who?.askName) {
+      setMe({ ...who, greeting: welcomeNew() });
       say([], "menu");
       return;
     }
     resetTable();
-    toFace();
-    setPrefill(null);
-    say([{ tag: "think", text: vary(FORM_INVITES) }], "form");
+    say(welcomeBack(who?.name ?? null), "menu");
   };
   const signInFailed = () => showSignInRetry();
 
@@ -626,6 +625,7 @@ export default function HomeClient() {
   // chuỗi rỗng: khách muốn cứ gọi "cậu". Không lưu được thì menu vẫn mở, lần sau vào nhà Nguyệt hỏi lại.
   const saveName = async (name: string) => {
     if (isCrisis(name)) return enterCrisis(name);
+    const first = me?.askName;
     setBusy(true);
     try {
       if (me?.configured) {
@@ -638,7 +638,7 @@ export default function HomeClient() {
         if (!r.ok) throw new Error("name");
       } else storageSet(NAME_KEY, name);
       await loadMe();
-      say([{ tag: "warm", text: `${name ? `${name} à, ta nhớ rồi.` : "Ừ, vậy ta cứ gọi là cậu."} ${vary(ASK_TODAY)}` }], "menu");
+      say(first ? niceToMeet(name) : [{ tag: "warm", text: `${name ? `${name} à, ta nhớ rồi.` : "Ừ, vậy ta cứ gọi là cậu."} ${vary(ASK_TODAY)}` }], "menu");
     } catch {
       say([{ tag: "concern", text: FAIL.name }], "menu");
     } finally {
@@ -654,6 +654,8 @@ export default function HomeClient() {
   const startReading = () => {
     if (crisisLocked) return;
     if (me?.configured && !me.user) {
+      // mời ghi tên mặt đối mặt: còn ở mặt bàn (vừa xem lá của ngày) thì ghi tên xong lại bị coi như đang ngoài cửa
+      toFace();
       say([{ tag: "tease", text: "Khoan đã. Cậu cho ta xin cái tên rồi mình trải bài, để lần sau ta còn nhớ." }], "login");
       return;
     }
