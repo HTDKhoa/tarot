@@ -25,18 +25,26 @@ function targetDpr(quality: Quality, coarse: number) {
   return dpr / (Math.ceil(Math.sqrt((window.innerWidth * window.innerHeight * dpr * dpr) / MAX_PIXELS)) + coarse);
 }
 
+/**
+ * Máy có đuối không: đo 2 giây, sau khi cảnh đã lên màn 1 giây. Lấy khung ở giữa (trung vị) chứ không chia trung bình, để một lần
+ * khựng vì nạp ảnh không bị tính là máy yếu. Ngưỡng nằm dưới 30: iPad, iPhone bật Chế độ nguồn điện thấp chỉ cho trang vẽ 30 khung dù
+ * máy rất khỏe, và mức "nhẹ" cũng chỉ vẽ 30 khung nên hạ xuống không mượt hơn, chỉ xấu đi.
+ */
+const SLOW_FRAME = 1 / 26;
+
 function FpsProbe({ onLow }: { onLow: () => void }) {
-  const frames = useRef(0);
+  const frames = useRef<number[]>([]);
   const time = useRef(0);
   const done = useRef(false);
   useFrame((_, dt) => {
-    if (done.current) return;
+    if (done.current || !sceneStore.get().loaded) return;
     time.current += dt;
-    frames.current += 1;
-    // bỏ 1 giây đầu (tải texture), đo trong 2 giây sau
+    if (time.current <= 1) return;
+    frames.current.push(dt);
     if (time.current > 3) {
       done.current = true;
-      if (frames.current / time.current < 38) onLow();
+      const mid = frames.current.sort((a, b) => a - b)[frames.current.length >> 1];
+      if (mid > SLOW_FRAME) onLow();
     }
   });
   return null;

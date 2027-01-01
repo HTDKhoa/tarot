@@ -56,50 +56,13 @@ async function makeNonce() {
 const noopSubscribe = () => () => {};
 const serverFalse = () => false;
 
-/** Trình duyệt trong app (Facebook, Instagram, Zalo, TikTok, WebView Android…) thường chặn popup/FedCM của Google. */
+/**
+ * Trình duyệt trong app (Facebook, Instagram, Threads tức "Barcelona", Zalo, TikTok, WebView Android…) thường chặn popup/FedCM của
+ * Google, nên ở đó dùng nút chuyển trang: sang Google rồi quay về ngay trong app, không đẩy khách ra trình duyệt ngoài.
+ */
 function isInAppBrowser() {
   if (typeof navigator === "undefined") return false;
-  return /FBAN|FBAV|Instagram|Zalo|Line\/|TikTok|BytedanceWebview|musical_ly|MicroMessenger|\bwv\b/i.test(navigator.userAgent);
-}
-
-/**
- * Google từ chối đăng nhập trong các app ấy (403 disallowed_useragent, từ 2021): mời khách sang trình duyệt trước, nhưng
- * vẫn để nút ghi tên tại chỗ vì có app mở link bằng trình duyệt thật thì Google cho vào. Android mở bằng `intent:`, iPhone (iOS 17 trở lên) bằng `x-safari-https:`; app nào không nhận thì bấm
- * không có gì xảy ra, nên luôn kèm lời chỉ cách tự mở và nút chép link.
- */
-function browserLink() {
-  const scheme = location.protocol.slice(0, -1);
-  return /Android/i.test(navigator.userAgent)
-    ? `intent://${location.host}/#Intent;scheme=${scheme};action=android.intent.action.VIEW;category=android.intent.category.BROWSABLE;end`
-    : `x-safari-${scheme}://${location.host}/`;
-}
-
-function LeaveApp({ onTry }: { onTry?: () => void }) {
-  const [copied, setCopied] = useState<"yes" | "no" | null>(null);
-  const copy = () => {
-    const done = navigator.clipboard?.writeText(`${location.origin}/`);
-    if (!done) return setCopied("no");
-    done.then(() => setCopied("yes"), () => setCopied("no"));
-  };
-  return (
-    <div className="leave-app">
-      <p>Trong app này Google hay chặn đăng nhập. Cậu mở bằng trình duyệt cho chắc, nút không chạy thì bấm dấu ba chấm ở góc màn hình.</p>
-      <a className="btn-pixel btn-gold" href={browserLink()}>
-        Mở bằng trình duyệt
-      </a>
-      {onTry && (
-        <button type="button" className="btn-pixel btn-ghost" onClick={onTry}>
-          Ghi tên ở đây
-        </button>
-      )}
-      <button type="button" className="gsi-alt" onClick={copy}>
-        {copied === "yes" ? "Đã chép link" : "Chép link"}
-      </button>
-      <span role="status" className={copied === "no" ? "leave-app-note" : "sr-only"}>
-        {copied === "no" ? `Chưa chép được. Cậu mở trình duyệt rồi gõ ${location.host} nhé.` : copied ? "Đã chép link" : ""}
-      </span>
-    </div>
-  );
+  return /FBAN|FBAV|Instagram|Barcelona|Zalo|Line\/|TikTok|BytedanceWebview|musical_ly|MicroMessenger|\bwv\b/i.test(navigator.userAgent);
 }
 
 export function GoogleSignIn({
@@ -166,8 +129,7 @@ export function GoogleSignIn({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (inApp) return <LeaveApp onTry={onFallback} />;
-  if (state === "fallback") return fallback;
+  if (inApp || state === "fallback") return fallback;
   return (
     <div className="gsi-slot" aria-busy={state !== "ready"}>
       <div ref={slot} hidden={state === "busy"} />

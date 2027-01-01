@@ -2853,22 +2853,6 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   gap: 0.6rem;
   min-height: 44px;
 }
-/* khách mở web trong app Facebook, Zalo, TikTok: cách ra trình duyệt để đăng nhập được */
-.leave-app {
-  display: flex;
-  flex: 1 1 100%;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.25rem 0.9rem;
-}
-.leave-app p,
-.leave-app-note {
-  flex-basis: 100%;
-  margin: 0 0 0.35rem;
-  font-family: var(--font-body);
-  font-size: var(--text-note);
-  line-height: 1.5;
-}
 .gsi-alt {
   min-height: 44px;
   padding: 0 0.25rem;
