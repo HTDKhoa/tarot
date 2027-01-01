@@ -3938,6 +3938,29 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   gap: 1.6rem 0.8rem;
   list-style: none;
 }
+/* từ nhóm thứ hai: chưa cuộn tới thì khỏi dàn và vẽ (trang mở nhanh hơn trên điện thoại). Chiều cao chờ là chiều cao đo
+   thật theo số cột, để thanh cuộn không nhảy; đệm 16px vì phần thò ra ngoài lưới (lá nhấc, bóng, viền focus) bị cắt */
+.deck-group + .deck-group .deck-grid {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 820px;
+  margin: -16px;
+  padding: 16px;
+}
+@media (max-width: 789px) {
+  .deck-group + .deck-group .deck-grid {
+    contain-intrinsic-block-size: auto 1102px;
+  }
+}
+@media (max-width: 629px) {
+  .deck-group + .deck-group .deck-grid {
+    contain-intrinsic-block-size: auto 1221px;
+  }
+}
+@media (max-width: 409px) {
+  .deck-group + .deck-group .deck-grid {
+    contain-intrinsic-block-size: auto 1555px;
+  }
+}
 .deck-item {
   display: flex;
   flex-direction: column;

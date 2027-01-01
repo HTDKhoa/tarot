@@ -19,6 +19,27 @@ const pages = readdirSync(cache, { recursive: true, withFileTypes: true })
   .map((file) => ({ file, page: file.replaceAll("\\", "/").split("/$/")[1]?.replace(/\.cache$/, "") }))
   .filter(({ page }) => page && !page.split("/").some((s) => s.startsWith("_")));
 
+// CSS ghi thẳng vào HTML: trang vẽ được ngay khi HTML tới, khỏi đợi một tệp CSS chen chúc với phông chữ và mã trên mạng yếu.
+// Thẻ link vẫn để đó nhưng tắt (disabled: trình duyệt không tải), vì React tìm đúng thẻ ấy lúc gắn vào trang; thiếu nó React
+// sẽ tự tải CSS thêm lần nữa. Không dùng experimental.inlineCss của Next: nó chép CSS ba lần vào mỗi trang.
+function inlineCss(html, page) {
+  let found = 0;
+  const done = html.replace(/<link rel="stylesheet" href="\/(_next\/static\/[^"?]+\.css)"( data-precedence="next")\/>/g, (_, src, order) => {
+    found++;
+    // url() trong tệp CSS tính theo chỗ của tệp (../media/…); nằm trong HTML thì phải đổi ra đường dẫn đầy đủ, không thì mất phông chữ
+    const css = readFileSync(join(assets, src), "utf8").replace(/url\((["']?)([^"')]+)\1\)/g, (all, _q, url) => {
+      if (/^(data:|https?:|#)/.test(url)) return all;
+      const { pathname } = new URL(url, `https://x/${src}`);
+      if (!existsSync(join(assets, pathname))) throw new Error(`CSS trỏ tới tệp không có: ${pathname}`);
+      return `url(${pathname})`;
+    });
+    if (css.includes("</style")) throw new Error(`CSS có "</style", không ghi thẳng vào HTML được: ${src}`);
+    return `<style${order}>${css}</style><link rel="stylesheet" href="/${src}"${order} disabled=""/>`;
+  });
+  if (!found) throw new Error(`Trang /${page} không thấy thẻ link CSS như mong đợi: Next đổi cách viết rồi, sửa lại inlineCss ở đây.`);
+  return done;
+}
+
 let n = 0;
 for (const { file, page } of pages) {
   const { html } = JSON.parse(readFileSync(file, "utf8"));
@@ -28,7 +49,7 @@ for (const { file, page } of pages) {
     if (!existsSync(join(assets, src))) throw new Error(`Trang /${page} trỏ tới tệp không có: ${src}`);
   const to = join(assets, `${page}.html`);
   mkdirSync(dirname(to), { recursive: true });
-  writeFileSync(to, html);
+  writeFileSync(to, inlineCss(html, page));
   n++;
 }
 for (const must of ["index", "la-bai", "la-bai/the-fool", "goi", "rieng-tu", "dieu-khoan"])

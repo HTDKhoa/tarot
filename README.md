@@ -76,7 +76,7 @@ npx wrangler secret put PAYOS_CHECKSUM_KEY
 npm run deploy
 ```
 
-wrangler tự chạy `tools/static-pages.mjs` trước khi tải lên, để các trang dựng sẵn thành tệp tĩnh và không tốn lượt chạy Worker.
+wrangler tự chạy `tools/static-pages.mjs` trước khi tải lên, để các trang dựng sẵn thành tệp tĩnh và không tốn lượt chạy Worker. Bước này cũng ghi CSS thẳng vào từng trang để mạng yếu thấy chữ sớm hơn.
 Chạy thử bản build trên runtime của Cloudflare: điền `.dev.vars`, rồi chạy `npm run preview`.
 
 Bản production (`next start`, `npm run preview`, Cloudflare) thiếu biến Supabase sẽ **đóng cửa và ghi log** thay vì lặng lẽ chạy demo. Muốn cố ý chạy demo trên bản build thì đặt `DEMO_MODE=1` (ví dụ `DEMO_MODE=1 npx next start`).
