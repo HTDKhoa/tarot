@@ -96,10 +96,10 @@ export function shortMessage(s: PlanStatus, id?: SpreadId): string {
   const daily = "Lá bài của ngày thì vẫn rút được, không mất tiền.";
   if (id && (Object.keys(SPREADS) as SpreadId[]).some((x) => SPREADS[x].selectable && payFor(s, x))) {
     const need = `Cách trải này cần có từ ${formatVnd(priceOf(id).need)} tiền trà, mà cậu còn ${formatVnd(s.balance)}.`;
-    return `${hasGift(s) ? "Lượt ta tặng chỉ trải được một lá hoặc ba lá. " : s.trial ? "Lượt xem thử chỉ trải được một lá hoặc ba lá. " : ""}${need} Cậu chọn cách ít lá hơn, hoặc gửi thêm nhé.`;
+    return `${hasGift(s) ? "Lượt tặng chỉ trải được một lá hoặc ba lá. " : s.trial ? "Lượt xem thử chỉ trải được một lá hoặc ba lá. " : ""}${need} Cậu chọn cách ít lá hơn, hoặc gửi thêm nhé.`;
   }
   if (s.plan !== "free") return `Tháng này ta đã đọc cho cậu đủ ${s.limit} lần rồi. Ngày 1 tháng sau sẽ có lượt mới, hoặc cậu gửi tiền trà để xem tiếp. ${daily}`;
-  if (s.gifts && s.full) return `Tháng này ta mời đủ người rồi. Lượt ta tặng cậu vẫn còn nguyên, ngày 1 tháng sau là dùng được, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
+  if (s.gifts && s.full) return `Tháng này hết lượt miễn phí rồi. Lượt tặng của cậu vẫn còn, từ ngày 1 tháng sau là dùng được. Muốn xem luôn thì cậu gửi tiền trà nhé. ${daily}`;
   if (!s.tried && s.balance < priceOf("yes_no").need) return `Tháng này hết lượt xem thử rồi. Ngày 1 tháng sau sẽ có lượt mới, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
   return `Tiền trà của cậu còn ${formatVnd(s.balance)}, chưa đủ để trải bài. Cậu gửi thêm rồi quay lại nhé. ${daily}`;
 }

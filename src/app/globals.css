@@ -4884,5 +4884,11 @@ html[data-keys] .fan-zone .tarot-card:focus-visible {
   }
   .invite-body > .tea-actions {
     grid-auto-flow: column;
+    white-space: nowrap;
+  }
+}
+@media (orientation: landscape) and (max-height: 620px) and (max-width: 740px) {
+  .invite-body > .invite-cards {
+    display: none; /* máy hẹp: nhường chỗ cho lời và nút */
   }
 }

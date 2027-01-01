@@ -109,13 +109,13 @@ interface Ctx {
 function statusText(s: PlanStatus): string {
   if (s.dev) return "không giới hạn (chế độ phát triển)";
   if (s.used < s.limit) return `còn ${s.limit - s.used} lượt tháng này`;
-  if (hasGift(s)) return `còn ${s.gifts} lượt ta tặng`;
+  if (hasGift(s)) return `còn ${s.gifts} lượt tặng`;
   return s.trial && s.balance < priceOf("yes_no").need ? "còn một lượt xem thử" : `tiền trà còn ${formatVnd(s.balance)}`;
 }
 /** Giá báo cho khách trước khi trải theo cách này. */
 function priceText(s: PlanStatus, id: SpreadId): string {
   const pay = payFor(s, id);
-  if (pay === "thu") return `${hasGift(s) ? "Lượt ta tặng vì cậu rủ bạn" : "Lượt xem thử"}, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.`;
+  if (pay === "thu") return `${hasGift(s) ? "Dùng lượt tặng" : "Lượt xem thử"}, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.`;
   if (pay === "vi") return `Khoảng ${formatVnd(priceOf(id).from)}, hỏi thêm nhiều có thể tới ${formatVnd(priceOf(id).to)} · ${statusText(s)}`;
   return `${pay === "goi" ? "Tốn 1 lượt · " : ""}${statusText(s)}`;
 }
@@ -1692,7 +1692,7 @@ export default function HomeClient() {
                   <>
                     {/* ai cũng còn lá bài của ngày */}
                     <PageLink className="btn-pixel btn-gold" href="/goi">Gửi tiền trà</PageLink>
-                    {me?.status && me.status.earned < INVITE_MAX && <button className="btn-pixel" onClick={() => openInvite()}>Rủ bạn, nhận lượt</button>}
+                    {me?.status && me.status.earned < INVITE_MAX && <button className="btn-pixel" onClick={() => openInvite()}>Mời bạn để có thêm lượt</button>}
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>

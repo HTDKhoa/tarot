@@ -30,7 +30,7 @@ export default function PricingPage() {
         <h2>Gửi rồi thì sao?</h2>
         <p>Cậu quét mã bằng app ngân hàng, tiền trà về tới là hỏi được ngay. Mỗi lần xem, ta trừ dần vào đó: chuyện ngắn thì ít, ngồi lâu hỏi nhiều thì nhiều hơn một chút. Trước khi rút bài, cậu biết trước khoảng bao nhiêu, xem xong thì thấy còn lại bao nhiêu.</p>
         <h2>Lần đầu tới đây</h2>
-        <p>Lần đầu là ta mời. Cậu ghi tên rồi hỏi một chuyện, ta trải một lá hoặc ba lá và đọc trọn cho cậu nghe. Muốn hỏi thêm hay rút thêm lá thì để lần sau nhé. Mỗi tháng ta chỉ mời được một số người, tháng nào hết thì đầu tháng sau cậu quay lại. Cậu rủ bạn tới thì ta tặng thêm lượt, bấm &quot;Rủ bạn&quot; ở trang chủ là có link.</p>
+        <p>Lần đầu là ta mời. Cậu ghi tên rồi hỏi một chuyện, ta trải một lá hoặc ba lá và đọc trọn cho cậu nghe. Muốn hỏi thêm hay rút thêm lá thì để lần sau nhé. Mỗi tháng ta chỉ mời được một số người, tháng nào hết thì đầu tháng sau cậu quay lại. Muốn có thêm lượt thì cậu mời bạn bè, link nằm ở nút &quot;Mời bạn&quot; trên trang chủ.</p>
         <h2>Những lúc ta không lấy tiền</h2>
         <p>Lá bài của ngày thì cậu cứ vào rút, ngày nào cũng được. Chuyện nào ta không nhận xem, buổi nào phải dừng vì cậu đang không ổn, hay lúc web trục trặc, ta cũng không lấy đồng nào.</p>
         <h2>Tiền trà để được bao lâu?</h2>

@@ -45,7 +45,7 @@ export function WalletNow() {
         Tiền trà của cậu còn <b>{formatVnd(status.balance)}</b>.
         {status.dev && " Tài khoản này đang ở chế độ phát triển: trải bài không giới hạn, không trừ tiền."}
         {status.trial && " Cậu còn một lượt xem thử."}
-        {status.gifts > 0 && ` Cậu còn ${status.gifts} lượt ta tặng vì đã rủ bạn.`}
+        {status.gifts > 0 && ` Cậu còn ${status.gifts} lượt tặng nhờ mời bạn bè.`}
         {status.plan !== "free" &&
           ` ${OLD_PLANS[status.plan].name} của cậu còn dùng tới ${day(status.expiresAt!)}, tháng này còn ${Math.max(0, status.limit - status.used)} lượt. Hết lượt thì mới trừ vào tiền trà.`}
       </p>

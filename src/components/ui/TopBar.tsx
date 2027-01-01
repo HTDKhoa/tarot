@@ -78,7 +78,7 @@ export function TopBar({ me, onInvite }: { me: Me | null; onInvite: () => void }
           }}
         >
           <img src={assetUrl("/assets/cards/suit_cups.png")} alt="" className="nav-icon is-plans" />
-          Rủ bạn
+          Mời bạn
         </button>
       )}
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
