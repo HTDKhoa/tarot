@@ -16,6 +16,7 @@ import { playSound, setHush, setupSound } from "@/lib/sound";
 import { Spoken } from "./Spoken";
 import { Dialogue } from "./Dialogue";
 import { GoogleSignIn } from "./GoogleSignIn";
+import { goToGoogle } from "@/lib/googleAuth";
 import type { LogEntry } from "./Notebook";
 import { Portrait } from "./Portrait";
 import { Prologue } from "./Prologue";
@@ -584,16 +585,8 @@ export default function HomeClient() {
   const login = async () => {
     if (!isSupabaseConfigured()) return;
     setSigningIn(true);
-    // thư viện Supabase (~67 KB gzip) chỉ tải khi khách bấm ghi tên, không nằm trong JS lúc mở trang
-    const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
-    const { error } = supabase
-      ? await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: `${location.origin}/auth/callback?next=/?vao=1` },
-        })
-      : { error: true };
     // thành công thì trình duyệt đã sang trang Google; lỗi thì ở lại đúng chỗ và mời thử lại
-    if (error) showSignInRetry();
+    if (!(await goToGoogle("/?vao=1").catch(() => false))) showSignInRetry();
   };
 
   // Ghi tên bằng nút Google ngay trên trang: phiên đã mở mà không rời trang, nên tự vào nhà (nếu đang ngoài thềm),

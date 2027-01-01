@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { goToGoogle } from "@/lib/googleAuth";
 
 /** Nút đăng nhập trên trang nhật ký: đưa khách qua Google rồi quay lại đúng trang họ đang mở. */
 export function JournalSignIn({ next, label = "Ghi tên bằng Google" }: { next: string; label?: string }) {
@@ -9,14 +10,7 @@ export function JournalSignIn({ next, label = "Ghi tên bằng Google" }: { next
   const signIn = async () => {
     setErr(null);
     setBusy(true);
-    const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
-    const { error } = supabase
-      ? await supabase.auth.signInWithOAuth({
-          provider: "google",
-          options: { redirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(next)}` },
-        })
-      : { error: true };
-    if (error) {
+    if (!(await goToGoogle(next).catch(() => false))) {
       setBusy(false);
       setErr("Chưa mở được trang ghi tên lúc này. Cậu thử lại nhé.");
     }

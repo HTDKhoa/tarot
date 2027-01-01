@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { GOOGLE_CLIENT_ID as CLIENT_ID, makeNonce } from "@/lib/googleAuth";
 
 /**
  * Ghi tên bằng Google ngay trên trang (Google Identity Services), không chuyển khách sang trang Supabase:
@@ -7,10 +8,9 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
  * Khách không rời ngôi nhà, không thấy tên miền supabase.co, và không phụ thuộc danh sách địa chỉ quay về.
  *
  * Nút là nút của chính Google (theo quy định thương hiệu của Google), sắc tối cho hợp đêm. Thư viện Google không tải
- * được, chưa có Client ID hay Google từ chối nguồn trang thì hiện nút "Ghi tên" cũ (chuyển trang qua Supabase).
+ * được, chưa có Client ID hay Google từ chối nguồn trang thì hiện nút "Ghi tên" chuyển sang trang Google rồi quay về (`goToGoogle`).
  */
 
-const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID ?? "";
 const GSI_SRC = "https://accounts.google.com/gsi/client";
 
 interface GoogleId {
@@ -46,13 +46,6 @@ function loadGoogle(): Promise<GoogleId | null> {
   return loading;
 }
 
-/** Nonce chống phát lại: Google nhận bản băm SHA-256, Supabase nhận bản gốc và tự so. */
-async function makeNonce() {
-  const raw = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join("");
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw));
-  return { raw, hashed: Array.from(new Uint8Array(hash), (b) => b.toString(16).padStart(2, "0")).join("") };
-}
-
 const noopSubscribe = () => () => {};
 const serverFalse = () => false;
 
@@ -75,9 +68,9 @@ export function GoogleSignIn({
   onSignedIn: () => void;
   /** Google hay Supabase từ chối: người trong nhà nói rõ và mời thử lại */
   onError: () => void;
-  /** lối thoát tay chuyển sang Supabase OAuth khi iframe Google bị chặn im lặng */
+  /** lối thoát tay chuyển sang trang Google khi iframe Google bị chặn im lặng */
   onFallback?: () => void;
-  /** nút cũ (chuyển trang qua Supabase) khi không dùng được nút Google */
+  /** nút chuyển sang trang Google khi không dùng được nút Google */
   fallback: React.ReactNode;
 }) {
   const slot = useRef<HTMLDivElement>(null);

@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState, useSyncExternalStore } from "react";
 import { TOPUP_MAX, TOPUP_MIN, formatVnd, isTopup } from "@/lib/plans";
+import { goToGoogle } from "@/lib/googleAuth";
 import { hasSession } from "@/lib/supabase/session";
 import { TeaSlip, type TeaOrder } from "./TeaSlip";
 
@@ -18,10 +19,7 @@ export function BuyButton({ amount }: { amount: number }) {
   const buy = async () => {
     setErr(null);
     if (!loggedIn) {
-      // thư viện Supabase chỉ tải khi khách bấm ghi tên, như ở trang chủ
-      const supabase = await import("@/lib/supabase/client").then((m) => m.createClient(), () => null);
-      if (!supabase) return setErr("Lúc này chưa ghi tên được nên chưa gửi được tiền trà. Cậu quay lại sau nhé.");
-      await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: `${location.origin}/auth/callback?next=/goi` } });
+      if (!(await goToGoogle("/goi").catch(() => false))) setErr("Lúc này chưa ghi tên được nên chưa gửi được tiền trà. Cậu quay lại sau nhé.");
       return;
     }
     if (!isTopup(amount)) return setErr(`Cậu gửi từ ${formatVnd(TOPUP_MIN)} tới ${formatVnd(TOPUP_MAX)} nhé.`);
