@@ -1,6 +1,6 @@
 /**
  * Câu Nguyệt nói khi đã đọc hết các lá, ngay trên hàng nút. `ASK_MORE` khi khách hỏi thêm được; `ASK_CLOSE` khi chỉ còn nghe lời tóm lại
- * (lượt thử, hay lời ghép từ dữ liệu). Nhật ký không ghi lại các câu này (journal.ts).
+ * (lời ghép từ dữ liệu). Nhật ký không ghi lại các câu này (journal.ts).
  */
 export const ASK_MORE = [
   "Cậu còn khúc mắc chỗ nào không?",

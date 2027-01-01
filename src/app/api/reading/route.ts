@@ -13,7 +13,7 @@ import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
 import { getPlanStatus, giveBackFree, giveBackTurn, rewardInviter, saveLines, takeGift, takeTrial, takeTurn, toDrawnCards, TRIAL_COOKIE } from "@/lib/readings";
-import { hasGift, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
+import { TRIAL_TYPED, hasGift, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
 import { openBill, type Bill } from "@/lib/wallet";
 import { tooFast } from "@/lib/tooFast";
 import { streamParts } from "@/lib/ndjson";
@@ -141,8 +141,8 @@ export async function POST(req: Request) {
     cards,
     clarifiersLeft: pay === "thu" ? 0 : clarifiersFor(spreadId),
     pay: status ? pay : undefined,
-    // số câu khách được hỏi thêm; lượt thử không có
-    turnsLeft: pay === "thu" ? 0 : MAX_TYPED,
+    // số câu khách được hỏi thêm
+    turnsLeft: pay === "thu" ? TRIAL_TYPED : MAX_TYPED,
   };
 
   const sensitive = sensitiveKind(question);

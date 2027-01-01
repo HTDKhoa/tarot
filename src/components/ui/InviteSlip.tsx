@@ -68,7 +68,7 @@ export function InviteSlip({ status, fresh, onClose }: { status: PlanStatus; fre
         </p>
         <p className="tea-wait">
           {status.gifts > 0 && `Cậu còn ${status.gifts} lượt chưa dùng. `}
-          Lượt tặng dùng để trải một hoặc ba lá, không hỏi thêm được.
+          Lượt tặng dùng để trải một hoặc ba lá, được hỏi thêm một câu.
         </p>
         {(link || !note) && <input ref={field} className="invite-link" readOnly value={link || "Đang lấy link…"} aria-label="Link mời của cậu" onFocus={(e) => e.target.select()} />}
         <p className="tea-wait" role="status">{note}</p>

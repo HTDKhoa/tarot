@@ -109,6 +109,8 @@ Cộng 50% vào giá vốn chỉ cho biên 33%. Muốn biên 50% phải nhân đ
 
 ## 6. Dùng thử
 
+> Cập nhật 01/01/2027: lượt thử và lượt tặng được hỏi thêm một câu. Ca nặng khoảng 9.000đ một lượt, 100 USD mỗi tháng đủ khoảng 330 lượt.
+
 **1 lượt trải một lá hoặc ba lá, một lần cho mỗi tài khoản.** Có luận bài, một lần trò chuyện ở điểm dừng và lời gom. Không có câu hỏi thêm hay lá rút thêm. Đủ để khách thấy cái hay nhất là lời luận riêng cho câu hỏi của mình.
 
 Mỗi khách thử tốn khoảng **5.150đ**, ca nặng 7.000đ.

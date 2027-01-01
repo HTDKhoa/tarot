@@ -13,7 +13,7 @@ import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { streamParts } from "@/lib/ndjson";
 import { tooFast } from "@/lib/tooFast";
 import { giveBackFree } from "@/lib/readings";
-import { HOLD_REPLY, NEED_EXTRA, type Pay } from "@/lib/plans";
+import { HOLD_REPLY, NEED_EXTRA, TRIAL_TYPED, type Pay } from "@/lib/plans";
 import { openBill } from "@/lib/wallet";
 
 /**
@@ -101,8 +101,7 @@ export async function POST(req: Request) {
   }
 
   const spread = SPREADS[spreadId];
-  // lượt thử: chỉ đáp ở điểm dừng, không có câu hỏi thêm
-  const maxTyped = pay === "thu" ? 0 : MAX_TYPED;
+  const maxTyped = pay === "thu" ? TRIAL_TYPED : MAX_TYPED;
   const k = at === "end" ? -1 : at;
   const card = k >= 0 ? script.cards[k] : null;
   if (k >= draws.length || (k >= 0 && !card)) return fail("Dữ liệu không hợp lệ", 400);
@@ -123,7 +122,8 @@ export async function POST(req: Request) {
   const record = async (ex: Exchange) => {
     if (!admin || !readingId) return;
     const rows = [
-      ...(ex.mode === "tiep" ? [] : [{ reading_id: readingId, role: "user", tag: ex.mode === "dung" || asked ? "dap" : "chu", text: ex.khach }]),
+      // câu có tính số lần đã ghi từ trước khi gọi AI
+      ...(ex.mode === "dung" || asked ? [{ reading_id: readingId, role: "user", tag: "dap", text: ex.khach }] : []),
       { reading_id: readingId, role: "nguyet", tag: "loi_dap", text: JSON.stringify(ex) },
     ];
     const { error } = await admin.from("messages").insert(rows);
@@ -166,8 +166,33 @@ export async function POST(req: Request) {
   const wait = await tooFast(user?.id, 503);
   if (wait) return wait;
 
-  const bill = await openBill(admin, { userId: user?.id, readingId, pay, what: "dap", hold: HOLD_REPLY, need: counted ? NEED_EXTRA : 0 });
-  if (!bill) return fail("Tiền trà của cậu chỉ còn đủ để ta gom lại, không hỏi thêm được nữa.", 402);
+  // Ghi câu hỏi trước khi gọi AI rồi mới đếm lại: gửi dồn nhiều câu cùng lúc cũng không được quá số câu. Không đáp được thì gỡ ra.
+  let unask = async () => {};
+  if (admin && readingId && counted) {
+    const { data: mine, error } = await admin.from("messages").insert({ reading_id: readingId, role: "user", tag: "chu", text }).select("id").single();
+    if (error) {
+      console.error("[turn] không lưu được câu hỏi", error.message);
+      return fail("Chưa gửi được câu hỏi.", 500);
+    }
+    unask = async () => {
+      const { error } = await admin.from("messages").delete().eq("id", mine.id);
+      if (error) console.error("[turn] không gỡ được câu hỏi", error.message);
+    };
+    const { data: first } = await admin.from("messages").select("id").eq("reading_id", readingId).eq("tag", "chu").order("id").limit(maxTyped);
+    if (!first?.some((m) => m.id === mine.id)) {
+      await unask();
+      return fail("het", 429);
+    }
+  }
+
+  const bill = await openBill(admin, { userId: user?.id, readingId, pay, what: "dap", hold: HOLD_REPLY, need: counted ? NEED_EXTRA : 0 }).catch(async (e) => {
+    await unask();
+    throw e;
+  });
+  if (!bill) {
+    await unask();
+    return fail("Tiền trà của cậu chỉ còn đủ để ta gom lại, không hỏi thêm được nữa.", 402);
+  }
 
   const upto = k < 0 ? ("end" as const) : { card: k, frame: mode === "ngat" ? frame! : stopFrame };
   // Nguyệt nghĩ ra câu nào nói câu ấy: các lượt đã đủ gửi trước, phần cuối kèm số câu còn được hỏi
@@ -202,6 +227,7 @@ export async function POST(req: Request) {
     }
     const left = maxTyped - typed - (counted && reply ? 1 : 0);
     if (!reply) {
+      await unask();
       // không viết được lời đáp: ở điểm dừng thì Nguyệt nói tiếp như khách bấm "Nói tiếp đi"
       if (mode === "dung") await record({ at: k, frame: stopFrame, mode: "tiep", khach: "", nguyet: card!.tiep.join(" ") });
       return { lines: turnFallback(mode), fallback: true, left };

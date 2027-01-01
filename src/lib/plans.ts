@@ -28,11 +28,13 @@ export const VND_PER_USD = 29_500;
 
 /**
  * Lượt thử: một lần cho mỗi tài khoản, cách trải nhiều nhất chừng này lá. Không có trần theo ngày; cả web dừng khi tiền Claude
- * cho lượt thử chạm 100 USD một tháng (chủ dự án chọn 2027-01-01). Đếm lượt theo giá ca nặng, khoảng 7.000đ một lượt
- * (docs/assessment/gia-ban/de-xuat.md), nên tiền thật thường thấp hơn. Chỉnh lại khi có số token thật trong wallet_entries.
+ * cho lượt thử chạm 100 USD một tháng (chủ dự án chọn 2027-01-01). Đếm lượt theo giá ca nặng, khoảng 9.000đ một lượt kể cả
+ * câu hỏi thêm (docs/assessment/gia-ban/de-xuat.md), nên tiền thật thường thấp hơn. Chỉnh lại khi có số token thật trong wallet_entries.
  */
 export const TRIAL_CARDS = 3;
-export const TRIALS_PER_MONTH = Math.floor((100 * VND_PER_USD) / 7_000);
+export const TRIALS_PER_MONTH = Math.floor((100 * VND_PER_USD) / 9_000);
+/** Lượt thử và lượt tặng được hỏi thêm chừng này câu (chủ dự án chọn 2027-01-01); không rút thêm lá. */
+export const TRIAL_TYPED = 1;
 /**
  * Lượt tặng: mỗi người bạn mới tới từ link mời và trải xong bài đầu thì người mời được một lượt như lượt thử, mỗi tài khoản nhiều
  * nhất chừng này (chủ dự án chọn 2027-01-01). Tính chung vào mức tháng ở trên.

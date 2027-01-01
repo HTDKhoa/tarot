@@ -115,7 +115,7 @@ function statusText(s: PlanStatus): string {
 /** Giá báo cho khách trước khi trải theo cách này. */
 function priceText(s: PlanStatus, id: SpreadId): string {
   const pay = payFor(s, id);
-  if (pay === "thu") return `${hasGift(s) ? "Dùng lượt tặng" : "Lượt xem thử"}, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.`;
+  if (pay === "thu") return `${hasGift(s) ? "Dùng lượt tặng" : "Lượt xem thử"}, không mất tiền. Đọc xong cậu được hỏi thêm một câu.`;
   if (pay === "vi") return `Khoảng ${formatVnd(priceOf(id).from)}, hỏi thêm nhiều có thể tới ${formatVnd(priceOf(id).to)} · ${statusText(s)}`;
   return `${pay === "goi" ? "Tốn 1 lượt · " : ""}${statusText(s)}`;
 }
