@@ -1,7 +1,7 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { OLD_PLANS, TRIALS_PER_MONTH, type PlanId, type PlanStatus } from "./plans";
+import { INVITE_MAX, OLD_PLANS, TRIALS_PER_MONTH, type PlanId, type PlanStatus } from "./plans";
 import { vnMonthStart } from "./config";
 import { createAdminClient } from "./supabase/admin";
 import { getCard, toPublic } from "./tarot/cards";
@@ -44,6 +44,9 @@ export async function getPlanStatus(user: { id: string; email?: string }): Promi
     balance: data.balance,
     tried,
     trial: !tried && data.trials_left,
+    full: !data.trials_left,
+    gifts: data.gifts ?? 0,
+    earned: data.earned ?? 0,
     ...(devUnlimited(user.email) ? { dev: true } : {}),
   };
 }
@@ -78,9 +81,29 @@ export async function takeTrial(admin: SupabaseClient, userId: string): Promise<
   return data;
 }
 
-export async function giveBackTrial(admin: SupabaseClient, userId: string) {
+async function giveBackTrial(admin: SupabaseClient, userId: string) {
   const { error } = await admin.from("trials").delete().eq("user_id", userId);
   if (error) console.error("[lượt thử] không hoàn được", error.message);
+}
+
+/** Dùng một lượt tặng nhờ mời bạn cho buổi này; false là không còn hay cả web hết suất tháng này. */
+export async function takeGift(admin: SupabaseClient, userId: string, readingId: string): Promise<boolean> {
+  const { data, error } = await admin.rpc("invite_take", { p_user: userId, p_reading: readingId, p_since: vnMonthStart().toISOString(), p_max: TRIALS_PER_MONTH });
+  if (error) throw new Error(`không lấy được lượt tặng: ${error.message}`);
+  return data;
+}
+
+/** Trả lại lượt không mất tiền của buổi này, lượt tặng hay lượt thử. */
+export async function giveBackFree(admin: SupabaseClient, userId: string, readingId: string) {
+  const { data, error } = await admin.rpc("invite_back", { p_user: userId, p_reading: readingId });
+  if (error) console.error("[lượt tặng] không hoàn được", error.message);
+  else if (!data) await giveBackTrial(admin, userId);
+}
+
+/** Khách vừa trải xong một bài: nếu tới từ link mời thì người mời được một lượt. Hỏng thì bài sau của khách sẽ tính lại. */
+export async function rewardInviter(admin: SupabaseClient, userId: string) {
+  const { error } = await admin.rpc("invite_reward", { p_invitee: userId, p_max: INVITE_MAX });
+  if (error) console.error("[mời bạn] không tặng được lượt", error.message);
 }
 
 export function toDrawnCards(draws: Draw[], labels: string[], clarifier = false, offset = 0): DrawnCard[] {

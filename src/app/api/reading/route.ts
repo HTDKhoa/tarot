@@ -12,8 +12,8 @@ import { writeReadingWithAI, type AIEnding } from "@/lib/tarot/readAI";
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { chooseTopic } from "@/lib/tarot/choose";
 import { chooseSpreadWithAI } from "@/lib/tarot/chooseAI";
-import { getPlanStatus, giveBackTrial, giveBackTurn, saveLines, takeTrial, takeTurn, toDrawnCards, TRIAL_COOKIE } from "@/lib/readings";
-import { payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
+import { getPlanStatus, giveBackFree, giveBackTurn, rewardInviter, saveLines, takeGift, takeTrial, takeTurn, toDrawnCards, TRIAL_COOKIE } from "@/lib/readings";
+import { hasGift, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
 import { openBill, type Bill } from "@/lib/wallet";
 import { tooFast } from "@/lib/tooFast";
 import { streamParts } from "@/lib/ndjson";
@@ -71,6 +71,7 @@ export async function POST(req: Request) {
   const spreadId = choice.spread;
 
   // Trả tiền cho buổi này: lấy lượt hay giữ chỗ tiền trước khi rút lá và gọi AI. `undo` trả lại khi buổi đọc không thành.
+  const gift = !!status && hasGift(status);
   const pay: Pay = status ? payFor(status, spreadId)! : "dev";
   const admin = supabase && user ? createAdminClient() : null;
   const id = crypto.randomUUID();
@@ -79,14 +80,14 @@ export async function POST(req: Request) {
   const FAILED = { error: "Không lưu được phiên đọc bài." };
   try {
     if (admin && user && status) {
-      const short = () => NextResponse.json({ error: "quota", message: shortMessage({ ...status, trial: false, used: status.limit }) }, { status: 429 });
+      const short = () => NextResponse.json({ error: "quota", message: shortMessage({ ...status, trial: false, full: true, used: status.limit }) }, { status: 429 });
       if (pay === "goi") {
         const turn = await takeTurn(admin, user.id, status.limit);
         if (turn === null) return short();
         undo = () => giveBackTurn(admin, turn);
       } else if (pay === "thu") {
-        if (!(await takeTrial(admin, user.id))) return short();
-        undo = () => giveBackTrial(admin, user.id);
+        if (!(await (gift ? takeGift(admin, user.id, id) : takeTrial(admin, user.id)))) return short();
+        undo = () => giveBackFree(admin, user.id, id);
       }
     }
     const { need, hold } = priceOf(spreadId);
@@ -125,7 +126,7 @@ export async function POST(req: Request) {
       return fail("không lưu được lá bài", failed.message);
     }
     readingId = id;
-    if (pay === "thu") (await cookies()).set(TRIAL_COOKIE, user.id, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 365 * 86_400 });
+    if (pay === "thu" && !gift) (await cookies()).set(TRIAL_COOKIE, user.id, { httpOnly: true, sameSite: "lax", secure: true, path: "/", maxAge: 365 * 86_400 });
   }
 
   const head = {
@@ -195,6 +196,7 @@ export async function POST(req: Request) {
     }
     // AI viết dở hay lời ghép từ dữ liệu thì không tính tiền, không tính lượt
     if (!meter.done) await undo();
+    else if (admin && user) await rewardInviter(admin, user.id);
     if (!ai) {
       const all = composeReading(input);
       await log(all.lines);

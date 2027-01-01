@@ -41,7 +41,9 @@ import { NAME_KEY } from "@/lib/callName";
 import { isStranger } from "@/lib/supabase/session";
 import { ASK_AGAIN, ASK_TODAY, CHOOSE_INVITES, DRAW_INVITES, FORM_INVITES, LOOKING, RECALL_SKIP, SHUFFLED, feelsLikeAsking, greeting, niceToMeet, recallAnswer, recallAsk, vary, welcomeBack, welcomeNew, type Recall } from "@/lib/tarot/greeting";
 import { MAX_TYPED, SELECTABLE_SPREADS, SPREADS, type SpreadId } from "@/lib/tarot/spreads";
-import { formatVnd, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
+import { claimInvite, inviteSeen, keepInvite, markInviteSeen } from "@/lib/invite";
+import { InviteSlip } from "./InviteSlip";
+import { INVITE_MAX, formatVnd, hasGift, payFor, priceOf, shortMessage, type Pay, type PlanStatus } from "@/lib/plans";
 import type { DrawnCard, ReaderLine, Topic } from "@/lib/tarot/types";
 import { scriptOf, type Exchange, type Script } from "@/lib/tarot/script";
 
@@ -107,12 +109,13 @@ interface Ctx {
 function statusText(s: PlanStatus): string {
   if (s.dev) return "không giới hạn (chế độ phát triển)";
   if (s.used < s.limit) return `còn ${s.limit - s.used} lượt tháng này`;
+  if (hasGift(s)) return `còn ${s.gifts} lượt ta tặng`;
   return s.trial && s.balance < priceOf("yes_no").need ? "còn một lượt xem thử" : `tiền trà còn ${formatVnd(s.balance)}`;
 }
 /** Giá báo cho khách trước khi trải theo cách này. */
 function priceText(s: PlanStatus, id: SpreadId): string {
   const pay = payFor(s, id);
-  if (pay === "thu") return "Lượt xem thử, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.";
+  if (pay === "thu") return `${hasGift(s) ? "Lượt ta tặng vì cậu rủ bạn" : "Lượt xem thử"}, không mất tiền. Chưa có phần hỏi thêm và rút thêm lá.`;
   if (pay === "vi") return `Khoảng ${formatVnd(priceOf(id).from)}, hỏi thêm nhiều có thể tới ${formatVnd(priceOf(id).to)} · ${statusText(s)}`;
   return `${pay === "goi" ? "Tốn 1 lượt · " : ""}${statusText(s)}`;
 }
@@ -306,6 +309,8 @@ export default function HomeClient() {
   /** nối thêm lời vào kịch bản Nguyệt đang nói */
   const addLines = (lines: ReaderLine[], more: boolean) => setScript((s) => ({ id: s.id, lines: [...s.lines, ...lines], more }));
   const [cards, setCards] = useState<DrawnCard[]>([]);
+  /** bảng mời bạn đang mở */
+  const [invite, setInvite] = useState<{ fresh: boolean } | null>(null);
   const [revealed, setRevealed] = useState<Set<number>>(new Set());
   /** đang bước qua cửa: hộp thoại chờ tới khi thấy mặt Nguyệt; walking: đang nhìn căn phòng qua khung cửa (Doorway) */
   const [entering, setEntering] = useState(false);
@@ -399,6 +404,7 @@ export default function HomeClient() {
       return null;
     }
     const j = (await r.json()) as Me;
+    if (j.user) void claimInvite();
     if (!j.configured) {
       // không có sổ khách: tên nằm trong trình duyệt, nên lời chào cũng soạn ở đây
       const saved = storageGet(NAME_KEY);
@@ -425,6 +431,10 @@ export default function HomeClient() {
       setPhase("form");
     }
     const params = new URLSearchParams(location.search);
+    if (params.has("moi")) {
+      keepInvite(params.get("moi"));
+      history.replaceState(null, "", "/");
+    }
     if (params.get("vao") === "1") {
       sceneStore.set({ stage: "inside" });
       history.replaceState(null, "", "/");
@@ -921,8 +931,23 @@ export default function HomeClient() {
     }
   };
 
+  const openInvite = (fresh = false) => {
+    if (!me?.user || !me.status) return;
+    markInviteSeen(me.user.id, me.status.earned);
+    setInvite({ fresh });
+  };
+  /** Nguyệt chào xong, khách đang rảnh ở menu: báo lượt vừa được tặng, hoặc (một lần duy nhất, khi khách đã từng trải bài) giới thiệu link mời. */
+  const tellInvite = () => {
+    if (!me?.user || !me.status || crisisLocked) return;
+    const { earned, gifts, tried, balance } = me.status;
+    const seen = inviteSeen(me.user.id);
+    if (gifts > 0 && earned > (seen ?? 0)) openInvite(true);
+    else if (seen === null && earned < INVITE_MAX && (tried || balance > 0)) openInvite();
+  };
+
   const onDone = () => {
     if (askingName) return setPhase("naming");
+    if (phase === "menu") tellInvite();
     if (phase === "reading") {
       const last = lines.at(-1);
       // Nguyệt nói xong câu dừng: chờ khách gõ đáp hay bấm "Nói tiếp đi"
@@ -1339,7 +1364,8 @@ export default function HomeClient() {
       {walking && <Doorway />}
       <div className="stage-fade" style={{ opacity: fade }} />
       <BootSplash />
-      <TopBar me={me} />
+      <TopBar me={me} onInvite={() => openInvite()} />
+      {invite && me?.status && <InviteSlip status={me.status} fresh={invite.fresh} onClose={() => setInvite(null)} />}
       {/* nút giữa đỉnh chỉ ở góc mặt Nguyệt; ở góc mặt bàn, lối ngẩng lên là ô chân dung trong hộp thoại
           (cánh tay Nguyệt vươn từ mép xa của bàn đi qua đúng chỗ giữa đỉnh) */}
       {canToggle && !onTable && (
@@ -1666,6 +1692,7 @@ export default function HomeClient() {
                   <>
                     {/* ai cũng còn lá bài của ngày */}
                     <PageLink className="btn-pixel btn-gold" href="/goi">Gửi tiền trà</PageLink>
+                    {me?.status && me.status.earned < INVITE_MAX && <button className="btn-pixel" onClick={() => openInvite()}>Rủ bạn, nhận lượt</button>}
                     <button className="btn-pixel" onClick={daily}>Lá bài của ngày</button>
                     <button className="btn-pixel btn-ghost" onClick={backToMenu}>Quay lại</button>
                   </>

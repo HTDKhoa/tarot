@@ -2,6 +2,7 @@
 import { PageLink } from "@/components/ui/PageLink";
 import { useEffect, useRef, useState } from "react";
 import { toggleSound } from "@/lib/sound";
+import { assetUrl } from "@/lib/assets";
 import { storageSet } from "@/lib/storage";
 import { sceneStore, useScene } from "@/lib/store";
 import { BrandMark } from "./BrandMark";
@@ -25,7 +26,7 @@ export interface Me {
  * Cả hai dạng cùng có trong HTML và CSS chọn dạng nào hiện (điểm ngắt 640 px), để máy chủ dựng đúng ngay từ đầu:
  * trước đây JS mới quyết định sau khi tải, nên trên điện thoại thanh dựng dạng rộng (2 hàng) rồi co lại.
  */
-export function TopBar({ me }: { me: Me | null }) {
+export function TopBar({ me, onInvite }: { me: Me | null; onInvite: () => void }) {
   const quality = useScene((s) => s.quality);
   const sound = useScene((s) => s.sound);
   // đang ở bàn trải bài thì không mời sang trang tra cứu: khách cần tập trung vào buổi đọc
@@ -67,6 +68,19 @@ export function TopBar({ me }: { me: Me | null }) {
     <>
       {/* ở bàn trải bài không mời sang Bộ bài hay Tiền trà: khách đang tập trung, và Nguyệt không nhắc chuyện tiền giữa lúc giải bài */}
       <NavLinks show={[...(reading ? [] : (["deck", "plans"] as const)), ...(me?.user ? (["journal"] as const) : [])]} />
+      {me?.user && me.status && !reading && (
+        <button
+          type="button"
+          className="nav-sign"
+          onClick={() => {
+            setOpen(false);
+            onInvite();
+          }}
+        >
+          <img src={assetUrl("/assets/cards/suit_cups.png")} alt="" className="nav-icon is-plans" />
+          Rủ bạn
+        </button>
+      )}
       {/* tên đọc theo đúng chữ hiển thị (gồm trạng thái); title nói rõ việc nút làm */}
       {/* cài đặt, không phải lối đi: chữ nhỏ, mờ, đứng sau các biển */}
       {/* tắt tiếng thì lúc nào cũng phải với tới được, kể cả ở bàn */}

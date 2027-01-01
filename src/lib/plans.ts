@@ -33,6 +33,11 @@ export const VND_PER_USD = 29_500;
  */
 export const TRIAL_CARDS = 3;
 export const TRIALS_PER_MONTH = Math.floor((100 * VND_PER_USD) / 7_000);
+/**
+ * Lượt tặng: mỗi người bạn mới tới từ link mời và trải xong bài đầu thì người mời được một lượt như lượt thử, mỗi tài khoản nhiều
+ * nhất chừng này (chủ dự án chọn 2027-01-01). Tính chung vào mức tháng ở trên.
+ */
+export const INVITE_MAX = 3;
 
 /**
  * Theo số lá, đồng. `need`: số dư cần có để bắt đầu, đủ một buổi gốc ở ca nặng (luận bài, các điểm dừng, lời gom);
@@ -51,7 +56,7 @@ export const HOLD_REPLY = 8_000;
 /** Hỏi thêm hay rút thêm cần còn chừng này, để vẫn đủ tiền cho lời gom. */
 export const NEED_EXTRA = 14_000;
 
-/** Buổi đọc bài trả bằng gì: gói cũ, lượt thử, số dư, hay tài khoản phát triển. */
+/** Buổi đọc bài trả bằng gì: gói cũ, lượt thử (kể cả lượt tặng), số dư, hay tài khoản phát triển. */
 export type Pay = "goi" | "thu" | "vi" | "dev";
 
 export interface PlanStatus {
@@ -64,16 +69,26 @@ export interface PlanStatus {
   /** còn được một lượt thử; `tried`: đã dùng rồi (chưa dùng mà không còn là cả web hết suất tháng này) */
   trial: boolean;
   tried: boolean;
+  /** cả web hết suất không mất tiền tháng này */
+  full: boolean;
+  /** lượt tặng nhờ mời bạn: còn lại, và đã được tặng cả thảy */
+  gifts: number;
+  earned: number;
   /** chế độ phát triển: tài khoản này trải bài không giới hạn (readings.ts, devUnlimited) */
   dev?: boolean;
 }
 
-/** Khách trải cách này thì trả bằng gì; null là chưa đủ. Gói cũ dùng trước, rồi tới số dư, sau cùng mới tới lượt thử. */
+/** Dùng được lượt tặng cho buổi này không. */
+export const hasGift = (s: PlanStatus) => s.gifts > 0 && !s.full;
+
+/** Khách trải cách này thì trả bằng gì; null là chưa đủ. Gói cũ dùng trước, rồi tới lượt tặng, số dư, sau cùng mới tới lượt thử. */
 export function payFor(s: PlanStatus, id: SpreadId): Pay | null {
   if (s.dev) return "dev";
   if (s.used < s.limit && (id !== "celtic_cross" || s.plan === "year")) return "goi";
+  const small = SPREADS[id].positions.length <= TRIAL_CARDS;
+  if (small && hasGift(s)) return "thu";
   if (s.balance >= priceOf(id).need) return "vi";
-  return s.trial && SPREADS[id].positions.length <= TRIAL_CARDS ? "thu" : null;
+  return s.trial && small ? "thu" : null;
 }
 
 /** Lời Nguyệt khi khách không trải được cách nào, hay (có `id`) không trải được riêng cách ấy. */
@@ -81,9 +96,10 @@ export function shortMessage(s: PlanStatus, id?: SpreadId): string {
   const daily = "Lá bài của ngày thì vẫn rút được, không mất tiền.";
   if (id && (Object.keys(SPREADS) as SpreadId[]).some((x) => SPREADS[x].selectable && payFor(s, x))) {
     const need = `Cách trải này cần có từ ${formatVnd(priceOf(id).need)} tiền trà, mà cậu còn ${formatVnd(s.balance)}.`;
-    return `${s.trial ? "Lượt xem thử chỉ trải được một lá hoặc ba lá. " : ""}${need} Cậu chọn cách ít lá hơn, hoặc gửi thêm nhé.`;
+    return `${hasGift(s) ? "Lượt ta tặng chỉ trải được một lá hoặc ba lá. " : s.trial ? "Lượt xem thử chỉ trải được một lá hoặc ba lá. " : ""}${need} Cậu chọn cách ít lá hơn, hoặc gửi thêm nhé.`;
   }
   if (s.plan !== "free") return `Tháng này ta đã đọc cho cậu đủ ${s.limit} lần rồi. Ngày 1 tháng sau sẽ có lượt mới, hoặc cậu gửi tiền trà để xem tiếp. ${daily}`;
+  if (s.gifts && s.full) return `Tháng này ta mời đủ người rồi. Lượt ta tặng cậu vẫn còn nguyên, ngày 1 tháng sau là dùng được, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
   if (!s.tried && s.balance < priceOf("yes_no").need) return `Tháng này hết lượt xem thử rồi. Ngày 1 tháng sau sẽ có lượt mới, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
   return `Tiền trà của cậu còn ${formatVnd(s.balance)}, chưa đủ để trải bài. Cậu gửi thêm rồi quay lại nhé. ${daily}`;
 }

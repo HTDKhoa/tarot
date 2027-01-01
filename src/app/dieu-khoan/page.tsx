@@ -22,6 +22,7 @@ export default function Terms() {
           <li>Không trừ tiền khi buổi xem bị từ chối, phải dừng vì lý do an toàn, hoặc khi AI bị lỗi.</li>
           <li>Tiền trà đã gửi không hoàn lại, cũng không hết hạn, cậu dùng lúc nào cũng được, nhưng chỉ để xem bài trong web và không chuyển cho người khác.</li>
           <li>Mỗi người có một lượt xem thử miễn phí. Số lượt thử mỗi tháng của cả web có hạn.</li>
+          <li>Mỗi người mới tới từ link mời của cậu, ghi tên lần đầu rồi trải xong một bài, thì cậu được tặng một lượt trải một lá hoặc ba lá. Mỗi tài khoản được tặng nhiều nhất ba lượt, và lượt tặng tính chung vào số lượt miễn phí mỗi tháng của cả web. Lượt tặng không đổi thành tiền, không chuyển cho người khác. Dùng nhiều tài khoản để tự mời mình thì lượt tặng có thể bị thu lại.</li>
           <li>Gói tháng và gói năm đã mua trước đây vẫn dùng được tới ngày hết hạn, với 30 lần trải bài mỗi tháng.</li>
         </ul>
         <h2>Khi cậu cần giúp đỡ</h2>

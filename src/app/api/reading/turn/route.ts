@@ -12,7 +12,7 @@ import { MAX_TYPED, SPREADS, clarifiersFor, type SpreadId } from "@/lib/tarot/sp
 import { isCrisis, refuseKind, sensitiveKind } from "@/lib/safety";
 import { streamParts } from "@/lib/ndjson";
 import { tooFast } from "@/lib/tooFast";
-import { giveBackTrial } from "@/lib/readings";
+import { giveBackFree } from "@/lib/readings";
 import { HOLD_REPLY, NEED_EXTRA, type Pay } from "@/lib/plans";
 import { openBill } from "@/lib/wallet";
 
@@ -142,7 +142,7 @@ export async function POST(req: Request) {
       if (pay === "vi") {
         const { error } = await admin.rpc("wallet_refund", { p_user: user.id, p_reading: readingId });
         if (error) console.error("[turn] không trả lại được tiền", readingId, error.message);
-      } else if (pay === "thu") await giveBackTrial(admin, user.id);
+      } else if (pay === "thu") await giveBackFree(admin, user.id, readingId);
       else if (pay === "goi") {
         const { data: usage } = await admin
           .from("reading_usage")
