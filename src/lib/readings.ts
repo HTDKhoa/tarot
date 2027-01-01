@@ -1,8 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { cookies } from "next/headers";
-import { OLD_PLANS, TRIALS_PER_DAY, type PlanId, type PlanStatus } from "./plans";
-import { vnDayStart, vnMonthStart } from "./config";
+import { OLD_PLANS, TRIALS_PER_MONTH, type PlanId, type PlanStatus } from "./plans";
+import { vnMonthStart } from "./config";
 import { createAdminClient } from "./supabase/admin";
 import { getCard, toPublic } from "./tarot/cards";
 import type { Draw } from "./tarot/draw";
@@ -27,8 +27,9 @@ export async function getPlanStatus(user: { id: string; email?: string }): Promi
   const { data, error } = await createAdminClient().rpc("wallet_status", {
     p_user: user.id,
     p_month: vnMonthStart().toISOString(),
-    p_day: vnDayStart().toISOString(),
-    p_trials: TRIALS_PER_DAY,
+    // tên cũ từ hồi lượt thử có trần theo ngày: mốc bắt đầu đếm lượt thử của cả web
+    p_day: vnMonthStart().toISOString(),
+    p_trials: TRIALS_PER_MONTH,
   });
   if (error) throw new Error(`không đọc được số dư: ${error.message}`);
   const plan: PlanId = data.plan ?? "free";
@@ -70,9 +71,9 @@ export async function giveBackTurn(admin: SupabaseClient, id: number) {
   if (error) console.error("[lượt] không hoàn được", error.message);
 }
 
-/** Lấy lượt thử của khách; false là khách đã dùng hay cả web hết suất hôm nay. */
+/** Lấy lượt thử của khách; false là khách đã dùng hay cả web hết suất tháng này. */
 export async function takeTrial(admin: SupabaseClient, userId: string): Promise<boolean> {
-  const { data, error } = await admin.rpc("trial_take", { p_user: userId, p_since: vnDayStart().toISOString(), p_max: TRIALS_PER_DAY });
+  const { data, error } = await admin.rpc("trial_take", { p_user: userId, p_since: vnMonthStart().toISOString(), p_max: TRIALS_PER_MONTH });
   if (error) throw new Error(`không lấy được lượt thử: ${error.message}`);
   return data;
 }

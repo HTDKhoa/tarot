@@ -26,9 +26,13 @@ export const isTopup = (amount: number) => Number.isInteger(amount) && amount >=
 export const MARKUP = 3.1;
 export const VND_PER_USD = 29_500;
 
-/** Lượt thử: một lần cho mỗi tài khoản, cách trải nhiều nhất chừng này lá, cả web nhiều nhất chừng này lượt một ngày. */
+/**
+ * Lượt thử: một lần cho mỗi tài khoản, cách trải nhiều nhất chừng này lá. Không có trần theo ngày; cả web dừng khi tiền Claude
+ * cho lượt thử chạm 100 USD một tháng (chủ dự án chọn 2027-01-01). Đếm lượt theo giá ca nặng, khoảng 7.000đ một lượt
+ * (docs/assessment/gia-ban/de-xuat.md), nên tiền thật thường thấp hơn. Chỉnh lại khi có số token thật trong wallet_entries.
+ */
 export const TRIAL_CARDS = 3;
-export const TRIALS_PER_DAY = 20;
+export const TRIALS_PER_MONTH = Math.floor((100 * VND_PER_USD) / 7_000);
 
 /**
  * Theo số lá, đồng. `need`: số dư cần có để bắt đầu, đủ một buổi gốc ở ca nặng (luận bài, các điểm dừng, lời gom);
@@ -57,7 +61,7 @@ export interface PlanStatus {
   used: number;
   limit: number;
   balance: number;
-  /** còn được một lượt thử; `tried`: đã dùng rồi (chưa dùng mà không còn là cả web hết suất hôm nay) */
+  /** còn được một lượt thử; `tried`: đã dùng rồi (chưa dùng mà không còn là cả web hết suất tháng này) */
   trial: boolean;
   tried: boolean;
   /** chế độ phát triển: tài khoản này trải bài không giới hạn (readings.ts, devUnlimited) */
@@ -80,7 +84,7 @@ export function shortMessage(s: PlanStatus, id?: SpreadId): string {
     return `${s.trial ? "Lượt xem thử chỉ trải được một lá hoặc ba lá. " : ""}${need} Cậu chọn cách ít lá hơn, hoặc gửi thêm nhé.`;
   }
   if (s.plan !== "free") return `Tháng này ta đã đọc cho cậu đủ ${s.limit} lần rồi. Ngày 1 tháng sau sẽ có lượt mới, hoặc cậu gửi tiền trà để xem tiếp. ${daily}`;
-  if (!s.tried && s.balance < priceOf("yes_no").need) return `Hôm nay hết lượt xem thử rồi. Mai cậu quay lại nhé, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
+  if (!s.tried && s.balance < priceOf("yes_no").need) return `Tháng này hết lượt xem thử rồi. Ngày 1 tháng sau sẽ có lượt mới, còn muốn xem luôn thì cậu gửi tiền trà. ${daily}`;
   return `Tiền trà của cậu còn ${formatVnd(s.balance)}, chưa đủ để trải bài. Cậu gửi thêm rồi quay lại nhé. ${daily}`;
 }
 

@@ -21,7 +21,7 @@ export default function Terms() {
           <li>Mỗi lần xem bài trừ vào tiền trà theo lượng chữ AI đã đọc và viết trong buổi ấy. Giá ước chừng được báo trước khi cậu trải bài; số trừ thật được báo khi buổi xem kết thúc và nằm trong lịch sử.</li>
           <li>Không trừ tiền khi buổi xem bị từ chối, phải dừng vì lý do an toàn, hoặc khi AI bị lỗi.</li>
           <li>Tiền trà đã gửi không hoàn lại, cũng không hết hạn, cậu dùng lúc nào cũng được, nhưng chỉ để xem bài trong web và không chuyển cho người khác.</li>
-          <li>Mỗi người có một lượt xem thử miễn phí. Số lượt thử mỗi ngày của cả web có hạn.</li>
+          <li>Mỗi người có một lượt xem thử miễn phí. Số lượt thử mỗi tháng của cả web có hạn.</li>
           <li>Gói tháng và gói năm đã mua trước đây vẫn dùng được tới ngày hết hạn, với 30 lần trải bài mỗi tháng.</li>
         </ul>
         <h2>Khi cậu cần giúp đỡ</h2>
